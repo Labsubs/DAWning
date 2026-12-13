@@ -1,0 +1,117 @@
+{
+ "reg": "fx",
+ "n": "Fluxova",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "hz",
+   "n": "Frecuencia",
+   "min": -500,
+   "max": 500,
+   "d": 0,
+   "u": " Hz",
+   "sec": "DESPLAZAMIENTO"
+  },
+  {
+   "k": "x10",
+   "n": "Multiplicador",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "DESPLAZAMIENTO",
+   "sw": [
+    "×1",
+    "×10"
+   ]
+  },
+  {
+   "k": "fino",
+   "n": "Fino",
+   "min": -20,
+   "max": 20,
+   "d": 0,
+   "u": " Hz",
+   "sec": "DESPLAZAMIENTO"
+  },
+  {
+   "k": "sent",
+   "n": "Sentido",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "sec": "DESPLAZAMIENTO",
+   "lect": [
+    [
+     -1,
+     "ABAJO"
+    ],
+    [
+     -0.5,
+     "↓ 75 %"
+    ],
+    [
+     0,
+     "LOS DOS"
+    ],
+    [
+     0.5,
+     "↑ 75 %"
+    ],
+    [
+     1,
+     "ARRIBA"
+    ]
+   ]
+  },
+  {
+   "k": "est",
+   "n": "Estéreo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "DESPLAZAMIENTO",
+   "sw": [
+    "IGUAL",
+    "ESPEJO"
+   ]
+  },
+  {
+   "k": "fb",
+   "n": "Realim.",
+   "min": 0,
+   "max": 95,
+   "d": 0,
+   "u": " %",
+   "sec": "REALIMENTACIÓN"
+  },
+  {
+   "k": "ret",
+   "n": "Retardo",
+   "min": 1,
+   "max": 1000,
+   "d": 120,
+   "log": 1,
+   "u": " ms",
+   "sec": "REALIMENTACIÓN"
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "sec": "SALIDA"
+  },
+  {
+   "k": "out",
+   "n": "Nivel",
+   "min": -24,
+   "max": 6,
+   "d": 0,
+   "u": " dB",
+   "sec": "SALIDA"
+  }
+ ]
+}

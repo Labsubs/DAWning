@@ -1,0 +1,419 @@
+[
+ {
+  "n": "Voz pop brillante",
+  "en": "Bright Pop Vocal",
+  "cat": "Voces",
+  "p": {
+   "hp": 90,
+   "lmG": -3,
+   "lmF": 280,
+   "lmQ": 1.2,
+   "hmG": 2,
+   "hmF": 5000,
+   "hmQ": 0.8,
+   "hiG": 3,
+   "hiF": 12000,
+   "model": 0,
+   "fRat": 0,
+   "fAtk": 450,
+   "fRel": 250,
+   "fIn": 4,
+   "fOut": 1.5
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Voz rap al frente",
+  "en": "Upfront Rap Vocal",
+  "cat": "Voces",
+  "p": {
+   "pre": 2,
+   "hp": 110,
+   "lowBell": 1,
+   "lowG": 2,
+   "lowF": 200,
+   "lmG": -2.5,
+   "lmF": 400,
+   "hmG": 3,
+   "hmF": 4500,
+   "hmQ": 1,
+   "model": 0,
+   "fRat": 1,
+   "fAtk": 150,
+   "fRel": 120,
+   "fIn": 10,
+   "fOut": -1,
+   "drive": 12,
+   "dchar": 40,
+   "out": -8.7
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Voz cálida de válvula",
+  "en": "Warm Tube Vocal",
+  "cat": "Voces",
+  "p": {
+   "pre": 3,
+   "gain": 8,
+   "hp": 80,
+   "lowG": 1.5,
+   "lowF": 120,
+   "hmG": -1.5,
+   "hmF": 3500,
+   "hiG": 2,
+   "hiF": 10000,
+   "model": 1,
+   "oRed": 30,
+   "oGan": 0,
+   "out": -2.5
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Voz íntima",
+  "en": "Intimate Vocal",
+  "cat": "Voces",
+  "p": {
+   "hp": 70,
+   "lmG": -2,
+   "lmF": 350,
+   "hiG": 3,
+   "hiF": 14000,
+   "model": 1,
+   "oRed": 35,
+   "oGan": 3.5
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Coros de fondo",
+  "en": "Backing Vocals",
+  "cat": "Voces",
+  "p": {
+   "hp": 160,
+   "lp": 11000,
+   "lmG": -2.5,
+   "lmF": 300,
+   "hmG": -2,
+   "hmF": 3000,
+   "hiG": -1.5,
+   "model": 1,
+   "oRed": 50,
+   "oGan": 7.5
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Bombo techno",
+  "en": "Techno Kick",
+  "cat": "Baterías",
+  "p": {
+   "hp": 28,
+   "lowBell": 1,
+   "lowG": 3,
+   "lowF": 55,
+   "lmG": -5,
+   "lmF": 350,
+   "lmQ": 2,
+   "hmG": 3,
+   "hmF": 4000,
+   "hmQ": 1.4,
+   "punch": 30,
+   "model": 0,
+   "fAtk": 800,
+   "fRel": 80,
+   "fIn": 4,
+   "fOut": -2,
+   "drive": 15,
+   "dchar": 30,
+   "out": -8
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Caja con chasquido",
+  "en": "Cracking Snare",
+  "cat": "Baterías",
+  "p": {
+   "hp": 70,
+   "lowBell": 1,
+   "lowG": 2,
+   "lowF": 200,
+   "lmG": -3,
+   "lmF": 450,
+   "lmQ": 2,
+   "hmG": 3,
+   "hmF": 5000,
+   "punch": 15,
+   "sustain": -10,
+   "thr": -20,
+   "ratio": 4,
+   "atk": 15,
+   "rel": 80,
+   "makeup": 3
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Bus de batería",
+  "en": "Drum Bus",
+  "cat": "Baterías",
+  "p": {
+   "lowG": 1.5,
+   "lowF": 60,
+   "hiG": 1.5,
+   "hiF": 10000,
+   "thr": -24,
+   "ratio": 4,
+   "atk": 30,
+   "rel": 150,
+   "makeup": 2,
+   "drive": 10,
+   "dchar": 20,
+   "out": -5.6
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Batería paralela",
+  "en": "Parallel Drums",
+  "cat": "Baterías",
+  "p": {
+   "punch": 20,
+   "model": 0,
+   "fRat": 4,
+   "fAtk": 800,
+   "fRel": 50,
+   "fIn": 12,
+   "fOut": -5,
+   "par": 60
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Batería seca",
+  "en": "Dry Drums",
+  "cat": "Baterías",
+  "p": {
+   "hp": 35,
+   "gate": -45,
+   "punch": 15,
+   "sustain": -40,
+   "thr": -20,
+   "ratio": 3,
+   "atk": 20,
+   "rel": 120,
+   "makeup": 1.5
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Bajo óptico redondo",
+  "en": "Round Opto Bass",
+  "cat": "Bajos",
+  "p": {
+   "lowG": 1,
+   "lowF": 80,
+   "lmG": -3,
+   "lmF": 300,
+   "hmG": 1.5,
+   "hmF": 800,
+   "model": 1,
+   "oRed": 35,
+   "oGan": 4
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Bajo sinte con mordida",
+  "en": "Biting Synth Bass",
+  "cat": "Bajos",
+  "p": {
+   "hp": 24,
+   "lmG": -2,
+   "lmF": 250,
+   "hmG": 3,
+   "hmF": 1200,
+   "model": 0,
+   "fIn": -3,
+   "fOut": 4,
+   "drive": 25,
+   "dchar": 50,
+   "out": -4
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Acústica clara",
+  "en": "Clear Acoustic",
+  "cat": "Guitarras",
+  "p": {
+   "hp": 100,
+   "lmG": -3,
+   "lmF": 250,
+   "lmQ": 1.2,
+   "hmG": 2,
+   "hmF": 5000,
+   "hiG": 2,
+   "hiF": 12000,
+   "model": 1,
+   "oRed": 45,
+   "oGan": 2.5
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Eléctrica en su sitio",
+  "en": "Seated Electric",
+  "cat": "Guitarras",
+  "p": {
+   "hp": 90,
+   "lp": 9000,
+   "lmG": -2,
+   "lmF": 300,
+   "hmG": 2,
+   "hmF": 1500,
+   "hmQ": 0.8,
+   "model": 0,
+   "fAtk": 800,
+   "fRel": 50,
+   "fIn": 8,
+   "fOut": -5
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Pad que deja sitio",
+  "en": "Pad Making Room",
+  "cat": "Sintes",
+  "p": {
+   "hp": 160,
+   "lmG": -2,
+   "lmF": 400,
+   "hiG": 1.5,
+   "hiF": 9000,
+   "thr": -20,
+   "ratio": 2,
+   "atk": 50,
+   "rel": 400,
+   "det": 1,
+   "makeup": 2
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Lead que corta",
+  "en": "Cutting Lead",
+  "cat": "Sintes",
+  "p": {
+   "hp": 120,
+   "lmG": -2,
+   "lmF": 350,
+   "hmG": 3,
+   "hmF": 2800,
+   "model": 0,
+   "fIn": 4,
+   "fOut": -1,
+   "drive": 15,
+   "dchar": 40,
+   "out": -6.5
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Piano de pop",
+  "en": "Pop Piano",
+  "cat": "Teclas",
+  "p": {
+   "hp": 50,
+   "lmG": -2.5,
+   "lmF": 280,
+   "hmG": 2,
+   "hmF": 3500,
+   "hiG": 2,
+   "hiF": 10000,
+   "model": 1,
+   "oRed": 40,
+   "oGan": 2
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Rhodes con válvula",
+  "en": "Tube Electric Piano",
+  "cat": "Teclas",
+  "p": {
+   "pre": 3,
+   "gain": 10,
+   "lmG": 1.5,
+   "lmF": 250,
+   "lmQ": 0.8,
+   "hiG": -2,
+   "hiF": 8000,
+   "model": 1,
+   "oRed": 40,
+   "out": -4.5
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Grupo con pegamento",
+  "en": "Glued Group",
+  "cat": "Bus",
+  "p": {
+   "pre": 4,
+   "gain": 6,
+   "thr": -16,
+   "ratio": 2,
+   "atk": 30,
+   "rel": 300,
+   "det": 1,
+   "out": -4
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Voz de radio",
+  "en": "Radio Voice",
+  "cat": "Creativos",
+  "p": {
+   "pre": 4,
+   "gain": 12,
+   "hp": 450,
+   "lp": 3800,
+   "hmG": 4,
+   "hmF": 1800,
+   "hmQ": 1,
+   "thr": -20,
+   "ratio": 6,
+   "atk": 5,
+   "rel": 100,
+   "drive": 30,
+   "dchar": 60,
+   "out": -10
+  },
+  "d": "",
+  "den": "",
+  "_f": "voz"
+ }
+]

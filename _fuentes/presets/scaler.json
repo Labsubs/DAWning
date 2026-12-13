@@ -1,0 +1,199 @@
+[
+ {
+  "n": "Menor natural",
+  "en": "Natural Minor",
+  "cat": "Utilidad",
+  "p": {
+   "esc": 1
+  },
+  "d": "Encaja todas las notas en la menor natural de la tónica que pongas",
+  "den": "Fits every note into the natural minor of the root you set"
+ },
+ {
+  "n": "Dórico",
+  "en": "Dorian",
+  "cat": "Funk",
+  "p": {
+   "esc": 3
+  },
+  "d": "Todo al modo dórico: la menor con la sexta mayor, el color del funk y el house",
+  "den": "Everything to Dorian: minor with a major sixth, the colour of funk and house"
+ },
+ {
+  "n": "Frigio dominante",
+  "en": "Phrygian Dominant",
+  "cat": "Experimentales",
+  "p": {
+   "esc": 5
+  },
+  "d": "El modo de la segunda menor y la tercera mayor: sonido de flamenco y de oriente medio",
+  "den": "The mode with a minor second and a major third: a flamenco and Middle Eastern sound"
+ },
+ {
+  "n": "Pentatónica menor",
+  "en": "Minor Pentatonic",
+  "cat": "Hip hop",
+  "p": {
+   "esc": 9
+  },
+  "d": "Cinco notas que no suenan mal pase lo que pase: lo más tocado en bases y solos",
+  "den": "Five notes that never sound wrong: the staple of beats and solos"
+ },
+ {
+  "n": "Blues",
+  "en": "Blues",
+  "cat": "Funk",
+  "p": {
+   "esc": 10
+  },
+  "d": "La pentatónica menor con la quinta disminuida: la nota de paso del blues",
+  "den": "The minor pentatonic with the flat fifth: the passing note of the blues"
+ },
+ {
+  "n": "Escala del proyecto",
+  "en": "Project Scale",
+  "cat": "Utilidad",
+  "p": {
+   "seguir": 1
+  },
+  "d": "Encaja las notas en la escala y la tónica de la barra superior, sean las que sean",
+  "den": "Fits the notes into the scale and root of the top bar, whichever they are"
+ },
+ {
+  "n": "Sólo las de la escala",
+  "en": "Scale Notes Only",
+  "cat": "Utilidad",
+  "p": {
+   "seguir": 1,
+   "fuera": 1
+  },
+  "d": "Quita las notas que no son de la escala del proyecto en vez de moverlas",
+  "den": "Removes the notes outside the project scale instead of moving them"
+ },
+ {
+  "n": "Una tercera arriba",
+  "en": "A Third Up",
+  "cat": "Acordes",
+  "p": {
+   "seguir": 1,
+   "gr": 2
+  },
+  "d": "Mueve cada nota dos grados arriba dentro de la escala del proyecto: una tercera que nunca desafina",
+  "den": "Moves each note two degrees up inside the project scale: a third that never goes out of key"
+ },
+ {
+  "n": "Una quinta arriba",
+  "en": "A Fifth Up",
+  "cat": "Acordes",
+  "p": {
+   "seguir": 1,
+   "gr": 4
+  },
+  "d": "Mueve cada nota cuatro grados arriba dentro de la escala: una quinta diatónica",
+  "den": "Moves each note four degrees up inside the scale: a diatonic fifth"
+ },
+ {
+  "n": "Hacia arriba",
+  "en": "Round Up",
+  "cat": "Utilidad",
+  "p": {
+   "seguir": 1,
+   "red": 2
+  },
+  "d": "Lo que queda fuera de la escala sube al siguiente grado en vez de ir al más cercano",
+  "den": "Anything outside the scale rises to the next degree instead of the nearest one"
+ },
+ {
+  "n": "Mayor",
+  "en": "Major",
+  "cat": "Utilidad",
+  "p": {
+   "esc": 0
+  },
+  "d": "Todo lo que se toca cae en la escala mayor",
+  "den": "Everything you play lands in the major scale"
+ },
+ {
+  "n": "Menor armónica",
+  "en": "Harmonic Minor",
+  "cat": "Experimentales",
+  "p": {
+   "esc": 2
+  },
+  "d": "La menor con la séptima subida: aire de música clásica y flamenco",
+  "den": "Minor with the raised seventh: a classical and flamenco air"
+ },
+ {
+  "n": "Frigio",
+  "en": "Phrygian",
+  "cat": "Techno",
+  "p": {
+   "esc": 4
+  },
+  "d": "La segunda bemol del frigio: el techno oscuro y el metal",
+  "den": "The Phrygian flat second: dark techno and metal"
+ },
+ {
+  "n": "Lidio",
+  "en": "Lydian",
+  "cat": "Ambient",
+  "p": {
+   "esc": 6
+  },
+  "d": "La cuarta subida del lidio: bandas sonoras luminosas y flotantes",
+  "den": "The Lydian raised fourth: bright, floating soundtracks"
+ },
+ {
+  "n": "Mixolidio",
+  "en": "Mixolydian",
+  "cat": "Funk",
+  "p": {
+   "esc": 7
+  },
+  "d": "Mayor con la séptima bemol: el funk y el rock de toda la vida",
+  "den": "Major with a flat seventh: classic funk and rock"
+ },
+ {
+  "n": "Locrio",
+  "en": "Locrian",
+  "cat": "Experimentales",
+  "p": {
+   "esc": 8
+  },
+  "d": "La escala más inestable: quinta disminuida y ningún reposo",
+  "den": "The most unstable scale: a diminished fifth and no resting place"
+ },
+ {
+  "n": "Pentatónica a salvo",
+  "en": "Safe Pentatonic",
+  "cat": "Hip hop",
+  "p": {
+   "esc": 9,
+   "red": 1
+  },
+  "d": "Pentatónica menor redondeando hacia abajo: imposible tocar una nota fea",
+  "den": "Minor pentatonic rounding down: impossible to play a bad note"
+ },
+ {
+  "n": "Octava abajo en escala",
+  "en": "Scale Octave Down",
+  "cat": "Utilidad",
+  "p": {
+   "seguir": 1,
+   "gr": -7
+  },
+  "d": "Siete grados abajo en la escala del proyecto: una octava justa",
+  "den": "Seven degrees down in the project scale: exactly one octave"
+ },
+ {
+  "n": "Sexta en la escala",
+  "en": "Scale Sixth",
+  "cat": "Acordes",
+  "p": {
+   "seguir": 1,
+   "gr": 5
+  },
+  "d": "Todo sube cinco grados de la escala: una sexta que siempre encaja",
+  "den": "Everything rises five scale degrees: a sixth that always fits"
+ }
+]

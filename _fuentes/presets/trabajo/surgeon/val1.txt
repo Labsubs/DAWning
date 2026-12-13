@@ -1,0 +1,37 @@
+
+surgeon: 24 presets
+Bajo a lo TX81Z | Bajos | -12.9 | -21.7 | 376 | 1 | 
+Bajo DX pulsado | Bajos | -13 | -21.3 | 387 | 1 | 
+Bajo techno barrido | Bajos | -13.1 | -23.1 | 229 | 1 | 
+Reese FM | Bajos | -14.5 | -27 | 169 | 1 | 
+Bajo ácido FM | Bajos | -8.8 | -17.2 | 159 | 1 | 
+Piano eléctrico DX | Teclas | -8.1 | -17.8 | 355 | 1 | 
+Wurli FM | Teclas | -7.8 | -17.6 | 410 | 1 | 
+Clavinet FM | Teclas | -4.2 | -17.9 | 867 | 1 | 
+Órgano FM percusivo | Órganos | -7.9 | -16.9 | 730 | 1 | 
+Metales FM | Metales | -7 | -14.2 | 837 | 1 | 
+Metales sintéticos | Metales | -9 | -22.2 | 474 | 1 | 
+Campanas tubulares | Campanas | -9.8 | -15.3 | 2178 | 1 | 
+Campana de Chowning | Campanas | -9.4 | -14 | 4005 | 1 | 
+Glockenspiel | Campanas | -11.1 | -20.8 | 821 | 1 | 
+Vibráfono | Campanas | -8.4 | -20 | 733 | 1 | 
+Marimba FM | Percusión | -18 | -23.4 | 218 | 1 | 
+Percusión metálica | Percusión | -15.7 | -24.2 | 1468 | 1 | 
+Pad de cristal | Pads | -7.5 | -18 | 894 | 1 | 
+Pad que respira | Pads | -6.8 | -16.3 | 570 | 1 | 
+Lead FM áspero | Leads | -13.5 | -20.7 | 1422 | 1 | 
+Lead sincronizado | Leads | -12.7 | -17.7 | 2043 | 1 | 
+Pluck FM | Plucks | -15.7 | -21 | 982 | 1 | 
+Chatarra inarmónica | Experimentales | -13.2 | -21.1 | 1201 | 1 | 
+Drone inarmónico | Drones | -13.6 | -22.9 | 206 | 1 | 
+
+AVISOS (9):
+«Bajo techno barrido»: sonoridad -23.1 LUFS fuera de −23…−17 (objetivo −20)
+«Reese FM»: sonoridad -27 LUFS fuera de −23…−17 (objetivo −20)
+«Órgano FM percusivo»: sonoridad -16.9 LUFS fuera de −23…−17 (objetivo −20)
+«Metales FM»: sonoridad -14.2 LUFS fuera de −23…−17 (objetivo −20)
+«Campanas tubulares»: sonoridad -15.3 LUFS fuera de −23…−17 (objetivo −20)
+«Campana de Chowning»: sonoridad -14 LUFS fuera de −23…−17 (objetivo −20)
+«Marimba FM»: sonoridad -23.4 LUFS fuera de −23…−17 (objetivo −20)
+«Percusión metálica»: sonoridad -24.2 LUFS fuera de −23…−17 (objetivo −20)
+«Pad que respira»: sonoridad -16.3 LUFS fuera de −23…−17 (objetivo −20)

@@ -1,0 +1,128 @@
+{
+ "reg": "fx",
+ "n": "AutoPan",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "pos",
+   "n": "Posición",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "sec": "PAN"
+  },
+  {
+   "k": "modo",
+   "n": "Modo",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "PAN",
+   "sw": [
+    "PANEO",
+    "BALANCE"
+   ]
+  },
+  {
+   "k": "ley",
+   "n": "Regla",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sec": "PAN",
+   "sw": [
+    "0 dB",
+    "−3 dB",
+    "−6 dB"
+   ]
+  },
+  {
+   "k": "lfo",
+   "n": "Auto-pan",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "LFO",
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "forma",
+   "n": "Forma",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sec": "LFO",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "CUADRADA"
+   ]
+  },
+  {
+   "k": "sync",
+   "n": "Sincronizar",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "LFO",
+   "sw": [
+    "LIBRE",
+    "AL TEMPO"
+   ]
+  },
+  {
+   "k": "div",
+   "n": "División",
+   "min": 0,
+   "max": 6,
+   "d": 2,
+   "step": 1,
+   "sec": "LFO",
+   "sw": [
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T"
+   ]
+  },
+  {
+   "k": "rate",
+   "n": "Frecuencia",
+   "min": 0.02,
+   "max": 20,
+   "d": 1,
+   "log": 1,
+   "u": " Hz",
+   "sec": "LFO"
+  },
+  {
+   "k": "depth",
+   "n": "Cantidad",
+   "min": 0,
+   "max": 1,
+   "d": 0.8,
+   "sec": "LFO"
+  },
+  {
+   "k": "fase",
+   "n": "Fase",
+   "min": 0,
+   "max": 360,
+   "d": 0,
+   "step": 1,
+   "u": "°",
+   "sec": "LFO"
+  }
+ ]
+}

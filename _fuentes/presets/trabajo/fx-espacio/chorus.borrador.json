@@ -1,0 +1,7 @@
+[
+ {"n":"JunoI","cat":"Sintes","p":{"rate":0.5,"depth":0.002,"mix":0.5}},
+ {"n":"JunoII","cat":"Sintes","p":{"rate":0.83,"depth":0.002,"mix":0.6}},
+ {"n":"JunoI+II","cat":"Sintes","p":{"rate":8,"depth":0.0003,"mix":0.5}},
+ {"n":"CE2","cat":"Guitarras","p":{"rate":1.2,"depth":0.003,"mix":0.45}},
+ {"n":"Doblaje","cat":"Voces","p":{"rate":0.25,"depth":0.0015,"mix":0.3}}
+]

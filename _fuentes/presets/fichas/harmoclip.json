@@ -1,0 +1,149 @@
+{
+ "reg": "fx",
+ "n": "HarmoClip",
+ "fam": "gen",
+ "p": [
+  {
+   "k": "que",
+   "n": "Qué escribe",
+   "min": 0,
+   "max": 2,
+   "d": 2,
+   "step": 1,
+   "sw": [
+    "ACORDES",
+    "BAJO",
+    "LOS DOS"
+   ]
+  },
+  {
+   "k": "ritmo",
+   "n": "Cambios",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "CADA 2 COMP.",
+    "POR COMPÁS",
+    "POR MEDIO"
+   ]
+  },
+  {
+   "k": "voc",
+   "n": "Acordes",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "TRÍADAS",
+    "CUATRIADAS",
+    "SUSPENDIDOS"
+   ]
+  },
+  {
+   "k": "var",
+   "n": "Variación",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "voz",
+   "n": "Posición",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "CERRADA",
+    "ABIERTA"
+   ]
+  },
+  {
+   "k": "oct",
+   "n": "Altura",
+   "min": 2,
+   "max": 6,
+   "d": 4,
+   "step": 1,
+   "lect": [
+    [
+     2,
+     "C2"
+    ],
+    [
+     3,
+     "C3"
+    ],
+    [
+     4,
+     "C4"
+    ],
+    [
+     5,
+     "C5"
+    ],
+    [
+     6,
+     "C6"
+    ]
+   ]
+  },
+  {
+   "k": "bpat",
+   "n": "Bajo",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LARGO",
+    "PULSOS",
+    "OCTAVAS"
+   ]
+  },
+  {
+   "k": "boct",
+   "n": "Altura del bajo",
+   "min": 0,
+   "max": 4,
+   "d": 2,
+   "step": 1,
+   "lect": [
+    [
+     0,
+     "C0"
+    ],
+    [
+     1,
+     "C1"
+    ],
+    [
+     2,
+     "C2"
+    ],
+    [
+     3,
+     "C3"
+    ],
+    [
+     4,
+     "C4"
+    ]
+   ]
+  },
+  {
+   "k": "dstA",
+   "n": "Destino de los acordes",
+   "d": ""
+  },
+  {
+   "k": "dstB",
+   "n": "Destino del bajo",
+   "d": ""
+  }
+ ]
+}

@@ -1,0 +1,230 @@
+[
+ {
+  "n": "De fábrica, sin piedad",
+  "en": "Factory, No Mercy",
+  "cat": "Creativos",
+  "p": {},
+  "d": "Las tres bandas apretadas arriba y abajo con todo: denso, brillante y muy alto",
+  "den": "All three bands squeezed up and down at full depth: dense, bright and very loud"
+ },
+ {
+  "n": "Un pellizco",
+  "en": "A Pinch",
+  "cat": "Bus",
+  "p": {
+   "prof": 25,
+   "g1": 3,
+   "g2": 2,
+   "g3": 3
+  },
+  "d": "Un cuarto de profundidad: el brillo y la densidad sin que se note el truco",
+  "den": "A quarter of the depth: the shine and density without the trick showing"
+ },
+ {
+  "n": "Mitad y mitad",
+  "en": "Half and Half",
+  "cat": "Bus",
+  "p": {
+   "mix": 50,
+   "g1": 6,
+   "g2": 4,
+   "g3": 6
+  },
+  "d": "Todo apretado, mezclado al 50 % con la original: compresión en paralelo",
+  "den": "Fully squeezed, blended 50 % with the original: parallel compression"
+ },
+ {
+  "n": "Batería densa",
+  "en": "Dense Drums",
+  "cat": "Baterías",
+  "p": {
+   "prof": 45,
+   "atk": 42,
+   "rel": 40,
+   "c1": 150,
+   "c2": 4000,
+   "g1": 5,
+   "g2": 2,
+   "g3": 5,
+   "ub1": -40,
+   "ub2": -40,
+   "ub3": -40
+  },
+  "d": "Sube las colas y los fantasmas, recoge los golpes: la batería suena entera y cerca",
+  "den": "Raises tails and ghost notes, holds the hits: the kit sounds whole and close"
+ },
+ {
+  "n": "Voz al frente",
+  "en": "Upfront Vocal",
+  "cat": "Voces",
+  "p": {
+   "prof": 35,
+   "arr": 120,
+   "aba": 80,
+   "c1": 200,
+   "c2": 3500,
+   "g1": -3,
+   "g2": 3,
+   "g3": 4,
+   "ub1": -45,
+   "ub2": -38,
+   "ub3": -40
+  },
+  "d": "Sube las colas de las frases y el aire de arriba, sin inflar el grave",
+  "den": "Lifts phrase tails and the air on top, without bloating the low end"
+ },
+ {
+  "n": "Bajo que no se pierde",
+  "en": "Bass That Stays",
+  "cat": "Bajos",
+  "p": {
+   "prof": 50,
+   "c1": 90,
+   "c2": 1500,
+   "atk": 55,
+   "rel": 55,
+   "g1": 3,
+   "g2": 5,
+   "g3": 2,
+   "ub2": -38,
+   "out": 2
+  },
+  "d": "Los armónicos del bajo suben y el grave se queda quieto: se oye en altavoces pequeños",
+  "den": "The bass harmonics come up and the low end holds still: audible on small speakers"
+ },
+ {
+  "n": "Pad brillante",
+  "en": "Bright Pad",
+  "cat": "Sintes",
+  "p": {
+   "prof": 60,
+   "atk": 60,
+   "rel": 65,
+   "c1": 250,
+   "c2": 3000,
+   "g1": -2,
+   "g2": 3,
+   "g3": 7,
+   "out": 2
+  },
+  "d": "Agudos con brillo constante y el movimiento del pad más presente",
+  "den": "Steady bright highs and the pad's movement brought forward"
+ },
+ {
+  "n": "Guitarra con aire",
+  "en": "Airy Guitar",
+  "cat": "Guitarras",
+  "p": {
+   "prof": 40,
+   "c1": 180,
+   "c2": 3200,
+   "g1": -2,
+   "g2": 2,
+   "g3": 5,
+   "ub3": -42,
+   "out": -1
+  },
+  "d": "La púa y la caja de resonancia más cerca, el retumbe en su sitio",
+  "den": "Pick and body closer, the boom kept in place"
+ },
+ {
+  "n": "Piano pegado",
+  "en": "Glued Piano",
+  "cat": "Teclas",
+  "p": {
+   "prof": 30,
+   "atk": 55,
+   "rel": 70,
+   "g1": 2,
+   "g2": 3,
+   "g3": 3,
+   "out": -1
+  },
+  "d": "Las notas que se apagan aguantan más y los acordes fuertes no saltan",
+  "den": "Fading notes last longer and loud chords do not jump out"
+ },
+ {
+  "n": "Sólo hacia arriba",
+  "en": "Upward Only",
+  "cat": "Bus",
+  "p": {
+   "aba": 0,
+   "prof": 60,
+   "g1": 0,
+   "g2": 0,
+   "g3": 0
+  },
+  "d": "No baja nada: sólo sube lo flojo de cada banda. Los picos se quedan como estaban",
+  "den": "Nothing goes down: only the quiet parts of each band come up. Peaks stay as they were"
+ },
+ {
+  "n": "Sólo hacia abajo",
+  "en": "Downward Only",
+  "cat": "Bus",
+  "p": {
+   "arr": 0,
+   "prof": 80,
+   "g1": 4,
+   "g2": 3,
+   "g3": 4,
+   "ua1": -22,
+   "ua2": -20,
+   "ua3": -24,
+   "out": -1.5
+  },
+  "d": "Un multibanda clásico: recoge lo fuerte de cada banda y nada más",
+  "den": "A classic multiband: tames the loud part of each band and nothing else"
+ },
+ {
+  "n": "Máster sutil",
+  "en": "Subtle Master",
+  "cat": "Máster",
+  "p": {
+   "prof": 15,
+   "g1": 1,
+   "g2": 1,
+   "g3": 1.5,
+   "ub1": -45,
+   "ub2": -45,
+   "ub3": -45
+  },
+  "d": "Quince por ciento: algo de densidad y de brillo en el bus del máster",
+  "den": "Fifteen percent: a little density and shine on the master bus"
+ },
+ {
+  "n": "Colas infinitas",
+  "en": "Endless Tails",
+  "cat": "Creativos",
+  "p": {
+   "prof": 100,
+   "arr": 200,
+   "aba": 100,
+   "ub1": -25,
+   "ub2": -25,
+   "ub3": -25,
+   "rel": 75,
+   "g1": 0,
+   "g2": 0,
+   "g3": 0,
+   "out": 6
+  },
+  "d": "Sube hasta el último resto de reverb y de ruido: las colas se vuelven pared",
+  "den": "Brings up every last bit of reverb and noise: the tails become a wall"
+ },
+ {
+  "n": "Radio aplastada",
+  "en": "Squashed Radio",
+  "cat": "Lo-fi",
+  "p": {
+   "prof": 100,
+   "ent": 6,
+   "c1": 400,
+   "c2": 2800,
+   "g1": -14,
+   "g2": 10,
+   "g3": -10
+  },
+  "d": "Sin graves ni agudos y todo aplastado en el medio: la radio del coche",
+  "den": "No lows or highs and everything crushed in the middle: the car radio"
+ }
+]

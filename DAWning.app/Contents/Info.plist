@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key><string>es</string>
+  <key>CFBundleExecutable</key><string>DAWning</string>
+  <key>CFBundleIconFile</key><string>DAWning</string>
+  <key>CFBundleIdentifier</key><string>com.labsubs.dawning</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleName</key><string>DAWning</string>
+  <key>CFBundleDisplayName</key><string>DAWning</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleSignature</key><string>DAWN</string>
+  <key>CFBundleShortVersionString</key><string>2026.11.01</string>
+  <key>CFBundleVersion</key><string>2026.11.01</string>
+  <key>LSMinimumSystemVersion</key><string>11.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>LSApplicationCategoryType</key><string>public.app-category.music</string>
+  <key>NSHumanReadableCopyright</key><string>DAWning by Labsubs</string>
+  <key>NSMicrophoneUsageDescription</key><string>DAWning lee las entradas de tus interfaces y máquinas (Overbridge) con todos sus canales para grabarlas.</string>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key><string>Proyecto de DAWning</string>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <key>LSHandlerRank</key><string>Owner</string>
+      <key>CFBundleTypeIconFile</key><string>Proyecto</string>
+      <key>CFBundleTypeExtensions</key><array><string>dawning</string></array>
+      <key>LSItemContentTypes</key><array><string>com.labsubs.dawning.project</string></array>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key><string>Paquete de DAWning</string>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <key>LSHandlerRank</key><string>Owner</string>
+      <key>CFBundleTypeIconFile</key><string>Paquete</string>
+      <key>CFBundleTypeExtensions</key><array><string>dawnpack</string></array>
+      <key>LSItemContentTypes</key><array><string>com.labsubs.dawning.package</string></array>
+    </dict>
+  </array>
+  <key>UTExportedTypeDeclarations</key>
+  <array>
+    <dict>
+      <key>UTTypeIdentifier</key><string>com.labsubs.dawning.project</string>
+      <key>UTTypeDescription</key><string>Proyecto de DAWning</string>
+      <key>UTTypeIconFile</key><string>Proyecto</string>
+      <key>UTTypeConformsTo</key>
+      <array><string>public.data</string><string>public.content</string></array>
+      <key>UTTypeTagSpecification</key>
+      <dict><key>public.filename-extension</key><array><string>dawning</string></array></dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key><string>com.labsubs.dawning.package</string>
+      <key>UTTypeDescription</key><string>Paquete de DAWning</string>
+      <key>UTTypeIconFile</key><string>Paquete</string>
+      <key>UTTypeConformsTo</key>
+      <array><string>public.data</string><string>public.content</string></array>
+      <key>UTTypeTagSpecification</key>
+      <dict><key>public.filename-extension</key><array><string>dawnpack</string></array></dict>
+    </dict>
+  </array>
+</dict>
+</plist>

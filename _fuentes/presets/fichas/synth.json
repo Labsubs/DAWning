@@ -1,0 +1,152 @@
+{
+ "reg": "inst",
+ "n": "Bassic",
+ "fam": "inst",
+ "p": [
+  {
+   "k": "w1",
+   "n": "Osc 1",
+   "d": "sawtooth",
+   "opts": [
+    "sawtooth",
+    "square",
+    "triangle",
+    "sine"
+   ],
+   "rotulos": [
+    "DIENTE",
+    "CUADRADA",
+    "TRIÁNGULO",
+    "SENO"
+   ]
+  },
+  {
+   "k": "w2",
+   "n": "Osc 2",
+   "d": "sawtooth",
+   "opts": [
+    "sawtooth",
+    "square",
+    "triangle",
+    "sine",
+    "off"
+   ],
+   "rotulos": [
+    "DIENTE",
+    "CUADRADA",
+    "TRIÁNGULO",
+    "SENO",
+    "OFF"
+   ]
+  },
+  {
+   "k": "det",
+   "n": "Detune",
+   "min": 0,
+   "max": 50,
+   "d": 9,
+   "u": "ct"
+  },
+  {
+   "k": "oct2",
+   "n": "Octava osc 2",
+   "min": -2,
+   "max": 2,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "sub",
+   "n": "Sub",
+   "min": 0,
+   "max": 1,
+   "d": 0.25
+  },
+  {
+   "k": "cut",
+   "n": "Corte",
+   "min": 60,
+   "max": 18000,
+   "d": 3200,
+   "log": 1,
+   "u": "Hz"
+  },
+  {
+   "k": "res",
+   "n": "Resonancia",
+   "min": 0.3,
+   "max": 18,
+   "d": 2
+  },
+  {
+   "k": "env",
+   "n": "Env → filtro",
+   "min": 0,
+   "max": 8000,
+   "d": 2200,
+   "u": "Hz"
+  },
+  {
+   "k": "a",
+   "n": "Ataque",
+   "min": 0.001,
+   "max": 3,
+   "d": 0.005,
+   "log": 1,
+   "u": "s"
+  },
+  {
+   "k": "d",
+   "n": "Decay",
+   "min": 0.005,
+   "max": 4,
+   "d": 0.25,
+   "log": 1,
+   "u": "s"
+  },
+  {
+   "k": "s",
+   "n": "Sustain",
+   "min": 0,
+   "max": 1,
+   "d": 0.7
+  },
+  {
+   "k": "r",
+   "n": "Release",
+   "min": 0.005,
+   "max": 6,
+   "d": 0.25,
+   "log": 1,
+   "u": "s"
+  },
+  {
+   "k": "mono",
+   "n": "Voces",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "POLIFÓNICO",
+    "MONO"
+   ]
+  },
+  {
+   "k": "gl",
+   "n": "Glide",
+   "min": 0,
+   "max": 1.5,
+   "d": 0,
+   "u": " s"
+  },
+  {
+   "k": "vol",
+   "n": "Volumen",
+   "min": -36,
+   "max": 6,
+   "d": -10,
+   "u": "dB"
+  }
+ ]
+}

@@ -1,0 +1,470 @@
+{
+ "reg": "fx",
+ "n": "Stripe",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "pre",
+   "n": "Previo",
+   "min": 0,
+   "max": 4,
+   "d": 0,
+   "step": 1,
+   "sec": "IN",
+   "sw": [
+    "LIMPIO",
+    "CLASE A",
+    "DISCRETO",
+    "VÁLVULA",
+    "CONSOLA"
+   ]
+  },
+  {
+   "k": "gain",
+   "n": "Entrada",
+   "min": -24,
+   "max": 24,
+   "d": 0,
+   "u": " dB",
+   "sec": "IN"
+  },
+  {
+   "k": "phase",
+   "n": "Fase",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "IN",
+   "sw": [
+    "Ø",
+    "⦵"
+   ]
+  },
+  {
+   "k": "hp",
+   "n": "Paso alto",
+   "min": 20,
+   "max": 800,
+   "d": 20,
+   "log": 1,
+   "off": 21,
+   "u": " Hz",
+   "sec": "IN"
+  },
+  {
+   "k": "lp",
+   "n": "Paso bajo",
+   "min": 1000,
+   "max": 22000,
+   "d": 22000,
+   "log": 1,
+   "off": 21000,
+   "u": " Hz",
+   "sec": "IN"
+  },
+  {
+   "k": "gate",
+   "n": "Puerta",
+   "min": -80,
+   "max": 0,
+   "d": -80,
+   "off": -79,
+   "u": " dB",
+   "sec": "SHAPE"
+  },
+  {
+   "k": "punch",
+   "n": "Punch",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": "%",
+   "sec": "SHAPE"
+  },
+  {
+   "k": "sustain",
+   "n": "Sustain",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": "%",
+   "sec": "SHAPE"
+  },
+  {
+   "k": "eqOn",
+   "n": "EQ",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "EQ",
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "eqChar",
+   "n": "Carácter",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "EQ",
+   "sw": [
+    "MODERN",
+    "VINTAGE"
+   ]
+  },
+  {
+   "k": "lowG",
+   "n": "Graves",
+   "min": -15,
+   "max": 15,
+   "d": 0,
+   "u": " dB",
+   "sec": "EQ"
+  },
+  {
+   "k": "lowF",
+   "n": "Frec.",
+   "min": 20,
+   "max": 500,
+   "d": 100,
+   "log": 1,
+   "u": " Hz",
+   "sec": "EQ"
+  },
+  {
+   "k": "lowBell",
+   "n": "Tipo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "EQ",
+   "sw": [
+    "SHELF",
+    "BELL"
+   ]
+  },
+  {
+   "k": "lmG",
+   "n": "Medio-bajo",
+   "min": -15,
+   "max": 15,
+   "d": 0,
+   "u": " dB",
+   "sec": "EQ"
+  },
+  {
+   "k": "lmF",
+   "n": "Frec.",
+   "min": 60,
+   "max": 2000,
+   "d": 500,
+   "log": 1,
+   "u": " Hz",
+   "sec": "EQ"
+  },
+  {
+   "k": "lmQ",
+   "n": "Q",
+   "min": 0.3,
+   "max": 6,
+   "d": 1,
+   "sec": "EQ"
+  },
+  {
+   "k": "hmG",
+   "n": "Medio-alto",
+   "min": -15,
+   "max": 15,
+   "d": 0,
+   "u": " dB",
+   "sec": "EQ"
+  },
+  {
+   "k": "hmF",
+   "n": "Frec.",
+   "min": 500,
+   "max": 12000,
+   "d": 3000,
+   "log": 1,
+   "u": " Hz",
+   "sec": "EQ"
+  },
+  {
+   "k": "hmQ",
+   "n": "Q",
+   "min": 0.3,
+   "max": 6,
+   "d": 1,
+   "sec": "EQ"
+  },
+  {
+   "k": "hiG",
+   "n": "Agudos",
+   "min": -15,
+   "max": 15,
+   "d": 0,
+   "u": " dB",
+   "sec": "EQ"
+  },
+  {
+   "k": "hiF",
+   "n": "Frec.",
+   "min": 1500,
+   "max": 20000,
+   "d": 10000,
+   "log": 1,
+   "u": " Hz",
+   "sec": "EQ"
+  },
+  {
+   "k": "hiBell",
+   "n": "Tipo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "EQ",
+   "sw": [
+    "SHELF",
+    "BELL"
+   ]
+  },
+  {
+   "k": "compOn",
+   "n": "Comp",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "COMP",
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "model",
+   "n": "Modelo",
+   "min": 0,
+   "max": 2,
+   "d": 2,
+   "step": 1,
+   "sec": "COMP",
+   "sw": [
+    "FET",
+    "OPTO",
+    "BUS"
+   ]
+  },
+  {
+   "k": "thr",
+   "n": "Umbral",
+   "min": -50,
+   "max": 0,
+   "d": 0,
+   "u": " dB",
+   "sec": "BUS"
+  },
+  {
+   "k": "ratio",
+   "n": "Ratio",
+   "min": 1,
+   "max": 20,
+   "d": 4,
+   "u": ":1",
+   "sec": "BUS"
+  },
+  {
+   "k": "atk",
+   "n": "Ataque",
+   "min": 0.1,
+   "max": 100,
+   "d": 10,
+   "log": 1,
+   "u": " ms",
+   "sec": "BUS"
+  },
+  {
+   "k": "rel",
+   "n": "Release",
+   "min": 20,
+   "max": 2000,
+   "d": 200,
+   "log": 1,
+   "u": " ms",
+   "sec": "BUS"
+  },
+  {
+   "k": "par",
+   "n": "Paralelo",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": "%",
+   "sec": "COMP"
+  },
+  {
+   "k": "makeup",
+   "n": "Makeup",
+   "min": -12,
+   "max": 24,
+   "d": 0,
+   "u": " dB",
+   "sec": "BUS"
+  },
+  {
+   "k": "scHp",
+   "n": "Disparo",
+   "min": 20,
+   "max": 800,
+   "d": 20,
+   "log": 1,
+   "u": " Hz",
+   "sec": "COMP"
+  },
+  {
+   "k": "det",
+   "n": "Detector",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "BUS",
+   "sw": [
+    "PICO",
+    "RMS"
+   ]
+  },
+  {
+   "k": "fIn",
+   "n": "Entrada",
+   "min": -24,
+   "max": 24,
+   "d": 0,
+   "u": " dB",
+   "sec": "FET"
+  },
+  {
+   "k": "fOut",
+   "n": "Salida",
+   "min": -24,
+   "max": 24,
+   "d": 0,
+   "u": " dB",
+   "sec": "FET"
+  },
+  {
+   "k": "fAtk",
+   "n": "Ataque",
+   "min": 20,
+   "max": 800,
+   "d": 128,
+   "log": 1,
+   "u": " µs",
+   "sec": "FET"
+  },
+  {
+   "k": "fRel",
+   "n": "Release",
+   "min": 50,
+   "max": 1100,
+   "d": 235,
+   "log": 1,
+   "u": " ms",
+   "sec": "FET"
+  },
+  {
+   "k": "fRat",
+   "n": "Ratio",
+   "min": 0,
+   "max": 4,
+   "d": 0,
+   "step": 1,
+   "sec": "FET",
+   "sw": [
+    "4:1",
+    "8:1",
+    "12:1",
+    "20:1",
+    "TODOS"
+   ]
+  },
+  {
+   "k": "oRed",
+   "n": "Reducción",
+   "min": 0,
+   "max": 100,
+   "d": 45,
+   "sec": "OPTO"
+  },
+  {
+   "k": "oGan",
+   "n": "Ganancia",
+   "min": -12,
+   "max": 30,
+   "d": 0,
+   "u": " dB",
+   "sec": "OPTO"
+  },
+  {
+   "k": "oLim",
+   "n": "Modo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "OPTO",
+   "sw": [
+    "COMPRIMIR",
+    "LIMITAR"
+   ]
+  },
+  {
+   "k": "drive",
+   "n": "Drive",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": "%",
+   "sec": "OUT"
+  },
+  {
+   "k": "dchar",
+   "n": "Carácter",
+   "min": 0,
+   "max": 100,
+   "d": 30,
+   "u": "%",
+   "sec": "OUT"
+  },
+  {
+   "k": "out",
+   "n": "Salida",
+   "min": -24,
+   "max": 12,
+   "d": 0,
+   "u": " dB",
+   "sec": "OUT"
+  },
+  {
+   "k": "spec",
+   "n": "Espectro",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "sec": "EQ",
+   "sw": [
+    "SIN ESPECTRO",
+    "POST",
+    "PRE"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+{
+ "reg": "fx",
+ "n": "RetrAmp",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "mod",
+   "n": "Modelo",
+   "min": 0,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "CLASE A",
+    "DISCRETO",
+    "VÁLVULA",
+    "CONSOLA"
+   ]
+  },
+  {
+   "k": "gan",
+   "n": "Ganancia",
+   "min": -12,
+   "max": 30,
+   "d": 0,
+   "u": " dB"
+  },
+  {
+   "k": "sal",
+   "n": "Salida",
+   "min": -24,
+   "max": 12,
+   "d": 0,
+   "u": " dB"
+  },
+  {
+   "k": "fase",
+   "n": "Fase",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "Ø",
+    "⦵"
+   ]
+  },
+  {
+   "k": "hp",
+   "n": "Paso alto",
+   "min": 0,
+   "max": 4,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "OFF",
+    "50 Hz",
+    "80 Hz",
+    "160 Hz",
+    "300 Hz"
+   ]
+  },
+  {
+   "k": "niv",
+   "n": "Nivel",
+   "min": -30,
+   "max": 20,
+   "d": 0,
+   "u": " dB",
+   "sec": "VÁLVULA"
+  },
+  {
+   "k": "voz",
+   "n": "Voz",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "VÁLVULA",
+   "sw": [
+    "MODERNA",
+    "CLÁSICA"
+   ]
+  }
+ ]
+}

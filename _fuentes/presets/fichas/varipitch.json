@@ -1,0 +1,102 @@
+{
+ "reg": "fx",
+ "n": "VariPitch",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "modo",
+   "n": "Modo",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "VOZ",
+    "GENERAL",
+    "PRECISO"
+   ]
+  },
+  {
+   "k": "st",
+   "n": "Tono",
+   "min": -24,
+   "max": 24,
+   "d": 0,
+   "step": 1,
+   "u": " st"
+  },
+  {
+   "k": "fino",
+   "n": "Fino",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " ct"
+  },
+  {
+   "k": "ancho",
+   "n": "Ancho",
+   "min": 0,
+   "max": 50,
+   "d": 0,
+   "step": 1,
+   "u": " ct"
+  },
+  {
+   "k": "gl",
+   "n": "Deslizar",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "u": " s"
+  },
+  {
+   "k": "fmt",
+   "n": "Formantes",
+   "min": -12,
+   "max": 12,
+   "d": 0,
+   "u": " st"
+  },
+  {
+   "k": "rango",
+   "n": "Voz",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "GRAVE",
+    "AGUDA"
+   ]
+  },
+  {
+   "k": "fb",
+   "n": "Realimentación",
+   "min": 0,
+   "max": 95,
+   "d": 0,
+   "step": 1,
+   "u": " %"
+  },
+  {
+   "k": "ret",
+   "n": "Retardo",
+   "min": 10,
+   "max": 1000,
+   "d": 250,
+   "log": 1,
+   "u": " ms"
+  },
+  {
+   "k": "mez",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 100,
+   "d": 100,
+   "step": 1,
+   "u": " %"
+  }
+ ]
+}

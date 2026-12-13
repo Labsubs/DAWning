@@ -1,0 +1,124 @@
+{
+ "reg": "fx",
+ "n": "Gristleler",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "forma",
+   "n": "Onda",
+   "min": 0,
+   "max": 3,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA",
+    "CUADRADA"
+   ]
+  },
+  {
+   "k": "shape",
+   "n": "Shape",
+   "min": 0,
+   "max": 1,
+   "d": 0.5
+  },
+  {
+   "k": "rate",
+   "n": "Frecuencia",
+   "min": 0.02,
+   "max": 140,
+   "d": 5,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "sync",
+   "n": "Sincronía",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LIBRE",
+    "AL TEMPO"
+   ]
+  },
+  {
+   "k": "div",
+   "n": "División",
+   "min": 0,
+   "max": 6,
+   "d": 2,
+   "step": 1,
+   "sw": [
+    "1/1",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T"
+   ]
+  },
+  {
+   "k": "depth",
+   "n": "Profundidad",
+   "min": 0,
+   "max": 1,
+   "d": 0
+  },
+  {
+   "k": "dest",
+   "n": "Destino",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "VCA",
+    "FILTRO",
+    "LOS DOS"
+   ]
+  },
+  {
+   "k": "freq",
+   "n": "Frecuencia",
+   "min": 60,
+   "max": 8000,
+   "d": 900,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "drive",
+   "n": "Drive",
+   "min": 0,
+   "max": 1,
+   "d": 0
+  },
+  {
+   "k": "bias",
+   "n": "Bias",
+   "min": -1,
+   "max": 1,
+   "d": 0
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 1,
+   "d": 1
+  },
+  {
+   "k": "nivel",
+   "n": "Nivel",
+   "min": -24,
+   "max": 12,
+   "d": 0,
+   "u": " dB"
+  }
+ ]
+}

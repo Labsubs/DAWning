@@ -1,0 +1,230 @@
+[
+ {
+  "n": "AD seca a negras",
+  "en": "Snappy AD, Quarters",
+  "cat": "Envolventes",
+  "p": {
+   "tipo": 11,
+   "m1": 4051,
+   "m2": 26578,
+   "m3": 0,
+   "m4": 10169,
+   "reloj": 1,
+   "div": 4,
+   "puerta": 0.5
+  },
+  "d": "Envelope ADSR sin sostenido: 2 ms de ataque y 180 ms de caída en cada negra. Picado de filtro",
+  "den": "Envelope ADSR with no sustain: 2 ms attack, 180 ms decay every quarter. A filter pluck"
+ },
+ {
+  "n": "Hinchado a blancas",
+  "en": "Half-Note Swell",
+  "cat": "Envolventes",
+  "p": {
+   "tipo": 11,
+   "m1": 34669,
+   "m2": 30443,
+   "m3": 52000,
+   "m4": 32776,
+   "reloj": 1,
+   "div": 3,
+   "puerta": 0.6
+  },
+  "d": "ADSR de 0,5 s de ataque, sostenido al 80 % y 0,4 s de suelta en cada blanca: oleaje",
+  "den": "ADSR with 0.5 s attack, 80% sustain and 0.4 s release every half note: a swell"
+ },
+ {
+  "n": "Doble ataque 1 compás",
+  "en": "Dual Attack, 1 Bar",
+  "cat": "Envolventes",
+  "p": {
+   "tipo": 12,
+   "m1": 10169,
+   "m2": 25280,
+   "m3": 20000,
+   "m4": 29023,
+   "reloj": 1,
+   "div": 2,
+   "puerta": 0.5
+  },
+  "d": "Dual Attack: un golpe al abrir la puerta y otro al cerrarla, a medio compás",
+  "den": "Dual Attack: one hit when the gate opens and another when it closes, half a bar later"
+ },
+ {
+  "n": "Picos repetidos 1 c.",
+  "en": "Repeating Peaks, 1 Bar",
+  "cat": "Envolventes",
+  "p": {
+   "tipo": 13,
+   "m1": 10169,
+   "m2": 23500,
+   "m3": 0,
+   "m4": 25280,
+   "reloj": 1,
+   "div": 2,
+   "puerta": 0.75
+  },
+  "d": "Repeating Attack: picos de 125 ms mientras la puerta (¾ de compás) está abierta; luego suelta",
+  "den": "Repeating Attack: 125 ms peaks while the gate (¾ bar) is open, then it releases"
+ },
+ {
+  "n": "Bucle lento 2 compases",
+  "en": "Slow Loop, 2 Bars",
+  "cat": "Envolventes",
+  "p": {
+   "tipo": 0,
+   "m1": 41043,
+   "m2": 34669,
+   "m3": 32768,
+   "m4": 45146,
+   "reloj": 1,
+   "div": 1
+  },
+  "d": "Looping Envelope de 1 s de ataque y 1,5 s de suelta que vuelve a empezar cada 2 compases",
+  "den": "Looping Envelope with 1 s attack and 1.5 s release, restarting every two bars"
+ },
+ {
+  "n": "Pelota a 1 compás",
+  "en": "Bouncing Ball, 1 Bar",
+  "cat": "Envolventes",
+  "p": {
+   "tipo": 1,
+   "m1": 38000,
+   "m2": 42000,
+   "m3": 65535,
+   "m4": 32768,
+   "reloj": 1,
+   "div": 2
+  },
+  "d": "Bouncing Ball soltada en cada compás: botes cada vez más bajos y seguidos hasta pararse",
+  "den": "Bouncing Ball dropped every bar: ever lower, ever closer bounces until it stops"
+ },
+ {
+  "n": "Tap triángulo 1/2",
+  "en": "Tap Triangle 1/2",
+  "cat": "Rítmicos",
+  "p": {
+   "tipo": 16,
+   "m1": 65535,
+   "m2": 19660,
+   "m3": 32768,
+   "m4": 32768,
+   "reloj": 1,
+   "div": 3
+  },
+  "d": "Tap LFO: un triángulo por blanca, con el periodo aprendido de la puerta. Tarda una en engancharse",
+  "den": "Tap LFO: one triangle per half note, period learnt from the gate. Takes one gate to lock"
+ },
+ {
+  "n": "Ráfaga de 4 pulsos 1/2",
+  "en": "4-Pulse Burst 1/2",
+  "cat": "Rítmicos",
+  "p": {
+   "tipo": 9,
+   "m1": 0,
+   "m2": 4000,
+   "m3": 24000,
+   "m4": 33000,
+   "reloj": 1,
+   "div": 3
+  },
+  "d": "Pulse Shaper: cuatro pulsos cortos a unos 40 ms en cada blanca, como un redoble o ratchet",
+  "den": "Pulse Shaper: four short pulses about 40 ms apart every half note, like a ratchet"
+ },
+ {
+  "n": "Secuencia 8 pasos 1/8",
+  "en": "8-Step Mod Seq 1/8",
+  "cat": "Secuencias",
+  "p": {
+   "tipo": 8,
+   "m1": 65535,
+   "m2": 52428,
+   "m3": 26215,
+   "m4": 42598,
+   "reloj": 1,
+   "div": 5
+  },
+  "d": "Mod Sequencer: ocho pasos a corcheas; del 5 al 8 son la imagen invertida de los cuatro primeros",
+  "den": "Mod Sequencer: eight eighth-note steps; steps 5 to 8 mirror the first four, inverted"
+ },
+ {
+  "n": "Turing lenta 1/16",
+  "en": "Slow Turing 1/16",
+  "cat": "Aleatorios",
+  "p": {
+   "tipo": 17,
+   "m1": 14000,
+   "m2": 65535,
+   "m3": 23000,
+   "m4": 0,
+   "reloj": 1,
+   "div": 7
+  },
+  "d": "Turing Machine de 16 bits a semicorcheas con probabilidad baja: se repite y cambia poco a poco",
+  "den": "16-bit Turing Machine on sixteenths, low probability: it repeats and slowly mutates"
+ },
+ {
+  "n": "AD al azar a corcheas",
+  "en": "Random AD, Eighths",
+  "cat": "Aleatorios",
+  "p": {
+   "tipo": 14,
+   "m1": 4051,
+   "m2": 34669,
+   "m3": 40000,
+   "m4": 30000,
+   "reloj": 1,
+   "div": 5
+  },
+  "d": "Randomised AD: un golpe por corchea con nivel y caída distintos cada vez. Acentos humanos",
+  "den": "Randomised AD: one hit per eighth with a different level and decay each time"
+ },
+ {
+  "n": "Pulsos al azar 1/16",
+  "en": "Random Pulses 1/16",
+  "cat": "Aleatorios",
+  "p": {
+   "tipo": 18,
+   "m1": 40000,
+   "m2": 20000,
+   "m3": 20000,
+   "m4": 30000,
+   "reloj": 1,
+   "div": 7
+  },
+  "d": "Pulse Randomizer: deja pasar unas semicorcheas sí y otras no, y a veces las repite como eco",
+  "den": "Pulse Randomizer: lets some sixteenths through and not others, sometimes echoing them"
+ },
+ {
+  "n": "Deriva lenta 0,25 Hz",
+  "en": "Slow Drift 0.25 Hz",
+  "cat": "Lentos",
+  "p": {
+   "tipo": 5,
+   "m1": 15956,
+   "m2": 0,
+   "m3": 12000,
+   "m4": 50000,
+   "reloj": 0,
+   "div": 2
+  },
+  "d": "Wave-shape LFO aleatorio: seno libre de 4 s cuya forma se tuerce al azar. Deriva analógica",
+  "den": "Random wave-shape LFO: a free 4 s sine whose shape bends at random. Analogue drift"
+ },
+ {
+  "n": "Bytebeat a negras",
+  "en": "Bytebeat, Quarters",
+  "cat": "Experimentales",
+  "p": {
+   "tipo": 10,
+   "m1": 8000,
+   "m2": 20000,
+   "m3": 30000,
+   "m4": 40000,
+   "reloj": 1,
+   "div": 4
+  },
+  "d": "Bytebeats reiniciado en cada negra: una escalera de pulsos binaria, digital y áspera",
+  "den": "Bytebeats reset every quarter: a binary staircase of pulses, digital and harsh"
+ }
+]

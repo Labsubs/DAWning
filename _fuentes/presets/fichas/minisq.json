@@ -1,0 +1,689 @@
+{
+ "reg": "mfx",
+ "n": "SQStep",
+ "fam": "mfx",
+ "p": [
+  {
+   "k": "len",
+   "n": "Pasos",
+   "min": 1,
+   "max": 16,
+   "d": 8,
+   "step": 1,
+   "sec": "SECUENCIA"
+  },
+  {
+   "k": "paso",
+   "n": "Paso",
+   "min": 0,
+   "max": 9,
+   "d": 7,
+   "step": 1,
+   "sec": "SECUENCIA",
+   "sw": [
+    "4 comp.",
+    "2 comp.",
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "dir",
+   "n": "Dirección",
+   "min": 0,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "sec": "SECUENCIA",
+   "sw": [
+    "ADELANTE",
+    "AL REVÉS",
+    "ALTERNA",
+    "AL AZAR"
+   ]
+  },
+  {
+   "k": "root",
+   "n": "Raíz",
+   "min": 12,
+   "max": 96,
+   "d": 48,
+   "step": 1,
+   "sec": "ALTURA",
+   "lect": [
+    [
+     12,
+     "C0"
+    ],
+    [
+     33,
+     "A1"
+    ],
+    [
+     54,
+     "F#3"
+    ],
+    [
+     75,
+     "D#5"
+    ],
+    [
+     96,
+     "C7"
+    ]
+   ]
+  },
+  {
+   "k": "oct",
+   "n": "Octava",
+   "min": -3,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "sec": "ALTURA"
+  },
+  {
+   "k": "range",
+   "n": "Rango",
+   "min": 1,
+   "max": 4,
+   "d": 2,
+   "step": 1,
+   "u": " oct",
+   "sec": "ALTURA"
+  },
+  {
+   "k": "scl",
+   "n": "Escala",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "ALTURA",
+   "sw": [
+    "CROMÁTICA",
+    "ESCALA DEL PROYECTO"
+   ]
+  },
+  {
+   "k": "gate",
+   "n": "Gate",
+   "min": 0.05,
+   "max": 1.5,
+   "d": 0.6,
+   "sec": "VOZ"
+  },
+  {
+   "k": "vel",
+   "n": "Velocidad",
+   "min": 1,
+   "max": 127,
+   "d": 100,
+   "step": 1,
+   "sec": "VOZ"
+  },
+  {
+   "k": "grv",
+   "n": "Groove",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "VOZ",
+   "sw": [
+    "RECTO",
+    "AL GROOVE"
+   ]
+  },
+  {
+   "k": "a1",
+   "n": "Altura 1",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "hidden": false,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s1",
+   "n": "Estado 1",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": false,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a2",
+   "n": "Altura 2",
+   "min": 0,
+   "max": 1,
+   "d": 0.14,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s2",
+   "n": "Estado 2",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a3",
+   "n": "Altura 3",
+   "min": 0,
+   "max": 1,
+   "d": 0.29,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s3",
+   "n": "Estado 3",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a4",
+   "n": "Altura 4",
+   "min": 0,
+   "max": 1,
+   "d": 0.43,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s4",
+   "n": "Estado 4",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a5",
+   "n": "Altura 5",
+   "min": 0,
+   "max": 1,
+   "d": 0.57,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s5",
+   "n": "Estado 5",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a6",
+   "n": "Altura 6",
+   "min": 0,
+   "max": 1,
+   "d": 0.71,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s6",
+   "n": "Estado 6",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a7",
+   "n": "Altura 7",
+   "min": 0,
+   "max": 1,
+   "d": 0.86,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s7",
+   "n": "Estado 7",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a8",
+   "n": "Altura 8",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s8",
+   "n": "Estado 8",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a9",
+   "n": "Altura 9",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s9",
+   "n": "Estado 9",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a10",
+   "n": "Altura 10",
+   "min": 0,
+   "max": 1,
+   "d": 0.14,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s10",
+   "n": "Estado 10",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a11",
+   "n": "Altura 11",
+   "min": 0,
+   "max": 1,
+   "d": 0.29,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s11",
+   "n": "Estado 11",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a12",
+   "n": "Altura 12",
+   "min": 0,
+   "max": 1,
+   "d": 0.43,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s12",
+   "n": "Estado 12",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a13",
+   "n": "Altura 13",
+   "min": 0,
+   "max": 1,
+   "d": 0.57,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s13",
+   "n": "Estado 13",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a14",
+   "n": "Altura 14",
+   "min": 0,
+   "max": 1,
+   "d": 0.71,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s14",
+   "n": "Estado 14",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a15",
+   "n": "Altura 15",
+   "min": 0,
+   "max": 1,
+   "d": 0.86,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s15",
+   "n": "Estado 15",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a16",
+   "n": "Altura 16",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s16",
+   "n": "Estado 16",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "r1",
+   "n": "Golpes 1",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "hidden": false,
+   "sec": "PASOS"
+  },
+  {
+   "k": "r2",
+   "n": "Golpes 2",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "r3",
+   "n": "Golpes 3",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "r4",
+   "n": "Golpes 4",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "r5",
+   "n": "Golpes 5",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "r6",
+   "n": "Golpes 6",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "r7",
+   "n": "Golpes 7",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "r8",
+   "n": "Golpes 8",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "r9",
+   "n": "Golpes 9",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "r10",
+   "n": "Golpes 10",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "r11",
+   "n": "Golpes 11",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "r12",
+   "n": "Golpes 12",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "r13",
+   "n": "Golpes 13",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "r14",
+   "n": "Golpes 14",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "r15",
+   "n": "Golpes 15",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "r16",
+   "n": "Golpes 16",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  }
+ ]
+}

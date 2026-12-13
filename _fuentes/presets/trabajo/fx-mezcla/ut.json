@@ -1,0 +1,4 @@
+[{"n":"mono<400 sinte","cat":"Sintes","p":{"anch":-1,"wf":400}},
+{"n":"mono<150 sinte","cat":"Sintes","p":{"anch":-1,"wf":150}},
+{"n":"abrir>4k sinte","cat":"Sintes","p":{"anch":0.25,"wf":4000}},
+{"n":"abrir>4k mezcla+","cat":"Bus","p":{"anch":1,"wf":4000}}]

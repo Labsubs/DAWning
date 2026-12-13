@@ -1,0 +1,73 @@
+{
+ "reg": "mfx",
+ "n": "Entropy",
+ "fam": "mfx",
+ "p": [
+  {
+   "k": "prob",
+   "n": "Probabilidad",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "ALTURA"
+  },
+  {
+   "k": "rango",
+   "n": "Rango",
+   "min": 1,
+   "max": 24,
+   "d": 12,
+   "step": 1,
+   "u": " st",
+   "sec": "ALTURA"
+  },
+  {
+   "k": "signo",
+   "n": "Sentido",
+   "min": 0,
+   "max": 2,
+   "d": 2,
+   "step": 1,
+   "sec": "ALTURA",
+   "sw": [
+    "SUBE",
+    "BAJA",
+    "AMBOS"
+   ]
+  },
+  {
+   "k": "escala",
+   "n": "Escala",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "ALTURA",
+   "sw": [
+    "LIBRE",
+    "ESCALA DEL PROYECTO"
+   ]
+  },
+  {
+   "k": "omite",
+   "n": "Omitir",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "SORTEO"
+  },
+  {
+   "k": "seed",
+   "n": "Semilla",
+   "min": 1,
+   "max": 999,
+   "d": 1,
+   "step": 1,
+   "sec": "SORTEO"
+  }
+ ]
+}

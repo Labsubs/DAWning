@@ -1,0 +1,47 @@
+# -*- coding: utf-8 -*-
+def guia(lang, quien):
+    S = quien == 'synth'
+    if lang == 'es':
+        a = ("<p><b>PdSynth</b> es un <b>sintetizador</b> hecho con un parche de <b>Pure Data</b>: el mismo Pd que <b>PdFX</b> (Pd vanilla con ELSE y cyclone), pero como instrumento. Las notas de la pista le llegan por <code>[notein]</code> —altura y velocidad, en su sitio dentro del bloque— y el parche hace su propia polifonía: los de fábrica, ocho voces con <code>[poly]</code>. Una nota que se suelta llega como velocidad 0, como en MIDI.</p>"
+             if S else
+             "<p><b>PdDrums</b> es una <b>caja de ritmos</b> hecha con un parche de <b>Pure Data</b>: el mismo Pd que <b>PdFX</b> (Pd vanilla con ELSE y cyclone), pero como instrumento. Cada nota es un tambor, con el mapa General MIDI: <b>36</b> bombo, <b>37</b> rim, <b>38</b> caja, <b>39</b> palmas, <b>41</b>, <b>45</b> y <b>48</b> toms, <b>42</b> charles cerrado, <b>46</b> abierto, <b>49</b> platillo y <b>56</b> cencerro. Así suena desde el editor MIDI, desde los secuenciadores de pasos y desde los pads.</p>")
+        b = ("<h3>El parche</h3><ul><li><b>El nombre</b>, pulsado, abre los <b>parches de fábrica</b>" + (": polifónicos, pads, bajos, teclas y solistas, hechos con osciladores sin aliasing, FM, órgano aditivo y ruido filtrado." if S else ": cinco kits —analógico, boom, electro, lo-fi e industrial— del mismo motor, con sus tambores sintetizados.") + "</li>"
+             "<li><b>CARGAR</b> abre un <code>.pd</code> tuyo, con sus abstracciones si las eliges a la vez; se guarda en el proyecto. El parche recibe las notas con <code>[notein]</code> y saca el sonido por <code>[dac~ 1 2]</code>.</li>"
+             "<li>Si Pd no puede crear algún objeto, el panel dice cuál.</li></ul>"
+             "<h3>Las macros y la salida</h3><p>Hasta <b>ocho macros</b>, las que declare el parche, como en PdFX: un comentario <code>dw.pN Nombre min max unidad curva defecto</code> y un <code>[r dw.pN]</code>. " + ("En los de fábrica, el filtro, la envolvente (ataque, caída, sostenido, liberación) y lo propio de cada uno." if S else "En los kits: tono, caída y golpe del bombo, tono y caída de la caja, caída y brillo del charles y tono de los toms.") + " <b>Volumen</b>, la salida, en dB.</p>"
+             "<div class=\"gnota\">Al abrir un parche, Pd se monta en el hilo de audio: puede oírse un corte breve en ese momento. Las notas tienen la precisión de un tick de Pd, 64 muestras (1,3 ms a 48 kHz).</div>")
+    elif lang == 'en':
+        a = ("<p><b>PdSynth</b> is a <b>synth</b> made from a <b>Pure Data</b> patch: the same Pd as <b>PdFX</b> (Pd vanilla with ELSE and cyclone), but as an instrument. The track's notes reach it through <code>[notein]</code> —pitch and velocity, in their place within the block— and the patch does its own polyphony: the factory ones, eight voices with <code>[poly]</code>. A released note arrives as velocity 0, as in MIDI.</p>"
+             if S else
+             "<p><b>PdDrums</b> is a <b>drum machine</b> made from a <b>Pure Data</b> patch: the same Pd as <b>PdFX</b> (Pd vanilla with ELSE and cyclone), but as an instrument. Each note is a drum, on the General MIDI map: <b>36</b> kick, <b>37</b> rim, <b>38</b> snare, <b>39</b> clap, <b>41</b>, <b>45</b> and <b>48</b> toms, <b>42</b> closed hi-hat, <b>46</b> open, <b>49</b> cymbal and <b>56</b> cowbell. So it plays from the MIDI editor, the step sequencers and the pads.</p>")
+        b = ("<h3>The patch</h3><ul><li><b>The name</b>, when pressed, opens the <b>factory patches</b>" + (": polyphonic, pads, basses, keys and leads, built with alias-free oscillators, FM, an additive organ and filtered noise." if S else ": five kits —analog, boom, electro, lo-fi and industrial— from the same engine, with synthesised drums.") + "</li>"
+             "<li><b>LOAD</b> opens a <code>.pd</code> of yours, with its abstractions if you choose them at the same time; it is saved in the project. The patch gets the notes with <code>[notein]</code> and sends the sound out through <code>[dac~ 1 2]</code>.</li>"
+             "<li>If Pd cannot create an object, the panel says which.</li></ul>"
+             "<h3>The macros and the output</h3><p>Up to <b>eight macros</b>, the ones the patch declares, as in PdFX: a comment <code>dw.pN Name min max unit curve default</code> and an <code>[r dw.pN]</code>. " + ("In the factory ones, the filter, the envelope (attack, decay, sustain, release) and what is special to each." if S else "In the kits: kick pitch, decay and punch, snare pitch and decay, hi-hat decay and brightness, and tom pitch.") + " <b>Volume</b>, the output, in dB.</p>"
+             "<div class=\"gnota\">When a patch opens, Pd is set up on the audio thread: you may hear a short dropout at that moment. Notes are as precise as one Pd tick, 64 samples (1.3 ms at 48 kHz).</div>")
+    else:
+        a = ("<p><b>PdSynth</b> és un <b>sintetitzador</b> fet amb un pedaç de <b>Pure Data</b>: el mateix Pd que <b>PdFX</b> (Pd vanilla amb ELSE i cyclone), però com a instrument. Les notes de la pista hi arriben per <code>[notein]</code> —alçada i velocitat, al seu lloc dins del bloc— i el pedaç fa la seva pròpia polifonia: els de fàbrica, vuit veus amb <code>[poly]</code>. Una nota que es deixa anar arriba com a velocitat 0, com a MIDI.</p>"
+             if S else
+             "<p><b>PdDrums</b> és una <b>caixa de ritmes</b> feta amb un pedaç de <b>Pure Data</b>: el mateix Pd que <b>PdFX</b> (Pd vanilla amb ELSE i cyclone), però com a instrument. Cada nota és un tambor, amb el mapa General MIDI: <b>36</b> bombo, <b>37</b> rim, <b>38</b> caixa, <b>39</b> picament de mans, <b>41</b>, <b>45</b> i <b>48</b> toms, <b>42</b> charles tancat, <b>46</b> obert, <b>49</b> plat i <b>56</b> esquella. Així sona des de l'editor MIDI, els seqüenciadors de passos i els pads.</p>")
+        b = ("<h3>El pedaç</h3><ul><li><b>El nom</b>, prement-lo, obre els <b>pedaços de fàbrica</b>" + (": polifònics, pads, baixos, teclats i solistes, fets amb oscil·ladors sense aliasing, FM, orgue additiu i soroll filtrat." if S else ": cinc kits —analògic, boom, electro, lo-fi i industrial— del mateix motor, amb tambors sintetitzats.") + "</li>"
+             "<li><b>CARREGAR</b> obre un <code>.pd</code> teu, amb les seves abstraccions si les tries alhora; es desa al projecte. El pedaç rep les notes amb <code>[notein]</code> i treu el so per <code>[dac~ 1 2]</code>.</li>"
+             "<li>Si Pd no pot crear algun objecte, el panell diu quin.</li></ul>"
+             "<h3>Les macros i la sortida</h3><p>Fins a <b>vuit macros</b>, les que declari el pedaç, com a PdFX: un comentari <code>dw.pN Nom min max unitat corba defecte</code> i un <code>[r dw.pN]</code>. " + ("Als de fàbrica, el filtre, l'envolupant (atac, caiguda, sosteniment, alliberament) i el que és propi de cadascun." if S else "Als kits: to, caiguda i cop del bombo, to i caiguda de la caixa, caiguda i brillantor del charles i to dels toms.") + " <b>Volum</b>, la sortida, en dB.</p>"
+             "<div class=\"gnota\">En obrir un pedaç, Pd es munta al fil d'àudio: es pot sentir un tall breu en aquell moment. Les notes tenen la precisió d'un tic de Pd, 64 mostres (1,3 ms a 48 kHz).</div>")
+    return a + "\n   " + b
+BUSCA = {('es', 'synth'): 'pure data pd sintetizador parche polifonia notein poly fm organo pad bajo macros', ('en', 'synth'): 'pure data pd synth synthesizer patch polyphony notein poly fm organ pad bass macros',
+         ('ca', 'synth'): 'pure data pd sintetitzador pedac polifonia notein poly fm orgue pad baix macros',
+         ('es', 'drums'): 'pure data pd caja de ritmos bateria parche bombo caja charles general midi kit macros', ('en', 'drums'): 'pure data pd drum machine drums patch kick snare hihat general midi kit macros',
+         ('ca', 'drums'): 'pure data pd caixa de ritmes bateria pedac bombo caixa charles general midi kit macros'}
+DIC = {
+ 'Pure Data dentro: un parche de Pd como sintetizador': ('Pure Data inside: a Pd patch as a synth', 'Pure Data a dins: un pedaç de Pd com a sintetitzador'),
+ 'Pure Data dentro: un parche de Pd como caja de ritmos': ('Pure Data inside: a Pd patch as a drum machine', 'Pure Data a dins: un pedaç de Pd com a caixa de ritmes'),
+ 'Los parches de fábrica': ('The factory patches', 'Els pedaços de fàbrica'),
+ 'Polifónicos': ('Polyphonic', 'Polifònics'), 'Pads': ('Pads', 'Pads'), 'Bajos': ('Basses', 'Baixos'), 'Teclas': ('Keys', 'Teclats'), 'Solistas': ('Leads', 'Solistes'), 'Kits': ('Kits', 'Kits'),
+ 'Desafinación': ('Detune', 'Desafinació'), 'Envolvente': ('Envelope', 'Envolupant'), 'Sostenido': ('Sustain', 'Sosteniment'), 'Ancho': ('Width', 'Amplada'), 'Sub': ('Sub', 'Sub'),
+ 'Índice': ('Index', 'Índex'), 'Fundamental': ('Fundamental', 'Fonamental'), 'Octava': ('Octave', 'Octava'), 'Quinta': ('Fifth', 'Quinta'), 'Dos octavas': ('Two octaves', 'Dues octaves'),
+ 'Vibrato': ('Vibrato', 'Vibrato'), 'Pendiente': ('Slope', 'Pendent'), 'Pliegue': ('Fold', 'Plec'), 'Paso': ('Step', 'Pas'), 'Brillo': ('Brightness', 'Brillantor'),
+ 'Bombo tono': ('Kick pitch', 'To del bombo'), 'Bombo caída': ('Kick decay', 'Caiguda del bombo'), 'Bombo golpe': ('Kick punch', 'Cop del bombo'),
+ 'Caja tono': ('Snare pitch', 'To de la caixa'), 'Caja caída': ('Snare decay', 'Caiguda de la caixa'), 'Charles caída': ('Hi-hat decay', 'Caiguda del charles'),
+ 'Charles brillo': ('Hi-hat brightness', 'Brillantor del charles'), 'Tom tono': ('Tom pitch', 'To dels toms'),
+}

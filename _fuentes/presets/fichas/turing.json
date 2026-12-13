@@ -1,0 +1,128 @@
+{
+ "reg": "mfx",
+ "n": "TuringStep",
+ "fam": "mfx",
+ "p": [
+  {
+   "k": "len",
+   "n": "Pasos",
+   "min": 2,
+   "max": 16,
+   "d": 8,
+   "step": 1
+  },
+  {
+   "k": "prob",
+   "n": "Mutación",
+   "min": 0,
+   "max": 1,
+   "d": 0.15
+  },
+  {
+   "k": "lock",
+   "n": "Bloqueo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LIBRE",
+    "BLOQUEADO"
+   ]
+  },
+  {
+   "k": "rate",
+   "n": "Paso",
+   "min": 0,
+   "max": 5,
+   "d": 3,
+   "step": 1,
+   "sw": [
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "root",
+   "n": "Raíz",
+   "min": 24,
+   "max": 84,
+   "d": 48,
+   "step": 1
+  },
+  {
+   "k": "range",
+   "n": "Rango",
+   "min": 1,
+   "max": 4,
+   "d": 2,
+   "step": 1,
+   "u": " oct"
+  },
+  {
+   "k": "scl",
+   "n": "Escala",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "CROMÁTICA",
+    "ESCALA DEL PROYECTO"
+   ]
+  },
+  {
+   "k": "dens",
+   "n": "Densidad",
+   "min": 0,
+   "max": 1,
+   "d": 0.75
+  },
+  {
+   "k": "gate",
+   "n": "Gate",
+   "min": 0.05,
+   "max": 2,
+   "d": 0.7
+  },
+  {
+   "k": "vel",
+   "n": "Velocidad",
+   "min": 1,
+   "max": 127,
+   "d": 100,
+   "step": 1
+  },
+  {
+   "k": "vrnd",
+   "n": "Vel. azar",
+   "min": 0,
+   "max": 1,
+   "d": 0.2
+  },
+  {
+   "k": "seed",
+   "n": "Semilla",
+   "min": 1,
+   "max": 999,
+   "d": 7,
+   "step": 1
+  },
+  {
+   "k": "grv",
+   "n": "Groove",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "RECTO",
+    "AL GROOVE"
+   ]
+  }
+ ]
+}

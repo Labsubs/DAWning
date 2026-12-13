@@ -1,0 +1,65 @@
+{
+ "reg": "fx",
+ "n": "Uranus",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "tab",
+   "n": "Tabla",
+   "min": 0,
+   "max": 11,
+   "d": 0,
+   "step": 1,
+   "sec": "MOLDEADOR",
+   "sw": [
+    "SENO",
+    "DOBLE SENO",
+    "CICLO 2",
+    "CICLO 10",
+    "RESONANTE",
+    "PARÁBOLA",
+    "PEINE",
+    "ENTEROS",
+    "INVERSOR",
+    "SÚPER CUADRADA",
+    "CURVA SUAVE",
+    "WURLY"
+   ]
+  },
+  {
+   "k": "drive",
+   "n": "Empuje",
+   "min": 0,
+   "max": 100,
+   "d": 55,
+   "u": " %",
+   "sec": "MOLDEADOR"
+  },
+  {
+   "k": "bias",
+   "n": "Sesgo",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "u": " %",
+   "sec": "MOLDEADOR"
+  },
+  {
+   "k": "out",
+   "n": "Nivel",
+   "min": -24,
+   "max": 6,
+   "d": 0,
+   "u": " dB",
+   "sec": "SALIDA"
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "sec": "SALIDA"
+  }
+ ]
+}

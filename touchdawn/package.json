@@ -1,0 +1,10 @@
+{
+  "name": "touchdawn",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TouchDAWn by Labsubs: superficie de control táctil para DAWning",
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

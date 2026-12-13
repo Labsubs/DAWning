@@ -1,0 +1,67 @@
+[
+ {
+  "n": "Cinta caliente",
+  "cat": "Bus",
+  "p": {
+   "inG": 3,
+   "outG": -5.6,
+   "drive": 60,
+   "sat": 45,
+   "bias": 60,
+   "speed": 15,
+   "fdep": 4,
+   "wdep": 3,
+   "spacing": 0.2,
+   "gap": 1
+  }
+ },
+ {
+  "n": "Batería a cinta",
+  "cat": "Baterías",
+  "p": {
+   "inG": 4,
+   "outG": -8.7,
+   "drive": 70,
+   "sat": 55,
+   "bias": 55,
+   "treble": 3,
+   "camt": 6,
+   "catk": 10,
+   "crel": 120,
+   "speed": 15,
+   "spacing": 0.2,
+   "gap": 1
+  }
+ },
+ {
+  "n": "Bajo en cinta",
+  "cat": "Bajos",
+  "p": {
+   "drive": 65,
+   "sat": 50,
+   "bias": 55,
+   "bass": 4,
+   "tfreq": 300,
+   "speed": 15,
+   "outG": -2.2,
+   "spacing": 0.2,
+   "gap": 1
+  }
+ },
+ {
+  "n": "Voz en cinta",
+  "cat": "Voces",
+  "p": {
+   "drive": 55,
+   "sat": 45,
+   "bias": 65,
+   "treble": 4,
+   "tfreq": 3000,
+   "camt": 4,
+   "speed": 15,
+   "outG": -0.7,
+   "spacing": 0.2,
+   "gap": 1
+  }
+ }
+]

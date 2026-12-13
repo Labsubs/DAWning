@@ -1,0 +1,74 @@
+[
+ {
+  "n": "Setentas",
+  "cat": "Guitarras",
+  "p": {
+   "stages": 0,
+   "sweep": 0.45,
+   "res": 0.3,
+   "rate": 0.4,
+   "amt": 0.5,
+   "out": 0.8
+  }
+ },
+ {
+  "n": "Profundo",
+  "cat": "Sintes",
+  "p": {
+   "stages": 1,
+   "sweep": 0.5,
+   "res": 0.85,
+   "rate": 0.12,
+   "amt": 0.65,
+   "out": 0.4
+  }
+ },
+ {
+  "n": "Rotativo",
+  "cat": "Teclas",
+  "p": {
+   "stages": 0,
+   "sweep": 0.4,
+   "res": 0.7,
+   "rate": 6,
+   "amt": 0.3,
+   "out": 0.6
+  }
+ },
+ {
+  "n": "HatsTempo",
+  "cat": "Baterías",
+  "p": {
+   "stages": 1,
+   "sweep": 0.6,
+   "res": 0.6,
+   "sync": 1,
+   "div": 1,
+   "amt": 0.5,
+   "out": 3.4
+  }
+ },
+ {
+  "n": "Muesca",
+  "cat": "Creativos",
+  "p": {
+   "stages": 1,
+   "sweep": 0.55,
+   "res": 0.8,
+   "amt": 0,
+   "out": 0.6
+  }
+ },
+ {
+  "n": "Anillo",
+  "cat": "Creativos",
+  "p": {
+   "stages": 0,
+   "sweep": 0.5,
+   "res": 0.8,
+   "rate": 250,
+   "amt": 0.4,
+   "out": 3.6
+  }
+ }
+]

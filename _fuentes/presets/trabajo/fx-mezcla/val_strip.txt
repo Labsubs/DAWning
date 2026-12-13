@@ -1,0 +1,24 @@
+
+strip: 20 presets
+Voz pop brillante | Voces | -10.4 | -0.3 | {"sub":-20.7,"grave":1,"medgrave":-0.5,"medio":3.2,"presencia":4.1,"brillo":4.9,"aire":6} | 1 | 
+Voz rap al frente | Voces | -12 | 0 | {"sub":-11.1,"grave":4.8,"medgrave":-0.4,"medio":4.2,"presencia":4.8,"brillo":5,"aire":3.9} | 1 | 
+Voz cálida de válvula | Voces | -9.6 | -0.1 | {"sub":-18.1,"grave":2.9,"medgrave":-0.3,"medio":2.9,"presencia":0.9,"brillo":2.8,"aire":4} | 1 | 
+Voz íntima | Voces | -8 | -0.1 | {"sub":-14.5,"grave":1.8,"medgrave":-0.3,"medio":2.7,"presencia":2.6,"brillo":3,"aire":4.8} | 1 | 
+Coros de fondo | Voces | -9.8 | -0.1 | {"sub":-33.1,"grave":0.6,"medgrave":-0.3,"medio":3.8,"presencia":1.9,"brillo":0.8,"aire":-13.8} | 1 | 
+Voz de radio | Creativos | -13.8 | 1.8 | {"sub":-30.9,"grave":-21.5,"medgrave":3.7,"medio":11,"presencia":6,"brillo":-7.2,"aire":-21.5} | 0.9 | 
+Bombo techno | Baterías | -9.4 | 0 | {"sub":2.4,"grave":-1.3,"medgrave":1.5,"medio":-1.1,"presencia":-0.3,"brillo":-1.3,"aire":-1.6} | 1 | 
+Caja con chasquido | Baterías | -1 | 0.1 | {"sub":-11,"grave":0.7,"medgrave":5.9,"medio":2.7,"presencia":4.9,"brillo":3.2,"aire":2.3} | 1 | 
+Bus de batería | Baterías | -5.9 | -0.2 | {"sub":-0.3,"grave":-0.3,"medgrave":1.8,"medio":0.7,"presencia":-1,"brillo":-0.3,"aire":0.5} | 1 | 
+Batería paralela | Baterías | -7.7 | -0.1 | {"sub":1,"grave":-0.7,"medgrave":1,"medio":2.2,"presencia":-0.1,"brillo":0.2,"aire":0.3} | 1 | 
+Batería seca | Baterías | -2 | -0.2 | {"sub":-3.5,"grave":0.3,"medgrave":3.2,"medio":1,"presencia":0.9,"brillo":0.7,"aire":0.7} | 1 | 
+Bajo óptico redondo | Bajos | -4 | -0.6 | {"sub":0.3,"grave":-0.8,"medgrave":-1.8,"medio":0.2,"presencia":-0.3,"brillo":-0.5,"aire":-0.8} | 1 | 
+Bajo sinte con mordida | Bajos | -6 | 0.1 | {"sub":0.5,"grave":0.5,"medgrave":-2.2,"medio":-1.4,"presencia":1.3,"brillo":4.6,"aire":5.4} | 1 | 
+Acústica clara | Guitarras | -9.6 | 0.3 | {"sub":-23.5,"grave":-2.1,"medgrave":0.2,"medio":0.9,"presencia":0.4,"brillo":-0.9,"aire":0.1} | 1 | 
+Eléctrica en su sitio | Guitarras | -11 | -0.1 | {"sub":-19.8,"grave":-1.1,"medgrave":0.2,"medio":1.8,"presencia":-0.6,"brillo":-5,"aire":-23.2} | 1 | 
+Pad que deja sitio | Sintes | -5.7 | -1.2 | {"sub":-37,"grave":-2.6,"medgrave":-1.5,"medio":0.2,"presencia":0.5,"brillo":1,"aire":1.8} | 0.81 | 
+Lead que corta | Sintes | -8.8 | -0.6 | {"sub":4.4,"grave":-2,"medgrave":-1.3,"medio":1.3,"presencia":3.1,"brillo":1.5,"aire":1.1} | 0.8 | 
+Piano de pop | Teclas | -6.5 | -0.3 | {"sub":-2.1,"grave":-0.2,"medgrave":-0.8,"medio":0.8,"presencia":1.8,"brillo":3,"aire":3.8} | 1 | 
+Rhodes con válvula | Teclas | -10.1 | -0.1 | {"sub":2.8,"grave":-0.2,"medgrave":-0.6,"medio":-2.3,"presencia":-3,"brillo":3.8,"aire":2.3} | 1 | 
+Grupo con pegamento | Bus | -5.9 | -1.3 | {"sub":-1.7,"grave":-1.2,"medgrave":-1.3,"medio":-1.3,"presencia":-1.5,"brillo":-1.2,"aire":-0.9} | 0.98 | 
+
+Sin avisos.

@@ -1,0 +1,65 @@
+{
+ "reg": "fx",
+ "n": "Shavr",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "f",
+   "n": "Filtro",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "lect": [
+    [
+     -100,
+     "PB 30 Hz"
+    ],
+    [
+     -50,
+     "PB 828 Hz"
+    ],
+    [
+     0,
+     "ABIERTO"
+    ],
+    [
+     50,
+     "PA 459 Hz"
+    ],
+    [
+     100,
+     "PA 12 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "res",
+   "n": "Resonancia",
+   "min": 0,
+   "max": 100,
+   "d": 25,
+   "step": 1,
+   "u": " %"
+  },
+  {
+   "k": "pend",
+   "n": "Pendiente",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "12 dB",
+    "24 dB"
+   ]
+  },
+  {
+   "k": "out",
+   "n": "Salida",
+   "min": -24,
+   "max": 12,
+   "d": 0,
+   "u": " dB"
+  }
+ ]
+}

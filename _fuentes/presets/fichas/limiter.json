@@ -1,0 +1,40 @@
+{
+ "reg": "fx",
+ "n": "Limitor",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "ceil",
+   "n": "Techo",
+   "min": -12,
+   "max": 0,
+   "d": -0.3,
+   "u": "dB"
+  },
+  {
+   "k": "gain",
+   "n": "Ganancia entrada",
+   "min": 0,
+   "max": 24,
+   "d": 0,
+   "u": "dB"
+  },
+  {
+   "k": "la",
+   "n": "Look-ahead",
+   "min": 0.2,
+   "max": 20,
+   "d": 5,
+   "u": " ms"
+  },
+  {
+   "k": "rel",
+   "n": "Liberación",
+   "min": 5,
+   "max": 1000,
+   "d": 120,
+   "log": 1,
+   "u": " ms"
+  }
+ ]
+}

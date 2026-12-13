@@ -1,0 +1,4 @@
+[{"n":"seno puro","p":{"aLev":0,"bLev":0}},
+ {"n":"defecto","p":{}},
+ {"n":"A=1 lev 0.2 sin env","p":{"algo":7,"aLev":0.2,"aEnd":1,"bLev":0}},
+ {"n":"A=1 lev 0.4 sin env","p":{"algo":7,"aLev":0.4,"aEnd":1,"bLev":0}}]

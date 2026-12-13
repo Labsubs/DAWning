@@ -1,0 +1,201 @@
+{
+ "reg": "fx",
+ "n": "Compress",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "model",
+   "n": "Modelo",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LIMPIO",
+    "FET",
+    "ÓPTICO"
+   ]
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 1,
+   "d": 1
+  },
+  {
+   "k": "scHp",
+   "n": "Paso alto",
+   "min": 20,
+   "max": 800,
+   "d": 20,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "lis",
+   "n": "Escuchar",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "NO",
+    "EL DISPARO"
+   ]
+  },
+  {
+   "k": "th",
+   "n": "Umbral",
+   "min": -60,
+   "max": 0,
+   "d": -18,
+   "u": "dB",
+   "sec": "LIMPIO"
+  },
+  {
+   "k": "ratio",
+   "n": "Ratio",
+   "min": 1,
+   "max": 20,
+   "d": 4,
+   "u": ":1",
+   "sec": "LIMPIO"
+  },
+  {
+   "k": "atk",
+   "n": "Ataque",
+   "min": 0.0005,
+   "max": 0.5,
+   "d": 0.01,
+   "log": 1,
+   "u": "s",
+   "sec": "LIMPIO"
+  },
+  {
+   "k": "rel",
+   "n": "Release",
+   "min": 0.01,
+   "max": 2,
+   "d": 0.2,
+   "log": 1,
+   "u": "s",
+   "sec": "LIMPIO"
+  },
+  {
+   "k": "knee",
+   "n": "Knee",
+   "min": 0,
+   "max": 40,
+   "d": 6,
+   "u": "dB",
+   "sec": "LIMPIO"
+  },
+  {
+   "k": "mk",
+   "n": "Makeup",
+   "min": -12,
+   "max": 24,
+   "d": 0,
+   "u": "dB",
+   "sec": "LIMPIO"
+  },
+  {
+   "k": "det",
+   "n": "Detector",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "LIMPIO",
+   "sw": [
+    "PICO",
+    "RMS"
+   ]
+  },
+  {
+   "k": "fIn",
+   "n": "Entrada",
+   "min": -24,
+   "max": 24,
+   "d": 0,
+   "u": "dB",
+   "sec": "FET"
+  },
+  {
+   "k": "fOut",
+   "n": "Salida",
+   "min": -24,
+   "max": 24,
+   "d": 0,
+   "u": "dB",
+   "sec": "FET"
+  },
+  {
+   "k": "fAtk",
+   "n": "Ataque",
+   "min": 20,
+   "max": 800,
+   "d": 128,
+   "log": 1,
+   "u": " µs",
+   "sec": "FET"
+  },
+  {
+   "k": "fRel",
+   "n": "Release",
+   "min": 50,
+   "max": 1100,
+   "d": 235,
+   "log": 1,
+   "u": " ms",
+   "sec": "FET"
+  },
+  {
+   "k": "fRat",
+   "n": "Ratio",
+   "min": 0,
+   "max": 4,
+   "d": 0,
+   "step": 1,
+   "sec": "FET",
+   "sw": [
+    "4",
+    "8",
+    "12",
+    "20",
+    "TODOS"
+   ]
+  },
+  {
+   "k": "oRed",
+   "n": "Reducción",
+   "min": 0,
+   "max": 100,
+   "d": 45,
+   "sec": "ÓPTICO"
+  },
+  {
+   "k": "oGan",
+   "n": "Ganancia",
+   "min": -12,
+   "max": 30,
+   "d": 0,
+   "u": "dB",
+   "sec": "ÓPTICO"
+  },
+  {
+   "k": "oLim",
+   "n": "Modo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "ÓPTICO",
+   "sw": [
+    "COMPRIMIR",
+    "LIMITAR"
+   ]
+  }
+ ]
+}

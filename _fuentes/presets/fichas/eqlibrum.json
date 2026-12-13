@@ -1,0 +1,704 @@
+{
+ "reg": "fx",
+ "n": "EQLin",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "banda",
+   "n": "Banda",
+   "min": 0,
+   "max": 7,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "BANDA 1",
+    "BANDA 2",
+    "BANDA 3",
+    "BANDA 4",
+    "BANDA 5",
+    "BANDA 6",
+    "BANDA 7",
+    "BANDA 8"
+   ]
+  },
+  {
+   "k": "out",
+   "n": "Salida",
+   "min": -24,
+   "max": 12,
+   "d": 0,
+   "u": " dB",
+   "sec": "SALIDA"
+  },
+  {
+   "k": "spec",
+   "n": "Espectro",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "sec": "SALIDA",
+   "sw": [
+    "SIN ESPECTRO",
+    "POST",
+    "PRE"
+   ]
+  },
+  {
+   "k": "on1",
+   "n": "Banda 1",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": false,
+   "sec": "BANDA",
+   "sw": [
+    "APAGADA",
+    "ACTIVA"
+   ]
+  },
+  {
+   "k": "t1",
+   "n": "Tipo 1",
+   "min": 0,
+   "max": 9,
+   "d": 1,
+   "step": 1,
+   "hidden": false,
+   "sec": "BANDA",
+   "sw": [
+    "BELL",
+    "LOW SHELF",
+    "HIGH SHELF",
+    "HIGH PASS 12",
+    "HIGH PASS 24",
+    "HIGH PASS 48",
+    "LOW PASS 12",
+    "LOW PASS 24",
+    "LOW PASS 48",
+    "NOTCH"
+   ]
+  },
+  {
+   "k": "f1",
+   "n": "Frecuencia 1",
+   "min": 20,
+   "max": 20000,
+   "d": 80,
+   "log": 1,
+   "hidden": false,
+   "u": " Hz",
+   "sec": "BANDA"
+  },
+  {
+   "k": "g1",
+   "n": "Ganancia 1",
+   "min": -18,
+   "max": 18,
+   "d": 0,
+   "hidden": false,
+   "u": " dB",
+   "sec": "BANDA"
+  },
+  {
+   "k": "q1",
+   "n": "Q 1",
+   "min": 0.1,
+   "max": 18,
+   "d": 0.71,
+   "log": 1,
+   "hidden": false,
+   "sec": "BANDA"
+  },
+  {
+   "k": "c1",
+   "n": "Canal 1",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": false,
+   "sec": "BANDA",
+   "sw": [
+    "ESTÉREO",
+    "MEDIO",
+    "LADOS"
+   ]
+  },
+  {
+   "k": "on2",
+   "n": "Banda 2",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "BANDA",
+   "sw": [
+    "APAGADA",
+    "ACTIVA"
+   ]
+  },
+  {
+   "k": "t2",
+   "n": "Tipo 2",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "BANDA",
+   "sw": [
+    "BELL",
+    "LOW SHELF",
+    "HIGH SHELF",
+    "HIGH PASS 12",
+    "HIGH PASS 24",
+    "HIGH PASS 48",
+    "LOW PASS 12",
+    "LOW PASS 24",
+    "LOW PASS 48",
+    "NOTCH"
+   ]
+  },
+  {
+   "k": "f2",
+   "n": "Frecuencia 2",
+   "min": 20,
+   "max": 20000,
+   "d": 160,
+   "log": 1,
+   "hidden": true,
+   "u": " Hz",
+   "sec": "BANDA"
+  },
+  {
+   "k": "g2",
+   "n": "Ganancia 2",
+   "min": -18,
+   "max": 18,
+   "d": 0,
+   "hidden": true,
+   "u": " dB",
+   "sec": "BANDA"
+  },
+  {
+   "k": "q2",
+   "n": "Q 2",
+   "min": 0.1,
+   "max": 18,
+   "d": 1,
+   "log": 1,
+   "hidden": true,
+   "sec": "BANDA"
+  },
+  {
+   "k": "c2",
+   "n": "Canal 2",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "BANDA",
+   "sw": [
+    "ESTÉREO",
+    "MEDIO",
+    "LADOS"
+   ]
+  },
+  {
+   "k": "on3",
+   "n": "Banda 3",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "BANDA",
+   "sw": [
+    "APAGADA",
+    "ACTIVA"
+   ]
+  },
+  {
+   "k": "t3",
+   "n": "Tipo 3",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "BANDA",
+   "sw": [
+    "BELL",
+    "LOW SHELF",
+    "HIGH SHELF",
+    "HIGH PASS 12",
+    "HIGH PASS 24",
+    "HIGH PASS 48",
+    "LOW PASS 12",
+    "LOW PASS 24",
+    "LOW PASS 48",
+    "NOTCH"
+   ]
+  },
+  {
+   "k": "f3",
+   "n": "Frecuencia 3",
+   "min": 20,
+   "max": 20000,
+   "d": 320,
+   "log": 1,
+   "hidden": true,
+   "u": " Hz",
+   "sec": "BANDA"
+  },
+  {
+   "k": "g3",
+   "n": "Ganancia 3",
+   "min": -18,
+   "max": 18,
+   "d": 0,
+   "hidden": true,
+   "u": " dB",
+   "sec": "BANDA"
+  },
+  {
+   "k": "q3",
+   "n": "Q 3",
+   "min": 0.1,
+   "max": 18,
+   "d": 1,
+   "log": 1,
+   "hidden": true,
+   "sec": "BANDA"
+  },
+  {
+   "k": "c3",
+   "n": "Canal 3",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "BANDA",
+   "sw": [
+    "ESTÉREO",
+    "MEDIO",
+    "LADOS"
+   ]
+  },
+  {
+   "k": "on4",
+   "n": "Banda 4",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "BANDA",
+   "sw": [
+    "APAGADA",
+    "ACTIVA"
+   ]
+  },
+  {
+   "k": "t4",
+   "n": "Tipo 4",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "BANDA",
+   "sw": [
+    "BELL",
+    "LOW SHELF",
+    "HIGH SHELF",
+    "HIGH PASS 12",
+    "HIGH PASS 24",
+    "HIGH PASS 48",
+    "LOW PASS 12",
+    "LOW PASS 24",
+    "LOW PASS 48",
+    "NOTCH"
+   ]
+  },
+  {
+   "k": "f4",
+   "n": "Frecuencia 4",
+   "min": 20,
+   "max": 20000,
+   "d": 640,
+   "log": 1,
+   "hidden": true,
+   "u": " Hz",
+   "sec": "BANDA"
+  },
+  {
+   "k": "g4",
+   "n": "Ganancia 4",
+   "min": -18,
+   "max": 18,
+   "d": 0,
+   "hidden": true,
+   "u": " dB",
+   "sec": "BANDA"
+  },
+  {
+   "k": "q4",
+   "n": "Q 4",
+   "min": 0.1,
+   "max": 18,
+   "d": 1,
+   "log": 1,
+   "hidden": true,
+   "sec": "BANDA"
+  },
+  {
+   "k": "c4",
+   "n": "Canal 4",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "BANDA",
+   "sw": [
+    "ESTÉREO",
+    "MEDIO",
+    "LADOS"
+   ]
+  },
+  {
+   "k": "on5",
+   "n": "Banda 5",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "BANDA",
+   "sw": [
+    "APAGADA",
+    "ACTIVA"
+   ]
+  },
+  {
+   "k": "t5",
+   "n": "Tipo 5",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "BANDA",
+   "sw": [
+    "BELL",
+    "LOW SHELF",
+    "HIGH SHELF",
+    "HIGH PASS 12",
+    "HIGH PASS 24",
+    "HIGH PASS 48",
+    "LOW PASS 12",
+    "LOW PASS 24",
+    "LOW PASS 48",
+    "NOTCH"
+   ]
+  },
+  {
+   "k": "f5",
+   "n": "Frecuencia 5",
+   "min": 20,
+   "max": 20000,
+   "d": 1280,
+   "log": 1,
+   "hidden": true,
+   "u": " Hz",
+   "sec": "BANDA"
+  },
+  {
+   "k": "g5",
+   "n": "Ganancia 5",
+   "min": -18,
+   "max": 18,
+   "d": 0,
+   "hidden": true,
+   "u": " dB",
+   "sec": "BANDA"
+  },
+  {
+   "k": "q5",
+   "n": "Q 5",
+   "min": 0.1,
+   "max": 18,
+   "d": 1,
+   "log": 1,
+   "hidden": true,
+   "sec": "BANDA"
+  },
+  {
+   "k": "c5",
+   "n": "Canal 5",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "BANDA",
+   "sw": [
+    "ESTÉREO",
+    "MEDIO",
+    "LADOS"
+   ]
+  },
+  {
+   "k": "on6",
+   "n": "Banda 6",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "BANDA",
+   "sw": [
+    "APAGADA",
+    "ACTIVA"
+   ]
+  },
+  {
+   "k": "t6",
+   "n": "Tipo 6",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "BANDA",
+   "sw": [
+    "BELL",
+    "LOW SHELF",
+    "HIGH SHELF",
+    "HIGH PASS 12",
+    "HIGH PASS 24",
+    "HIGH PASS 48",
+    "LOW PASS 12",
+    "LOW PASS 24",
+    "LOW PASS 48",
+    "NOTCH"
+   ]
+  },
+  {
+   "k": "f6",
+   "n": "Frecuencia 6",
+   "min": 20,
+   "max": 20000,
+   "d": 2560,
+   "log": 1,
+   "hidden": true,
+   "u": " Hz",
+   "sec": "BANDA"
+  },
+  {
+   "k": "g6",
+   "n": "Ganancia 6",
+   "min": -18,
+   "max": 18,
+   "d": 0,
+   "hidden": true,
+   "u": " dB",
+   "sec": "BANDA"
+  },
+  {
+   "k": "q6",
+   "n": "Q 6",
+   "min": 0.1,
+   "max": 18,
+   "d": 1,
+   "log": 1,
+   "hidden": true,
+   "sec": "BANDA"
+  },
+  {
+   "k": "c6",
+   "n": "Canal 6",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "BANDA",
+   "sw": [
+    "ESTÉREO",
+    "MEDIO",
+    "LADOS"
+   ]
+  },
+  {
+   "k": "on7",
+   "n": "Banda 7",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "BANDA",
+   "sw": [
+    "APAGADA",
+    "ACTIVA"
+   ]
+  },
+  {
+   "k": "t7",
+   "n": "Tipo 7",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "BANDA",
+   "sw": [
+    "BELL",
+    "LOW SHELF",
+    "HIGH SHELF",
+    "HIGH PASS 12",
+    "HIGH PASS 24",
+    "HIGH PASS 48",
+    "LOW PASS 12",
+    "LOW PASS 24",
+    "LOW PASS 48",
+    "NOTCH"
+   ]
+  },
+  {
+   "k": "f7",
+   "n": "Frecuencia 7",
+   "min": 20,
+   "max": 20000,
+   "d": 5120,
+   "log": 1,
+   "hidden": true,
+   "u": " Hz",
+   "sec": "BANDA"
+  },
+  {
+   "k": "g7",
+   "n": "Ganancia 7",
+   "min": -18,
+   "max": 18,
+   "d": 0,
+   "hidden": true,
+   "u": " dB",
+   "sec": "BANDA"
+  },
+  {
+   "k": "q7",
+   "n": "Q 7",
+   "min": 0.1,
+   "max": 18,
+   "d": 1,
+   "log": 1,
+   "hidden": true,
+   "sec": "BANDA"
+  },
+  {
+   "k": "c7",
+   "n": "Canal 7",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "BANDA",
+   "sw": [
+    "ESTÉREO",
+    "MEDIO",
+    "LADOS"
+   ]
+  },
+  {
+   "k": "on8",
+   "n": "Banda 8",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "BANDA",
+   "sw": [
+    "APAGADA",
+    "ACTIVA"
+   ]
+  },
+  {
+   "k": "t8",
+   "n": "Tipo 8",
+   "min": 0,
+   "max": 9,
+   "d": 2,
+   "step": 1,
+   "hidden": true,
+   "sec": "BANDA",
+   "sw": [
+    "BELL",
+    "LOW SHELF",
+    "HIGH SHELF",
+    "HIGH PASS 12",
+    "HIGH PASS 24",
+    "HIGH PASS 48",
+    "LOW PASS 12",
+    "LOW PASS 24",
+    "LOW PASS 48",
+    "NOTCH"
+   ]
+  },
+  {
+   "k": "f8",
+   "n": "Frecuencia 8",
+   "min": 20,
+   "max": 20000,
+   "d": 10000,
+   "log": 1,
+   "hidden": true,
+   "u": " Hz",
+   "sec": "BANDA"
+  },
+  {
+   "k": "g8",
+   "n": "Ganancia 8",
+   "min": -18,
+   "max": 18,
+   "d": 0,
+   "hidden": true,
+   "u": " dB",
+   "sec": "BANDA"
+  },
+  {
+   "k": "q8",
+   "n": "Q 8",
+   "min": 0.1,
+   "max": 18,
+   "d": 0.71,
+   "log": 1,
+   "hidden": true,
+   "sec": "BANDA"
+  },
+  {
+   "k": "c8",
+   "n": "Canal 8",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "BANDA",
+   "sw": [
+    "ESTÉREO",
+    "MEDIO",
+    "LADOS"
+   ]
+  }
+ ]
+}

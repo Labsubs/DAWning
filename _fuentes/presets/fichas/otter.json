@@ -1,0 +1,228 @@
+{
+ "reg": "fx",
+ "n": "OTTer",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "prof",
+   "n": "Profundidad",
+   "min": 0,
+   "max": 100,
+   "d": 100,
+   "step": 1,
+   "u": " %",
+   "sec": "COMPRESIÓN"
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 100,
+   "d": 100,
+   "step": 1,
+   "u": " %",
+   "sec": "COMPRESIÓN"
+  },
+  {
+   "k": "arr",
+   "n": "Arriba",
+   "min": 0,
+   "max": 200,
+   "d": 100,
+   "step": 1,
+   "u": " %",
+   "sec": "COMPRESIÓN"
+  },
+  {
+   "k": "aba",
+   "n": "Abajo",
+   "min": 0,
+   "max": 200,
+   "d": 100,
+   "step": 1,
+   "u": " %",
+   "sec": "COMPRESIÓN"
+  },
+  {
+   "k": "atk",
+   "n": "Ataque",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "step": 1,
+   "sec": "COMPRESIÓN",
+   "lect": [
+    [
+     0,
+     "×0.02"
+    ],
+    [
+     25,
+     "×0.14"
+    ],
+    [
+     50,
+     "×1.00"
+    ],
+    [
+     75,
+     "×7.39"
+    ],
+    [
+     100,
+     "×54.60"
+    ]
+   ]
+  },
+  {
+   "k": "rel",
+   "n": "Liberación",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "step": 1,
+   "sec": "COMPRESIÓN",
+   "lect": [
+    [
+     0,
+     "×0.02"
+    ],
+    [
+     25,
+     "×0.14"
+    ],
+    [
+     50,
+     "×1.00"
+    ],
+    [
+     75,
+     "×7.39"
+    ],
+    [
+     100,
+     "×54.60"
+    ]
+   ]
+  },
+  {
+   "k": "c1",
+   "n": "Cruce 1",
+   "min": 30,
+   "max": 2000,
+   "d": 120,
+   "log": 1,
+   "u": " Hz",
+   "sec": "BANDAS"
+  },
+  {
+   "k": "c2",
+   "n": "Cruce 2",
+   "min": 300,
+   "max": 16000,
+   "d": 2500,
+   "log": 1,
+   "u": " Hz",
+   "sec": "BANDAS"
+  },
+  {
+   "k": "ua1",
+   "n": "Umbral alto",
+   "min": -80,
+   "max": 0,
+   "d": -28,
+   "u": "dB",
+   "sec": "GRAVES"
+  },
+  {
+   "k": "ub1",
+   "n": "Umbral bajo",
+   "min": -80,
+   "max": 0,
+   "d": -35,
+   "u": "dB",
+   "sec": "GRAVES"
+  },
+  {
+   "k": "g1",
+   "n": "Ganancia",
+   "min": -30,
+   "max": 30,
+   "d": 16.3,
+   "u": "dB",
+   "sec": "GRAVES"
+  },
+  {
+   "k": "ua2",
+   "n": "Umbral alto",
+   "min": -80,
+   "max": 0,
+   "d": -25,
+   "u": "dB",
+   "sec": "MEDIOS"
+  },
+  {
+   "k": "ub2",
+   "n": "Umbral bajo",
+   "min": -80,
+   "max": 0,
+   "d": -36,
+   "u": "dB",
+   "sec": "MEDIOS"
+  },
+  {
+   "k": "g2",
+   "n": "Ganancia",
+   "min": -30,
+   "max": 30,
+   "d": 11.7,
+   "u": "dB",
+   "sec": "MEDIOS"
+  },
+  {
+   "k": "ua3",
+   "n": "Umbral alto",
+   "min": -80,
+   "max": 0,
+   "d": -30,
+   "u": "dB",
+   "sec": "AGUDOS"
+  },
+  {
+   "k": "ub3",
+   "n": "Umbral bajo",
+   "min": -80,
+   "max": 0,
+   "d": -35,
+   "u": "dB",
+   "sec": "AGUDOS"
+  },
+  {
+   "k": "g3",
+   "n": "Ganancia",
+   "min": -30,
+   "max": 30,
+   "d": 16.3,
+   "u": "dB",
+   "sec": "AGUDOS"
+  },
+  {
+   "k": "ent",
+   "n": "Entrada",
+   "min": -24,
+   "max": 24,
+   "d": 0,
+   "u": "dB",
+   "sec": "SALIDA"
+  },
+  {
+   "k": "out",
+   "n": "Salida",
+   "min": -24,
+   "max": 24,
+   "d": 0,
+   "u": "dB",
+   "sec": "SALIDA"
+  }
+ ]
+}

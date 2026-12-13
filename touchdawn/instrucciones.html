@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>TouchDAWn · instrucciones</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B1E22">
+<link rel="icon" href="iconos/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--n0:#0C0E10;--n1:#141719;--n2:#1B1E22;--n3:#24282E;--n4:#2E343B;--n9:#EDF1F6;--ink-med:#C7D0DA;--ink-faint:#99A2AC;
+  --amber:#E86A33;--amber-hi:#F08552;--cyan:#47B4C9;--sans:Archivo,"Helvetica Neue",system-ui,sans-serif;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+html{background:var(--n0);color:var(--ink-med);font:400 15px/1.55 var(--sans)}
+body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) 40px env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:12px;padding:14px 18px;background:linear-gradient(180deg,var(--n3),var(--n1));border-bottom:1px solid var(--n4);position:sticky;top:0}
+header b{font:600 17px/1 var(--sans);color:var(--n9)} header b i{font-style:normal;color:var(--amber)}
+header nav{margin-left:auto;display:flex;gap:6px}
+header nav a,.boton{font:500 12px/1 var(--sans);padding:8px 12px;border:1px solid var(--n4);border-radius:4px;background:linear-gradient(180deg,var(--n4),var(--n2));color:var(--ink-med);text-decoration:none}
+header nav a.on,.boton{background:linear-gradient(180deg,var(--amber-hi),var(--amber));color:var(--n0);border-color:#903C19}
+main{max-width:760px;margin:0 auto;padding:10px 18px}
+h1{font:600 26px/1.2 var(--sans);color:var(--n9);margin:22px 0 6px}
+h2{font:600 18px/1.25 var(--sans);color:var(--n9);margin:28px 0 8px;padding-top:12px;border-top:1px solid var(--n2)}
+h2 small{display:block;font:400 9px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:8px}
+b,strong{color:var(--n9);font-weight:600}
+ol,ul{padding-left:22px} li{margin:6px 0}
+code,kbd{font:500 13px/1 var(--mono);background:var(--n3);border:1px solid var(--n4);border-radius:3px;padding:2px 5px;color:var(--n9)}
+.nota{background:var(--n2);border-left:3px solid var(--cyan);padding:10px 14px;border-radius:4px;margin:14px 0}
+.idioma{display:none}.idioma.on{display:block}
+svg.marca{width:26px;height:26px}
+</style>
+</head>
+<body>
+<header>
+  <svg class="marca" viewBox="0 0 32 32" aria-hidden="true"><circle cx="17" cy="17.5" r="11" fill="#E86A33"/><circle cx="11.5" cy="13" r="10.2" fill="#24282E"/><circle cx="21.6" cy="22.1" r="1.7" fill="#EDF1F6"/></svg>
+  <b>Touch<i>DAWn</i></b>
+  <nav><a href="#es" data-l="es">ES</a><a href="#en" data-l="en">EN</a><a href="#ca" data-l="ca">CA</a></nav>
+</header>
+<main>
+
+<!-- ============================== CASTELLANO ============================== -->
+<section class="idioma" data-l="es">
+<h1>TouchDAWn</h1>
+<p>La superficie de control táctil de <b>DAWning</b> para el iPad y el iPhone: el <b>mezclador</b>, el <b>Lanzador</b>, los <b>dispositivos</b> de la pista elegida y un <b>teclado</b> y unos <b>pads</b> para tocarla, con lo que pasa en DAWning a la vista.</p>
+<p><a class="boton" href="./">Abrir TouchDAWn</a></p>
+
+<h2><small>Paso 1</small>Ponerla en la pantalla de inicio</h2>
+<p>TouchDAWn es una aplicación web: no se instala desde el App Store. Se abre una vez en Safari y se deja en la pantalla de inicio, con su icono; desde ahí se abre a pantalla completa, sin la barra del navegador.</p>
+<ol>
+  <li>En el iPad o el iPhone, abre esta dirección en <b>Safari</b> (la que enseña DAWning en <b>MIDI ▸ Superficie de Control ▸ TouchDAWn…</b>).</li>
+  <li>Pulsa el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba). Si no está a la vista, búscalo en el menú <b>···</b> de la barra de Safari.</li>
+  <li>Elige <b>Añadir a la pantalla de inicio</b>. Si no sale en la lista, desliza hacia abajo o pulsa <b>Editar acciones</b> para añadirlo.</li>
+  <li>Deja el nombre <b>TouchDAWn</b> y pulsa <b>Añadir</b>. Con la opción <b>Abrir como app web</b>, déjala encendida.</li>
+  <li>Abre TouchDAWn desde su icono. A partir de aquí se abre siempre así, también sin internet.</li>
+</ol>
+<div class="nota">En Android, con Chrome: menú <b>⋮</b> ▸ <b>Añadir a pantalla de inicio</b> (o <b>Instalar aplicación</b>).</div>
+
+<h2><small>Paso 2</small>Conectarla con DAWning por wifi</h2>
+<ol>
+  <li>En el Mac, en DAWning: menú <b>MIDI ▸ Superficie de Control</b>, y en el bloque <b>TouchDAWn</b>, <b>Usar TouchDAWn</b>. DAWning enseña un <b>código de seis letras</b>.</li>
+  <li>En TouchDAWn, en <b>Conexión ▸ Por wifi</b>, escribe ese código y pulsa <b>Conectar</b>. En unos segundos la luz de arriba a la derecha se pone verde.</li>
+  <li>DAWning te pregunta si dejas entrar a ese aparato. Si le dejas, queda <b>emparejado</b>: la próxima vez se conectan solos al abrirse, sin código. El código sirve una sola vez y cambia cada vez que abres DAWning.</li>
+</ol>
+<p>Más rápido: apunta la cámara del iPad o del iPhone al <b>código QR</b> del diálogo de DAWning y TouchDAWn se abre en Safari con el código puesto. La aplicación de la pantalla de inicio guarda lo suyo aparte de Safari: la primera vez que la abras desde su icono, empareja también desde ahí, con el código que enseñe DAWning en ese momento.</p>
+<p>El Mac y el iPad tienen que estar en la <b>misma red</b>. Lo que se toca va directo de uno a otro por la wifi de casa; por internet sólo pasa el saludo de la primera vez, con el código.</p>
+<div class="nota">Si no conecta: comprueba que los dos están en la misma red (no en una red de invitados, que aísla los aparatos), que no hay una VPN encendida en ninguno de los dos, y que TouchDAWn sigue activado en DAWning. Si DAWning ha estado mucho rato esperando, deja de preguntar: vuelve a abrir <b>MIDI ▸ Superficie de Control ▸ TouchDAWn…</b> y se pone a esperar otra vez.</div>
+
+<h2><small>Otra forma</small>Por MIDI: USB, Bluetooth o red</h2>
+<p>Por MIDI, TouchDAWn habla <b>Mackie Control</b>, el protocolo que DAWning ya entiende en <b>MIDI ▸ Superficie de Control</b>: ocho tiras y el máster, con los nombres, los motores, las luces y el transporte. El Lanzador y los dispositivos necesitan la wifi. El teclado y los pads van por el canal 2 y suenan en la pista armada o en la elegida.</p>
+<p><b>Safari no tiene Web MIDI</b>, ni en el iPad ni en el iPhone. Para conectar por MIDI hace falta abrir TouchDAWn en un navegador para iOS que sí lo tenga (por ejemplo, <b>Web MIDI Browser</b>), y elegir allí la salida y la entrada.</p>
+<ul>
+  <li><b>Por red (la más sencilla):</b> en el Mac, <b>Configuración de Audio MIDI ▸ Ventana ▸ Mostrar ventana de Red MIDI</b>, crea una sesión y actívala. En el iPad aparece como <b>Network Session 1</b>: elígela en TouchDAWn. En DAWning, en <b>MIDI ▸ Superficie de Control</b>, elige ese mismo puerto como <b>Entrada</b> y <b>Salida</b>.</li>
+  <li><b>Por Bluetooth:</b> en el Mac, <b>Configuración de Audio MIDI ▸ Ventana ▸ Mostrar ventana MIDI ▸ Bluetooth</b>, y conecta el iPad desde ahí.</li>
+  <li><b>Por USB:</b> a través de una interfaz MIDI USB conectada al iPad y al Mac, o de una aplicación puente.</li>
+</ul>
+
+<h2><small>Lo que hay en ella</small>Las cinco vistas</h2>
+<ul>
+  <li><b>Mezclador</b> — una tira por pista, retorno, VCA y el máster, en el orden de DAWning: el color de la pista, el nombre (tócalo para elegir la pista), el panorama, <b>M</b> (silencio), <b>S</b> (solo), <b>●</b> (armar), el fader y el medidor. Los faders y los mandos se mueven desde donde están, no saltan a donde cae el dedo; con un segundo dedo encima van diez veces más finos. Dos toques en el panorama lo centran.</li>
+  <li><b>Lanzador</b> — la rejilla de clips y escenas de DAWning: un toque lanza un clip, el botón de la derecha lanza la escena entera, y el cuadrado de abajo para la pista. Lo que suena se marca en verde con su avance; lo que espera, parpadea.</li>
+  <li><b>Dispositivo</b> — los dispositivos de la pista elegida, con todos sus mandos por secciones y su valor escrito como en DAWning.</li>
+  <li><b>Tocar</b> — un teclado (la velocidad, por la altura a la que se toca la tecla: más abajo, más fuerte; se puede deslizar el dedo de una tecla a otra) y dieciséis pads con las notas de batería GM. Suena la pista armada o, si no hay, la elegida.</li>
+  <li><b>Conexión</b> — la wifi, el MIDI y estas instrucciones.</li>
+</ul>
+<p>Arriba están siempre el transporte (parar, reproducir, grabar, bucle y metrónomo), la posición y el tempo. Lo que se mueve en TouchDAWn se mueve en DAWning tal cual: se ve en la pantalla, se graba en su carril con la automatización armada y se deshace con <kbd>⌘Z</kbd>.</p>
+</section>
+
+<!-- ============================== ENGLISH ============================== -->
+<section class="idioma" data-l="en">
+<h1>TouchDAWn</h1>
+<p>The touch control surface for <b>DAWning</b> on iPad and iPhone: the <b>mixer</b>, the <b>Launcher</b>, the <b>devices</b> on the selected track, and a <b>keyboard</b> and <b>pads</b> to play it, showing what happens in DAWning.</p>
+<p><a class="boton" href="./">Open TouchDAWn</a></p>
+
+<h2><small>Step 1</small>Put it on the Home Screen</h2>
+<p>TouchDAWn is a web app: it isn't installed from the App Store. You open it once in Safari and keep it on the Home Screen with its icon; from there it opens full screen, without the browser bar.</p>
+<ol>
+  <li>On the iPad or iPhone, open this address in <b>Safari</b> (the one DAWning shows under <b>MIDI ▸ Control Surface ▸ TouchDAWn…</b>).</li>
+  <li>Tap the <b>Share</b> button (the square with the up arrow). If you can't see it, look in Safari's <b>···</b> menu.</li>
+  <li>Choose <b>Add to Home Screen</b>. If it isn't in the list, scroll down or tap <b>Edit Actions</b> to add it.</li>
+  <li>Keep the name <b>TouchDAWn</b> and tap <b>Add</b>. If there's an <b>Open as Web App</b> option, leave it on.</li>
+  <li>Open TouchDAWn from its icon. From now on it always opens that way, even offline.</li>
+</ol>
+<div class="nota">On Android, with Chrome: menu <b>⋮</b> ▸ <b>Add to Home screen</b> (or <b>Install app</b>).</div>
+
+<h2><small>Step 2</small>Connect it to DAWning over Wi-Fi</h2>
+<ol>
+  <li>On the Mac, in DAWning: <b>MIDI ▸ Control Surface</b> menu, and in the <b>TouchDAWn</b> block, <b>Use TouchDAWn</b>. DAWning shows a <b>six-letter code</b>.</li>
+  <li>In TouchDAWn, under <b>Connection ▸ Over Wi-Fi</b>, type that code and tap <b>Connect</b>. In a few seconds the light at the top right turns green.</li>
+  <li>DAWning asks whether to let that device in. If you do, it stays <b>paired</b>: next time they connect by themselves when they open, without a code. The code works only once and changes every time you open DAWning.</li>
+</ol>
+<p>Quicker: point the iPad or iPhone camera at the <b>QR code</b> in DAWning's dialog and TouchDAWn opens in Safari with the code in. The Home Screen app keeps its things apart from Safari: the first time you open it from its icon, pair from there too, with the code DAWning is showing at that moment.</p>
+<p>The Mac and the iPad must be on the <b>same network</b>. What you touch goes straight from one to the other over your home Wi-Fi; only the first handshake, with the code, goes over the internet.</p>
+<div class="nota">If it doesn't connect: check that both are on the same network (not a guest network, which isolates devices), that no VPN is on in either, and that TouchDAWn is still on in DAWning. If DAWning has been waiting for a long time it stops asking: open <b>MIDI ▸ Control Surface ▸ TouchDAWn…</b> again and it starts waiting again.</div>
+
+<h2><small>Another way</small>Over MIDI: USB, Bluetooth or network</h2>
+<p>Over MIDI, TouchDAWn speaks <b>Mackie Control</b>, the protocol DAWning already understands under <b>MIDI ▸ Control Surface</b>: eight strips and the master, with names, motors, lights and transport. The Launcher and the devices need Wi-Fi. The keyboard and pads go on channel 2 and play the armed track or the selected one.</p>
+<p><b>Safari has no Web MIDI</b>, on iPad or iPhone. To connect over MIDI, open TouchDAWn in an iOS browser that has it (for instance, <b>Web MIDI Browser</b>), and choose the output and input there.</p>
+<ul>
+  <li><b>Over the network (the simplest):</b> on the Mac, <b>Audio MIDI Setup ▸ Window ▸ Show MIDI Network Setup</b>, create a session and enable it. On the iPad it shows up as <b>Network Session 1</b>: choose it in TouchDAWn. In DAWning, under <b>MIDI ▸ Control Surface</b>, choose that same port as <b>Input</b> and <b>Output</b>.</li>
+  <li><b>Over Bluetooth:</b> on the Mac, <b>Audio MIDI Setup ▸ Window ▸ Show MIDI Studio ▸ Bluetooth</b>, and connect the iPad from there.</li>
+  <li><b>Over USB:</b> through a USB MIDI interface connected to the iPad and the Mac, or a bridge app.</li>
+</ul>
+
+<h2><small>What's in it</small>The five views</h2>
+<ul>
+  <li><b>Mixer</b> — a strip per track, return, VCA and the master, in DAWning's order: the track colour, the name (tap it to select the track), pan, <b>M</b> (mute), <b>S</b> (solo), <b>●</b> (arm), the fader and the meter. Faders and knobs move from where they are, they don't jump to where your finger lands; with a second finger down they go ten times finer. Double-tap the pan to centre it.</li>
+  <li><b>Launcher</b> — DAWning's grid of clips and scenes: a tap launches a clip, the button on the right launches the whole scene, and the square at the bottom stops the track. What plays is marked green with its progress; what's waiting, blinks.</li>
+  <li><b>Device</b> — the devices on the selected track, with all their knobs by section and their value written as in DAWning.</li>
+  <li><b>Play</b> — a keyboard (velocity by how low you touch the key: lower, louder; you can slide from key to key) and sixteen pads with the GM drum notes. It plays the armed track or, if there's none, the selected one.</li>
+  <li><b>Connection</b> — Wi-Fi, MIDI and these instructions.</li>
+</ul>
+<p>At the top there's always the transport (stop, play, record, loop and metronome), the position and the tempo. What you move in TouchDAWn moves in DAWning as is: it shows on screen, it's recorded into its lane with automation armed, and it's undone with <kbd>⌘Z</kbd>.</p>
+</section>
+
+<!-- ============================== CATALÀ ============================== -->
+<section class="idioma" data-l="ca">
+<h1>TouchDAWn</h1>
+<p>La superfície de control tàctil de <b>DAWning</b> per a l'iPad i l'iPhone: el <b>mesclador</b>, el <b>Llançador</b>, els <b>dispositius</b> de la pista triada i un <b>teclat</b> i uns <b>pads</b> per tocar-la, amb el que passa a DAWning a la vista.</p>
+<p><a class="boton" href="./">Obrir TouchDAWn</a></p>
+
+<h2><small>Pas 1</small>Posar-la a la pantalla d'inici</h2>
+<p>TouchDAWn és una aplicació web: no s'instal·la des de l'App Store. S'obre un cop a Safari i es deixa a la pantalla d'inici, amb la seva icona; des d'allà s'obre a pantalla completa, sense la barra del navegador.</p>
+<ol>
+  <li>A l'iPad o l'iPhone, obre aquesta adreça a <b>Safari</b> (la que mostra DAWning a <b>MIDI ▸ Superfície de Control ▸ TouchDAWn…</b>).</li>
+  <li>Prem el botó <b>Compartir</b> (el quadrat amb la fletxa cap amunt). Si no és a la vista, busca'l al menú <b>···</b> de la barra de Safari.</li>
+  <li>Tria <b>Afegir a la pantalla d'inici</b>. Si no surt a la llista, llisca cap avall o prem <b>Editar accions</b> per afegir-lo.</li>
+  <li>Deixa el nom <b>TouchDAWn</b> i prem <b>Afegir</b>. Si hi ha l'opció <b>Obrir com a app web</b>, deixa-la encesa.</li>
+  <li>Obre TouchDAWn des de la seva icona. A partir d'ara s'obre sempre així, també sense internet.</li>
+</ol>
+<div class="nota">A Android, amb Chrome: menú <b>⋮</b> ▸ <b>Afegeix a la pantalla d'inici</b> (o <b>Instal·la l'aplicació</b>).</div>
+
+<h2><small>Pas 2</small>Connectar-la amb DAWning per wifi</h2>
+<ol>
+  <li>Al Mac, a DAWning: menú <b>MIDI ▸ Superfície de Control</b>, i al bloc <b>TouchDAWn</b>, <b>Fer servir TouchDAWn</b>. DAWning mostra un <b>codi de sis lletres</b>.</li>
+  <li>A TouchDAWn, a <b>Connexió ▸ Per wifi</b>, escriu aquest codi i prem <b>Connectar</b>. En uns segons el llum de dalt a la dreta es posa verd.</li>
+  <li>DAWning et pregunta si deixes entrar aquest aparell. Si el deixes, queda <b>aparellat</b>: la propera vegada es connecten sols en obrir-se, sense codi. El codi serveix una sola vegada i canvia cada cop que obres DAWning.</li>
+</ol>
+<p>Més ràpid: apunta la càmera de l'iPad o l'iPhone al <b>codi QR</b> del diàleg de DAWning i TouchDAWn s'obre a Safari amb el codi posat. L'aplicació de la pantalla d'inici desa les seves coses a part de Safari: el primer cop que l'obris des de la icona, aparella-la també des d'allà, amb el codi que mostri DAWning en aquell moment.</p>
+<p>El Mac i l'iPad han d'estar a la <b>mateixa xarxa</b>. El que es toca va directe de l'un a l'altre per la wifi de casa; per internet només passa la salutació del primer cop, amb el codi.</p>
+<div class="nota">Si no connecta: comprova que tots dos són a la mateixa xarxa (no en una xarxa de convidats, que aïlla els aparells), que no hi ha cap VPN encesa i que TouchDAWn continua activat a DAWning. Si DAWning ha estat molta estona esperant, deixa de preguntar: torna a obrir <b>MIDI ▸ Superfície de Control ▸ TouchDAWn…</b> i es posa a esperar de nou.</div>
+
+<h2><small>Una altra manera</small>Per MIDI: USB, Bluetooth o xarxa</h2>
+<p>Per MIDI, TouchDAWn parla <b>Mackie Control</b>, el protocol que DAWning ja entén a <b>MIDI ▸ Superfície de Control</b>: vuit tires i el màster, amb els noms, els motors, els llums i el transport. El Llançador i els dispositius necessiten la wifi. El teclat i els pads van pel canal 2 i sonen a la pista armada o a la triada.</p>
+<p><b>Safari no té Web MIDI</b>, ni a l'iPad ni a l'iPhone. Per connectar per MIDI cal obrir TouchDAWn en un navegador per a iOS que en tingui (per exemple, <b>Web MIDI Browser</b>) i triar-hi la sortida i l'entrada.</p>
+<ul>
+  <li><b>Per xarxa (la més senzilla):</b> al Mac, <b>Configuració d'Àudio MIDI ▸ Finestra ▸ Mostrar la finestra de Xarxa MIDI</b>, crea una sessió i activa-la. A l'iPad apareix com a <b>Network Session 1</b>: tria-la a TouchDAWn. A DAWning, a <b>MIDI ▸ Superfície de Control</b>, tria aquest mateix port com a <b>Entrada</b> i <b>Sortida</b>.</li>
+  <li><b>Per Bluetooth:</b> al Mac, <b>Configuració d'Àudio MIDI ▸ Finestra ▸ Mostrar la finestra MIDI ▸ Bluetooth</b>, i connecta l'iPad des d'allà.</li>
+  <li><b>Per USB:</b> amb una interfície MIDI USB connectada a l'iPad i al Mac, o amb una aplicació pont.</li>
+</ul>
+
+<h2><small>El que hi ha</small>Les cinc vistes</h2>
+<ul>
+  <li><b>Mesclador</b> — una tira per pista, retorn, VCA i el màster, en l'ordre de DAWning: el color de la pista, el nom (toca'l per triar la pista), el panorama, <b>M</b> (silenci), <b>S</b> (solo), <b>●</b> (armar), el fader i el mesurador. Els faders i els comandaments es mouen des d'on són, no salten on cau el dit; amb un segon dit a sobre van deu vegades més fins. Dos tocs al panorama el centren.</li>
+  <li><b>Llançador</b> — la graella de clips i escenes de DAWning: un toc llança un clip, el botó de la dreta llança l'escena sencera, i el quadrat de baix atura la pista. El que sona es marca en verd amb el seu avanç; el que espera, parpelleja.</li>
+  <li><b>Dispositiu</b> — els dispositius de la pista triada, amb tots els seus comandaments per seccions i el seu valor escrit com a DAWning.</li>
+  <li><b>Tocar</b> — un teclat (la velocitat, per l'alçada a què es toca la tecla: més avall, més fort; es pot lliscar el dit d'una tecla a una altra) i setze pads amb les notes de bateria GM. Sona la pista armada o, si no n'hi ha, la triada.</li>
+  <li><b>Connexió</b> — la wifi, el MIDI i aquestes instruccions.</li>
+</ul>
+<p>A dalt hi ha sempre el transport (aturar, reproduir, gravar, bucle i metrònom), la posició i el tempo. El que es mou a TouchDAWn es mou a DAWning tal qual: es veu a la pantalla, es grava al seu carril amb l'automatització armada i es desfà amb <kbd>⌘Z</kbd>.</p>
+</section>
+</main>
+<script>
+const LS = ['es', 'en', 'ca'];
+function poner() {
+  let l = location.hash.slice(1);
+  if (!LS.includes(l)) { const n = (navigator.language || 'es').slice(0, 2); l = LS.includes(n) ? n : 'es'; }
+  document.documentElement.lang = l;
+  document.querySelectorAll('.idioma').forEach(s => s.classList.toggle('on', s.dataset.l === l));
+  document.querySelectorAll('header nav a').forEach(a => a.classList.toggle('on', a.dataset.l === l));
+}
+addEventListener('hashchange', poner); poner();
+</script>
+</body>
+</html>

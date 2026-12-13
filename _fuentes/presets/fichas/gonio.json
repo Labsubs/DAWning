@@ -1,0 +1,56 @@
+{
+ "reg": "fx",
+ "n": "VScope",
+ "fam": "ana",
+ "p": [
+  {
+   "k": "gain",
+   "n": "Amplitud",
+   "min": 0.1,
+   "max": 16,
+   "d": 1,
+   "log": 1,
+   "u": "×"
+  },
+  {
+   "k": "persist",
+   "n": "Persistencia",
+   "min": 0,
+   "max": 0.95,
+   "d": 0.5
+  },
+  {
+   "k": "puntos",
+   "n": "Puntos",
+   "min": 256,
+   "max": 8192,
+   "d": 2048,
+   "step": 1,
+   "log": 1
+  },
+  {
+   "k": "estilo",
+   "n": "Trazo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "PUNTOS",
+    "LÍNEA"
+   ]
+  },
+  {
+   "k": "freeze",
+   "n": "Congelar",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "EN VIVO",
+    "CONGELADO"
+   ]
+  }
+ ]
+}

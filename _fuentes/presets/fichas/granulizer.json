@@ -1,0 +1,902 @@
+{
+ "reg": "inst",
+ "n": "Granulizer",
+ "fam": "inst",
+ "p": [
+  {
+   "k": "son1",
+   "n": "Suena A",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "ESFERA A",
+   "sw": [
+    "CALLA",
+    "SUENA"
+   ]
+  },
+  {
+   "k": "ini1",
+   "n": "Inicio A",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %",
+   "sec": "ESFERA A"
+  },
+  {
+   "k": "fin1",
+   "n": "Fin A",
+   "min": 0,
+   "max": 100,
+   "d": 100,
+   "u": " %",
+   "sec": "ESFERA A"
+  },
+  {
+   "k": "env1",
+   "n": "Envolvente A",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "sec": "ESFERA A",
+   "lect": [
+    [
+     0,
+     "Gauss"
+    ],
+    [
+     1.25,
+     "Hann"
+    ],
+    [
+     2.5,
+     "Percusiva"
+    ],
+    [
+     3.75,
+     "Creciente"
+    ],
+    [
+     5,
+     "Tukey"
+    ]
+   ]
+  },
+  {
+   "k": "tam1",
+   "n": "Grano A",
+   "min": 5,
+   "max": 1000,
+   "d": 120,
+   "log": 1,
+   "u": " ms",
+   "sec": "ESFERA A"
+  },
+  {
+   "k": "den1",
+   "n": "Densidad A",
+   "min": 0.5,
+   "max": 240,
+   "d": 12,
+   "log": 1,
+   "u": " /s",
+   "sec": "ESFERA A"
+  },
+  {
+   "k": "niv1",
+   "n": "Nivel A",
+   "min": -36,
+   "max": 6,
+   "d": -2,
+   "u": " dB",
+   "sec": "ESFERA A"
+  },
+  {
+   "k": "avn1",
+   "n": "Avance A",
+   "min": -200,
+   "max": 200,
+   "d": 100,
+   "u": " %",
+   "sec": "ESFERA A"
+  },
+  {
+   "k": "tra1",
+   "n": "Semitonos A",
+   "min": -24,
+   "max": 24,
+   "d": 0,
+   "step": 1,
+   "u": " st",
+   "sec": "ESFERA A"
+  },
+  {
+   "k": "fino1",
+   "n": "Fino A",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " ct",
+   "sec": "ESFERA A"
+  },
+  {
+   "k": "can1",
+   "n": "Cantidad A",
+   "min": 0,
+   "max": 100,
+   "d": 35,
+   "u": " %",
+   "sec": "ESFERA A"
+  },
+  {
+   "k": "con1",
+   "n": "Constelación A",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "sec": "ESFERA A",
+   "lect": [
+    [
+     0,
+     "Unísono"
+    ],
+    [
+     2.25,
+     "Quintas"
+    ],
+    [
+     4.5,
+     "Tríada mayor"
+    ],
+    [
+     6.75,
+     "Serie armónica"
+    ],
+    [
+     9,
+     "Racimo"
+    ]
+   ]
+  },
+  {
+   "k": "ext1",
+   "n": "Extensión A",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "u": " oct",
+   "sec": "ESFERA A"
+  },
+  {
+   "k": "anc1",
+   "n": "Anchura A",
+   "min": 0,
+   "max": 200,
+   "d": 100,
+   "u": " %",
+   "sec": "ESFERA A"
+  },
+  {
+   "k": "fija1",
+   "n": "Fija A",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "ESFERA A",
+   "sw": [
+    "SUELTA",
+    "FIJA"
+   ]
+  },
+  {
+   "k": "px1",
+   "n": "Posición X A",
+   "min": 0,
+   "max": 1,
+   "d": 0.24,
+   "hidden": 1,
+   "sec": "ESFERA A"
+  },
+  {
+   "k": "py1",
+   "n": "Posición Y A",
+   "min": 0,
+   "max": 1,
+   "d": 0.24,
+   "hidden": 1,
+   "sec": "ESFERA A"
+  },
+  {
+   "k": "son2",
+   "n": "Suena B",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "ESFERA B",
+   "sw": [
+    "CALLA",
+    "SUENA"
+   ]
+  },
+  {
+   "k": "ini2",
+   "n": "Inicio B",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %",
+   "sec": "ESFERA B"
+  },
+  {
+   "k": "fin2",
+   "n": "Fin B",
+   "min": 0,
+   "max": 100,
+   "d": 100,
+   "u": " %",
+   "sec": "ESFERA B"
+  },
+  {
+   "k": "env2",
+   "n": "Envolvente B",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "sec": "ESFERA B",
+   "lect": [
+    [
+     0,
+     "Gauss"
+    ],
+    [
+     1.25,
+     "Hann"
+    ],
+    [
+     2.5,
+     "Percusiva"
+    ],
+    [
+     3.75,
+     "Creciente"
+    ],
+    [
+     5,
+     "Tukey"
+    ]
+   ]
+  },
+  {
+   "k": "tam2",
+   "n": "Grano B",
+   "min": 5,
+   "max": 1000,
+   "d": 120,
+   "log": 1,
+   "u": " ms",
+   "sec": "ESFERA B"
+  },
+  {
+   "k": "den2",
+   "n": "Densidad B",
+   "min": 0.5,
+   "max": 240,
+   "d": 12,
+   "log": 1,
+   "u": " /s",
+   "sec": "ESFERA B"
+  },
+  {
+   "k": "niv2",
+   "n": "Nivel B",
+   "min": -36,
+   "max": 6,
+   "d": -2,
+   "u": " dB",
+   "sec": "ESFERA B"
+  },
+  {
+   "k": "avn2",
+   "n": "Avance B",
+   "min": -200,
+   "max": 200,
+   "d": 100,
+   "u": " %",
+   "sec": "ESFERA B"
+  },
+  {
+   "k": "tra2",
+   "n": "Semitonos B",
+   "min": -24,
+   "max": 24,
+   "d": 0,
+   "step": 1,
+   "u": " st",
+   "sec": "ESFERA B"
+  },
+  {
+   "k": "fino2",
+   "n": "Fino B",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " ct",
+   "sec": "ESFERA B"
+  },
+  {
+   "k": "can2",
+   "n": "Cantidad B",
+   "min": 0,
+   "max": 100,
+   "d": 35,
+   "u": " %",
+   "sec": "ESFERA B"
+  },
+  {
+   "k": "con2",
+   "n": "Constelación B",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "sec": "ESFERA B",
+   "lect": [
+    [
+     0,
+     "Unísono"
+    ],
+    [
+     2.25,
+     "Quintas"
+    ],
+    [
+     4.5,
+     "Tríada mayor"
+    ],
+    [
+     6.75,
+     "Serie armónica"
+    ],
+    [
+     9,
+     "Racimo"
+    ]
+   ]
+  },
+  {
+   "k": "ext2",
+   "n": "Extensión B",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "u": " oct",
+   "sec": "ESFERA B"
+  },
+  {
+   "k": "anc2",
+   "n": "Anchura B",
+   "min": 0,
+   "max": 200,
+   "d": 100,
+   "u": " %",
+   "sec": "ESFERA B"
+  },
+  {
+   "k": "fija2",
+   "n": "Fija B",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "ESFERA B",
+   "sw": [
+    "SUELTA",
+    "FIJA"
+   ]
+  },
+  {
+   "k": "px2",
+   "n": "Posición X B",
+   "min": 0,
+   "max": 1,
+   "d": 0.76,
+   "hidden": 1,
+   "sec": "ESFERA B"
+  },
+  {
+   "k": "py2",
+   "n": "Posición Y B",
+   "min": 0,
+   "max": 1,
+   "d": 0.24,
+   "hidden": 1,
+   "sec": "ESFERA B"
+  },
+  {
+   "k": "son3",
+   "n": "Suena C",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "ESFERA C",
+   "sw": [
+    "CALLA",
+    "SUENA"
+   ]
+  },
+  {
+   "k": "ini3",
+   "n": "Inicio C",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %",
+   "sec": "ESFERA C"
+  },
+  {
+   "k": "fin3",
+   "n": "Fin C",
+   "min": 0,
+   "max": 100,
+   "d": 100,
+   "u": " %",
+   "sec": "ESFERA C"
+  },
+  {
+   "k": "env3",
+   "n": "Envolvente C",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "sec": "ESFERA C",
+   "lect": [
+    [
+     0,
+     "Gauss"
+    ],
+    [
+     1.25,
+     "Hann"
+    ],
+    [
+     2.5,
+     "Percusiva"
+    ],
+    [
+     3.75,
+     "Creciente"
+    ],
+    [
+     5,
+     "Tukey"
+    ]
+   ]
+  },
+  {
+   "k": "tam3",
+   "n": "Grano C",
+   "min": 5,
+   "max": 1000,
+   "d": 120,
+   "log": 1,
+   "u": " ms",
+   "sec": "ESFERA C"
+  },
+  {
+   "k": "den3",
+   "n": "Densidad C",
+   "min": 0.5,
+   "max": 240,
+   "d": 12,
+   "log": 1,
+   "u": " /s",
+   "sec": "ESFERA C"
+  },
+  {
+   "k": "niv3",
+   "n": "Nivel C",
+   "min": -36,
+   "max": 6,
+   "d": -2,
+   "u": " dB",
+   "sec": "ESFERA C"
+  },
+  {
+   "k": "avn3",
+   "n": "Avance C",
+   "min": -200,
+   "max": 200,
+   "d": 100,
+   "u": " %",
+   "sec": "ESFERA C"
+  },
+  {
+   "k": "tra3",
+   "n": "Semitonos C",
+   "min": -24,
+   "max": 24,
+   "d": 0,
+   "step": 1,
+   "u": " st",
+   "sec": "ESFERA C"
+  },
+  {
+   "k": "fino3",
+   "n": "Fino C",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " ct",
+   "sec": "ESFERA C"
+  },
+  {
+   "k": "can3",
+   "n": "Cantidad C",
+   "min": 0,
+   "max": 100,
+   "d": 35,
+   "u": " %",
+   "sec": "ESFERA C"
+  },
+  {
+   "k": "con3",
+   "n": "Constelación C",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "sec": "ESFERA C",
+   "lect": [
+    [
+     0,
+     "Unísono"
+    ],
+    [
+     2.25,
+     "Quintas"
+    ],
+    [
+     4.5,
+     "Tríada mayor"
+    ],
+    [
+     6.75,
+     "Serie armónica"
+    ],
+    [
+     9,
+     "Racimo"
+    ]
+   ]
+  },
+  {
+   "k": "ext3",
+   "n": "Extensión C",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "u": " oct",
+   "sec": "ESFERA C"
+  },
+  {
+   "k": "anc3",
+   "n": "Anchura C",
+   "min": 0,
+   "max": 200,
+   "d": 100,
+   "u": " %",
+   "sec": "ESFERA C"
+  },
+  {
+   "k": "fija3",
+   "n": "Fija C",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "ESFERA C",
+   "sw": [
+    "SUELTA",
+    "FIJA"
+   ]
+  },
+  {
+   "k": "px3",
+   "n": "Posición X C",
+   "min": 0,
+   "max": 1,
+   "d": 0.24,
+   "hidden": 1,
+   "sec": "ESFERA C"
+  },
+  {
+   "k": "py3",
+   "n": "Posición Y C",
+   "min": 0,
+   "max": 1,
+   "d": 0.76,
+   "hidden": 1,
+   "sec": "ESFERA C"
+  },
+  {
+   "k": "son4",
+   "n": "Suena D",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "ESFERA D",
+   "sw": [
+    "CALLA",
+    "SUENA"
+   ]
+  },
+  {
+   "k": "ini4",
+   "n": "Inicio D",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %",
+   "sec": "ESFERA D"
+  },
+  {
+   "k": "fin4",
+   "n": "Fin D",
+   "min": 0,
+   "max": 100,
+   "d": 100,
+   "u": " %",
+   "sec": "ESFERA D"
+  },
+  {
+   "k": "env4",
+   "n": "Envolvente D",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "sec": "ESFERA D",
+   "lect": [
+    [
+     0,
+     "Gauss"
+    ],
+    [
+     1.25,
+     "Hann"
+    ],
+    [
+     2.5,
+     "Percusiva"
+    ],
+    [
+     3.75,
+     "Creciente"
+    ],
+    [
+     5,
+     "Tukey"
+    ]
+   ]
+  },
+  {
+   "k": "tam4",
+   "n": "Grano D",
+   "min": 5,
+   "max": 1000,
+   "d": 120,
+   "log": 1,
+   "u": " ms",
+   "sec": "ESFERA D"
+  },
+  {
+   "k": "den4",
+   "n": "Densidad D",
+   "min": 0.5,
+   "max": 240,
+   "d": 12,
+   "log": 1,
+   "u": " /s",
+   "sec": "ESFERA D"
+  },
+  {
+   "k": "niv4",
+   "n": "Nivel D",
+   "min": -36,
+   "max": 6,
+   "d": -2,
+   "u": " dB",
+   "sec": "ESFERA D"
+  },
+  {
+   "k": "avn4",
+   "n": "Avance D",
+   "min": -200,
+   "max": 200,
+   "d": 100,
+   "u": " %",
+   "sec": "ESFERA D"
+  },
+  {
+   "k": "tra4",
+   "n": "Semitonos D",
+   "min": -24,
+   "max": 24,
+   "d": 0,
+   "step": 1,
+   "u": " st",
+   "sec": "ESFERA D"
+  },
+  {
+   "k": "fino4",
+   "n": "Fino D",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " ct",
+   "sec": "ESFERA D"
+  },
+  {
+   "k": "can4",
+   "n": "Cantidad D",
+   "min": 0,
+   "max": 100,
+   "d": 35,
+   "u": " %",
+   "sec": "ESFERA D"
+  },
+  {
+   "k": "con4",
+   "n": "Constelación D",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "sec": "ESFERA D",
+   "lect": [
+    [
+     0,
+     "Unísono"
+    ],
+    [
+     2.25,
+     "Quintas"
+    ],
+    [
+     4.5,
+     "Tríada mayor"
+    ],
+    [
+     6.75,
+     "Serie armónica"
+    ],
+    [
+     9,
+     "Racimo"
+    ]
+   ]
+  },
+  {
+   "k": "ext4",
+   "n": "Extensión D",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "u": " oct",
+   "sec": "ESFERA D"
+  },
+  {
+   "k": "anc4",
+   "n": "Anchura D",
+   "min": 0,
+   "max": 200,
+   "d": 100,
+   "u": " %",
+   "sec": "ESFERA D"
+  },
+  {
+   "k": "fija4",
+   "n": "Fija D",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "ESFERA D",
+   "sw": [
+    "SUELTA",
+    "FIJA"
+   ]
+  },
+  {
+   "k": "px4",
+   "n": "Posición X D",
+   "min": 0,
+   "max": 1,
+   "d": 0.76,
+   "hidden": 1,
+   "sec": "ESFERA D"
+  },
+  {
+   "k": "py4",
+   "n": "Posición Y D",
+   "min": 0,
+   "max": 1,
+   "d": 0.76,
+   "hidden": 1,
+   "sec": "ESFERA D"
+  },
+  {
+   "k": "vel",
+   "n": "Velocidad mesa",
+   "min": 0,
+   "max": 2,
+   "d": 0.35,
+   "u": " ×",
+   "sec": "ESPACIO"
+  },
+  {
+   "k": "dop",
+   "n": "Doppler",
+   "min": 0,
+   "max": 100,
+   "d": 35,
+   "u": " %",
+   "sec": "ESPACIO"
+  },
+  {
+   "k": "reb",
+   "n": "Rebote",
+   "min": 0.5,
+   "max": 1,
+   "d": 0.98,
+   "sec": "ESPACIO"
+  },
+  {
+   "k": "der",
+   "n": "Deriva",
+   "min": 0,
+   "max": 100,
+   "d": 12,
+   "u": " %",
+   "sec": "ESPACIO"
+  },
+  {
+   "k": "vol",
+   "n": "Volumen",
+   "min": -36,
+   "max": 6,
+   "d": 0,
+   "u": " dB",
+   "sec": "SALIDA"
+  },
+  {
+   "k": "sel",
+   "n": "Esfera",
+   "min": 1,
+   "max": 5,
+   "d": 1,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "pads",
+   "n": "Pads",
+   "d": {},
+   "hidden": 1
+  }
+ ]
+}

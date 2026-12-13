@@ -1,0 +1,65 @@
+{
+ "reg": "fx",
+ "n": "Tuning",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "ref",
+   "n": "Referencia",
+   "min": 415,
+   "max": 466,
+   "d": 440,
+   "step": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "modo",
+   "n": "Rango",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "NORMAL",
+    "GRAVE"
+   ]
+  },
+  {
+   "k": "notas",
+   "n": "Notas",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "CROMÁTICA",
+    "ESCALA"
+   ]
+  },
+  {
+   "k": "vista",
+   "n": "Vista",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "AGUJA",
+    "ESTROBO",
+    "CURVA"
+   ]
+  },
+  {
+   "k": "mute",
+   "n": "Silenciar",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "SILENCIAR",
+    "SILENCIAR"
+   ]
+  }
+ ]
+}

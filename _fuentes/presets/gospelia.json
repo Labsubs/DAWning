@@ -1,0 +1,182 @@
+[
+ {
+  "n": "Tercera arriba",
+  "en": "Third Above",
+  "cat": "Voces",
+  "p": {
+   "i1": 2,
+   "n1": -4,
+   "pn1": -30,
+   "n2": -40
+  },
+  "d": "Una sola voz, la tercera de arriba que pida la escala, algo por debajo de la principal",
+  "den": "A single voice, the upper third the scale asks for, sitting a little under the lead"
+ },
+ {
+  "n": "Tercera abajo oscura",
+  "en": "Dark Third Below",
+  "cat": "Voces",
+  "p": {
+   "i1": -2,
+   "n1": -4,
+   "pn1": 20,
+   "n2": -40,
+   "fmt": -2
+  },
+  "d": "La tercera de abajo con los formantes bajados: suena a otra garganta, más grave",
+  "den": "The lower third with formants lowered: sounds like another, deeper throat"
+ },
+ {
+  "n": "Quinta y octava",
+  "en": "Fifth and Octave",
+  "cat": "Voces",
+  "p": {
+   "i1": 4,
+   "n1": -5,
+   "pn1": -40,
+   "i2": -7,
+   "n2": -6,
+   "pn2": 40
+  },
+  "d": "Quinta arriba y octava abajo: armonía neutra, sin el dulzor de las terceras",
+  "den": "Fifth above and octave below: a neutral harmony without the sweetness of thirds"
+ },
+ {
+  "n": "Octavas",
+  "en": "Octaves",
+  "cat": "Voces",
+  "p": {
+   "i1": 7,
+   "n1": -8,
+   "pn1": -20,
+   "d1": 3,
+   "i2": -7,
+   "n2": -6,
+   "pn2": 20,
+   "d2": -3
+  },
+  "d": "Una octava arriba y otra abajo, cerca del centro: engorda la voz sin añadir armonía",
+  "den": "One octave up and one down, near the centre: thickens the voice without adding harmony"
+ },
+ {
+  "n": "Doblaje ancho",
+  "en": "Wide Double",
+  "cat": "Voces",
+  "p": {
+   "i1": 0,
+   "d1": 9,
+   "pn1": -80,
+   "n1": -4,
+   "i2": 0,
+   "d2": -9,
+   "pn2": 80,
+   "n2": -4,
+   "hum": 70,
+   "mez": 40
+  },
+  "d": "Dos unísonos a ±9 cents, abiertos y con retrasos de humanizar: el doblaje de micro-afinación",
+  "den": "Two unisons at ±9 cents, panned wide with humanise delays: the micro-pitch double"
+ },
+ {
+  "n": "Coro de cuatro",
+  "en": "Four-Part Choir",
+  "cat": "Voces",
+  "p": {
+   "n1": -6,
+   "n2": -7,
+   "i3": -2,
+   "n3": -8,
+   "i4": 7,
+   "n4": -10,
+   "pn1": -60,
+   "pn2": 60,
+   "pn3": -25,
+   "pn4": 25,
+   "hum": 70,
+   "mez": 55
+  },
+  "d": "Terceras arriba y abajo, quinta y octava, repartidas y humanizadas: un coro de gospel",
+  "den": "Thirds above and below, fifth and octave, spread and humanised: a gospel choir"
+ },
+ {
+  "n": "Coro de monjes",
+  "en": "Monk Choir",
+  "cat": "Voces",
+  "p": {
+   "i1": -7,
+   "n1": 1.5,
+   "pn1": -40,
+   "i2": -3,
+   "n2": 0,
+   "pn2": 40,
+   "fmt": -4,
+   "mez": 100,
+   "hum": 60
+  },
+  "d": "Sólo las voces: octava y cuarta abajo con los formantes oscuros, sin la voz original",
+  "den": "Voices only: octave and fourth below with dark formants, without the original voice"
+ },
+ {
+  "n": "Quinta grave",
+  "en": "Low Fifth",
+  "cat": "Voces",
+  "p": {
+   "i1": -4,
+   "n1": -4,
+   "pn1": 0,
+   "d1": 0,
+   "n2": -40
+  },
+  "d": "Una sola voz una quinta abajo, al centro: refuerza el estribillo",
+  "den": "A single voice a fifth below, centred: thickens the chorus"
+ },
+ {
+  "n": "Terceras a los lados",
+  "en": "Thirds Either Side",
+  "cat": "Voces",
+  "p": {
+   "i1": 2,
+   "n1": -6,
+   "pn1": -70,
+   "i2": -2,
+   "n2": -6,
+   "pn2": 70
+  },
+  "d": "Tercera arriba a la izquierda y abajo a la derecha: coro abierto",
+  "den": "Third up on the left and down on the right: an open choir"
+ },
+ {
+  "n": "Acorde de octavas",
+  "en": "Octave Chord",
+  "cat": "Creativos",
+  "p": {
+   "i1": 7,
+   "n1": -5,
+   "pn1": -40,
+   "i2": -7,
+   "n2": -5,
+   "pn2": 40,
+   "i3": 4,
+   "n3": -10,
+   "pn3": 0
+  },
+  "d": "Octava arriba, octava abajo y una quinta: la voz se vuelve un órgano",
+  "den": "Octave up, octave down and a fifth: the voice becomes an organ"
+ },
+ {
+  "n": "Coro de ardillas",
+  "en": "Chipmunk Choir",
+  "cat": "Creativos",
+  "p": {
+   "i1": 7,
+   "n1": -3,
+   "pn1": -50,
+   "i2": 4,
+   "n2": -6,
+   "pn2": 50,
+   "fmt": 5
+  },
+  "d": "Octava y quinta arriba con los formantes subidos: un coro de dibujos",
+  "den": "Octave and fifth up with raised formants: a cartoon choir"
+ }
+]

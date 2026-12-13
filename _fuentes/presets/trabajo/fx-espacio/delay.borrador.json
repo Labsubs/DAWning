@@ -1,0 +1,10 @@
+[
+ {"n":"Slapback","cat":"Ecos","p":{"sync":"off","ms":110,"fb":0.05,"tone":3500,"mix":0.25},"mat":["voz","guitarra"]},
+ {"n":"Puntillo","cat":"Ecos","p":{"div":"1/8.","fb":0.3,"tone":5000,"mix":0.25},"mat":["guitarra"]},
+ {"n":"PingPong","cat":"Ecos","p":{"div":"1/8","pp":"on","fb":0.45,"tone":4500,"mix":0.25},"mat":["sinte","voz"]},
+ {"n":"Tresillo","cat":"Ecos","p":{"div":"1/8T","pp":"on","amp":0.7,"fb":0.35,"tone":7000,"mix":0.2},"mat":["bateria"]},
+ {"n":"DubTechno316","cat":"Ecos","p":{"div":"1/16.","fb":0.6,"tone":1800,"mix":0.3},"mat":["sinte"]},
+ {"n":"TiroDub","cat":"Ecos","p":{"div":"1/4","pp":"on","amp":0.5,"fb":0.72,"tone":1500,"mix":1},"mat":["voz","bateria"]},
+ {"n":"Blancas","cat":"Ecos","p":{"div":"1/2","pp":"on","fb":0.6,"tone":3000,"mix":1},"mat":["piano"]},
+ {"n":"Doblaje","cat":"Voces","p":{"sync":"off","ms":32,"pp":"on","amp":1,"fb":0,"tone":9000,"mix":0.15},"mat":["voz"]}
+]

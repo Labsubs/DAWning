@@ -1,0 +1,2 @@
+return { semi: await mat('delay', {div:'1/16',fb:0.25,tone:8000,mix:0.15}, 'bateria'), semiImp: await impulso('delay', {div:'1/16',fb:0.25,tone:8000,mix:0.15}, {dur:2}),
+ punt: await mat('delay', {div:'1/8.',fb:0.25,tone:5000,mix:0.3}, 'guitarra'), dub: await impulso('delay', {div:'1/8.',fb:0.62,tone:1800,mix:0.3}, {dur:6}), tiro: await impulso('delay', {div:'1/4',pp:'on',amp:0.5,fb:0.68,tone:1500,mix:1}, {dur:8}) };

@@ -1,0 +1,82 @@
+{
+ "reg": "fx",
+ "n": "Ripper",
+ "fam": "gen",
+ "p": [
+  {
+   "k": "tModo",
+   "n": "Trocear",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "GOLPES",
+    "REJILLA"
+   ]
+  },
+  {
+   "k": "tSens",
+   "n": "Sensibilidad",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "u": " %"
+  },
+  {
+   "k": "tDiv",
+   "n": "Divisiones",
+   "min": 0,
+   "max": 3,
+   "d": 2,
+   "step": 1,
+   "lect": [
+    [
+     0,
+     "4"
+    ],
+    [
+     0.75,
+     "8"
+    ],
+    [
+     1.5,
+     "16"
+    ],
+    [
+     2.25,
+     "16"
+    ],
+    [
+     3,
+     "32"
+    ]
+   ]
+  },
+  {
+   "k": "tRep",
+   "n": "Disparo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "UNA VEZ",
+    "PUERTA"
+   ]
+  },
+  {
+   "k": "mez",
+   "n": "Remezcla",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "dst",
+   "n": "Destino",
+   "d": ""
+  }
+ ]
+}

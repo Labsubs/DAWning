@@ -1,0 +1,102 @@
+[
+ {
+  "n": "Dub a puntillo",
+  "en": "Dotted Dub",
+  "cat": "Dub",
+  "p": {
+   "tiempo": 7,
+   "rep": 5,
+   "fb": 70
+  },
+  "d": "Cinco ecos a corchea con puntillo que se apagan despacio: el retardo del dub, hecho con notas",
+  "den": "Five dotted-eighth echoes that fade slowly: the dub delay, made of notes"
+ },
+ {
+  "n": "Ping de techno",
+  "en": "Techno Ping",
+  "cat": "Techno",
+  "p": {
+   "tiempo": 4,
+   "rep": 3,
+   "fb": 50
+  },
+  "d": "Tres ecos a semicorchea con puntillo, cada uno a la mitad: un stab que rebota a contratiempo",
+  "den": "Three dotted-sixteenth echoes, each at half: a stab that bounces off the beat"
+ },
+ {
+  "n": "Redoble",
+  "en": "Roll",
+  "cat": "Breaks",
+  "p": {
+   "tiempo": 0,
+   "rep": 3,
+   "fb": 80
+  },
+  "d": "Tres ecos a fusa casi tan fuertes como el golpe: cada nota se vuelve un redoble corto",
+  "den": "Three thirty-second echoes almost as loud as the hit: every note becomes a short roll"
+ },
+ {
+  "n": "Tresillos de trance",
+  "en": "Trance Triplets",
+  "cat": "Trance",
+  "p": {
+   "tiempo": 3,
+   "rep": 4,
+   "fb": 70
+  },
+  "d": "Cuatro ecos a tresillo de corchea: el pluck se desdobla contra la rejilla recta",
+  "den": "Four eighth-triplet echoes: the pluck splits against the straight grid"
+ },
+ {
+  "n": "Escalera",
+  "en": "Staircase",
+  "cat": "Experimentales",
+  "p": {
+   "tiempo": 2,
+   "rep": 7,
+   "fb": 85,
+   "gr": 1
+  },
+  "d": "Siete ecos a semicorchea que suben un grado de la escala cada uno: una nota sola sube una escalera",
+  "den": "Seven sixteenth echoes, each one scale degree higher: a single note climbs a staircase"
+ },
+ {
+  "n": "Terceras que suben",
+  "en": "Rising Thirds",
+  "cat": "Arpegios",
+  "p": {
+   "tiempo": 2,
+   "rep": 3,
+   "fb": 80,
+   "gr": 2
+  },
+  "d": "Tres ecos a semicorchea, cada uno una tercera de la escala más arriba: el acorde se arpegia solo",
+  "den": "Three sixteenth echoes, each a scale third higher: the chord arpeggiates itself"
+ },
+ {
+  "n": "Cascada",
+  "en": "Cascade",
+  "cat": "Ambient",
+  "p": {
+   "tiempo": 8,
+   "rep": 6,
+   "fb": 75,
+   "gr": -1
+  },
+  "d": "Seis ecos a negra que bajan un grado cada uno y se apagan: una lluvia lenta debajo del pad",
+  "den": "Six quarter-note echoes that drop a degree each and fade: a slow rain beneath the pad"
+ },
+ {
+  "n": "Sólo los ecos",
+  "en": "Echoes Only",
+  "cat": "Minimal",
+  "p": {
+   "tiempo": 5,
+   "rep": 4,
+   "fb": 70,
+   "seco": 1
+  },
+  "d": "La nota calla y suenan sus cuatro ecos a corchea: el patrón se desplaza media parte",
+  "den": "The note is silent and its four eighth echoes play: the pattern shifts by half a beat"
+ }
+]

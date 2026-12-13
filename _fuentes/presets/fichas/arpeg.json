@@ -1,0 +1,94 @@
+{
+ "reg": "mfx",
+ "n": "ARPeg",
+ "fam": "mfx",
+ "p": [
+  {
+   "k": "mode",
+   "n": "Modo",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "ARRIBA",
+    "ABAJO",
+    "ARRIBA-ABAJO",
+    "ABAJO-ARRIBA",
+    "ALEATORIO",
+    "ACORDE"
+   ]
+  },
+  {
+   "k": "rate",
+   "n": "Paso",
+   "min": 0,
+   "max": 5,
+   "d": 3,
+   "step": 1,
+   "sw": [
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "oct",
+   "n": "Octavas",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1
+  },
+  {
+   "k": "gate",
+   "n": "Gate",
+   "min": 0.05,
+   "max": 2,
+   "d": 0.6
+  },
+  {
+   "k": "vel",
+   "n": "Velocidad",
+   "min": 10,
+   "max": 150,
+   "d": 100,
+   "u": " %"
+  },
+  {
+   "k": "hold",
+   "n": "Hold",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "SIN HOLD",
+    "HOLD"
+   ]
+  },
+  {
+   "k": "grv",
+   "n": "Groove",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "RECTO",
+    "AL GROOVE"
+   ]
+  },
+  {
+   "k": "seed",
+   "n": "Semilla",
+   "min": 1,
+   "max": 999,
+   "d": 1,
+   "step": 1
+  }
+ ]
+}

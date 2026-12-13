@@ -1,0 +1,428 @@
+{
+ "reg": "fx",
+ "n": "EQDyn",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "modo",
+   "n": "Modo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "DINÁMICA",
+    "MULTIBANDA"
+   ]
+  },
+  {
+   "k": "banda",
+   "n": "Banda",
+   "min": 0,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ]
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "sec": "SALIDA"
+  },
+  {
+   "k": "out",
+   "n": "Nivel",
+   "min": -24,
+   "max": 24,
+   "d": 0,
+   "u": " dB",
+   "sec": "SALIDA"
+  },
+  {
+   "k": "spec",
+   "n": "Espectro",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "sec": "SALIDA",
+   "sw": [
+    "SIN ESPECTRO",
+    "POST",
+    "PRE"
+   ]
+  },
+  {
+   "k": "tipo1",
+   "n": "Forma",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "BANDA",
+   "sw": [
+    "CAMPANA",
+    "ESTANTE"
+   ]
+  },
+  {
+   "k": "f1",
+   "n": "Frecuencia",
+   "min": 20,
+   "max": 500,
+   "d": 120,
+   "log": 1,
+   "u": " Hz",
+   "sec": "BANDA"
+  },
+  {
+   "k": "q1",
+   "n": "Anchura",
+   "min": 0.3,
+   "max": 6,
+   "d": 1,
+   "sec": "BANDA"
+  },
+  {
+   "k": "g1",
+   "n": "Rango",
+   "min": -18,
+   "max": 18,
+   "d": -6,
+   "u": " dB",
+   "sec": "BANDA"
+  },
+  {
+   "k": "on1",
+   "n": "Banda 1",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "DINÁMICA",
+   "sw": [
+    "APAGADA",
+    "ACTIVA"
+   ]
+  },
+  {
+   "k": "th1",
+   "n": "Umbral",
+   "min": -60,
+   "max": 0,
+   "d": -24,
+   "u": " dB",
+   "sec": "DINÁMICA"
+  },
+  {
+   "k": "rat1",
+   "n": "Ratio",
+   "min": 1,
+   "max": 20,
+   "d": 4,
+   "u": ":1",
+   "sec": "DINÁMICA"
+  },
+  {
+   "k": "atk1",
+   "n": "Ataque",
+   "min": 0.2,
+   "max": 200,
+   "d": 10,
+   "log": 1,
+   "u": " ms",
+   "sec": "DINÁMICA"
+  },
+  {
+   "k": "rel1",
+   "n": "Liberación",
+   "min": 2,
+   "max": 2000,
+   "d": 200,
+   "log": 1,
+   "u": " ms",
+   "sec": "DINÁMICA"
+  },
+  {
+   "k": "tipo2",
+   "n": "Forma",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "BANDA",
+   "sw": [
+    "CAMPANA",
+    "ESTANTE"
+   ]
+  },
+  {
+   "k": "f2",
+   "n": "Frecuencia",
+   "min": 60,
+   "max": 2000,
+   "d": 400,
+   "log": 1,
+   "u": " Hz",
+   "sec": "BANDA"
+  },
+  {
+   "k": "q2",
+   "n": "Anchura",
+   "min": 0.3,
+   "max": 6,
+   "d": 1,
+   "sec": "BANDA"
+  },
+  {
+   "k": "g2",
+   "n": "Rango",
+   "min": -18,
+   "max": 18,
+   "d": -6,
+   "u": " dB",
+   "sec": "BANDA"
+  },
+  {
+   "k": "on2",
+   "n": "Banda 2",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "DINÁMICA",
+   "sw": [
+    "APAGADA",
+    "ACTIVA"
+   ]
+  },
+  {
+   "k": "th2",
+   "n": "Umbral",
+   "min": -60,
+   "max": 0,
+   "d": -24,
+   "u": " dB",
+   "sec": "DINÁMICA"
+  },
+  {
+   "k": "rat2",
+   "n": "Ratio",
+   "min": 1,
+   "max": 20,
+   "d": 4,
+   "u": ":1",
+   "sec": "DINÁMICA"
+  },
+  {
+   "k": "atk2",
+   "n": "Ataque",
+   "min": 0.2,
+   "max": 200,
+   "d": 10,
+   "log": 1,
+   "u": " ms",
+   "sec": "DINÁMICA"
+  },
+  {
+   "k": "rel2",
+   "n": "Liberación",
+   "min": 2,
+   "max": 2000,
+   "d": 200,
+   "log": 1,
+   "u": " ms",
+   "sec": "DINÁMICA"
+  },
+  {
+   "k": "tipo3",
+   "n": "Forma",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "BANDA",
+   "sw": [
+    "CAMPANA",
+    "ESTANTE"
+   ]
+  },
+  {
+   "k": "f3",
+   "n": "Frecuencia",
+   "min": 300,
+   "max": 8000,
+   "d": 2000,
+   "log": 1,
+   "u": " Hz",
+   "sec": "BANDA"
+  },
+  {
+   "k": "q3",
+   "n": "Anchura",
+   "min": 0.3,
+   "max": 6,
+   "d": 1,
+   "sec": "BANDA"
+  },
+  {
+   "k": "g3",
+   "n": "Rango",
+   "min": -18,
+   "max": 18,
+   "d": -6,
+   "u": " dB",
+   "sec": "BANDA"
+  },
+  {
+   "k": "on3",
+   "n": "Banda 3",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "DINÁMICA",
+   "sw": [
+    "APAGADA",
+    "ACTIVA"
+   ]
+  },
+  {
+   "k": "th3",
+   "n": "Umbral",
+   "min": -60,
+   "max": 0,
+   "d": -24,
+   "u": " dB",
+   "sec": "DINÁMICA"
+  },
+  {
+   "k": "rat3",
+   "n": "Ratio",
+   "min": 1,
+   "max": 20,
+   "d": 4,
+   "u": ":1",
+   "sec": "DINÁMICA"
+  },
+  {
+   "k": "atk3",
+   "n": "Ataque",
+   "min": 0.2,
+   "max": 200,
+   "d": 10,
+   "log": 1,
+   "u": " ms",
+   "sec": "DINÁMICA"
+  },
+  {
+   "k": "rel3",
+   "n": "Liberación",
+   "min": 2,
+   "max": 2000,
+   "d": 200,
+   "log": 1,
+   "u": " ms",
+   "sec": "DINÁMICA"
+  },
+  {
+   "k": "tipo4",
+   "n": "Forma",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "BANDA",
+   "sw": [
+    "CAMPANA",
+    "ESTANTE"
+   ]
+  },
+  {
+   "k": "f4",
+   "n": "Frecuencia",
+   "min": 1500,
+   "max": 20000,
+   "d": 6000,
+   "log": 1,
+   "u": " Hz",
+   "sec": "BANDA"
+  },
+  {
+   "k": "q4",
+   "n": "Anchura",
+   "min": 0.3,
+   "max": 6,
+   "d": 1,
+   "sec": "BANDA"
+  },
+  {
+   "k": "g4",
+   "n": "Rango",
+   "min": -18,
+   "max": 18,
+   "d": -6,
+   "u": " dB",
+   "sec": "BANDA"
+  },
+  {
+   "k": "on4",
+   "n": "Banda 4",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "DINÁMICA",
+   "sw": [
+    "APAGADA",
+    "ACTIVA"
+   ]
+  },
+  {
+   "k": "th4",
+   "n": "Umbral",
+   "min": -60,
+   "max": 0,
+   "d": -24,
+   "u": " dB",
+   "sec": "DINÁMICA"
+  },
+  {
+   "k": "rat4",
+   "n": "Ratio",
+   "min": 1,
+   "max": 20,
+   "d": 4,
+   "u": ":1",
+   "sec": "DINÁMICA"
+  },
+  {
+   "k": "atk4",
+   "n": "Ataque",
+   "min": 0.2,
+   "max": 200,
+   "d": 10,
+   "log": 1,
+   "u": " ms",
+   "sec": "DINÁMICA"
+  },
+  {
+   "k": "rel4",
+   "n": "Liberación",
+   "min": 2,
+   "max": 2000,
+   "d": 200,
+   "log": 1,
+   "u": " ms",
+   "sec": "DINÁMICA"
+  }
+ ]
+}

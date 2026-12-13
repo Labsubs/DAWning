@@ -1,0 +1,1482 @@
+{
+ "reg": "inst",
+ "n": "Mixtronium",
+ "fam": "inst",
+ "p": [
+  {
+   "k": "oct",
+   "n": "Octava",
+   "min": -3,
+   "max": 3,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "fin",
+   "n": "Fino",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " ct"
+  },
+  {
+   "k": "psens",
+   "n": "Sens. presión",
+   "min": 0,
+   "max": 100,
+   "d": 80,
+   "u": " %"
+  },
+  {
+   "k": "pmod",
+   "n": "Portamento",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LEGATO",
+    "SIEMPRE"
+   ]
+  },
+  {
+   "k": "port",
+   "n": "Glide",
+   "min": 0,
+   "max": 2,
+   "d": 0.08,
+   "u": " s"
+  },
+  {
+   "k": "rel",
+   "n": "Liberación",
+   "min": 0.005,
+   "max": 4,
+   "d": 0.15,
+   "log": 1,
+   "u": " s"
+  },
+  {
+   "k": "vibP",
+   "n": "Vibrato",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " ct"
+  },
+  {
+   "k": "vibF",
+   "n": "Vel. vibrato",
+   "min": 0.5,
+   "max": 12,
+   "d": 5.5,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "mix",
+   "n": "Mixtura",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "I",
+    "II",
+    "III"
+   ]
+  },
+  {
+   "k": "d11",
+   "n": "Divisor I · A",
+   "min": 1,
+   "max": 24,
+   "d": 2,
+   "step": 1,
+   "lect": [
+    [
+     1,
+     "f/1"
+    ],
+    [
+     6.75,
+     "f/7"
+    ],
+    [
+     12.5,
+     "f/13"
+    ],
+    [
+     18.25,
+     "f/18"
+    ],
+    [
+     24,
+     "f/24"
+    ]
+   ]
+  },
+  {
+   "k": "d12",
+   "n": "Divisor I · B",
+   "min": 1,
+   "max": 24,
+   "d": 3,
+   "step": 1,
+   "lect": [
+    [
+     1,
+     "f/1"
+    ],
+    [
+     6.75,
+     "f/7"
+    ],
+    [
+     12.5,
+     "f/13"
+    ],
+    [
+     18.25,
+     "f/18"
+    ],
+    [
+     24,
+     "f/24"
+    ]
+   ]
+  },
+  {
+   "k": "d13",
+   "n": "Divisor I · C",
+   "min": 1,
+   "max": 24,
+   "d": 4,
+   "step": 1,
+   "lect": [
+    [
+     1,
+     "f/1"
+    ],
+    [
+     6.75,
+     "f/7"
+    ],
+    [
+     12.5,
+     "f/13"
+    ],
+    [
+     18.25,
+     "f/18"
+    ],
+    [
+     24,
+     "f/24"
+    ]
+   ]
+  },
+  {
+   "k": "d14",
+   "n": "Divisor I · D",
+   "min": 1,
+   "max": 24,
+   "d": 5,
+   "step": 1,
+   "lect": [
+    [
+     1,
+     "f/1"
+    ],
+    [
+     6.75,
+     "f/7"
+    ],
+    [
+     12.5,
+     "f/13"
+    ],
+    [
+     18.25,
+     "f/18"
+    ],
+    [
+     24,
+     "f/24"
+    ]
+   ]
+  },
+  {
+   "k": "d21",
+   "n": "Divisor II · A",
+   "min": 1,
+   "max": 24,
+   "d": 3,
+   "step": 1,
+   "lect": [
+    [
+     1,
+     "f/1"
+    ],
+    [
+     6.75,
+     "f/7"
+    ],
+    [
+     12.5,
+     "f/13"
+    ],
+    [
+     18.25,
+     "f/18"
+    ],
+    [
+     24,
+     "f/24"
+    ]
+   ]
+  },
+  {
+   "k": "d22",
+   "n": "Divisor II · B",
+   "min": 1,
+   "max": 24,
+   "d": 5,
+   "step": 1,
+   "lect": [
+    [
+     1,
+     "f/1"
+    ],
+    [
+     6.75,
+     "f/7"
+    ],
+    [
+     12.5,
+     "f/13"
+    ],
+    [
+     18.25,
+     "f/18"
+    ],
+    [
+     24,
+     "f/24"
+    ]
+   ]
+  },
+  {
+   "k": "d23",
+   "n": "Divisor II · C",
+   "min": 1,
+   "max": 24,
+   "d": 7,
+   "step": 1,
+   "lect": [
+    [
+     1,
+     "f/1"
+    ],
+    [
+     6.75,
+     "f/7"
+    ],
+    [
+     12.5,
+     "f/13"
+    ],
+    [
+     18.25,
+     "f/18"
+    ],
+    [
+     24,
+     "f/24"
+    ]
+   ]
+  },
+  {
+   "k": "d24",
+   "n": "Divisor II · D",
+   "min": 1,
+   "max": 24,
+   "d": 9,
+   "step": 1,
+   "lect": [
+    [
+     1,
+     "f/1"
+    ],
+    [
+     6.75,
+     "f/7"
+    ],
+    [
+     12.5,
+     "f/13"
+    ],
+    [
+     18.25,
+     "f/18"
+    ],
+    [
+     24,
+     "f/24"
+    ]
+   ]
+  },
+  {
+   "k": "d31",
+   "n": "Divisor III · A",
+   "min": 1,
+   "max": 24,
+   "d": 4,
+   "step": 1,
+   "lect": [
+    [
+     1,
+     "f/1"
+    ],
+    [
+     6.75,
+     "f/7"
+    ],
+    [
+     12.5,
+     "f/13"
+    ],
+    [
+     18.25,
+     "f/18"
+    ],
+    [
+     24,
+     "f/24"
+    ]
+   ]
+  },
+  {
+   "k": "d32",
+   "n": "Divisor III · B",
+   "min": 1,
+   "max": 24,
+   "d": 5,
+   "step": 1,
+   "lect": [
+    [
+     1,
+     "f/1"
+    ],
+    [
+     6.75,
+     "f/7"
+    ],
+    [
+     12.5,
+     "f/13"
+    ],
+    [
+     18.25,
+     "f/18"
+    ],
+    [
+     24,
+     "f/24"
+    ]
+   ]
+  },
+  {
+   "k": "d33",
+   "n": "Divisor III · C",
+   "min": 1,
+   "max": 24,
+   "d": 6,
+   "step": 1,
+   "lect": [
+    [
+     1,
+     "f/1"
+    ],
+    [
+     6.75,
+     "f/7"
+    ],
+    [
+     12.5,
+     "f/13"
+    ],
+    [
+     18.25,
+     "f/18"
+    ],
+    [
+     24,
+     "f/24"
+    ]
+   ]
+  },
+  {
+   "k": "d34",
+   "n": "Divisor III · D",
+   "min": 1,
+   "max": 24,
+   "d": 8,
+   "step": 1,
+   "lect": [
+    [
+     1,
+     "f/1"
+    ],
+    [
+     6.75,
+     "f/7"
+    ],
+    [
+     12.5,
+     "f/13"
+    ],
+    [
+     18.25,
+     "f/18"
+    ],
+    [
+     24,
+     "f/24"
+    ]
+   ]
+  },
+  {
+   "k": "nP",
+   "n": "Principal",
+   "min": 0,
+   "max": 100,
+   "d": 80,
+   "u": " %"
+  },
+  {
+   "k": "n1",
+   "n": "Sub. A",
+   "min": 0,
+   "max": 100,
+   "d": 60,
+   "u": " %"
+  },
+  {
+   "k": "n2",
+   "n": "Sub. B",
+   "min": 0,
+   "max": 100,
+   "d": 45,
+   "u": " %"
+  },
+  {
+   "k": "n3",
+   "n": "Sub. C",
+   "min": 0,
+   "max": 100,
+   "d": 35,
+   "u": " %"
+  },
+  {
+   "k": "n4",
+   "n": "Sub. D",
+   "min": 0,
+   "max": 100,
+   "d": 25,
+   "u": " %"
+  },
+  {
+   "k": "ruido",
+   "n": "Ruido",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "ff1",
+   "n": "Frec. 1",
+   "min": 80,
+   "max": 8000,
+   "d": 700,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "fq1",
+   "n": "Reson. 1",
+   "min": 0,
+   "max": 100,
+   "d": 45,
+   "u": " %"
+  },
+  {
+   "k": "fn1",
+   "n": "Nivel 1",
+   "min": 0,
+   "max": 400,
+   "d": 100,
+   "u": " %"
+  },
+  {
+   "k": "ff2",
+   "n": "Frec. 2",
+   "min": 80,
+   "max": 8000,
+   "d": 1250,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "fq2",
+   "n": "Reson. 2",
+   "min": 0,
+   "max": 100,
+   "d": 45,
+   "u": " %"
+  },
+  {
+   "k": "fn2",
+   "n": "Nivel 2",
+   "min": 0,
+   "max": 400,
+   "d": 70,
+   "u": " %"
+  },
+  {
+   "k": "ff3",
+   "n": "Frec. 3",
+   "min": 80,
+   "max": 8000,
+   "d": 2500,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "fq3",
+   "n": "Reson. 3",
+   "min": 0,
+   "max": 100,
+   "d": 40,
+   "u": " %"
+  },
+  {
+   "k": "fn3",
+   "n": "Nivel 3",
+   "min": 0,
+   "max": 400,
+   "d": 45,
+   "u": " %"
+  },
+  {
+   "k": "ff4",
+   "n": "Frec. 4",
+   "min": 80,
+   "max": 8000,
+   "d": 4000,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "fq4",
+   "n": "Reson. 4",
+   "min": 0,
+   "max": 100,
+   "d": 35,
+   "u": " %"
+  },
+  {
+   "k": "fn4",
+   "n": "Nivel 4",
+   "min": 0,
+   "max": 400,
+   "d": 25,
+   "u": " %"
+  },
+  {
+   "k": "dir",
+   "n": "Directo",
+   "min": 0,
+   "max": 100,
+   "d": 35,
+   "u": " %"
+  },
+  {
+   "k": "s1m",
+   "n": "Schlagwerk I",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "APAGADO",
+    "DISPARO",
+    "LIBRE"
+   ]
+  },
+  {
+   "k": "s1d",
+   "n": "Destino I",
+   "min": 0,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "VOLUMEN",
+    "PRINCIPAL",
+    "SUBARMÓNICOS",
+    "FORMANTES"
+   ]
+  },
+  {
+   "k": "s1a",
+   "n": "Ataque I",
+   "min": 0.001,
+   "max": 2,
+   "d": 0.004,
+   "log": 1,
+   "u": " s"
+  },
+  {
+   "k": "s1r",
+   "n": "Caída I",
+   "min": 0.01,
+   "max": 4,
+   "d": 0.35,
+   "log": 1,
+   "u": " s"
+  },
+  {
+   "k": "s1f",
+   "n": "Frec. I",
+   "min": 0.1,
+   "max": 20,
+   "d": 4,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "s1c",
+   "n": "Cantidad I",
+   "min": 0,
+   "max": 100,
+   "d": 100,
+   "u": " %"
+  },
+  {
+   "k": "s2m",
+   "n": "Schlagwerk II",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "APAGADO",
+    "DISPARO",
+    "LIBRE"
+   ]
+  },
+  {
+   "k": "s2d",
+   "n": "Destino II",
+   "min": 0,
+   "max": 3,
+   "d": 3,
+   "step": 1,
+   "sw": [
+    "VOLUMEN",
+    "PRINCIPAL",
+    "SUBARMÓNICOS",
+    "FORMANTES"
+   ]
+  },
+  {
+   "k": "s2a",
+   "n": "Ataque II",
+   "min": 0.001,
+   "max": 2,
+   "d": 0.01,
+   "log": 1,
+   "u": " s"
+  },
+  {
+   "k": "s2r",
+   "n": "Caída II",
+   "min": 0.01,
+   "max": 4,
+   "d": 0.25,
+   "log": 1,
+   "u": " s"
+  },
+  {
+   "k": "s2f",
+   "n": "Frec. II",
+   "min": 0.1,
+   "max": 20,
+   "d": 2,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "s2c",
+   "n": "Cantidad II",
+   "min": 0,
+   "max": 100,
+   "d": 60,
+   "u": " %"
+  },
+  {
+   "k": "l1s",
+   "n": "Forma 1",
+   "min": 0,
+   "max": 4,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "Seno",
+    "Triángulo",
+    "Diente",
+    "Cuadrada",
+    "Aleatorio"
+   ]
+  },
+  {
+   "k": "l1sy",
+   "n": "Sinc 1",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LIBRE",
+    "SINC"
+   ]
+  },
+  {
+   "k": "l1r",
+   "n": "Vel. 1",
+   "min": 0.02,
+   "max": 40,
+   "d": 2,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "l1dv",
+   "n": "División 1",
+   "min": 0,
+   "max": 9,
+   "d": 4,
+   "step": 1,
+   "sw": [
+    "4 comp.",
+    "2 comp.",
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "l2s",
+   "n": "Forma 2",
+   "min": 0,
+   "max": 4,
+   "d": 3,
+   "step": 1,
+   "sw": [
+    "Seno",
+    "Triángulo",
+    "Diente",
+    "Cuadrada",
+    "Aleatorio"
+   ]
+  },
+  {
+   "k": "l2sy",
+   "n": "Sinc 2",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LIBRE",
+    "SINC"
+   ]
+  },
+  {
+   "k": "l2r",
+   "n": "Vel. 2",
+   "min": 0.02,
+   "max": 40,
+   "d": 0.4,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "l2dv",
+   "n": "División 2",
+   "min": 0,
+   "max": 9,
+   "d": 2,
+   "step": 1,
+   "sw": [
+    "4 comp.",
+    "2 comp.",
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "l3s",
+   "n": "Forma 3",
+   "min": 0,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "Seno",
+    "Triángulo",
+    "Diente",
+    "Cuadrada",
+    "Aleatorio"
+   ]
+  },
+  {
+   "k": "l3sy",
+   "n": "Sinc 3",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LIBRE",
+    "SINC"
+   ]
+  },
+  {
+   "k": "l3r",
+   "n": "Vel. 3",
+   "min": 0.02,
+   "max": 40,
+   "d": 0.12,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "l3dv",
+   "n": "División 3",
+   "min": 0,
+   "max": 9,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "4 comp.",
+    "2 comp.",
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "m1s",
+   "n": "Origen 1",
+   "min": 0,
+   "max": 7,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LFO 1",
+    "LFO 2",
+    "LFO 3",
+    "Presión",
+    "Velocidad",
+    "Nota",
+    "Schlagwerk I",
+    "Schlagwerk II"
+   ]
+  },
+  {
+   "k": "m1d",
+   "n": "Destino 1",
+   "min": 0,
+   "max": 19,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "—",
+    "Tono",
+    "Principal",
+    "Sub. A",
+    "Sub. B",
+    "Sub. C",
+    "Sub. D",
+    "Ruido",
+    "Formante 1",
+    "Formante 2",
+    "Formante 3",
+    "Formante 4",
+    "Formantes",
+    "Directo",
+    "Vibrato",
+    "Volumen",
+    "Frecuencia LFO 1",
+    "Frecuencia LFO 2",
+    "Frecuencia LFO 3",
+    "Mixtura"
+   ]
+  },
+  {
+   "k": "m1a",
+   "n": "Cantidad 1",
+   "min": -1,
+   "max": 1,
+   "d": 0
+  },
+  {
+   "k": "m1x",
+   "n": "Multiplicador 1",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "m2s",
+   "n": "Origen 2",
+   "min": 0,
+   "max": 7,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "LFO 1",
+    "LFO 2",
+    "LFO 3",
+    "Presión",
+    "Velocidad",
+    "Nota",
+    "Schlagwerk I",
+    "Schlagwerk II"
+   ]
+  },
+  {
+   "k": "m2d",
+   "n": "Destino 2",
+   "min": 0,
+   "max": 19,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "—",
+    "Tono",
+    "Principal",
+    "Sub. A",
+    "Sub. B",
+    "Sub. C",
+    "Sub. D",
+    "Ruido",
+    "Formante 1",
+    "Formante 2",
+    "Formante 3",
+    "Formante 4",
+    "Formantes",
+    "Directo",
+    "Vibrato",
+    "Volumen",
+    "Frecuencia LFO 1",
+    "Frecuencia LFO 2",
+    "Frecuencia LFO 3",
+    "Mixtura"
+   ]
+  },
+  {
+   "k": "m2a",
+   "n": "Cantidad 2",
+   "min": -1,
+   "max": 1,
+   "d": 0
+  },
+  {
+   "k": "m2x",
+   "n": "Multiplicador 2",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "m3s",
+   "n": "Origen 3",
+   "min": 0,
+   "max": 7,
+   "d": 2,
+   "step": 1,
+   "sw": [
+    "LFO 1",
+    "LFO 2",
+    "LFO 3",
+    "Presión",
+    "Velocidad",
+    "Nota",
+    "Schlagwerk I",
+    "Schlagwerk II"
+   ]
+  },
+  {
+   "k": "m3d",
+   "n": "Destino 3",
+   "min": 0,
+   "max": 19,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "—",
+    "Tono",
+    "Principal",
+    "Sub. A",
+    "Sub. B",
+    "Sub. C",
+    "Sub. D",
+    "Ruido",
+    "Formante 1",
+    "Formante 2",
+    "Formante 3",
+    "Formante 4",
+    "Formantes",
+    "Directo",
+    "Vibrato",
+    "Volumen",
+    "Frecuencia LFO 1",
+    "Frecuencia LFO 2",
+    "Frecuencia LFO 3",
+    "Mixtura"
+   ]
+  },
+  {
+   "k": "m3a",
+   "n": "Cantidad 3",
+   "min": -1,
+   "max": 1,
+   "d": 0
+  },
+  {
+   "k": "m3x",
+   "n": "Multiplicador 3",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "m4s",
+   "n": "Origen 4",
+   "min": 0,
+   "max": 7,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LFO 1",
+    "LFO 2",
+    "LFO 3",
+    "Presión",
+    "Velocidad",
+    "Nota",
+    "Schlagwerk I",
+    "Schlagwerk II"
+   ]
+  },
+  {
+   "k": "m4d",
+   "n": "Destino 4",
+   "min": 0,
+   "max": 19,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "—",
+    "Tono",
+    "Principal",
+    "Sub. A",
+    "Sub. B",
+    "Sub. C",
+    "Sub. D",
+    "Ruido",
+    "Formante 1",
+    "Formante 2",
+    "Formante 3",
+    "Formante 4",
+    "Formantes",
+    "Directo",
+    "Vibrato",
+    "Volumen",
+    "Frecuencia LFO 1",
+    "Frecuencia LFO 2",
+    "Frecuencia LFO 3",
+    "Mixtura"
+   ]
+  },
+  {
+   "k": "m4a",
+   "n": "Cantidad 4",
+   "min": -1,
+   "max": 1,
+   "d": 0
+  },
+  {
+   "k": "m4x",
+   "n": "Multiplicador 4",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "m5s",
+   "n": "Origen 5",
+   "min": 0,
+   "max": 7,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LFO 1",
+    "LFO 2",
+    "LFO 3",
+    "Presión",
+    "Velocidad",
+    "Nota",
+    "Schlagwerk I",
+    "Schlagwerk II"
+   ]
+  },
+  {
+   "k": "m5d",
+   "n": "Destino 5",
+   "min": 0,
+   "max": 19,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "—",
+    "Tono",
+    "Principal",
+    "Sub. A",
+    "Sub. B",
+    "Sub. C",
+    "Sub. D",
+    "Ruido",
+    "Formante 1",
+    "Formante 2",
+    "Formante 3",
+    "Formante 4",
+    "Formantes",
+    "Directo",
+    "Vibrato",
+    "Volumen",
+    "Frecuencia LFO 1",
+    "Frecuencia LFO 2",
+    "Frecuencia LFO 3",
+    "Mixtura"
+   ]
+  },
+  {
+   "k": "m5a",
+   "n": "Cantidad 5",
+   "min": -1,
+   "max": 1,
+   "d": 0
+  },
+  {
+   "k": "m5x",
+   "n": "Multiplicador 5",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "m6s",
+   "n": "Origen 6",
+   "min": 0,
+   "max": 7,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LFO 1",
+    "LFO 2",
+    "LFO 3",
+    "Presión",
+    "Velocidad",
+    "Nota",
+    "Schlagwerk I",
+    "Schlagwerk II"
+   ]
+  },
+  {
+   "k": "m6d",
+   "n": "Destino 6",
+   "min": 0,
+   "max": 19,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "—",
+    "Tono",
+    "Principal",
+    "Sub. A",
+    "Sub. B",
+    "Sub. C",
+    "Sub. D",
+    "Ruido",
+    "Formante 1",
+    "Formante 2",
+    "Formante 3",
+    "Formante 4",
+    "Formantes",
+    "Directo",
+    "Vibrato",
+    "Volumen",
+    "Frecuencia LFO 1",
+    "Frecuencia LFO 2",
+    "Frecuencia LFO 3",
+    "Mixtura"
+   ]
+  },
+  {
+   "k": "m6a",
+   "n": "Cantidad 6",
+   "min": -1,
+   "max": 1,
+   "d": 0
+  },
+  {
+   "k": "m6x",
+   "n": "Multiplicador 6",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "m7s",
+   "n": "Origen 7",
+   "min": 0,
+   "max": 7,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LFO 1",
+    "LFO 2",
+    "LFO 3",
+    "Presión",
+    "Velocidad",
+    "Nota",
+    "Schlagwerk I",
+    "Schlagwerk II"
+   ]
+  },
+  {
+   "k": "m7d",
+   "n": "Destino 7",
+   "min": 0,
+   "max": 19,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "—",
+    "Tono",
+    "Principal",
+    "Sub. A",
+    "Sub. B",
+    "Sub. C",
+    "Sub. D",
+    "Ruido",
+    "Formante 1",
+    "Formante 2",
+    "Formante 3",
+    "Formante 4",
+    "Formantes",
+    "Directo",
+    "Vibrato",
+    "Volumen",
+    "Frecuencia LFO 1",
+    "Frecuencia LFO 2",
+    "Frecuencia LFO 3",
+    "Mixtura"
+   ]
+  },
+  {
+   "k": "m7a",
+   "n": "Cantidad 7",
+   "min": -1,
+   "max": 1,
+   "d": 0
+  },
+  {
+   "k": "m7x",
+   "n": "Multiplicador 7",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "m8s",
+   "n": "Origen 8",
+   "min": 0,
+   "max": 7,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LFO 1",
+    "LFO 2",
+    "LFO 3",
+    "Presión",
+    "Velocidad",
+    "Nota",
+    "Schlagwerk I",
+    "Schlagwerk II"
+   ]
+  },
+  {
+   "k": "m8d",
+   "n": "Destino 8",
+   "min": 0,
+   "max": 19,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "—",
+    "Tono",
+    "Principal",
+    "Sub. A",
+    "Sub. B",
+    "Sub. C",
+    "Sub. D",
+    "Ruido",
+    "Formante 1",
+    "Formante 2",
+    "Formante 3",
+    "Formante 4",
+    "Formantes",
+    "Directo",
+    "Vibrato",
+    "Volumen",
+    "Frecuencia LFO 1",
+    "Frecuencia LFO 2",
+    "Frecuencia LFO 3",
+    "Mixtura"
+   ]
+  },
+  {
+   "k": "m8a",
+   "n": "Cantidad 8",
+   "min": -1,
+   "max": 1,
+   "d": 0
+  },
+  {
+   "k": "m8x",
+   "n": "Multiplicador 8",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "vol",
+   "n": "Volumen",
+   "min": -36,
+   "max": 6,
+   "d": -12,
+   "u": " dB"
+  }
+ ]
+}

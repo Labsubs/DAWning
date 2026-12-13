@@ -1,0 +1,120 @@
+== mi:Bajo subarmónico: pico -11 lufs -20.3 cen 241 corr 1 nan false
+   bandas sub -29 gr -22.2 mg -26.3 me -36.9 pr -44.2 br -49.1 ai -55
+   f0 65.4 65.4 65.4
+   env -22 -21 -21 -21 -21 -21 -21 -21 -36 -200 -200 -200
+== mi:Bajo de golpe: pico -6.4 lufs -25.9 cen 416 corr 1 nan false
+   bandas sub -39 gr -32.5 mg -26.9 me -36.4 pr -47.8 br -55.8 ai -61.4
+   f0 65.4 65.4 65.4
+   env -21 -28 -28 -28 -28 -28 -28 -28 -45 -200 -200 -200
+== mi:Hilo expresivo: pico -11.5 lufs -22 cen 1064 corr 1 nan false
+   bandas sub -53.8 gr -36.1 mg -26.7 me -26.9 pr -36.8 br -43.9 ai -53.7
+   f0 261.8 263.3 262.1
+   env -25 -25 -25 -25 -25 -25 -25 -25 -36 -96 -200 -200
+== mi:Voz formante: pico -14.2 lufs -22.9 cen 852 corr 1 nan false
+   bandas sub -93.8 gr -43.8 mg -25 me -30 pr -40.3 br -58.1 ai -65
+   f0 262.7 260.8 261.8
+   env -24 -24 -25 -25 -25 -26 -26 -26 -37 -87 -137 -200
+== mi:Trompeta de formante: pico -10.5 lufs -22.5 cen 1783 corr 1 nan false
+   bandas sub -87.7 gr -48.4 mg -33.3 me -26.7 pr -33.4 br -44.7 ai -59.4
+   f0 261.3 262.7 260.6
+   env -26 -26 -26 -27 -27 -27 -27 -27 -40 -120 -200 -200
+== mi:Órgano de mixtura: pico -13.6 lufs -20.6 cen 747 corr 1 nan false
+   bandas sub -44.8 gr -32.4 mg -23 me -29.8 pr -36.2 br -43.8 ai -49.6
+   f0 261.7 261.7 261.7
+   env -23 -23 -23 -23 -23 -23 -23 -23 -38 -200 -200 -200
+== mi:Timbal de Schlagwerk: pico -6.8 lufs -26.4 cen 563 corr 1 nan false
+   bandas sub -66.3 gr -35.7 mg -28.9 me -40.4 pr -49.1 br -53 ai -55
+   f0 87.8 130.9 130.9
+   env -19 -36 -52 -69 -85 -102 -119 -135 -156 -198 -239 -281
+== mi:Campana de mixtura: pico -5.1 lufs -26.3 cen 881 corr 1 nan false
+   bandas sub -90.8 gr -31.9 mg -28.3 me -31.3 pr -35.9 br -46 ai -51.9
+   f0 130.8 130.8 130.8
+   env -19 -24 -27 -31 -35 -39 -42 -46 -52 -60 -69 -78
+== mi:Drone en espejo: pico -7.6 lufs -16.7 cen 492 corr 1 nan false
+   bandas sub -61.8 gr -25.6 mg -17.6 me -27.6 pr -36.2 br -43.4 ai -48.7
+   f0 43.6 43.6 261.5
+   env -26 -23 -22 -20 -17 -15 -15 -18 -24 -31 -37 -44
+== mi:Latido subarmónico: pico -4.3 lufs -23.1 cen 497 corr 1 nan false
+   bandas sub -35.7 gr -28.9 mg -25.7 me -33.4 pr -42.3 br -51 ai -56.7
+   f0 130.8 130.8 65.3
+   env -26 -24 -24 -25 -24 -24 -25 -25 -29 -69 -104 -142
+== mi:Aleteo: pico -3.4 lufs -20.2 cen 2859 corr 1 nan false
+   bandas sub -57.4 gr -42.6 mg -27.8 me -27.1 pr -29.5 br -35.9 ai -37.5
+   f0   
+   env -23 -24 -23 -27 -23 -23 -24 -27 -29 -87 -145 -200
+== mi:Gaviotas: pico -11.2 lufs -25.3 cen 1894 corr 1 nan false
+   bandas sub -81.8 gr -52.4 mg -36.4 me -29.3 pr -34.5 br -48.5 ai -56.7
+   f0 539.8 517.4 520.4
+   env -25 -28 -30 -30 -30 -30 -31 -30 -43 -117 -200 -200
+== mi:Cuervos: pico -3.3 lufs -22.5 cen 1479 corr 1 nan false
+   bandas sub -60 gr -39.7 mg -33.1 me -26.2 pr -36.2 br -49.1 ai -59.7
+   f0 263.4 254.7 256.7
+   env -26 -26 -26 -26 -26 -26 -27 -28 -36 -128 -200 -200
+== mi:Pedal automático: pico -10.1 lufs -21.8 cen 604 corr 1 nan false
+   bandas sub -36.6 gr -32.2 mg -23.6 me -32.3 pr -39 br -48.4 ai -54.2
+   f0 130.8 43.6 262
+   env -23 -23 -24 -24 -23 -23 -24 -24 -36 -110 -200 -200
+== fo:Tríada de senos: pico -15.4 lufs -23.9 cen 455 corr 0 nan false
+   bandas sub -115.1 gr -46.2 mg -26.6 me -73.4 pr -142.9 br -145 ai -162.5
+   f0 65.5 65.5 65.5
+   env -39 -30 -26 -23 -24 -24 -24 -24 -27 -34 -41 -48
+== fo:Menor que gira: pico -14.7 lufs -24.8 cen 737 corr -0.01 nan false
+   bandas sub -92.9 gr -60.1 mg -29.6 me -33.5 pr -88.1 br -139.4 ai -179.3
+   f0 32.7 26.1 78.1
+   env -43 -35 -31 -28 -26 -24 -25 -25 -27 -32 -36 -41
+== fo:Coro de senos: pico -16.3 lufs -25.9 cen 505 corr -0.04 nan false
+   bandas sub -99.9 gr -48.6 mg -29.2 me -41 pr -61.5 br -81.9 ai -98
+   f0 130.6 130.6 130.7
+   env -37 -30 -27 -26 -27 -27 -26 -26 -30 -37 -44 -52
+== fo:Cuerdas de dieciséis: pico -13.9 lufs -26 cen 919 corr -0.13 nan false
+   bandas sub -107.1 gr -45.9 mg -31.3 me -38 pr -41.2 br -47.4 ai -64.3
+   f0 261.4 261.5 261.4
+   env -35 -28 -28 -27 -28 -28 -27 -26 -30 -42 -55 -69
+== fo:Órgano de registros: pico -20.8 lufs -26.2 cen 996 corr 0 nan false
+   bandas sub -113.7 gr -104.1 mg -32.4 me -35.9 pr -43.6 br -104.3 ai -107.5
+   f0 262 262 261.7
+   env -29 -29 -29 -29 -29 -29 -29 -29 -45 -200 -200 -200
+== fo:Eléctrico de senos: pico -15.2 lufs -26.8 cen 328 corr 0.01 nan false
+   bandas sub -64.2 gr -42.7 mg -29.7 me -48.8 pr -58 br -75.3 ai -108.7
+   f0 261.4 261.8 261.9
+   env -24 -25 -28 -29 -30 -30 -31 -31 -40 -70 -101 -200
+== fo:Pluck de quintas: pico -8.9 lufs -28.8 cen 369 corr 0.48 nan false
+   bandas sub -93.2 gr -44.4 mg -29.9 me -50.2 pr -80 br -120.5 ai -133.5
+   f0 262.6 262.4 262.4
+   env -20 -31 -41 -51 -61 -71 -81 -91 -116 -200 -200 -200
+== fo:Kalimba plegada: pico -10.1 lufs -28.9 cen 280 corr 0.9 nan false
+   bandas sub -86.6 gr -39.9 mg -29.8 me -51.2 pr -79.7 br -93.4 ai -100.8
+   f0 261.6 261.6 261.6
+   env -21 -33 -45 -58 -70 -83 -95 -108 -152 -200 -200 -200
+== fo:Bajo retorcido: pico -8.3 lufs -20.7 cen 160 corr 0.84 nan false
+   bandas sub -27.8 gr -24 mg -24.8 me -67 pr -116.5 br -127.5 ai -136
+   f0 64.8 65.4 65.4
+   env -20 -21 -21 -22 -22 -22 -22 -22 -38 -200 -200 -200
+== fo:Bajo plegado: pico -9.2 lufs -20.4 cen 148 corr 0.72 nan false
+   bandas sub -26.2 gr -23.9 mg -27.3 me -50.2 pr -82.8 br -122.5 ai -145.3
+   f0 65.4 65.4 65.4
+   env -20 -21 -21 -21 -21 -21 -21 -21 -37 -200 -200 -200
+== fo:Campana de cruzada: pico -8.6 lufs -25.7 cen 2190 corr 0.01 nan false
+   bandas sub -61.1 gr -46.4 mg -31.9 me -35.1 pr -34.3 br -39 ai -72.6
+   f0 87.1 87.3 87.3
+   env -19 -24 -29 -34 -39 -44 -49 -54 -59 -64 -69 -74
+== fo:Drone de armónicos: pico -13.1 lufs -24.1 cen 429 corr 0 nan false
+   bandas sub -118.2 gr -50.3 mg -26.9 me -45 pr -128.8 br -127.7 ai -130.8
+   f0 32.7 32.7 32.7
+   env -44 -35 -31 -28 -26 -24 -23 -23 -25 -28 -31 -33
+== fo:Espiral de quintas: pico -13.6 lufs -22.3 cen 1088 corr 0.04 nan false
+   bandas sub -117.7 gr -50 mg -30.1 me -28.6 pr -41.3 br -63.1 ai -85.7
+   f0 32.6 32.6 32.6
+   env -44 -35 -31 -28 -25 -24 -23 -22 -24 -27 -31 -34
+== fo:Pliegue Chebyshev: pico -18 lufs -25.1 cen 401 corr 0.06 nan false
+   bandas sub -111.9 gr -44.9 mg -27.6 me -51.6 pr -92.5 br -162.8 ai -171.6
+   f0 65.3 65.3 65.3
+   env -43 -34 -30 -27 -25 -24 -25 -25 -28 -34 -40 -46
+== fo:Cascada FM: pico -10.8 lufs -21.3 cen 3534 corr 0 nan false
+   bandas sub -43.3 gr -37.4 mg -29.5 me -33.3 pr -37.3 br -36.7 ai -37.1
+   f0   
+   env -23 -24 -24 -25 -24 -25 -24 -24 -34 -71 -118 -200
+== fo:Agua que gotea: pico -11 lufs -21.2 cen 2231 corr 0.05 nan false
+   bandas sub -43.6 gr -48.5 mg -32.4 me -31 pr -32.1 br -39.1 ai -45.5
+   f0   
+   env -25 -25 -24 -25 -25 -25 -25 -25 -34 -64 -95 -200

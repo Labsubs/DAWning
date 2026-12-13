@@ -1,0 +1,443 @@
+[
+ {
+  "n": "Slapback de cubos",
+  "en": "Bucket slapback",
+  "cat": "Ecos",
+  "p": {
+   "t": 95,
+   "fb": 0.5,
+   "mix": 4,
+   "out": -1.5
+  },
+  "d": "Una sola repetición a 95 ms, algo más baja que lo directo: voces y guitarras de los 50",
+  "den": "One repeat at 95 ms, a little below the dry signal: 50s vocals and guitars"
+ },
+ {
+  "n": "Dub del manual",
+  "en": "Manual dub",
+  "cat": "Ecos",
+  "p": {
+   "t": 280,
+   "fb": 7.5,
+   "mix": 5,
+   "out": -3.5
+  },
+  "d": "El ajuste del manual del Z: 280 ms, Realimentación a 7,5 y Mezcla a 5. Toca la Realimentación",
+  "den": "The Z manual's setting: 280 ms, Feedback at 7.5 and Mix at 5. Play the Feedback"
+ },
+ {
+  "n": "Negras en LARGO",
+  "en": "Long quarter notes",
+  "cat": "Ecos",
+  "p": {
+   "lng": 1,
+   "sync": 1,
+   "div": 2,
+   "fb": 6,
+   "mix": 3.5,
+   "out": -2.5
+  },
+  "d": "Ecos rítmicos del manual: al tempo a negras y Realimentación a 6; en LARGO caben hasta 60 BPM",
+  "den": "The manual's rhythmic echoes: synced quarter notes, Feedback at 6; LONG fits them down to 60 BPM"
+ },
+ {
+  "n": "Ecos con coro",
+  "en": "Chorused echoes",
+  "cat": "Ecos",
+  "p": {
+   "t": 150,
+   "fb": 7,
+   "mix": 4,
+   "l1s": 0,
+   "l1r": 0.5,
+   "lam": 8,
+   "out": -2.5
+  },
+  "d": "Del manual: 150 ms, Realimentación a 7 y el LFO en seno lento, que mece la altura de cada eco",
+  "den": "From the manual: 150 ms, Feedback at 7 and a slow sine LFO that sways the pitch of every echo"
+ },
+ {
+  "n": "Ecos que se oscurecen",
+  "en": "Darkening repeats",
+  "cat": "Ecos",
+  "p": {
+   "t": 400,
+   "fb": 7,
+   "mix": 4,
+   "lazo": 2,
+   "fc": 2800,
+   "fq": 0,
+   "out": -2
+  },
+  "d": "El FILTRO en el lazo a 2,8 kHz: cada repetición pasa otra vez por la escalera y llega más apagada",
+  "den": "The FILTER in the loop at 2.8 kHz: every repeat goes through the ladder again and arrives duller"
+ },
+ {
+  "n": "Tiro de dub techno",
+  "en": "Dub techno throw",
+  "cat": "Ecos",
+  "p": {
+   "sync": 1,
+   "div": 4,
+   "fb": 7,
+   "mix": 10,
+   "lazo": 2,
+   "fc": 1100,
+   "fq": 1,
+   "lg": 2
+  },
+  "d": "Retorno 100 % húmedo: corcheas con puntillo por el FILTRO, para stabs de acorde que se pierden",
+  "den": "100 % wet return: dotted eighths through the FILTER, for chord stabs that fade into the fog"
+ },
+ {
+  "n": "Doblaje de cubos",
+  "en": "Bucket doubling",
+  "cat": "Voces",
+  "p": {
+   "t": 50,
+   "fb": 0,
+   "mix": 3.5,
+   "l1s": 1,
+   "l1r": 0.4,
+   "lam": 8.5
+  },
+  "d": "50 ms sin realimentación y un triángulo lento en el tiempo: una segunda toma pegada a la voz",
+  "den": "50 ms with no feedback and a slow triangle on the time: a second take glued to the vocal"
+ },
+ {
+  "n": "Corchea con puntillo",
+  "en": "Dotted eighth",
+  "cat": "Guitarras",
+  "p": {
+   "sync": 1,
+   "div": 4,
+   "fb": 4,
+   "mix": 3,
+   "l1s": 0,
+   "l1r": 0.6,
+   "lam": 6
+  },
+  "d": "Corcheas con puntillo al tempo y un poco de modulación: el pedal analógico de los arpegios de los 80",
+  "den": "Synced dotted eighths with a touch of modulation: the analog pedal behind 80s arpeggios"
+ },
+ {
+  "n": "Semicorcheas sucias",
+  "en": "Dirty sixteenths",
+  "cat": "Baterías",
+  "p": {
+   "sync": 1,
+   "div": 8,
+   "fb": 2.5,
+   "mix": 2,
+   "drv": 9
+  },
+  "d": "Dos o tres ecos a semicorcheas con el Drive arriba: los cubos saturan y lo directo no se toca",
+  "den": "Two or three sixteenth-note echoes with Drive up: the buckets saturate, the dry signal is untouched"
+ },
+ {
+  "n": "Estela larga y oscura",
+  "en": "Long dark trail",
+  "cat": "Sintes",
+  "p": {
+   "lng": 1,
+   "sync": 1,
+   "div": 0,
+   "fb": 5.5,
+   "mix": 3,
+   "out": -0.5
+  },
+  "d": "Blancas en LARGO: el reloj va despacio y los ecos se quedan sin agudos, debajo de pads y acordes",
+  "den": "Half notes on LONG: the clock runs slow and the echoes lose their top, under pads and chords"
+ },
+ {
+  "n": "Vibrato de cubos",
+  "en": "Bucket vibrato",
+  "cat": "Modulación",
+  "p": {
+   "t": 50,
+   "fb": 0,
+   "mix": 10,
+   "l1s": 0,
+   "l1r": 5.5,
+   "lam": 4,
+   "out": 1
+  },
+  "d": "Sólo lo que sale de los cubos, con el reloj movido por un seno a 5,5 Hz: vibrato sin directo",
+  "den": "Only what comes out of the buckets, with the clock moved by a 5.5 Hz sine: vibrato, no dry"
+ },
+ {
+  "n": "Cubos gastados",
+  "en": "Worn buckets",
+  "cat": "Lo-fi",
+  "p": {
+   "lng": 1,
+   "t": 450,
+   "fb": 6,
+   "mix": 4,
+   "drv": 12,
+   "l1s": 0,
+   "l1r": 0.35,
+   "lam": 10
+  },
+  "d": "900 ms en LARGO, los cubos empujados y un wow lento en el reloj: un eco cansado y desafinado",
+  "den": "900 ms on LONG, pushed buckets and a slow wow on the clock: a tired, drifting echo"
+ },
+ {
+  "n": "Cañón de Neptuno",
+  "en": "Neptune's canyon",
+  "cat": "Creativos",
+  "p": {
+   "t": 250,
+   "fb": 7,
+   "mix": 10,
+   "lazo": 1,
+   "rf": 240,
+   "rm": 10,
+   "out": -1.5
+  },
+  "d": "Del manual: el ANILLO a 240 Hz en el lazo y todo húmedo; cada vuelta se aleja más de la nota",
+  "den": "From the manual: the RING at 240 Hz in the loop, fully wet; every pass drifts further from the note"
+ },
+ {
+  "n": "Trémolo que cambia",
+  "en": "Shifting tremolo",
+  "cat": "Creativos",
+  "p": {
+   "t": 330,
+   "fb": 6.5,
+   "mix": 4,
+   "lazo": 1,
+   "rf": 3,
+   "rm": 6,
+   "out": -1
+  },
+  "d": "El ANILLO a 3 Hz en el lazo: cada repetición tiembla con otra fase que la anterior",
+  "den": "The RING at 3 Hz in the loop: every repeat trembles in a different phase from the last"
+ },
+ {
+  "n": "Exhibición aérea",
+  "en": "Airshow",
+  "cat": "Creativos",
+  "p": {
+   "t": 200,
+   "fb": 10,
+   "mix": 6,
+   "l1s": 4,
+   "l1r": 0.25,
+   "lam": 30,
+   "out": -15
+  },
+  "d": "Realimentación a 10: el ruido de los cubos crece solo y la cuadrada hace saltar el reloj. Bájala",
+  "den": "Feedback at 10: the bucket noise grows on its own and a square LFO makes the clock jump. Lower it"
+ },
+ {
+  "n": "Corchea y negra",
+  "en": "Eighth and quarter",
+  "cat": "Ecos",
+  "p": {
+   "lng": 2,
+   "sync": 1,
+   "div": 5,
+   "fb": 4,
+   "mix": 3.5,
+   "prof": 100,
+   "out": -3
+  },
+  "d": "Al tempo en PARTIDO: corcheas a la izquierda y negras a la derecha, abiertas del todo",
+  "den": "Synced SPLIT: eighths on the left and quarters on the right, fully wide"
+ },
+ {
+  "n": "Dub a dos bandas",
+  "en": "Two-sided dub",
+  "cat": "Ecos",
+  "p": {
+   "lng": 2,
+   "t": 280,
+   "fb": 7,
+   "mix": 4.5,
+   "prof": 100,
+   "out": -4.5
+  },
+  "d": "El dub del manual en PARTIDO: 280 ms a un lado y 560 al otro, cada uno con su cola",
+  "den": "The manual's dub on SPLIT: 280 ms on one side and 560 on the other, each with its tail"
+ },
+ {
+  "n": "Slapback ancho",
+  "en": "Wide slapback",
+  "cat": "Voces",
+  "p": {
+   "lng": 2,
+   "t": 90,
+   "fb": 0.5,
+   "mix": 3.5,
+   "prof": 70,
+   "out": -2
+  },
+  "d": "Dos rebotes cortos, 90 ms a la izquierda y 180 a la derecha, al 70 %: la voz se abre sin cola",
+  "den": "Two short bounces, 90 ms left and 180 right at 70 %: the vocal widens with no tail"
+ },
+ {
+  "n": "Puntillo a dos lados",
+  "en": "Dotted on both sides",
+  "cat": "Guitarras",
+  "p": {
+   "lng": 2,
+   "sync": 1,
+   "div": 4,
+   "fb": 3.5,
+   "mix": 3,
+   "prof": 80,
+   "l1s": 0,
+   "l1r": 0.6,
+   "lam": 6
+  },
+  "d": "Corcheas con puntillo a la izquierda y su doble a la derecha, con un poco de modulación",
+  "den": "Dotted eighths on the left, their double on the right, with a little modulation"
+ },
+ {
+  "n": "Semicorcheas abiertas",
+  "en": "Wide sixteenths",
+  "cat": "Baterías",
+  "p": {
+   "lng": 2,
+   "sync": 1,
+   "div": 8,
+   "fb": 2.5,
+   "mix": 2,
+   "drv": 6,
+   "prof": 100,
+   "out": -0.5
+  },
+  "d": "Semicorcheas a la izquierda y corcheas a la derecha con el Drive arriba: la batería se ensancha",
+  "den": "Sixteenths left and eighths right with Drive up: the kit gets wider"
+ },
+ {
+  "n": "Negra y blanca",
+  "en": "Quarter and half",
+  "cat": "Sintes",
+  "p": {
+   "lng": 2,
+   "sync": 1,
+   "div": 2,
+   "fb": 5.5,
+   "mix": 3,
+   "prof": 50,
+   "out": -3
+  },
+  "d": "Negras y blancas en PARTIDO, a media Profundidad: la larga, más oscura, sin alejarse del pad",
+  "den": "Quarters and half notes on SPLIT at half Depth: the darker long line stays close to the pad"
+ },
+ {
+  "n": "Coro abierto",
+  "en": "Open chorus",
+  "cat": "Modulación",
+  "p": {
+   "lng": 2,
+   "t": 60,
+   "fb": 2,
+   "mix": 4,
+   "l1s": 0,
+   "l1r": 0.7,
+   "lam": 7,
+   "prof": 100,
+   "out": -2.5
+  },
+  "d": "60 ms a un lado y 120 al otro con un seno lento en el reloj: un coro de cubos a lo ancho",
+  "den": "60 ms on one side and 120 on the other with a slow sine on the clock: a wide bucket chorus"
+ },
+ {
+  "n": "Trémolo cruzado",
+  "en": "Crossed tremolo",
+  "cat": "Creativos",
+  "p": {
+   "lng": 2,
+   "t": 250,
+   "fb": 6,
+   "mix": 4.5,
+   "lazo": 1,
+   "rf": 2,
+   "rm": 7,
+   "prof": 100,
+   "out": -3.5
+  },
+  "d": "El ANILLO a 2 Hz en el lazo: a la derecha las vueltas caen parejas; a la izquierda, una sí y otra no",
+  "den": "The RING at 2 Hz in the loop: on the right the passes fade evenly, on the left every other one"
+ },
+ {
+  "n": "Doblaje corto",
+  "en": "Short Double",
+  "cat": "Voces",
+  "p": {
+   "t": 55,
+   "fb": 0.3,
+   "mix": 3,
+   "out": -2.5
+  },
+  "d": "Una sola copia a 55 ms con poca mezcla: la voz se engorda sin oír eco",
+  "den": "A single copy at 55 ms, low mix: the voice thickens without an audible echo"
+ },
+ {
+  "n": "Tresillo de cubos",
+  "en": "Bucket Triplets",
+  "cat": "Ecos",
+  "p": {
+   "sync": 1,
+   "div": 5,
+   "fb": 4.5,
+   "mix": 4,
+   "fc": 2400,
+   "out": -1
+  },
+  "d": "Ecos de BBD a corchea de tresillo que se oscurecen: groove de reggae",
+  "den": "BBD echoes in 8th-note triplets that darken: a reggae groove"
+ },
+ {
+  "n": "Pad en cubos",
+  "en": "Bucket Pad",
+  "cat": "Sintes",
+  "p": {
+   "sync": 1,
+   "div": 6,
+   "fb": 6,
+   "mix": 3.5,
+   "fc": 1800,
+   "lam": 25,
+   "l1r": 0.3,
+   "out": -1.5
+  },
+  "d": "Ecos de blanca largos y oscuros con un poco de vaivén: el pad se alarga",
+  "den": "Long, dark half-note echoes with a little wobble: the pad stretches out"
+ },
+ {
+  "n": "Caja con eco corto",
+  "en": "Snare Slap",
+  "cat": "Baterías",
+  "p": {
+   "t": 120,
+   "fb": 1,
+   "mix": 3,
+   "fc": 3000,
+   "out": -0.8
+  },
+  "d": "Una repetición a 120 ms, oscura: la caja gana cola sin reverb",
+  "den": "One repeat at 120 ms, dark: the snare gains a tail without reverb"
+ },
+ {
+  "n": "Estela que oscila",
+  "en": "Oscillating Trail",
+  "cat": "Creativos",
+  "p": {
+   "sync": 1,
+   "div": 3,
+   "fb": 8.5,
+   "mix": 5,
+   "fc": 1500,
+   "fq": 6,
+   "lam": 60,
+   "l1r": 0.2,
+   "out": -3
+  },
+  "d": "Realimentación casi al límite con el filtro resonante moviéndose: el eco canta solo",
+  "den": "Feedback near the edge with a moving resonant filter: the echo sings on its own"
+ }
+]

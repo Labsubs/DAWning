@@ -1,0 +1,110 @@
+{
+ "reg": "fx",
+ "n": "Desphas",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "stages",
+   "n": "Etapas",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "BARRIDO",
+   "sw": [
+    "6",
+    "12"
+   ]
+  },
+  {
+   "k": "sweep",
+   "n": "Barrido",
+   "min": 0,
+   "max": 1,
+   "d": 0.35,
+   "sec": "BARRIDO"
+  },
+  {
+   "k": "res",
+   "n": "Resonancia",
+   "min": 0,
+   "max": 1,
+   "d": 0.4,
+   "sec": "BARRIDO"
+  },
+  {
+   "k": "sync",
+   "n": "Sincronizar",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "LFO",
+   "sw": [
+    "LIBRE",
+    "AL TEMPO"
+   ]
+  },
+  {
+   "k": "div",
+   "n": "División",
+   "min": 0,
+   "max": 6,
+   "d": 2,
+   "step": 1,
+   "sec": "LFO",
+   "sw": [
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T"
+   ]
+  },
+  {
+   "k": "rate",
+   "n": "Frecuencia",
+   "min": 0.01,
+   "max": 250,
+   "d": 0.5,
+   "log": 1,
+   "u": " Hz",
+   "sec": "LFO"
+  },
+  {
+   "k": "amt",
+   "n": "Cantidad",
+   "min": 0,
+   "max": 1,
+   "d": 0.6,
+   "sec": "LFO"
+  },
+  {
+   "k": "drive",
+   "n": "Drive",
+   "min": 0,
+   "max": 1,
+   "d": 0.25,
+   "sec": "SALIDA"
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "sec": "SALIDA"
+  },
+  {
+   "k": "out",
+   "n": "Nivel",
+   "min": -24,
+   "max": 12,
+   "d": 0,
+   "u": " dB",
+   "sec": "SALIDA"
+  }
+ ]
+}

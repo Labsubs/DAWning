@@ -1,0 +1,128 @@
+[
+ {
+  "n": "Color CHOMPI",
+  "en": "CHOMPI colour",
+  "cat": "Lo-fi",
+  "p": {
+   "lofi": 0.06,
+   "vol": -0.7
+  },
+  "d": "Un toque de la saturación del CHOMPI y su compresor final sin tocar: el color del aparato y poco más",
+  "den": "A touch of the CHOMPI saturation, the rest untouched: the box's colour and little more"
+ },
+ {
+  "n": "Cinta tambaleante",
+  "en": "Wobbly tape",
+  "cat": "Lo-fi",
+  "p": {
+   "lofi": 0.3,
+   "warb": 0.5,
+   "fil": 0.38,
+   "vol": 2.6
+  },
+  "d": "Saturado, con warble a medias y el filtro DJ cerrando agudos: un bucle de cinta mareado",
+  "den": "Saturated, half warble and the DJ filter closing the top: a seasick tape loop"
+ },
+ {
+  "n": "Ping-pong de 16 bits",
+  "en": "16-bit ping-pong",
+  "cat": "Ecos",
+  "p": {
+   "var": 0.18,
+   "vtie": 0.5,
+   "part": 1,
+   "vol": 4.8
+  },
+  "d": "Varita partida hacia el retardo: ecos de 260 ms que saltan de lado, sin reverb",
+  "den": "Split wand towards the delay: 260 ms echoes bouncing side to side, no reverb"
+ },
+ {
+  "n": "Reverb de Rings",
+  "en": "Rings reverb",
+  "cat": "Espacio",
+  "p": {
+   "var": 0.85,
+   "vtie": 0.8,
+   "part": 1,
+   "vol": 4.2
+  },
+  "d": "Varita partida hacia la reverb, sin retardo: la reverb de Rings con unos 3 s de cola",
+  "den": "Split wand towards the reverb, no delay: the Rings reverb with about 3 s of tail"
+ },
+ {
+  "n": "Nube de varita",
+  "en": "Wand cloud",
+  "cat": "Creativos",
+  "p": {
+   "var": 0.7,
+   "vtie": 0.7,
+   "lofi": 0.15,
+   "warb": 0.25,
+   "vol": 5.9
+  },
+  "d": "Varita junta al 70 %: retardo de 690 ms y reverb a la vez, con algo de warble: una nube larga",
+  "den": "Joined wand at 70%: 690 ms delay and reverb together, with some warble: a long cloud"
+ },
+ {
+  "n": "Pegamento de batería",
+  "en": "Drum glue",
+  "cat": "Baterías",
+  "p": {
+   "comp": 0.3,
+   "lofi": 0.05,
+   "vol": -8.1
+  },
+  "d": "El compresor final del CHOMPI a un tercio: aplana la batería y la empuja; el volumen lo compensa",
+  "den": "The CHOMPI output compressor at a third: flattens and pushes the drums; volume compensates"
+ },
+ {
+  "n": "Polvo de sampler",
+  "en": "Sampler Dust",
+  "cat": "Lo-fi",
+  "p": {
+   "lofi": 0.25,
+   "fil": 0.42,
+   "vol": -0.5
+  },
+  "d": "Un cuarto de lo-fi y el filtro un poco cerrado: el brillo de un sampler viejo",
+  "den": "A quarter of lo-fi and a slightly closed filter: the sheen of an old sampler"
+ },
+ {
+  "n": "Varita corta",
+  "en": "Short Wand",
+  "cat": "Ecos",
+  "p": {
+   "var": 1,
+   "vtie": 0.25,
+   "fil": 0.5,
+   "vol": -1
+  },
+  "d": "La varita con un tiempo corto: repeticiones de cinta muy pegadas",
+  "den": "The wand at a short time: tape repeats close together"
+ },
+ {
+  "n": "Bajo aplastado",
+  "en": "Squashed Bass",
+  "cat": "Lo-fi",
+  "p": {
+   "comp": 0.6,
+   "fil": 0.45,
+   "vol": -5.2
+  },
+  "d": "La compresión del CHOMPI y un filtro que quita brillo: bajo gordo y quieto",
+  "den": "CHOMPI compression and a filter that trims the top: fat, steady bass"
+ },
+ {
+  "n": "Warble de casete",
+  "en": "Cassette Warble",
+  "cat": "Lo-fi",
+  "p": {
+   "warb": 0.55,
+   "lofi": 0.15,
+   "fil": 0.4,
+   "vol": -0.5
+  },
+  "d": "Mucho warble y algo de lo-fi: una cinta de casete que no gira recta",
+  "den": "Lots of warble and some lo-fi: a cassette that doesn’t spin straight"
+ }
+]

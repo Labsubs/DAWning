@@ -1,0 +1,187 @@
+[
+ {
+  "n": "Batería con pegada",
+  "en": "Punchy Drums",
+  "cat": "Baterías",
+  "p": {
+   "atq": 18,
+   "out": -3.5
+  },
+  "d": "Más golpe en toda la batería, la cola como estaba",
+  "den": "More hit across the whole kit, the tail as it was"
+ },
+ {
+  "n": "Chasquido de bombo",
+  "en": "Kick Click",
+  "cat": "Baterías",
+  "p": {
+   "atq": 30,
+   "tatq": 15,
+   "desde": 2000,
+   "hasta": 9000,
+   "ant": 1
+  },
+  "d": "Sólo de 2 a 9 kHz: el chasquido del bombo sale sin tocar su grave",
+  "den": "Only 2 to 9 kHz: the kick's click comes out without touching its low end"
+ },
+ {
+  "n": "Bombo corto",
+  "en": "Short Kick",
+  "cat": "Baterías",
+  "p": {
+   "sos": -60,
+   "tsos": 120,
+   "desde": 20,
+   "hasta": 150
+  },
+  "d": "Le quita cola al grave del bombo: deja sitio al bajo",
+  "den": "Cuts the tail of the kick's low end: makes room for the bass"
+ },
+ {
+  "n": "Caja seca",
+  "en": "Dry Snare",
+  "cat": "Baterías",
+  "p": {
+   "sos": -50,
+   "tsos": 150,
+   "out": 1.5
+  },
+  "d": "Menos sala y menos resonancia del parche después de cada golpe",
+  "den": "Less room and less head ring after each hit"
+ },
+ {
+  "n": "Caja con sala",
+  "en": "Roomy Snare",
+  "cat": "Baterías",
+  "p": {
+   "sos": 25,
+   "tsos": 400,
+   "out": -5.5
+  },
+  "d": "Saca la sala que ya está en la toma: la caja suena más grande",
+  "den": "Brings out the room already in the take: the snare sounds bigger"
+ },
+ {
+  "n": "Golpes blandos",
+  "en": "Softer Hits",
+  "cat": "Bus",
+  "p": {
+   "atq": -50,
+   "out": 2
+  },
+  "d": "Redondea los golpes de un bus sin comprimir: más lejos y más suave",
+  "den": "Rounds off the hits of a bus without compression: further back and softer"
+ },
+ {
+  "n": "Bajo con ataque",
+  "en": "Bass Attack",
+  "cat": "Bajos",
+  "p": {
+   "atq": 12,
+   "tatq": 20,
+   "desde": 500,
+   "hasta": 5000
+  },
+  "d": "Más ataque de púa o de dedo sin cambiar el grave",
+  "den": "More pick or finger attack without changing the low end"
+ },
+ {
+  "n": "Púa adelante",
+  "en": "Pick Forward",
+  "cat": "Guitarras",
+  "p": {
+   "atq": 18,
+   "desde": 1500,
+   "hasta": 12000
+  },
+  "d": "El ataque de la púa en una acústica, la caja intacta",
+  "den": "The pick attack on an acoustic, the body intact"
+ },
+ {
+  "n": "Piano más suave",
+  "en": "Softer Piano",
+  "cat": "Teclas",
+  "p": {
+   "atq": -35,
+   "tatq": 40,
+   "out": 1
+  },
+  "d": "Quita dureza a los martillos y deja respirar las notas",
+  "den": "Takes the hardness off the hammers and lets the notes breathe"
+ },
+ {
+  "n": "Pad sin ataque",
+  "en": "Attackless Pad",
+  "cat": "Sintes",
+  "p": {
+   "atq": -80,
+   "tatq": 120,
+   "out": 3.5
+  },
+  "d": "Borra el principio de cada nota: el pad entra en fundido",
+  "den": "Wipes out the start of every note: the pad fades in"
+ },
+ {
+  "n": "Pluck con cola",
+  "en": "Pluck with Tail",
+  "cat": "Sintes",
+  "p": {
+   "sos": 30,
+   "tsos": 600,
+   "out": -3
+  },
+  "d": "Alarga la caída de un pluck sin tocar su golpe",
+  "den": "Lengthens a pluck's decay without touching its hit"
+ },
+ {
+  "n": "Quitar sala",
+  "en": "Remove Room",
+  "cat": "Bus",
+  "p": {
+   "sos": -60,
+   "tsos": 150,
+   "out": 1
+  },
+  "d": "Seca una toma con demasiada habitación",
+  "den": "Dries a take with too much room"
+ },
+ {
+  "n": "Voz presente",
+  "en": "Present Vocal",
+  "cat": "Voces",
+  "p": {
+   "atq": 10,
+   "desde": 1000,
+   "hasta": 8000,
+   "mix": 70
+  },
+  "d": "Las consonantes un poco más claras: se entiende mejor la letra",
+  "den": "Consonants a bit clearer: the lyrics come through better"
+ },
+ {
+  "n": "Máster con pegada",
+  "en": "Master Punch",
+  "cat": "Máster",
+  "p": {
+   "atq": 8,
+   "ant": 1,
+   "mix": 60
+  },
+  "d": "Devuelve algo de golpe a una mezcla aplastada, con anticipación",
+  "den": "Gives back some hit to a squashed mix, with lookahead"
+ },
+ {
+  "n": "Exagerado",
+  "en": "Overdone",
+  "cat": "Creativos",
+  "p": {
+   "atq": 100,
+   "sos": -100,
+   "tsos": 80,
+   "ant": 2,
+   "out": -24
+  },
+  "d": "Todo golpe y nada de cola: percusión de papel",
+  "den": "All hit and no tail: paper percussion"
+ }
+]

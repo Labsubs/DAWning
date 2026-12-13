@@ -1,0 +1,55 @@
+[
+ {
+  "n": "Graves en mono",
+  "en": "Mono Lows",
+  "cat": "Utilidad",
+  "p": {
+   "anch": -1,
+   "wf": 150
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Pad más ancho",
+  "en": "Wider Pad",
+  "cat": "Sintes",
+  "p": {
+   "anch": 0.5,
+   "wf": 300
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Agudos abiertos",
+  "en": "Open Highs",
+  "cat": "Máster",
+  "p": {
+   "anch": 0.25,
+   "wf": 4000
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Comprobar en mono",
+  "en": "Mono Check",
+  "cat": "Utilidad",
+  "p": {
+   "anch": -1
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Polaridad invertida",
+  "en": "Polarity Flip",
+  "cat": "Utilidad",
+  "p": {
+   "inv": "sí"
+  },
+  "d": "",
+  "den": ""
+ }
+]

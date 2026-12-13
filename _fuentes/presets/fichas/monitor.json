@@ -1,0 +1,87 @@
+{
+ "reg": "mfx",
+ "n": "MIDI Scout",
+ "fam": "mfx",
+ "p": [
+  {
+   "k": "notas",
+   "n": "Notas",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "NO",
+    "SÍ"
+   ]
+  },
+  {
+   "k": "cc",
+   "n": "Control",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "NO",
+    "SÍ"
+   ]
+  },
+  {
+   "k": "at",
+   "n": "Presión",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "NO",
+    "SÍ"
+   ]
+  },
+  {
+   "k": "bend",
+   "n": "Bend",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "NO",
+    "SÍ"
+   ]
+  },
+  {
+   "k": "otros",
+   "n": "Otros",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "NO",
+    "SÍ"
+   ]
+  },
+  {
+   "k": "canal",
+   "n": "Canal",
+   "min": 0,
+   "max": 16,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "pausa",
+   "n": "Pausa",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "CORRIENDO",
+    "EN PAUSA"
+   ]
+  }
+ ]
+}

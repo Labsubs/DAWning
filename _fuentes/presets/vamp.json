@@ -1,0 +1,283 @@
+[
+ {
+  "n": "Limpio americano",
+  "en": "American Clean",
+  "cat": "Guitarras",
+  "p": {
+   "amp": 1,
+   "gan": 2,
+   "med": 4,
+   "agu": 6,
+   "vol": 3,
+   "ir": 0,
+   "out": 1.1
+  },
+  "d": "AMERICANO con poca ganancia y un Vintage 30 con SM57: limpio con cuerpo que rompe al atacar fuerte",
+  "den": "AMERICAN with little gain and a Vintage 30 with an SM57: a clean with body that breaks up when you dig in"
+ },
+ {
+  "n": "Británico empujado",
+  "en": "Pushed British",
+  "cat": "Guitarras",
+  "p": {
+   "gan": 5.5,
+   "med": 6,
+   "agu": 6,
+   "vol": 5,
+   "pre": 6,
+   "out": -3.7
+  },
+  "d": "BRITÁNICO a media ganancia con el Greenback de fábrica: rasgueos que rompen, acordes que se entienden",
+  "den": "BRITISH at mid gain with the factory Greenback: strums that break up, chords you can still hear"
+ },
+ {
+  "n": "Solo británico",
+  "en": "British Lead",
+  "cat": "Distorsión",
+  "p": {
+   "gan": 8,
+   "gra": 4,
+   "med": 8,
+   "agu": 6,
+   "vol": 6,
+   "pre": 6,
+   "ir": 16,
+   "out": -3.5
+  },
+  "d": "BRITÁNICO cargado y con los medios arriba: un solo que canta y corta la mezcla",
+  "den": "BRITISH loaded with the mids up: a lead that sings and cuts through the mix"
+ },
+ {
+  "n": "Moderno con puerta",
+  "en": "Gated Modern",
+  "cat": "Distorsión",
+  "p": {
+   "amp": 3,
+   "gan": 7.5,
+   "pue": -60,
+   "gra": 6,
+   "med": 3.5,
+   "agu": 6,
+   "pro": 6,
+   "ir": 7,
+   "hp": 80,
+   "lp": 7000,
+   "out": -5.5
+  },
+  "d": "MODERNO con Big Bubba, la puerta cerrando el ruido y el paso alto y bajo del editor de Darwin's Cat (80 Hz, 7 kHz)",
+  "den": "MODERN with Big Bubba, the gate shutting the noise and Darwin's Cat editor's high and low pass (80 Hz, 7 kHz)"
+ },
+ {
+  "n": "Muro de ganancia",
+  "en": "Wall of Gain",
+  "cat": "Distorsión",
+  "p": {
+   "amp": 3,
+   "gan": 10,
+   "pue": -50,
+   "gra": 7,
+   "med": 2,
+   "agu": 7,
+   "vol": 6,
+   "pro": 8,
+   "ir": 1,
+   "hp": 90,
+   "lp": 6500,
+   "out": -7
+  },
+  "d": "MODERNO a tope, medios hundidos y el DV-77: riffs en las cuerdas graves, con la puerta puesta",
+  "den": "MODERN flat out, scooped mids and the DV-77: low-string riffs, with the gate on"
+ },
+ {
+  "n": "Dos micros, Greenback",
+  "en": "Two Mics, Greenback",
+  "cat": "Guitarras",
+  "p": {
+   "gan": 4,
+   "b": 1
+  },
+  "d": "El Greenback con el SM57 y el e606 a la vez, al 50 %: el sonido de dos micros de un estudio",
+  "den": "The Greenback with the SM57 and the e606 at once, 50/50: a studio's two-mic sound"
+ },
+ {
+  "n": "Dos bafles a la vez",
+  "en": "Two Cabinets at Once",
+  "cat": "Guitarras",
+  "p": {
+   "gan": 4.5,
+   "ir": 0,
+   "b": 1,
+   "ir2": 15,
+   "ab": 40,
+   "ret2": 0.3
+  },
+  "d": "Un 4×12 con Vintage 30 y el 1960 con Greenback, el segundo 0,3 ms detrás: más ancho que cualquiera de los dos",
+  "den": "A 4×12 with Vintage 30s and the 1960 with Greenbacks, the second 0.3 ms behind: wider than either"
+ },
+ {
+  "n": "Sólo el bafle",
+  "en": "Cabinet Only",
+  "cat": "Guitarras",
+  "p": {
+   "amp": 0
+  },
+  "d": "Sin ampli: el Greenback de fábrica, para detrás de un ampli de verdad, un pedal o Saturn",
+  "den": "No amp: the factory Greenback, to put after a real amp, a pedal or Saturn"
+ },
+ {
+  "n": "Bajo valvular",
+  "en": "Tube Bass",
+  "cat": "Bajos",
+  "p": {
+   "amp": 1,
+   "gan": 3,
+   "gra": 6.5,
+   "agu": 4,
+   "pro": 5,
+   "ir": 19,
+   "mix": 55,
+   "out": -1.5
+  },
+  "d": "AMERICANO con algo de ganancia y la mitad en seco: el grave entero y el gruñido del ampli encima",
+  "den": "AMERICAN with some gain and half of it dry: the whole low end with the amp's growl on top"
+ },
+ {
+  "n": "Piano por ampli",
+  "en": "Piano Through an Amp",
+  "cat": "Teclas",
+  "p": {
+   "amp": 1,
+   "gan": 4,
+   "agu": 4,
+   "vol": 5,
+   "ir": 19,
+   "out": -8
+  },
+  "d": "Un piano eléctrico por un AMERICANO un poco cargado y el Greenback de abajo",
+  "den": "An electric piano through a slightly driven AMERICAN and the bottom Greenback"
+ },
+ {
+  "n": "Radio de válvulas",
+  "en": "Tube Radio",
+  "cat": "Lo-fi",
+  "p": {
+   "amp": 1,
+   "gan": 6,
+   "med": 7,
+   "ir": 8,
+   "hp": 300,
+   "lp": 2500,
+   "out": 5
+  },
+  "d": "AMERICANO saturado, un micro barato y la banda cerrada de 300 Hz a 2,5 kHz: una radio vieja",
+  "den": "Saturated AMERICAN, a cheap mic and the band closed from 300 Hz to 2.5 kHz: an old radio"
+ },
+ {
+  "n": "Voz de megáfono",
+  "en": "Megaphone Voice",
+  "cat": "Creativos",
+  "p": {
+   "amp": 1,
+   "gan": 5,
+   "med": 8,
+   "agu": 7,
+   "ir": 2,
+   "hp": 200,
+   "lp": 4500
+  },
+  "d": "Una voz por un ampli roto y un altavoz pequeño: megáfono, teléfono, mensaje de estación",
+  "den": "A voice through a broken amp and a small speaker: megaphone, telephone, station announcement"
+ },
+ {
+  "n": "Crunch de blues",
+  "en": "Blues Crunch",
+  "cat": "Guitarras",
+  "p": {
+   "amp": 1,
+   "gan": 4.5,
+   "gra": 5,
+   "med": 6,
+   "agu": 5,
+   "vol": 4,
+   "pre": 5,
+   "ir": 2,
+   "out": 0
+  },
+  "d": "Británico a media ganancia y medios arriba: el crunch de blues de siempre",
+  "den": "British at medium gain, mids up: the classic blues crunch"
+ },
+ {
+  "n": "Limpio de jazz",
+  "en": "Jazz Clean",
+  "cat": "Guitarras",
+  "p": {
+   "amp": 0,
+   "gan": 1.5,
+   "gra": 6,
+   "med": 4,
+   "agu": 3.5,
+   "vol": 4,
+   "pre": 3,
+   "ir": 4,
+   "out": 0.5
+  },
+  "d": "Americano limpio con los agudos bajos: la guitarra hueca de jazz",
+  "den": "Clean American with the highs down: the hollow-body jazz guitar"
+ },
+ {
+  "n": "Bajo con fuzz",
+  "en": "Fuzz Bass",
+  "cat": "Bajos",
+  "p": {
+   "amp": 3,
+   "gan": 6,
+   "gra": 7,
+   "med": 5,
+   "agu": 4,
+   "vol": 3,
+   "pue": -60,
+   "ir": 8,
+   "mix": 60,
+   "out": 5.5
+  },
+  "d": "Ganancia alta al 60 % y puerta: el bajo distorsionado del stoner",
+  "den": "High gain at 60 % with a gate: the distorted stoner bass"
+ },
+ {
+  "n": "Sinte por bafle",
+  "en": "Synth Through Cab",
+  "cat": "Sintes",
+  "p": {
+   "amp": 1,
+   "gan": 3,
+   "gra": 5,
+   "med": 5,
+   "agu": 5,
+   "vol": 4,
+   "ir": 5,
+   "mix": 70,
+   "out": 0
+  },
+  "d": "Un poco de válvula y un bafle: el sinte suena como grabado con micro",
+  "den": "A little valve and a cabinet: the synth sounds miked up"
+ },
+ {
+  "n": "Ampli de armónica",
+  "en": "Harmonica Amp",
+  "cat": "Creativos",
+  "p": {
+   "amp": 0,
+   "gan": 7,
+   "gra": 3,
+   "med": 8,
+   "agu": 3,
+   "vol": 4,
+   "pre": 4,
+   "ir": 10,
+   "lp": 5000,
+   "out": -1
+  },
+  "d": "Ampli pequeño empujado y sin agudos: el sonido de la armónica de blues de Chicago",
+  "den": "A small amp pushed and without highs: the Chicago blues harmonica sound"
+ }
+]

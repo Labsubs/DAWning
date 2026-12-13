@@ -1,0 +1,7 @@
+808 de serie | Clásicas | -2.8 | -23.3 | 390 | 1 | 
+909 de serie | Clásicas | -2.9 | -23.6 | 668 | 1 | 
+909 de techno | Techno | -2.8 | -24.2 | 951 | 1 | 
+909 de house | House | -4 | -23.1 | 633 | 1 | 
+Electro seco | Electro | -2.8 | -24.5 | 548 | 1 | 
+808 de boom largo | Hip hop | -3.7 | -22 | 261 | 1 | 
+Boceto lo-fi | Lo-fi | -7.1 | -26.9 | 362 | 1 | 

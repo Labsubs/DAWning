@@ -1,0 +1,158 @@
+{
+ "reg": "fx",
+ "n": "ExtInsert",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "env",
+   "n": "Envío",
+   "min": -24,
+   "max": 12,
+   "d": 0,
+   "u": " dB"
+  },
+  {
+   "k": "vue",
+   "n": "Vuelta",
+   "min": -24,
+   "max": 24,
+   "d": 0,
+   "u": " dB"
+  },
+  {
+   "k": "mez",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 100,
+   "d": 100,
+   "u": "%"
+  },
+  {
+   "k": "fase",
+   "n": "Polaridad",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "NORMAL",
+    "INVERTIDA"
+   ]
+  },
+  {
+   "k": "aj",
+   "n": "Ajuste",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "lect": [
+    [
+     -100,
+     "−100 muestras"
+    ],
+    [
+     -50,
+     "−50 muestras"
+    ],
+    [
+     0,
+     "0 muestras"
+    ],
+    [
+     50,
+     "+50 muestras"
+    ],
+    [
+     100,
+     "+100 muestras"
+    ]
+   ]
+  },
+  {
+   "k": "modo",
+   "n": "Modo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "EN VIVO",
+    "GRABADA"
+   ]
+  },
+  {
+   "k": "sal",
+   "n": "Salida",
+   "min": 0,
+   "max": 64,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "salSt",
+   "n": "Salida estéreo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "ent",
+   "n": "Interfaz de entrada",
+   "d": "",
+   "hidden": 1
+  },
+  {
+   "k": "entCh",
+   "n": "Entrada",
+   "min": -1,
+   "max": 63,
+   "d": -1,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "entSt",
+   "n": "Entrada estéreo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "lms",
+   "n": "Ida y vuelta",
+   "min": 0,
+   "max": 1000,
+   "d": 0,
+   "hidden": 1,
+   "u": " ms"
+  },
+  {
+   "k": "grab",
+   "n": "Vuelta grabada",
+   "d": "",
+   "hidden": 1
+  },
+  {
+   "k": "grabB",
+   "n": "Desde",
+   "min": 0,
+   "max": 1000000,
+   "d": 0,
+   "hidden": 1
+  },
+  {
+   "k": "grabE",
+   "n": "Hasta",
+   "min": 0,
+   "max": 1000000,
+   "d": 0,
+   "hidden": 1
+  }
+ ]
+}

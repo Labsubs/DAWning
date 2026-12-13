@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "dawning": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/servidor.mjs"
+      ],
+      "env": {
+        "DAWNING_MCP_RAICES": "~/Documents/Dawning Files:~/Music",
+        "DAWNING_MCP_CACHE": "${CLAUDE_PLUGIN_DATA}/catalogo.cache.json"
+      }
+    }
+  }
+}

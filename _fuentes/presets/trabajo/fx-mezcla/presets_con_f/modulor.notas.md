@@ -1,0 +1,53 @@
+# Modulor · notas de los presets de fábrica
+
+22 presets. Todos encienden sus ranuras (`oNon`, `eNon`, `lNon`, `xon`); ninguno usa `wtp`, ni `xpos`, que ya no hace nada.
+`validar.mjs` pasa sin avisos: todos quedan entre −20,6 y −18,6 LUFS y con el pico en −3 dBFS o menos.
+
+## Fuentes
+
+- Reverb Machine, «Vangelis' Blade Runner Synth Sounds»: https://reverbmachine.com/blog/vangelis-blade-runner-synth-sounds (metales del CS-80 y vibrato en un solo oscilador para que haga coro)
+- Reverb Machine, «Exploring the Yamaha CS-80»: https://reverbmachine.com/blog/exploring-the-yamaha-cs-80 (dos capas, paso alto y paso bajo, IL/AL, suboscilador como vibrato)
+- Syntorial, receta «Vangelis Blade Runner Brass»: https://www.syntorial.com/preset-recipe/vangelis-blade-runner-brass/ (ataque de 250 ms, pulso más pulso a la octava −6 ct, envolvente de filtro de 650 ms, PWM)
+- Foro de Look Mum No Computer, «Vangelis Brass, how to?»: https://lookmumnocomputer.discourse.group/t/vangelis-brass-how-to/3365 (dos sierras desafinadas y la envolvente abriendo el filtro)
+- Sound On Sound, Synth Secrets, «Brass synthesis on a Minimoog»: https://www.soundonsound.com/techniques/brass-synthesis-minimoog (el VCA abre en unos 100 ms y el filtro en unos 600 ms; seguimiento de teclado cerca de 1:1)
+- MusicRadar, «How to make a classic Reese bass»: https://musicradar.com/how-to/classic-reese-bass-renegade-terrorist (dos sierras a ±55 ct, paso bajo de 24 dB, sub aparte)
+- Native Instruments, «Reese bass»: https://blog.native-instruments.com/reese-bass/
+- Attack Magazine, «Dub techno synth chords»: https://www.attackmagazine.com/technique/synth-secrets/dub-techno-synth-chords/
+- Audiotent, «Dub Techno Chord Sound Design»: https://www.audiotent.com/production-tips/dub-techno-chord-sound-design
+- Perfect Circuit, «What is a lowpass gate»: https://www.perfectcircuit.com/signal/what-is-a-lowpass-gate (el vactrol abre deprisa y cierra despacio; se golpea con un disparo, no con una ADSR)
+- Foro de Ableton, «Lately Bass with Operator»: https://forum.ableton.com/viewtopic.php?p=1442596 (TX81Z: operador 4 con realimentación, operador 3 al doble y −3 de desafinación)
+- Cycling '74, tutorial de FM de MSP: https://docs.cycling74.com/max5/tutorials/msp-tut/mspchapter11.html (una relación no entera da parciales inarmónicos; la campana sale del índice que cae y de una caída larga)
+- El código de `orig.html`: `MDL_DEST`, `mdlParams`, `class ModulorProcessor`, `mdlOscRender`, `rdRender` y los banners ROISE y WAVE, más la guía de la ficha.
+
+## Lo que aprendí midiendo (y que condiciona los presets)
+
+- **FM: la realimentación (Color) se vuelve ruido por encima de un 30 %.** Con el índice puesto y el Color al 40 %, el centroide saltaba de 300 Hz a entre 9 y 20 kHz. El Color de fábrica es 50, así que **en una ranura FM hay que fijar el Color siempre**: en todos los presets va entre 0 y 12. Así encontré el «Eléctrico 01/W», que salía con 8,8 kHz de centroide y desafinado.
+- **FM 1:1 con índice ~0,3 se come la fundamental**: el bongó sonaba una octava alta, con f0 de 262 Hz en un Do3. Con el índice al 6 % vuelve a 130 Hz.
+- **Los efectos meten ganancia**: el plegador multiplica la entrada por 1+9·Pliegues antes de plegar, y un seno FM a −6 dB (0,235 de amplitud) no llega a plegar nada. Los presets que pliegan suben el nivel de la ranura a 0 dB y luego compensan con el volumen.
+- **Un LPG en PULSO sin envolvente al VCA se corta al soltar la tecla**, porque entonces manda la tecla. Los plucks, las campanas y la percusión llevan una ADSR al VCA (S 100 %, R 1,5–4 s) para que el vactrol caiga solo. Medido en el pluck: antes estaba en silencio a los 0,5 s y ahora sigue sonando a 0,5–0,9 s.
+- Un SUB SAW o un pulso con el oscilador una octava abajo engañan al medidor de f0, que sale una octava por debajo. Por eso el «Bajo de techno» y «Neón 2019» quedaron sin capa una octava abajo.
+
+## Por preset (notas medidas: f0, centroide, envolvente)
+
+- **Reese clásico** (Bajos): dos SAW/SQR en diente a ±12 ct, es decir, 24 ct entre los dos, que en un Do2 baten a menos de 1 Hz, como el Reese de Detroit. Lleva un seno FM a −12 dB para que la fundamental no se cancele con el batido, Moog de 4 polos a 1,8 kHz con empuje 40, un LFO triangular a 0,25 Hz sobre el corte y glide de 30 ms. Medido: f0 65,4 Hz, la envolvente ondula entre −17 y −23 dB y el medio queda en −29 dB.
+- **Bajo de techno** (Bajos): diente y pulso en fase, sin desafinar, porque con +6 ct el nivel subía y bajaba 7 dB con el batido. Moog de 4 polos a 280 Hz con resonancia 35 y una AD de 220 ms al corte (+3 octavas). Medido: f0 65,4 Hz y centroide de 104 Hz en la cola.
+- **Línea ácida** (Bajos): diente por el filtro 303 a 450 Hz con resonancia 75 y una AD de 250 ms al corte (+3 octavas). El volumen va a +4 dB porque la resonancia se come el paso. Medido: el centroide cae de 1643 Hz (0–0,1 s) a 465 Hz y luego a 168 Hz, que es el chirrido que se cierra. El glide se queda a 0 porque en Modulor desliza en todas las notas, no sólo en las ligadas.
+- **Bajo a lo TX81Z** (Bajos): FM 1:1 con índice 40 y realimentación 12, como el operador 4 realimentado del Lately Bass. Una AD de 250 ms lleva el índice +35 %, y una segunda ranura FM a ×2 (−3 ct, −14 dB) hace de operador 3. Medido: f0 65,4 Hz y centroide de 243 Hz.
+- **Sierra sincronizada** (Leads): SYNC SAW con la relación (Timbre) barrida por una AD de 600 ms, más un diente a +8 ct, Moog a 3,5 kHz y vibrato de ±6 ct a 5,5 Hz. Medido: f0 261 Hz y centroide de 749 Hz en la nota sostenida.
+- **Lead FM** (Leads): FM ×2 (índice 30, realimentación 8) con una AD de 350 ms que sube el índice, más FM ×1 a +6 ct. Medido: f0 261 Hz y centroide de 1,1 kHz, sin ruido de realimentación (brillo −72 dB).
+- **Metales CS-80** (Metales): diente a −4 ct y pulso con PWM (LFO de 0,8 Hz sobre el Color) a +5 ct, que son las dos capas del CS-80, por un SEM de 2 polos como el paso bajo de 12 dB. La ADSR del VCA ataca en 180 ms y la del filtro en 500 ms (+2,75 octavas), como en el Synth Secrets. Una tercera capa, un diente a la octava con vibrato de ±14 ct, entra con la ENV 3 sobre su Nivel (de −40 a −4 dB en 1,2 s): es el vibrato con retardo, hecho con lo que hay. El CS-80 no tiene una envolvente que mueva la cantidad de un LFO, y Modulor tampoco. Medido: la presencia sube de −60 dB (0,05–0,2 s) a −41 dB (0,4–0,7 s) y se asienta en −48 dB, y el pico de nivel cae a los 0,5 s. Lo que no se puede hacer: el aftertouch polifónico y la cinta.
+- **Neón 2019** (Pads): dos dientes a ±7 ct y un pulso a la octava a −16 dB, por un SEM a 1,5 kHz, con una ADSR de 1,2 s de ataque y 3 s de release, otra lenta al corte, un LFO de 0,15 Hz al corte y vibrato sólo en la ranura 2, que según Reverb Machine es lo que hace el coro. Medido: el nivel tarda 1,2 s en llegar arriba y la cola dura 3 s.
+- **Pad de tabla** (Pads): WAVE tabla 5 (el pico de formante) y tabla 2 (de seno a diente) a +8 ct, con LFOs de 0,1 y 0,17 Hz sobre las Posiciones. Medido: el centroide se pasea entre 469 y 688 Hz a lo largo de 11 s.
+- **Cuerdas de conjunto** (Cuerdas): SWARM (siete dientes) y un pulso a la octava con PWM, vibrato de 6 Hz en la ranura del pulso y un LFO lento sobre la apertura del enjambre. Ataque de 400 ms y release de 1,2 s, por un SEM a 3,5 kHz.
+- **Eléctrico 01/W** (Teclas): un seno FM casi limpio (índice 10, realimentación 0) por el moldeador en tabla WURLY, la asimétrica, con una AD de 800 ms que sube el Empuje al golpe. Medido: f0 130,8 Hz y centroide de 218 Hz en la cola.
+- **Órgano de percusión** (Órganos): HARM (Raids) con 9 armónicos y la inclinación al 70 %, más un seno a +19 semitonos, la tercera armónica como en la percusión del Hammond, que entra con una AD de 300 ms sobre su Nivel. Vibrato de ±4 ct a 6,5 Hz y puerta de órgano (S 100 %, R 40 ms).
+- **Acorde de dub** (Plucks): motor ACORDE en MENOR 7ª con Desafina 8 y Brillo 70, por un Moog de 4 polos a 600 Hz con resonancia 35. El VCA es una ADSR de 500 ms con sostenido 0, y una AD de 200 ms abre el corte. Se toca con una tecla, como el stab del dub techno; el eco y la reverb van en la cadena. Medido: de −19 a −37 dB en 0,4 s.
+- **Pluck de costa oeste** (Plucks): FM ×2 con índice 25 por el PLEGADOR (nivel 0 dB para que pliegue de verdad), con una AD de 300 ms al Empuje, y un LPG 292 en PULSO (caída 600 ms, memoria 30, brillo 8 kHz). La velocidad va al 70 % para que la nota floja salga más oscura. Medido: el centroide cae de 3,4 kHz a 1,3 kHz, 600 Hz y 286 Hz (ventanas de 0, 0,2, 0,5 y 1 s).
+- **Campana FM** (Campanas): FM 1:3,5, la relación de la campana tubular del DX7, con índice 5 más una AD de 1,5 s (+25 %), sobre un seno a −14 dB. La caída exponencial es un LPG VACTROL en SOLO VCA de 3 s, y una ADSR con 4 s de release deja sonar la cola. Medido: el centroide pasa de 4,8 kHz a 2,3 kHz y luego a 655 Hz, y la envolvente cae de −24 a −63 dB en 5 s.
+- **Campana de anillo** (Campanas): un seno con FM leve por el ANILLO a 370 Hz con Seguimiento al 100 %, es decir, la portadora a ×1,414 de la nota en todo el teclado, con una mezcla del 70 % y caída de vactrol de 2,5 s. Medido: f0 104,9 Hz en un Do5, inarmónico como se quería.
+- **Bongó vactrol** (Percusión): un seno FM casi puro golpeado por un LPG VACTROL (caída 300 ms, brillo 5 kHz) y +0,2 octavas de Tono que caen en 60 ms. Medido: f0 130 Hz (antes 262 Hz, ver arriba) y −27 dB a los 0,1–0,3 s.
+- **Metal de Plethora** (Percusión): ROISE A2 xModRingSqr (X 60, Y 40) por un paso alto LIMPIO a 500 Hz, con un LPG VACTROL en SOLO VCA (350 ms). Medido: no tiene f0 (es inarmónico), centroide de 1,4 kHz y caída de unos 20 dB en 0,5 s.
+- **Enjambre primo** (Texturas): ROISE B5 Primecluster con un LFO de 0,05 Hz sobre X, la desafinación por primos, y otro de 0,08 Hz sobre el corte de un SEM resonante. Medido: la envolvente ondula ±3 dB con los batidos.
+- **Drone plegado** (Drones): dos senos a 0 y +7 ct por el PLEGADOR (Pliegues 45 ± 40 a 0,07 Hz, Simetría ± 25 a 0,11 Hz) y un SEM a 2,5 kHz con un LFO de 0,05 Hz. Ataque de 2 s y release de 3 s. Medido: centroide de 183 Hz con medio y presencia moviéndose; f0 65,5 Hz.
+- **Ensamble de quintas** (Drones): FOURMS en «Quinta y octava» con Dispersión 40 y Warp 30, y LFOs de 0,06 y 0,09 Hz sobre el Warp y la Dispersión. La ranura va a +1 octava porque con Dispersión el ensamble baja una octava: medido, f0 65,4 Hz en un Do3. Así el Do2 suena en Do2.
+- **Caos modulado** (Experimentales): ROISE A3 xModRingSine con un LFO ALEATORIO de 6 Hz sobre X, el LFO 2 acelerando y frenando al LFO 1 (destino LFO 1 · Frecuencia) y una AD en CICLO de 120 ms que pulsa el corte de un SEM con resonancia 50. Es el preset que enseña que las envolventes y los LFOs también son destinos.

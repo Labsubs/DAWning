@@ -1,0 +1,39 @@
+{
+ "reg": "fx",
+ "n": "Chorus",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "rate",
+   "n": "Frecuencia",
+   "min": 0.05,
+   "max": 8,
+   "d": 0.6,
+   "log": 1,
+   "u": "Hz"
+  },
+  {
+   "k": "depth",
+   "n": "Profundidad",
+   "min": 0,
+   "max": 0.02,
+   "d": 0.005,
+   "u": "s"
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 1,
+   "d": 0.4
+  },
+  {
+   "k": "out",
+   "n": "Salida",
+   "min": -24,
+   "max": 12,
+   "d": 0,
+   "u": " dB"
+  }
+ ]
+}

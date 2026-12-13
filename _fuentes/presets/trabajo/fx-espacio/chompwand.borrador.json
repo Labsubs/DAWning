@@ -1,0 +1,60 @@
+[
+ {
+  "n": "Color",
+  "cat": "Lo-fi",
+  "p": {
+   "lofi": 0.06,
+   "vol": -0.7
+  }
+ },
+ {
+  "n": "Tambaleo",
+  "cat": "Lo-fi",
+  "p": {
+   "lofi": 0.3,
+   "warb": 0.5,
+   "fil": 0.38,
+   "vol": 2.6
+  }
+ },
+ {
+  "n": "PingPong16",
+  "cat": "Ecos",
+  "p": {
+   "var": 0.18,
+   "vtie": 0.5,
+   "part": 1,
+   "vol": 4.8
+  }
+ },
+ {
+  "n": "Rings",
+  "cat": "Espacio",
+  "p": {
+   "var": 0.85,
+   "vtie": 0.8,
+   "part": 1,
+   "vol": 4.2
+  }
+ },
+ {
+  "n": "Nube",
+  "cat": "Creativos",
+  "p": {
+   "var": 0.7,
+   "vtie": 0.7,
+   "lofi": 0.15,
+   "warb": 0.25,
+   "vol": 5.9
+  }
+ },
+ {
+  "n": "Pegamento",
+  "cat": "Baterías",
+  "p": {
+   "comp": 0.3,
+   "lofi": 0.05,
+   "vol": -8.1
+  }
+ }
+]

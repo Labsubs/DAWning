@@ -1,0 +1,4 @@
+# Keep language statistics about DAWning itself, not the embedded third-party sources.
+_fuentes/** linguist-vendored
+*.wasm binary
+*_b64.txt -diff

@@ -1,0 +1,333 @@
+{
+ "reg": "inst",
+ "n": "Romplakt",
+ "fam": "inst",
+ "p": [
+  {
+   "k": "rmp",
+   "n": "Mapa",
+   "d": null,
+   "hidden": 1
+  },
+  {
+   "k": "lec",
+   "n": "Lectura",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "AUTO",
+    "MEMORIA",
+    "DISCO"
+   ]
+  },
+  {
+   "k": "tr",
+   "n": "Transponer",
+   "min": -24,
+   "max": 24,
+   "d": 0,
+   "step": 1,
+   "u": " st"
+  },
+  {
+   "k": "fino",
+   "n": "Fino",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " ct"
+  },
+  {
+   "k": "pb",
+   "n": "Rango de bend",
+   "min": 0,
+   "max": 24,
+   "d": 2,
+   "step": 1,
+   "u": " st"
+  },
+  {
+   "k": "vib",
+   "n": "Vibrato",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " ct"
+  },
+  {
+   "k": "vibR",
+   "n": "Frec. vibrato",
+   "min": 0.5,
+   "max": 12,
+   "d": 5.5,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "mpr",
+   "n": "Rango MPE",
+   "min": 0,
+   "max": 96,
+   "d": 48,
+   "step": 1,
+   "u": " st"
+  },
+  {
+   "k": "mps",
+   "n": "Desliz. → corte",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "u": " %"
+  },
+  {
+   "k": "mpp",
+   "n": "Presión → volumen",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "aA",
+   "n": "Ataque",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "lect": [
+    [
+     -100,
+     "×0.125"
+    ],
+    [
+     -50,
+     "×0.354"
+    ],
+    [
+     0,
+     "×1.00"
+    ],
+    [
+     50,
+     "×2.83"
+    ],
+    [
+     100,
+     "×8.00"
+    ]
+   ]
+  },
+  {
+   "k": "aD",
+   "n": "Caída",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "lect": [
+    [
+     -100,
+     "×0.125"
+    ],
+    [
+     -50,
+     "×0.354"
+    ],
+    [
+     0,
+     "×1.00"
+    ],
+    [
+     50,
+     "×2.83"
+    ],
+    [
+     100,
+     "×8.00"
+    ]
+   ]
+  },
+  {
+   "k": "aS",
+   "n": "Sostenido",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "aR",
+   "n": "Liberación",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "lect": [
+    [
+     -100,
+     "×0.125"
+    ],
+    [
+     -50,
+     "×0.354"
+    ],
+    [
+     0,
+     "×1.00"
+    ],
+    [
+     50,
+     "×2.83"
+    ],
+    [
+     100,
+     "×8.00"
+    ]
+   ]
+  },
+  {
+   "k": "vVel",
+   "n": "Velocidad",
+   "min": 0,
+   "max": 200,
+   "d": 100,
+   "u": " %"
+  },
+  {
+   "k": "fMod",
+   "n": "Modelo de filtro",
+   "min": 0,
+   "max": 4,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LIMPIO",
+    "MOOG",
+    "303",
+    "MS-20",
+    "SEM"
+   ]
+  },
+  {
+   "k": "ft",
+   "n": "Respuesta",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "BAJO",
+    "BANDA",
+    "ALTO"
+   ]
+  },
+  {
+   "k": "cut",
+   "n": "Corte",
+   "min": 20,
+   "max": 20000,
+   "d": 20000,
+   "log": 1,
+   "u": "Hz"
+  },
+  {
+   "k": "res",
+   "n": "Resonancia",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "fKey",
+   "n": "Seguim. teclado",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "fVel",
+   "n": "Vel. filtro",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "fEnv",
+   "n": "Env. filtro",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "fDrv",
+   "n": "Empuje",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "fa",
+   "n": "Ataque filtro",
+   "min": 0.001,
+   "max": 4,
+   "d": 0.002,
+   "log": 1,
+   "u": " s"
+  },
+  {
+   "k": "fd",
+   "n": "Caída filtro",
+   "min": 0.005,
+   "max": 8,
+   "d": 0.3,
+   "log": 1,
+   "u": " s"
+  },
+  {
+   "k": "fs",
+   "n": "Sostenido filtro",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "fr",
+   "n": "Liberación filtro",
+   "min": 0.005,
+   "max": 8,
+   "d": 0.3,
+   "log": 1,
+   "u": " s"
+  },
+  {
+   "k": "poly",
+   "n": "Voces",
+   "min": 1,
+   "max": 88,
+   "d": 32,
+   "step": 1
+  },
+  {
+   "k": "rel",
+   "n": "Liberaciones",
+   "min": 0,
+   "max": 100,
+   "d": 100,
+   "u": " %"
+  },
+  {
+   "k": "vol",
+   "n": "Volumen",
+   "min": -36,
+   "max": 12,
+   "d": 0,
+   "u": " dB"
+  }
+ ]
+}

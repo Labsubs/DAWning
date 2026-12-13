@@ -1,0 +1,21 @@
+--- b_whirl/whirl.c
++++ b_whirl/whirl.c
+@@ -1132,9 +1132,17 @@
+ 
+ #else
+ 
++#ifdef __wasm__
++/* BORG: en wasm, fmodf y roundf son llamadas a libm; éstas dan lo mismo bit a bit. */
++static inline float x_fmod1w (const float f) { return f - truncf (f); }
++static inline float x_roundw (const float f) { float t = truncf (f), d = f - t; return d >= .5f ? t + 1.f : d <= -.5f ? t - 1.f : t; }
++#define x_fmodf(A, B) x_fmod1w (A)
++#define x_iroundf (unsigned int)x_roundw
++#else
+ #define x_fmodf fmodf
+-#define x_modf fmod
+ #define x_iroundf (unsigned int)roundf
++#endif
++#define x_modf fmod
+ #define x_ifloorf (unsigned int)floorf
+ #define x_floorf floorf
+ 

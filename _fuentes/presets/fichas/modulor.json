@@ -1,0 +1,1712 @@
+{
+ "reg": "inst",
+ "n": "Modulor",
+ "fam": "inst",
+ "p": [
+  {
+   "k": "oct",
+   "n": "Octava",
+   "min": -3,
+   "max": 3,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "fin",
+   "n": "Fino",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " ct"
+  },
+  {
+   "k": "gl",
+   "n": "Glide",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "u": " s"
+  },
+  {
+   "k": "fon",
+   "n": "Filtro",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "PUENTEADO",
+    "FILTRO"
+   ]
+  },
+  {
+   "k": "fmod",
+   "n": "Modelo",
+   "min": 0,
+   "max": 4,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "Limpio",
+    "Moog",
+    "303",
+    "MS-20",
+    "SEM"
+   ]
+  },
+  {
+   "k": "ft",
+   "n": "Tipo",
+   "min": 0,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "PASO BAJO",
+    "PASO BANDA",
+    "PASO ALTO",
+    "PEINE"
+   ]
+  },
+  {
+   "k": "fpol",
+   "n": "Polos",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "2 POLOS",
+    "4 POLOS"
+   ]
+  },
+  {
+   "k": "fcut",
+   "n": "Corte",
+   "min": 20,
+   "max": 20000,
+   "d": 2000,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "fres",
+   "n": "Resonancia",
+   "min": 0,
+   "max": 100,
+   "d": 20,
+   "u": " %"
+  },
+  {
+   "k": "fkey",
+   "n": "Seguimiento",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "fdrv",
+   "n": "Empuje",
+   "min": 0,
+   "max": 100,
+   "d": 25,
+   "u": " %"
+  },
+  {
+   "k": "xon",
+   "n": "Efecto",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "xt",
+   "n": "Tipo efecto",
+   "min": 0,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "Plegador",
+    "Rectificador",
+    "Anillo",
+    "Moldeador"
+   ]
+  },
+  {
+   "k": "xpos",
+   "n": "Sitio efecto",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "xmd",
+   "n": "Onda efecto",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "MEDIA ONDA",
+    "ONDA COMPLETA"
+   ]
+  },
+  {
+   "k": "xa",
+   "n": "Empuje efecto",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "u": " %"
+  },
+  {
+   "k": "xb",
+   "n": "Sesgo efecto",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "u": " %"
+  },
+  {
+   "k": "xfr",
+   "n": "Frecuencia efecto",
+   "min": 0.01,
+   "max": 4000,
+   "d": 200,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "xtb",
+   "n": "Tabla efecto",
+   "min": 0,
+   "max": 11,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "xmix",
+   "n": "Mezcla efecto",
+   "min": 0,
+   "max": 100,
+   "d": 100,
+   "u": " %"
+  },
+  {
+   "k": "vol",
+   "n": "Volumen",
+   "min": -40,
+   "max": 6,
+   "d": -6,
+   "u": " dB"
+  },
+  {
+   "k": "vvel",
+   "n": "Velocidad",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "u": " %"
+  },
+  {
+   "k": "bpm",
+   "n": "BPM",
+   "min": 20,
+   "max": 300,
+   "d": 120,
+   "hidden": 1
+  },
+  {
+   "k": "wtp",
+   "n": "Tabla propia",
+   "d": "",
+   "hidden": 1
+  },
+  {
+   "k": "mpr",
+   "n": "Rango MPE",
+   "min": 0,
+   "max": 96,
+   "d": 48,
+   "step": 1,
+   "u": " st"
+  },
+  {
+   "k": "mpbon",
+   "n": "Inflexión MPE",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "mpbd",
+   "n": "Destino inflexión",
+   "min": 0,
+   "max": 52,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "mpba",
+   "n": "Cantidad inflexión",
+   "min": -100,
+   "max": 100,
+   "d": 50,
+   "u": " %"
+  },
+  {
+   "k": "mpson",
+   "n": "Deslizamiento MPE",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "mpsd",
+   "n": "Destino deslizamiento",
+   "min": 0,
+   "max": 52,
+   "d": 5,
+   "step": 1
+  },
+  {
+   "k": "mpsa",
+   "n": "Cantidad deslizamiento",
+   "min": -100,
+   "max": 100,
+   "d": 50,
+   "u": " %"
+  },
+  {
+   "k": "mppon",
+   "n": "Presión MPE",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "mppd",
+   "n": "Destino presión",
+   "min": 0,
+   "max": 52,
+   "d": 3,
+   "step": 1
+  },
+  {
+   "k": "mppa",
+   "n": "Cantidad presión",
+   "min": -100,
+   "max": 100,
+   "d": 50,
+   "u": " %"
+  },
+  {
+   "k": "o1on",
+   "n": "Osc 1",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "o1t",
+   "n": "Tipo 1",
+   "min": 0,
+   "max": 6,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "Raids",
+    "FM",
+    "Aditivo",
+    "Acorde",
+    "FourMS",
+    "NPlethora",
+    "Wave"
+   ]
+  },
+  {
+   "k": "o1m",
+   "n": "Modelo 1",
+   "min": 0,
+   "max": 29,
+   "d": 2,
+   "step": 1
+  },
+  {
+   "k": "o1tim",
+   "n": "Timbre 1",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "u": " %"
+  },
+  {
+   "k": "o1col",
+   "n": "Color 1",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "u": " %"
+  },
+  {
+   "k": "o1pi",
+   "n": "Pares/Impares 1",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "o1tw",
+   "n": "Twist 1",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "o1xm",
+   "n": "Cruzada 1",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "o1oct",
+   "n": "Octava 1",
+   "min": -3,
+   "max": 3,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "o1sem",
+   "n": "Semitonos 1",
+   "min": -36,
+   "max": 36,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "o1fin",
+   "n": "Fino 1",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " ct"
+  },
+  {
+   "k": "o1lvl",
+   "n": "Nivel 1",
+   "min": -60,
+   "max": 6,
+   "d": -6,
+   "off": -60,
+   "u": " dB"
+  },
+  {
+   "k": "o1rut",
+   "n": "Ruta 1",
+   "min": 0,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "AL FILTRO",
+    "AL VCA",
+    "SIN SALIDA",
+    "AL EFECTO"
+   ]
+  },
+  {
+   "k": "o1dst",
+   "n": "Destino osc 1",
+   "min": 0,
+   "max": 52,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "o1amt",
+   "n": "Cantidad osc 1",
+   "min": -100,
+   "max": 100,
+   "d": 30,
+   "u": " %"
+  },
+  {
+   "k": "o2on",
+   "n": "Osc 2",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "o2t",
+   "n": "Tipo 2",
+   "min": 0,
+   "max": 6,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "Raids",
+    "FM",
+    "Aditivo",
+    "Acorde",
+    "FourMS",
+    "NPlethora",
+    "Wave"
+   ]
+  },
+  {
+   "k": "o2m",
+   "n": "Modelo 2",
+   "min": 0,
+   "max": 29,
+   "d": 2,
+   "step": 1
+  },
+  {
+   "k": "o2tim",
+   "n": "Timbre 2",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "u": " %"
+  },
+  {
+   "k": "o2col",
+   "n": "Color 2",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "u": " %"
+  },
+  {
+   "k": "o2pi",
+   "n": "Pares/Impares 2",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "o2tw",
+   "n": "Twist 2",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "o2xm",
+   "n": "Cruzada 2",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "o2oct",
+   "n": "Octava 2",
+   "min": -3,
+   "max": 3,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "o2sem",
+   "n": "Semitonos 2",
+   "min": -36,
+   "max": 36,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "o2fin",
+   "n": "Fino 2",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " ct"
+  },
+  {
+   "k": "o2lvl",
+   "n": "Nivel 2",
+   "min": -60,
+   "max": 6,
+   "d": -6,
+   "off": -60,
+   "u": " dB"
+  },
+  {
+   "k": "o2rut",
+   "n": "Ruta 2",
+   "min": 0,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "AL FILTRO",
+    "AL VCA",
+    "SIN SALIDA",
+    "AL EFECTO"
+   ]
+  },
+  {
+   "k": "o2dst",
+   "n": "Destino osc 2",
+   "min": 0,
+   "max": 52,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "o2amt",
+   "n": "Cantidad osc 2",
+   "min": -100,
+   "max": 100,
+   "d": 30,
+   "u": " %"
+  },
+  {
+   "k": "o3on",
+   "n": "Osc 3",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "o3t",
+   "n": "Tipo 3",
+   "min": 0,
+   "max": 6,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "Raids",
+    "FM",
+    "Aditivo",
+    "Acorde",
+    "FourMS",
+    "NPlethora",
+    "Wave"
+   ]
+  },
+  {
+   "k": "o3m",
+   "n": "Modelo 3",
+   "min": 0,
+   "max": 29,
+   "d": 2,
+   "step": 1
+  },
+  {
+   "k": "o3tim",
+   "n": "Timbre 3",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "u": " %"
+  },
+  {
+   "k": "o3col",
+   "n": "Color 3",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "u": " %"
+  },
+  {
+   "k": "o3pi",
+   "n": "Pares/Impares 3",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "o3tw",
+   "n": "Twist 3",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "o3xm",
+   "n": "Cruzada 3",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "o3oct",
+   "n": "Octava 3",
+   "min": -3,
+   "max": 3,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "o3sem",
+   "n": "Semitonos 3",
+   "min": -36,
+   "max": 36,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "o3fin",
+   "n": "Fino 3",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " ct"
+  },
+  {
+   "k": "o3lvl",
+   "n": "Nivel 3",
+   "min": -60,
+   "max": 6,
+   "d": -6,
+   "off": -60,
+   "u": " dB"
+  },
+  {
+   "k": "o3rut",
+   "n": "Ruta 3",
+   "min": 0,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "AL FILTRO",
+    "AL VCA",
+    "SIN SALIDA",
+    "AL EFECTO"
+   ]
+  },
+  {
+   "k": "o3dst",
+   "n": "Destino osc 3",
+   "min": 0,
+   "max": 52,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "o3amt",
+   "n": "Cantidad osc 3",
+   "min": -100,
+   "max": 100,
+   "d": 30,
+   "u": " %"
+  },
+  {
+   "k": "o4on",
+   "n": "Osc 4",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "o4t",
+   "n": "Tipo 4",
+   "min": 0,
+   "max": 6,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "Raids",
+    "FM",
+    "Aditivo",
+    "Acorde",
+    "FourMS",
+    "NPlethora",
+    "Wave"
+   ]
+  },
+  {
+   "k": "o4m",
+   "n": "Modelo 4",
+   "min": 0,
+   "max": 29,
+   "d": 2,
+   "step": 1
+  },
+  {
+   "k": "o4tim",
+   "n": "Timbre 4",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "u": " %"
+  },
+  {
+   "k": "o4col",
+   "n": "Color 4",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "u": " %"
+  },
+  {
+   "k": "o4pi",
+   "n": "Pares/Impares 4",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "o4tw",
+   "n": "Twist 4",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "o4xm",
+   "n": "Cruzada 4",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "o4oct",
+   "n": "Octava 4",
+   "min": -3,
+   "max": 3,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "o4sem",
+   "n": "Semitonos 4",
+   "min": -36,
+   "max": 36,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "o4fin",
+   "n": "Fino 4",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " ct"
+  },
+  {
+   "k": "o4lvl",
+   "n": "Nivel 4",
+   "min": -60,
+   "max": 6,
+   "d": -6,
+   "off": -60,
+   "u": " dB"
+  },
+  {
+   "k": "o4rut",
+   "n": "Ruta 4",
+   "min": 0,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "AL FILTRO",
+    "AL VCA",
+    "SIN SALIDA",
+    "AL EFECTO"
+   ]
+  },
+  {
+   "k": "o4dst",
+   "n": "Destino osc 4",
+   "min": 0,
+   "max": 52,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "o4amt",
+   "n": "Cantidad osc 4",
+   "min": -100,
+   "max": 100,
+   "d": 30,
+   "u": " %"
+  },
+  {
+   "k": "e1on",
+   "n": "Env 1",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "e1t",
+   "n": "Forma env 1",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "ADSR",
+    "AD",
+    "LPG"
+   ]
+  },
+  {
+   "k": "e1atk",
+   "n": "Ataque 1",
+   "min": 1,
+   "max": 5000,
+   "d": 5,
+   "log": 1,
+   "u": " ms"
+  },
+  {
+   "k": "e1dec",
+   "n": "Caída 1",
+   "min": 1,
+   "max": 5000,
+   "d": 200,
+   "log": 1,
+   "u": " ms"
+  },
+  {
+   "k": "e1sus",
+   "n": "Sostenido 1",
+   "min": 0,
+   "max": 100,
+   "d": 70,
+   "u": " %"
+  },
+  {
+   "k": "e1bri",
+   "n": "Brillo 1",
+   "min": 200,
+   "max": 18000,
+   "d": 6000,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "e1md",
+   "n": "Modo 1",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "AMBOS",
+    "SOLO VCA",
+    "SOLO FILTRO"
+   ]
+  },
+  {
+   "k": "e1lm",
+   "n": "Modelo LPG 1",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "VACTROL",
+    "292"
+   ]
+  },
+  {
+   "k": "e1lg",
+   "n": "Disparo LPG 1",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "PUERTA",
+    "PULSO"
+   ]
+  },
+  {
+   "k": "e1rel",
+   "n": "Release 1",
+   "min": 1,
+   "max": 5000,
+   "d": 1,
+   "log": 1,
+   "u": " ms"
+  },
+  {
+   "k": "e1lp",
+   "n": "Ciclo 1",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "UNA VEZ",
+    "CICLO"
+   ]
+  },
+  {
+   "k": "e1dst",
+   "n": "Destino env 1",
+   "min": 0,
+   "max": 52,
+   "d": 2,
+   "step": 1
+  },
+  {
+   "k": "e1amt",
+   "n": "Cantidad env 1",
+   "min": -100,
+   "max": 100,
+   "d": 100,
+   "u": " %"
+  },
+  {
+   "k": "e2on",
+   "n": "Env 2",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "e2t",
+   "n": "Forma env 2",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "ADSR",
+    "AD",
+    "LPG"
+   ]
+  },
+  {
+   "k": "e2atk",
+   "n": "Ataque 2",
+   "min": 1,
+   "max": 5000,
+   "d": 5,
+   "log": 1,
+   "u": " ms"
+  },
+  {
+   "k": "e2dec",
+   "n": "Caída 2",
+   "min": 1,
+   "max": 5000,
+   "d": 200,
+   "log": 1,
+   "u": " ms"
+  },
+  {
+   "k": "e2sus",
+   "n": "Sostenido 2",
+   "min": 0,
+   "max": 100,
+   "d": 70,
+   "u": " %"
+  },
+  {
+   "k": "e2bri",
+   "n": "Brillo 2",
+   "min": 200,
+   "max": 18000,
+   "d": 6000,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "e2md",
+   "n": "Modo 2",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "AMBOS",
+    "SOLO VCA",
+    "SOLO FILTRO"
+   ]
+  },
+  {
+   "k": "e2lm",
+   "n": "Modelo LPG 2",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "VACTROL",
+    "292"
+   ]
+  },
+  {
+   "k": "e2lg",
+   "n": "Disparo LPG 2",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "PUERTA",
+    "PULSO"
+   ]
+  },
+  {
+   "k": "e2rel",
+   "n": "Release 2",
+   "min": 1,
+   "max": 5000,
+   "d": 1,
+   "log": 1,
+   "u": " ms"
+  },
+  {
+   "k": "e2lp",
+   "n": "Ciclo 2",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "UNA VEZ",
+    "CICLO"
+   ]
+  },
+  {
+   "k": "e2dst",
+   "n": "Destino env 2",
+   "min": 0,
+   "max": 52,
+   "d": 2,
+   "step": 1
+  },
+  {
+   "k": "e2amt",
+   "n": "Cantidad env 2",
+   "min": -100,
+   "max": 100,
+   "d": 100,
+   "u": " %"
+  },
+  {
+   "k": "e3on",
+   "n": "Env 3",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "e3t",
+   "n": "Forma env 3",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "ADSR",
+    "AD",
+    "LPG"
+   ]
+  },
+  {
+   "k": "e3atk",
+   "n": "Ataque 3",
+   "min": 1,
+   "max": 5000,
+   "d": 5,
+   "log": 1,
+   "u": " ms"
+  },
+  {
+   "k": "e3dec",
+   "n": "Caída 3",
+   "min": 1,
+   "max": 5000,
+   "d": 200,
+   "log": 1,
+   "u": " ms"
+  },
+  {
+   "k": "e3sus",
+   "n": "Sostenido 3",
+   "min": 0,
+   "max": 100,
+   "d": 70,
+   "u": " %"
+  },
+  {
+   "k": "e3bri",
+   "n": "Brillo 3",
+   "min": 200,
+   "max": 18000,
+   "d": 6000,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "e3md",
+   "n": "Modo 3",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "AMBOS",
+    "SOLO VCA",
+    "SOLO FILTRO"
+   ]
+  },
+  {
+   "k": "e3lm",
+   "n": "Modelo LPG 3",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "VACTROL",
+    "292"
+   ]
+  },
+  {
+   "k": "e3lg",
+   "n": "Disparo LPG 3",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "PUERTA",
+    "PULSO"
+   ]
+  },
+  {
+   "k": "e3rel",
+   "n": "Release 3",
+   "min": 1,
+   "max": 5000,
+   "d": 1,
+   "log": 1,
+   "u": " ms"
+  },
+  {
+   "k": "e3lp",
+   "n": "Ciclo 3",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "UNA VEZ",
+    "CICLO"
+   ]
+  },
+  {
+   "k": "e3dst",
+   "n": "Destino env 3",
+   "min": 0,
+   "max": 52,
+   "d": 2,
+   "step": 1
+  },
+  {
+   "k": "e3amt",
+   "n": "Cantidad env 3",
+   "min": -100,
+   "max": 100,
+   "d": 100,
+   "u": " %"
+  },
+  {
+   "k": "e4on",
+   "n": "Env 4",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "e4t",
+   "n": "Forma env 4",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "ADSR",
+    "AD",
+    "LPG"
+   ]
+  },
+  {
+   "k": "e4atk",
+   "n": "Ataque 4",
+   "min": 1,
+   "max": 5000,
+   "d": 5,
+   "log": 1,
+   "u": " ms"
+  },
+  {
+   "k": "e4dec",
+   "n": "Caída 4",
+   "min": 1,
+   "max": 5000,
+   "d": 200,
+   "log": 1,
+   "u": " ms"
+  },
+  {
+   "k": "e4sus",
+   "n": "Sostenido 4",
+   "min": 0,
+   "max": 100,
+   "d": 70,
+   "u": " %"
+  },
+  {
+   "k": "e4bri",
+   "n": "Brillo 4",
+   "min": 200,
+   "max": 18000,
+   "d": 6000,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "e4md",
+   "n": "Modo 4",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "AMBOS",
+    "SOLO VCA",
+    "SOLO FILTRO"
+   ]
+  },
+  {
+   "k": "e4lm",
+   "n": "Modelo LPG 4",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "VACTROL",
+    "292"
+   ]
+  },
+  {
+   "k": "e4lg",
+   "n": "Disparo LPG 4",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "PUERTA",
+    "PULSO"
+   ]
+  },
+  {
+   "k": "e4rel",
+   "n": "Release 4",
+   "min": 1,
+   "max": 5000,
+   "d": 1,
+   "log": 1,
+   "u": " ms"
+  },
+  {
+   "k": "e4lp",
+   "n": "Ciclo 4",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "UNA VEZ",
+    "CICLO"
+   ]
+  },
+  {
+   "k": "e4dst",
+   "n": "Destino env 4",
+   "min": 0,
+   "max": 52,
+   "d": 2,
+   "step": 1
+  },
+  {
+   "k": "e4amt",
+   "n": "Cantidad env 4",
+   "min": -100,
+   "max": 100,
+   "d": 100,
+   "u": " %"
+  },
+  {
+   "k": "l1on",
+   "n": "LFO 1",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "l1w",
+   "n": "Forma LFO 1",
+   "min": 0,
+   "max": 4,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "Seno",
+    "Triángulo",
+    "Diente",
+    "Cuadrada",
+    "Aleatorio"
+   ]
+  },
+  {
+   "k": "l1sy",
+   "n": "Sinc 1",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LIBRE",
+    "AL TEMPO"
+   ]
+  },
+  {
+   "k": "l1r",
+   "n": "Velocidad 1",
+   "min": 0.02,
+   "max": 300,
+   "d": 2,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "l1dv",
+   "n": "División 1",
+   "min": 0,
+   "max": 9,
+   "d": 4,
+   "step": 1,
+   "sw": [
+    "4 comp.",
+    "2 comp.",
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "l1dst",
+   "n": "Destino LFO 1",
+   "min": 0,
+   "max": 52,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "l1amt",
+   "n": "Cantidad LFO 1",
+   "min": -100,
+   "max": 100,
+   "d": 25,
+   "u": " %"
+  },
+  {
+   "k": "l2on",
+   "n": "LFO 2",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "l2w",
+   "n": "Forma LFO 2",
+   "min": 0,
+   "max": 4,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "Seno",
+    "Triángulo",
+    "Diente",
+    "Cuadrada",
+    "Aleatorio"
+   ]
+  },
+  {
+   "k": "l2sy",
+   "n": "Sinc 2",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LIBRE",
+    "AL TEMPO"
+   ]
+  },
+  {
+   "k": "l2r",
+   "n": "Velocidad 2",
+   "min": 0.02,
+   "max": 300,
+   "d": 2,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "l2dv",
+   "n": "División 2",
+   "min": 0,
+   "max": 9,
+   "d": 4,
+   "step": 1,
+   "sw": [
+    "4 comp.",
+    "2 comp.",
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "l2dst",
+   "n": "Destino LFO 2",
+   "min": 0,
+   "max": 52,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "l2amt",
+   "n": "Cantidad LFO 2",
+   "min": -100,
+   "max": 100,
+   "d": 25,
+   "u": " %"
+  },
+  {
+   "k": "l3on",
+   "n": "LFO 3",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "l3w",
+   "n": "Forma LFO 3",
+   "min": 0,
+   "max": 4,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "Seno",
+    "Triángulo",
+    "Diente",
+    "Cuadrada",
+    "Aleatorio"
+   ]
+  },
+  {
+   "k": "l3sy",
+   "n": "Sinc 3",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LIBRE",
+    "AL TEMPO"
+   ]
+  },
+  {
+   "k": "l3r",
+   "n": "Velocidad 3",
+   "min": 0.02,
+   "max": 300,
+   "d": 2,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "l3dv",
+   "n": "División 3",
+   "min": 0,
+   "max": 9,
+   "d": 4,
+   "step": 1,
+   "sw": [
+    "4 comp.",
+    "2 comp.",
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "l3dst",
+   "n": "Destino LFO 3",
+   "min": 0,
+   "max": 52,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "l3amt",
+   "n": "Cantidad LFO 3",
+   "min": -100,
+   "max": 100,
+   "d": 25,
+   "u": " %"
+  },
+  {
+   "k": "l4on",
+   "n": "LFO 4",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "l4w",
+   "n": "Forma LFO 4",
+   "min": 0,
+   "max": 4,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "Seno",
+    "Triángulo",
+    "Diente",
+    "Cuadrada",
+    "Aleatorio"
+   ]
+  },
+  {
+   "k": "l4sy",
+   "n": "Sinc 4",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LIBRE",
+    "AL TEMPO"
+   ]
+  },
+  {
+   "k": "l4r",
+   "n": "Velocidad 4",
+   "min": 0.02,
+   "max": 300,
+   "d": 2,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "l4dv",
+   "n": "División 4",
+   "min": 0,
+   "max": 9,
+   "d": 4,
+   "step": 1,
+   "sw": [
+    "4 comp.",
+    "2 comp.",
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "l4dst",
+   "n": "Destino LFO 4",
+   "min": 0,
+   "max": 52,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "l4amt",
+   "n": "Cantidad LFO 4",
+   "min": -100,
+   "max": 100,
+   "d": 25,
+   "u": " %"
+  }
+ ]
+}

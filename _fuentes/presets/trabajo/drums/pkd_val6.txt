@@ -1,0 +1,9 @@
+808 de manual | Clásicas | -3.5 | -22 | 325 | 1 | 
+909 de Chicago | House | -2.2 | -21.7 | 644 | 1 | 
+Túnel de techno | Techno | -2.1 | -21.6 | 406 | 1 | 
+Minimal de madera | Techno | -2.4 | -21.9 | 629 | 1 | 
+Electro de robot | Electro | -4.3 | -21.9 | 501 | 1 | 
+Boom bap de sótano | Hip hop | -3.1 | -21.5 | 383 | 1 | 
+Fábrica FM | Industrial | -1.6 | -21.4 | 749 | 1 | 
+Deriva aleatoria | Experimentales | -4.9 | -22.4 | 243 | 1 | 
+808 polvorienta | Lo-fi | -3.6 | -21.7 | 170 | 1 | 

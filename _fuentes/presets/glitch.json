@@ -1,0 +1,343 @@
+[
+ {
+  "n": "Voz entrecortada",
+  "en": "Choppy Vocal",
+  "cat": "Voces",
+  "p": {
+   "modo": 1,
+   "div": 6,
+   "rep": 2,
+   "sil": 40,
+   "prob": 40
+  },
+  "d": "En MICRO, corcheas partidas en dos con el final callado: la voz que se entrecorta a ratos",
+  "den": "In MICRO, eighths cut in two with their tails muted: a vocal that breaks up now and then"
+ },
+ {
+  "n": "Redoble ocasional",
+  "en": "Occasional Roll",
+  "cat": "Baterías",
+  "p": {
+   "div": 8,
+   "rep": 2,
+   "prob": 20,
+   "rat": 3,
+   "brk": 30
+  },
+  "d": "De vez en cuando una semicorchea se repite a golpes: el redoble que rompe el loop",
+  "den": "Now and then a sixteenth repeats in hits: the roll that breaks the loop"
+ },
+ {
+  "n": "Glitch en paralelo",
+  "en": "Parallel Glitch",
+  "cat": "Bus",
+  "p": {
+   "div": 6,
+   "rep": 2,
+   "brk": 50,
+   "bend": 30,
+   "prob": 70,
+   "disp": 60,
+   "mix": 0.3
+  },
+  "d": "Un poco de búfer roto debajo de la mezcla, repartido por el estéreo: textura sin perder el tema",
+  "den": "A little broken buffer under the mix, scattered across the stereo: texture without losing the song"
+ },
+ {
+  "n": "Glitch destrozado",
+  "en": "Wrecked Glitch",
+  "cat": "Distorsión",
+  "p": {
+   "cor": 2,
+   "corA": 45,
+   "brk": 50,
+   "div": 6,
+   "rep": 2,
+   "prob": 70
+  },
+  "d": "ROMPER a medias y recorte duro digital: el glitch que satura y alía",
+  "den": "Half BREAK and hard digital clipping: a glitch that saturates and aliases"
+ },
+ {
+  "n": "Disco gastado",
+  "en": "Worn Record",
+  "cat": "Lo-fi",
+  "p": {
+   "cor": 4,
+   "corA": 35,
+   "brk": 15,
+   "div": 6,
+   "rep": 2,
+   "prob": 40
+  },
+  "d": "Vinilo gastado con algún salto de aguja: sin graves ni agudos, con siseo y el plato que baila",
+  "den": "Worn vinyl with the odd needle skip: no lows or highs, with hiss and a wobbling platter"
+ },
+ {
+  "n": "Crujidos",
+  "en": "Crackle",
+  "cat": "Lo-fi",
+  "p": {
+   "cor": 4,
+   "corA": -45
+  },
+  "d": "Sólo los crujidos del vinilo, sin glitch: polvo encima de cualquier cosa",
+  "den": "Just vinyl crackle, no glitch: dust on top of anything"
+ },
+ {
+  "n": "Ocho bits a trozos",
+  "en": "Eight-Bit Chunks",
+  "cat": "Lo-fi",
+  "p": {
+   "cor": 0,
+   "corA": -60,
+   "div": 6,
+   "rep": 2,
+   "prob": 30
+  },
+  "d": "Unos ocho bits y alguna corchea repetida: el sampler barato que tartamudea",
+  "den": "About eight bits and the odd repeated eighth: the cheap sampler that stutters"
+ },
+ {
+  "n": "Señal que se corta",
+  "en": "Dropping Signal",
+  "cat": "Lo-fi",
+  "p": {
+   "cor": 1,
+   "corA": 35
+  },
+  "d": "Huecos cortos y frecuentes, como un cable flojo o una conexión que falla",
+  "den": "Short, frequent gaps, like a loose cable or a failing connection"
+ },
+ {
+  "n": "Tartamudeo clásico",
+  "en": "Classic Stutter",
+  "cat": "Ritmo",
+  "p": {
+   "div": 4,
+   "rep": 4,
+   "prob": 30
+  },
+  "d": "Más o menos uno de cada tres pulsos se convierte en cuatro semicorcheas iguales",
+  "den": "Roughly one beat in three becomes four identical sixteenths"
+ },
+ {
+  "n": "Golpes en ráfaga",
+  "en": "Hit Bursts",
+  "cat": "Ritmo",
+  "p": {
+   "modo": 1,
+   "div": 4,
+   "rep": 2,
+   "rat": 4,
+   "prob": 45
+  },
+  "d": "En MICRO, la segunda corchea de algunos pulsos repetida en cuatro golpes rápidos",
+  "den": "In MICRO, the second eighth of some beats repeated as four fast hits"
+ },
+ {
+  "n": "Zumbido de fusas",
+  "en": "Buzzing Slivers",
+  "cat": "Ritmo",
+  "p": {
+   "div": 8,
+   "rep": 4,
+   "prob": 25,
+   "win": 1
+  },
+  "d": "Algunas semicorcheas partidas en cuatro: un zumbido digital corto",
+  "den": "Some sixteenths split in four: a short digital buzz"
+ },
+ {
+  "n": "Patrón que vuelve",
+  "en": "Returning Pattern",
+  "cat": "Ritmo",
+  "p": {
+   "div": 6,
+   "rep": 2,
+   "brk": 45,
+   "bend": 25,
+   "prob": 60,
+   "dv": 100
+  },
+  "d": "MACRO con DÉJÀ VU a fondo: los mismos glitches cada compás, como un loop programado",
+  "den": "MACRO with DÉJÀ VU fully up: the same glitches every bar, like a programmed loop"
+ },
+ {
+  "n": "Rejilla suelta",
+  "en": "Loose Grid",
+  "cat": "Ritmo",
+  "p": {
+   "div": 6,
+   "rep": 2,
+   "brk": 30,
+   "prob": 60,
+   "cuant": 30
+  },
+  "d": "CUANTIZAR al 30 %: los cortes se salen de la rejilla y nunca acaban de cuadrar",
+  "den": "QUANTIZE at 30 %: the cuts drift off the grid and never quite line up"
+ },
+ {
+  "n": "CD rayado",
+  "en": "Scratched CD",
+  "cat": "Creativos",
+  "p": {
+   "div": 6,
+   "rep": 2,
+   "brk": 60,
+   "prob": 70
+  },
+  "d": "ROMPER alto: saltos atrás, repeticiones de más y silencios, como un CD que salta",
+  "den": "High BREAK: jumps back, extra repeats and silences, like a skipping CD"
+ },
+ {
+  "n": "Cinta que se frena",
+  "en": "Tape Stops",
+  "cat": "Creativos",
+  "p": {
+   "div": 3,
+   "rep": 2,
+   "bend": 75,
+   "prob": 60
+  },
+  "d": "TORCER alto en blancas: reversos, cambios de velocidad y frenazos de cinta",
+  "den": "High BEND on half notes: reverses, speed changes and tape stops"
+ },
+ {
+  "n": "Reverso a negras",
+  "en": "Reversed Beats",
+  "cat": "Creativos",
+  "p": {
+   "modo": 1,
+   "rev": 1,
+   "div": 4,
+   "prob": 50,
+   "win": 4
+  },
+  "d": "La mitad de los pulsos suenan como el anterior dado la vuelta",
+  "den": "Half the beats play as the previous one turned around"
+ },
+ {
+  "n": "Escalera que baja",
+  "en": "Falling Stairs",
+  "cat": "Creativos",
+  "p": {
+   "modo": 1,
+   "div": 4,
+   "rep": 4,
+   "tono": -2,
+   "prob": 40
+  },
+  "d": "Cuatro semicorcheas que bajan dos semitonos cada una: el pulso que se desploma",
+  "den": "Four sixteenths dropping two semitones each: a beat that collapses"
+ },
+ {
+  "n": "Ráfaga octava arriba",
+  "en": "Octave-Up Burst",
+  "cat": "Creativos",
+  "p": {
+   "modo": 1,
+   "div": 6,
+   "rep": 4,
+   "vari": 12,
+   "prob": 35
+  },
+  "d": "Corcheas en cuatro trozos leídos al doble: chirridos una octava arriba",
+  "den": "Eighths in four slices read at double speed: chirps an octave up"
+ },
+ {
+  "n": "Glitch por el estéreo",
+  "en": "Stereo Scatter",
+  "cat": "Creativos",
+  "p": {
+   "div": 6,
+   "rep": 4,
+   "prob": 60,
+   "disp": 100,
+   "brk": 20
+  },
+  "d": "DISPERSIÓN a fondo: cada repetición salta a un sitio distinto del panorama",
+  "den": "SPREAD fully up: every repeat jumps to a different spot in the pan"
+ },
+ {
+  "n": "Voz cortada",
+  "en": "Chopped Vocal",
+  "cat": "Voces",
+  "p": {
+   "modo": 1,
+   "div": 5,
+   "rep": 2,
+   "sil": 30,
+   "prob": 30
+  },
+  "d": "Trozos de voz que se repiten con huecos: el cortado del pop moderno",
+  "den": "Vocal slices repeating with gaps: modern pop chopping"
+ },
+ {
+  "n": "Ecos al revés",
+  "en": "Reverse Bits",
+  "cat": "Creativos",
+  "p": {
+   "div": 4,
+   "rep": 1,
+   "rev": 1,
+   "prob": 40
+  },
+  "d": "Uno de cada tres trozos suena al revés: la frase se da la vuelta a ratos",
+  "den": "One slice in three plays backwards: the phrase flips now and then"
+ },
+ {
+  "n": "Ráfaga que sube",
+  "en": "Rising Burst",
+  "cat": "Ritmo",
+  "p": {
+   "div": 7,
+   "rep": 8,
+   "prob": 25,
+   "tono": 7
+  },
+  "d": "Repeticiones a fusas una quinta arriba: un redoble que tira para arriba",
+  "den": "32nd repeats a fifth up: a roll that pulls upwards"
+ },
+ {
+  "n": "Déjà vu de compás",
+  "en": "Bar Déjà Vu",
+  "cat": "Ritmo",
+  "p": {
+   "div": 4,
+   "rep": 2,
+   "prob": 50,
+   "dv": 80,
+   "dvl": 8
+  },
+  "d": "El patrón de cortes vuelve cada ocho pasos: glitch, pero con forma",
+  "den": "The cut pattern comes back every eight steps: glitch, but with shape"
+ },
+ {
+  "n": "Cinta torcida",
+  "en": "Bent Tape",
+  "cat": "Lo-fi",
+  "p": {
+   "div": 5,
+   "rep": 1,
+   "prob": 30,
+   "bend": 60,
+   "vari": -5
+  },
+  "d": "Trozos que se frenan y se tuercen: una cinta que se engancha",
+  "den": "Slices that slow and bend: a tape that catches"
+ },
+ {
+  "n": "Fusas de caja",
+  "en": "Snare Rolls",
+  "cat": "Baterías",
+  "p": {
+   "div": 7,
+   "rep": 4,
+   "prob": 15,
+   "cuant": 100
+  },
+  "d": "Muy de vez en cuando un redoble a fusas: adornos para un loop de batería",
+  "den": "Every so often a 32nd-note roll: fills for a drum loop"
+ }
+]

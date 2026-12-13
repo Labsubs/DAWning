@@ -1,0 +1,265 @@
+[
+ {
+  "n": "Batería afinada",
+  "en": "Tuned drums",
+  "cat": "Baterías",
+  "p": {
+   "nota": 36,
+   "geo": 20,
+   "bri": 45,
+   "amo": 35,
+   "pos": 30,
+   "spc": 20,
+   "mix": 35,
+   "out": 2.7
+  },
+  "d": "Cada golpe excita un cuerpo afinado en Do2: la batería con tono",
+  "den": "Every hit excites a body tuned to C2: drums with a pitch"
+ },
+ {
+  "n": "Marimba fantasma",
+  "en": "Ghost marimba",
+  "cat": "Baterías",
+  "p": {
+   "nota": 60,
+   "geo": 30,
+   "bri": 45,
+   "amo": 50,
+   "pos": 25,
+   "spc": 25,
+   "mix": 40,
+   "out": 4.3
+  },
+  "d": "Lo que entra golpea una marimba en Do4",
+  "den": "What comes in strikes a marimba on C4"
+ },
+ {
+  "n": "Caja de resonancia",
+  "en": "Soundboard",
+  "cat": "Guitarras",
+  "p": {
+   "nota": 40,
+   "geo": 15,
+   "bri": 50,
+   "amo": 40,
+   "pos": 40,
+   "spc": 30,
+   "mix": 25,
+   "out": 0.9
+  },
+  "d": "Un cuerpo de madera detrás de la guitarra, poco mezclado",
+  "den": "A wooden body behind the guitar, lightly mixed"
+ },
+ {
+  "n": "Campana en la voz",
+  "en": "Bell in the voice",
+  "cat": "Voces",
+  "p": {
+   "nota": 72,
+   "geo": 65,
+   "bri": 75,
+   "amo": 25,
+   "pos": 40,
+   "spc": 50,
+   "mix": 20,
+   "out": 0.4
+  },
+  "d": "Parciales de campana encima de la voz, discretos",
+  "den": "Bell partials on top of the voice, discreet"
+ },
+ {
+  "n": "Cuerda simpática",
+  "en": "Sympathetic string",
+  "cat": "Sintes",
+  "p": {
+   "mdl": 1,
+   "nota": 48,
+   "geo": 10,
+   "bri": 55,
+   "amo": 55,
+   "pos": 20,
+   "spc": 40,
+   "mix": 30,
+   "out": -4.3
+  },
+  "d": "Una cuerda en Do3 que resuena con lo que suena",
+  "den": "A string on C3 that resonates with what is playing"
+ },
+ {
+  "n": "Cuerdas simpáticas",
+  "en": "Sympathetic strings",
+  "cat": "Creativos",
+  "p": {
+   "mdl": 2,
+   "nota": 48,
+   "geo": 80,
+   "bri": 60,
+   "amo": 70,
+   "pos": 25,
+   "spc": 60,
+   "mix": 40,
+   "out": 0
+  },
+  "d": "CUERDAS en Mayor: lo que entra suena como un acorde de cuerdas, como un sitar",
+  "den": "STRINGS on Major: what comes in sounds as a string chord, like a sitar"
+ },
+ {
+  "n": "Dron de quintas",
+  "en": "Fifths drone",
+  "cat": "Creativos",
+  "p": {
+   "mdl": 2,
+   "nota": 36,
+   "geo": 50,
+   "bri": 45,
+   "amo": 90,
+   "pos": 20,
+   "spc": 80,
+   "mix": 60,
+   "out": -5.0
+  },
+  "d": "CUERDAS en Quintas y casi sin amortiguar: la entrada deja un dron detrás",
+  "den": "STRINGS on Fifths and barely damped: the input leaves a drone behind"
+ },
+ {
+  "n": "Bajo resonante",
+  "en": "Resonant bass",
+  "cat": "Bajos",
+  "p": {
+   "mdl": 1,
+   "nota": 36,
+   "geo": 5,
+   "bri": 35,
+   "amo": 40,
+   "pos": 15,
+   "spc": 10,
+   "mix": 30,
+   "out": 3.0
+  },
+  "d": "Una cuerda grave en Do2 que refuerza la fundamental",
+  "den": "A low string on C2 that reinforces the fundamental"
+ },
+ {
+  "n": "Soplo por el tubo",
+  "en": "Breath through the pipe",
+  "cat": "Sintes",
+  "p": {
+   "ent": 1,
+   "nota": 48,
+   "geo": 5,
+   "bri": 40,
+   "amo": 60,
+   "pos": 50,
+   "spc": 40,
+   "mix": 50,
+   "out": 3.1
+  },
+  "d": "La entrada por SOPLO, que pasa por el difusor: suena a aire dentro de un tubo",
+  "den": "The input through BLOW, past the diffuser: it sounds like air inside a pipe"
+ },
+ {
+  "n": "Placa metálica",
+  "en": "Metal plate",
+  "cat": "Espacio",
+  "p": {
+   "nota": 48,
+   "geo": 85,
+   "bri": 60,
+   "amo": 60,
+   "pos": 55,
+   "spc": 60,
+   "mix": 50,
+   "out": 0.9
+  },
+  "d": "Una placa de metal que vibra con lo que le llega, con la reverb del módulo",
+  "den": "A metal plate vibrating with what reaches it, with the module's reverb"
+ },
+ {
+  "n": "Sala de Elements",
+  "en": "Elements room",
+  "cat": "Espacio",
+  "p": {
+   "nota": 48,
+   "geo": 70,
+   "bri": 60,
+   "amo": 45,
+   "pos": 40,
+   "spc": 100,
+   "mix": 50,
+   "out": 3.6
+  },
+  "d": "El Espacio al máximo: la reverb del módulo detrás de un resonador",
+  "den": "Space all the way up: the module's reverb behind a resonator"
+ },
+ {
+  "n": "Resonador lo-fi",
+  "en": "Lo-fi resonator",
+  "cat": "Lo-fi",
+  "p": {
+   "nota": 55,
+   "geo": 25,
+   "bri": 20,
+   "amo": 60,
+   "pos": 10,
+   "spc": 0,
+   "mix": 60,
+   "out": 0
+  },
+  "d": "Brillo bajo y sin espacio: un cuerpo opaco y cerrado, como de juguete",
+  "den": "Low Brightness and no space: a dull, closed body, like a toy"
+ },
+ {
+  "n": "Cuerda en Re",
+  "en": "D String",
+  "cat": "Sintes",
+  "p": {
+   "mdl": 0,
+   "nota": 50,
+   "geo": 25,
+   "bri": 55,
+   "amo": 40,
+   "pos": 25,
+   "spc": 30,
+   "mix": 30,
+   "out": 2
+  },
+  "d": "Una cuerda en Re que vibra con lo que entra: añade un halo afinado",
+  "den": "A D string that vibrates with the input: adds a tuned halo"
+ },
+ {
+  "n": "Gong del bombo",
+  "en": "Kick Gong",
+  "cat": "Baterías",
+  "p": {
+   "mdl": 2,
+   "nota": 36,
+   "geo": 60,
+   "bri": 35,
+   "amo": 55,
+   "pos": 40,
+   "spc": 15,
+   "mix": 25,
+   "out": 2
+  },
+  "d": "Un resonador metálico grave que suena con cada bombo: industrial",
+  "den": "A low metallic resonator that rings with every kick: industrial"
+ },
+ {
+  "n": "Tubo de viento",
+  "en": "Wind Tube",
+  "cat": "Creativos",
+  "p": {
+   "mdl": 1,
+   "nota": 55,
+   "geo": 40,
+   "bri": 60,
+   "amo": 70,
+   "pos": 50,
+   "spc": 60,
+   "mix": 50,
+   "out": 1
+  },
+  "d": "Un tubo afinado en Sol que deja sonar lo que entra: flautas de nada",
+  "den": "A tube tuned to G that lets the input ring: flutes out of nothing"
+ }
+]

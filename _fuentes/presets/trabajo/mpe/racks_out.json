@@ -1,0 +1,6210 @@
+[
+ {
+  "n": "Pad de cristal y aire MPE",
+  "en": "Glass and Air Pad MPE",
+  "cat": "Pads",
+  "p": {
+   "m1": 50,
+   "m2": 50
+  },
+  "d": "El pad FM de cristal y el arco con soplo de Elemental, los dos MPE: el dedo abre los dos a la vez. AIRE sube el soplo.",
+  "den": "Surgeon’s glass FM pad and Elemental’s breathy bow, both MPE: your finger opens both at once. AIR raises the breath.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Cristal",
+     "inst": [
+      "surgeon",
+      {},
+      "Pad de cristal MPE"
+     ],
+     "vol": -0.8
+    },
+    {
+     "name": "Aire",
+     "inst": [
+      "elemental",
+      {},
+      "Pad de arco y aire MPE"
+     ],
+     "vol": -5.8
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      "i",
+      "fCut"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Aire",
+    "Brillo"
+   ]
+  },
+  "_ca": [
+   "Pad de vidre i aire MPE",
+   "El pad FM de vidre i l’arc amb buf d’Elemental, tots dos MPE: el dit obre tots dos alhora. AIRE puja el buf."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Coro de senos y aah MPE",
+  "en": "Sine and Aah Choir MPE",
+  "cat": "Pads",
+  "p": {
+   "m1": 50,
+   "m2": 40
+  },
+  "d": "Los senos de FourMS en una nube y el coro aditivo de Texcel: deslizar retuerce los senos y abre el coro. VOCES sube el coro.",
+  "den": "FourMS’s sines in a cloud and Texcel’s additive choir: sliding twists the sines and opens the choir. VOICES raises the choir.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Senos",
+     "inst": [
+      "fourms",
+      {},
+      "Coro de senos MPE"
+     ],
+     "chain": [
+      [
+       "cloudverb",
+       {},
+       "Nube ancha"
+      ]
+     ],
+     "vol": 0.7
+    },
+    {
+     "name": "Voces",
+     "inst": [
+      "texcel",
+      {},
+      "Coro aah MPE"
+     ],
+     "vol": -3.3
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      0,
+      "mix"
+     ],
+     "desde": -16,
+     "hasta": 24
+    }
+   ],
+   "macNom": [
+    "Voces",
+    "Nube"
+   ]
+  },
+  "_ca": [
+   "Cor de sinus i aah MPE",
+   "Els sinus de FourMS en un núvol i el cor additiu de Texcel: lliscar recargola els sinus i obre el cor. VEUS puja el cor."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Pad de PWM y cuerdas MPE",
+  "en": "PWM and Strings Pad MPE",
+  "cat": "Pads",
+  "p": {
+   "m1": 50,
+   "m2": 50
+  },
+  "d": "Dos Raids MPE en capa: el PWM y la máquina de cuerdas. El deslizamiento abre los dos filtros y CORTE los mueve juntos.",
+  "den": "Two MPE Raids layered: the PWM pad and the string machine. Sliding opens both filters and CUTOFF moves them together.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "PWM",
+     "inst": [
+      "raids",
+      {},
+      "Pad de PWM MPE"
+     ]
+    },
+    {
+     "name": "Cuerdas",
+     "inst": [
+      "raids",
+      {},
+      "Máquina de cuerdas MPE"
+     ],
+     "vol": -3,
+     "pan": 0
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      "i",
+      "fCut"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "fCut"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 1,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Corte",
+    "Cuerdas"
+   ]
+  },
+  "_ca": [
+   "Pad de PWM i cordes MPE",
+   "Dos Raids MPE en capa: el PWM i la màquina de cordes. El lliscament obre els dos filtres i TALL els mou junts."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Amanecer en capas MPE",
+  "en": "Layered Dawn MPE",
+  "cat": "Pads",
+  "p": {
+   "m1": 50,
+   "m2": 40
+  },
+  "d": "El amanecer espectral de Texcel, el barrido de HarmOSC y una sala oscura detrás: un pad que crece con el dedo.",
+  "den": "Texcel’s spectral dawn, HarmOSC’s slow sweep and a dark hall behind: a pad that grows under your finger.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Amanecer",
+     "inst": [
+      "texcel",
+      {},
+      "Amanecer espectral MPE"
+     ],
+     "chain": [
+      [
+       "riiiverb",
+       {
+        "mix": 0.25
+       },
+       "Hall oscuro"
+      ]
+     ],
+     "vol": 1
+    },
+    {
+     "name": "Morph",
+     "inst": [
+      "harmosc",
+      {},
+      "Barrido lento MPE"
+     ],
+     "vol": -4
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      0,
+      "decay"
+     ],
+     "desde": -12,
+     "hasta": 18
+    }
+   ],
+   "macNom": [
+    "Morph",
+    "Sala"
+   ]
+  },
+  "_ca": [
+   "Alba en capes MPE",
+   "L’alba espectral de Texcel, l’escombratge d’HarmOSC i una sala fosca darrere: un pad que creix amb el dit."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Pad de dos mundos MPE",
+  "en": "Two Worlds Pad MPE",
+  "cat": "Pads",
+  "p": {
+   "m1": 50
+  },
+  "d": "Raids a la izquierda y Surgeon a la derecha, los dos MPE: el estéreo sale de dos motores distintos. MEZCLA pasa de uno a otro.",
+  "den": "Raids on the left and Surgeon on the right, both MPE: the stereo comes from two different engines. MIX moves from one to the other.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Analógico",
+     "inst": [
+      "raids",
+      {},
+      "Tabla que respira MPE"
+     ],
+     "pan": -40,
+     "vol": -4.2
+    },
+    {
+     "name": "FM",
+     "inst": [
+      "surgeon",
+      {},
+      "Pad ambiental FM MPE"
+     ],
+     "pan": 40,
+     "vol": -7.2
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 12
+    },
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": 12,
+     "hasta": -12
+    }
+   ],
+   "macNom": [
+    "Mezcla"
+   ]
+  },
+  "_ca": [
+   "Pad de dos mons MPE",
+   "Raids a l’esquerra i Surgeon a la dreta, tots dos MPE: l’estèreo surt de dos motors diferents. MESCLA passa de l’un a l’altre."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Pad de órgano en nube MPE",
+  "en": "Cloud Organ Pad MPE",
+  "cat": "Pads",
+  "p": {
+   "m1": 40,
+   "m2": 50
+  },
+  "d": "El órgano lejano de HarmOSC dentro de una nube de Beads: el dedo abre el morph y la nube lo alarga.",
+  "den": "HarmOSC’s distant organ inside a Beads cloud: your finger opens the morph and the cloud stretches it.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Órgano",
+     "inst": [
+      "harmosc",
+      {},
+      "Órgano lejano MPE"
+     ],
+     "chain": [
+      [
+       "cloudverb",
+       {},
+       "Retorno Beads largo"
+      ]
+     ],
+     "vol": 1.7
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "mix"
+     ],
+     "desde": -16,
+     "hasta": 24
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      0,
+      "t"
+     ],
+     "desde": -10,
+     "hasta": 10
+    }
+   ],
+   "macNom": [
+    "Nube",
+    "Tiempo"
+   ]
+  },
+  "_ca": [
+   "Pad d’orgue en núvol MPE",
+   "L’orgue llunyà d’HarmOSC dins d’un núvol de Beads: el dit obre el morph i el núvol l’allarga."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Neón en capas MPE",
+  "en": "Layered Neon MPE",
+  "cat": "Pads",
+  "p": {
+   "m1": 50,
+   "m2": 30
+  },
+  "d": "Dos Modulor MPE en capa con un eco de cinta mezclado abajo: el synthwave que se abre con el dedo.",
+  "den": "Two MPE Modulors layered with a tape echo mixed underneath: synthwave that opens under your finger.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Neón",
+     "inst": [
+      "modulor",
+      {},
+      "Neón 2019 MPE"
+     ],
+     "chain": [
+      [
+       "dublay",
+       {
+        "mix": 25
+       },
+       "Corcheas de cinta"
+      ]
+     ]
+    },
+    {
+     "name": "Tabla",
+     "inst": [
+      "modulor",
+      {},
+      "Pad de tabla MPE"
+     ],
+     "vol": -4
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      "i",
+      "fcut"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "fcut"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      0,
+      "fb"
+     ],
+     "desde": -12,
+     "hasta": 28
+    }
+   ],
+   "macNom": [
+    "Corte",
+    "Eco"
+   ]
+  },
+  "_ca": [
+   "Neó en capes MPE",
+   "Dos Modulor MPE en capa amb un eco de cinta barrejat a sota: el synthwave que s’obre amb el dit."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Orquesta de cuerda MPE",
+  "en": "String Orchestra MPE",
+  "cat": "Cuerdas",
+  "p": {
+   "m1": 50,
+   "m2": 50
+  },
+  "d": "El teclado partido: los chelos de Elemental abajo y la sección de Texcel arriba se cruzan en el Sol. El dedo da arco a los dos.",
+  "den": "A split keyboard: Elemental’s cellos below and Texcel’s section above overlap around G. Your finger bows both.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Violines",
+     "inst": [
+      "texcel",
+      {},
+      "Sección de cuerda MPE"
+     ],
+     "n0": 55,
+     "vol": -0.8
+    },
+    {
+     "name": "Chelos",
+     "inst": [
+      "elemental",
+      {},
+      "Chelo de arco MPE"
+     ],
+     "n1": 59,
+     "vol": -2.8
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "arT"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      "i",
+      "vol"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Arco",
+    "Violines"
+   ]
+  },
+  "_ca": [
+   "Orquestra de corda MPE",
+   "El teclat partit: els violoncels d’Elemental a baix i la secció de Texcel a dalt es creuen al Sol. El dit dona arc a tots dos."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Cuerdas en la niebla MPE",
+  "en": "Strings in the Fog MPE",
+  "cat": "Cuerdas",
+  "p": {
+   "m1": 40,
+   "m2": 50
+  },
+  "d": "La cuerda física de Elemental y la máquina de cuerdas de Raids juntas: cada dedo frota su propia nota.",
+  "den": "Elemental’s physical string and Raids’ string machine together: each finger bows its own note.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Arco",
+     "inst": [
+      "elemental",
+      {},
+      "Arco en la niebla MPE"
+     ]
+    },
+    {
+     "name": "Máquina",
+     "inst": [
+      "raids",
+      {},
+      "Cuerdas frotadas MPE"
+     ],
+     "vol": -5
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      "i",
+      "spc"
+     ],
+     "desde": -20,
+     "hasta": 20
+    }
+   ],
+   "macNom": [
+    "Máquina",
+    "Espacio"
+   ]
+  },
+  "_ca": [
+   "Cordes a la boira MPE",
+   "La corda física d’Elemental i la màquina de cordes de Raids juntes: cada dit frega la seva pròpia nota."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Cuerdas en capas MPE",
+  "en": "Layered Strings MPE",
+  "cat": "Cuerdas",
+  "p": {
+   "m1": 50,
+   "m2": 50
+  },
+  "d": "Los dieciséis senos de FourMS y el conjunto de cuerdas de Modulor: cuerdas sintéticas que responden al dedo.",
+  "den": "FourMS’s sixteen sines and Modulor’s string ensemble: synth strings that follow your finger.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "FourMS",
+     "inst": [
+      "fourms",
+      {},
+      "Dieciséis cuerdas MPE"
+     ],
+     "vol": -1.4
+    },
+    {
+     "name": "Conjunto",
+     "inst": [
+      "modulor",
+      {},
+      "Conjunto de cuerda MPE"
+     ],
+     "vol": -5.4
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 1,
+     "d": [
+      1,
+      "i",
+      "fcut"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Conjunto",
+    "Corte"
+   ]
+  },
+  "_ca": [
+   "Cordes en capes MPE",
+   "Els setze sinus de FourMS i el conjunt de cordes de Modulor: cordes sintètiques que responen al dit."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Drone de arco y fibra MPE",
+  "en": "Bow and Fibre Drone MPE",
+  "cat": "Drones",
+  "p": {
+   "m1": 40,
+   "m2": 50
+  },
+  "d": "Un arco que no acaba y el zumbido fotoeléctrico del ANS: mantener la nota y mover el dedo cambia el color del dron.",
+  "den": "An endless bow and the ANS’s photoelectric hum: hold the note and move your finger to change the drone’s colour.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Arco",
+     "inst": [
+      "elemental",
+      {},
+      "Arco infinito MPE"
+     ]
+    },
+    {
+     "name": "Fibra",
+     "inst": [
+      "ans58",
+      {},
+      "Zumbido de fibra MPE"
+     ],
+     "vol": -6
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      "i",
+      "spc"
+     ],
+     "desde": -20,
+     "hasta": 20
+    }
+   ],
+   "macNom": [
+    "Fibra",
+    "Espacio"
+   ]
+  },
+  "_ca": [
+   "Drone d’arc i fibra MPE",
+   "Un arc que no s’acaba i el brunzit fotoelèctric de l’ANS: mantenir la nota i moure el dit canvia el color del drone."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Drone de quintas vivo MPE",
+  "en": "Living Fifths Drone MPE",
+  "cat": "Drones",
+  "p": {
+   "m1": 40,
+   "m2": 40
+  },
+  "d": "La espiral de quintas de FourMS y los impares de HarmOSC en una nube: una sola tecla y el dedo lo hace girar.",
+  "den": "FourMS’s spiral of fifths and HarmOSC’s odd partials in a cloud: one key and your finger spins it.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Quintas",
+     "inst": [
+      "fourms",
+      {},
+      "Espiral de quintas MPE"
+     ],
+     "chain": [
+      [
+       "cloudverb",
+       {
+        "mix": 0.3
+       },
+       "Retorno Beads largo"
+      ]
+     ],
+     "vol": 1.8
+    },
+    {
+     "name": "Impares",
+     "inst": [
+      "harmosc",
+      {},
+      "Drone de impares MPE"
+     ],
+     "vol": -3.2
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      0,
+      "t"
+     ],
+     "desde": -8,
+     "hasta": 12
+    }
+   ],
+   "macNom": [
+    "Impares",
+    "Nube"
+   ]
+  },
+  "_ca": [
+   "Drone de quintes viu MPE",
+   "L’espiral de quintes de FourMS i els senars d’HarmOSC en un núvol: una sola tecla i el dit el fa girar."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Drone grave de órgano MPE",
+  "en": "Deep Organ Drone Layer MPE",
+  "cat": "Drones",
+  "p": {
+   "m1": 40,
+   "m2": 50
+  },
+  "d": "El órgano FM grave y, por encima del Do central, un tubo soplado de Elemental: catedral con expresión.",
+  "den": "The deep FM organ and, above middle C, an Elemental blown pipe: a cathedral with expression.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Órgano",
+     "inst": [
+      "surgeon",
+      {},
+      "Órgano grave MPE"
+     ]
+    },
+    {
+     "name": "Tubo",
+     "inst": [
+      "elemental",
+      {},
+      "Tubo de órgano MPE"
+     ],
+     "vol": -6,
+     "n0": 48
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      "i",
+      "fCut"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Tubo",
+    "Corte"
+   ]
+  },
+  "_ca": [
+   "Drone greu d’orgue MPE",
+   "L’orgue FM greu i, per sobre del Do central, un tub bufat d’Elemental: catedral amb expressió."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Drone de soplo y vocal MPE",
+  "en": "Breath and Vowel Drone MPE",
+  "cat": "Drones",
+  "p": {
+   "m1": 50,
+   "m2": 30
+  },
+  "d": "Un dron de soplo, otro de vocales y una estela de cubos: el dedo abre la vocal mientras el aire respira.",
+  "den": "A breath drone, a vowel drone and a bucket-brigade trail: your finger opens the vowel while the air breathes.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Elemental",
+     "inst": [
+      "elemental",
+      {},
+      "Dron que respira MPE"
+     ],
+     "chain": [
+      [
+       "brigadier",
+       {
+        "mix": 3
+       },
+       "Estela larga y oscura"
+      ]
+     ],
+     "vol": -0.5
+    },
+    {
+     "name": "Vocales",
+     "inst": [
+      "raids",
+      {},
+      "Drone de vocales MPE"
+     ],
+     "vol": -4.5
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      0,
+      "fb"
+     ],
+     "desde": -9,
+     "hasta": 21
+    }
+   ],
+   "macNom": [
+    "Vocales",
+    "Eco"
+   ]
+  },
+  "_ca": [
+   "Drone de buf i vocal MPE",
+   "Un drone de buf, un altre de vocals i una estela de galledes: el dit obre la vocal mentre l’aire respira."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Drone ominoso MPE",
+  "en": "Ominous Drone Layer MPE",
+  "cat": "Drones",
+  "p": {
+   "m1": 40,
+   "m2": 60
+  },
+  "d": "El ominoso de Elemental con un dron FM inarmónico debajo: para cine, con el dedo moviendo la tensión.",
+  "den": "Elemental’s ominous patch with an inharmonic FM drone underneath: for film, with your finger moving the tension.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Ominoso",
+     "inst": [
+      "elemental",
+      {},
+      "Ominoso MPE"
+     ],
+     "vol": -0.5
+    },
+    {
+     "name": "Inarmónico",
+     "inst": [
+      "surgeon",
+      {},
+      "Drone inarmónico MPE"
+     ],
+     "vol": -6.5
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      "i",
+      "spc"
+     ],
+     "desde": -24,
+     "hasta": 16
+    }
+   ],
+   "macNom": [
+    "Metal",
+    "Espacio"
+   ]
+  },
+  "_ca": [
+   "Drone ominós MPE",
+   "L’ominós d’Elemental amb un drone FM inharmònic a sota: per a cinema, amb el dit movent la tensió."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Sub de dub y zumbido MPE",
+  "en": "Dub Sub and Hum MPE",
+  "cat": "Drones",
+  "p": {
+   "m1": 40,
+   "m2": 50
+  },
+  "d": "El sub de dub de Modulor y un zumbido de Raids por encima: el grave que tiembla con la presión.",
+  "den": "Modulor’s dub sub and a Raids hum on top: low end that trembles with pressure.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Sub",
+     "inst": [
+      "modulor",
+      {},
+      "Drone sub de dub MPE"
+     ]
+    },
+    {
+     "name": "Zumbido",
+     "inst": [
+      "raids",
+      {},
+      "Drone de zumbido MPE"
+     ],
+     "vol": -8,
+     "n0": 36
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      "i",
+      "fcut"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Zumbido",
+    "Corte"
+   ]
+  },
+  "_ca": [
+   "Sub de dub i brunzit MPE",
+   "El sub de dub de Modulor i un brunzit de Raids per sobre: el greu que tremola amb la pressió."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Marea de fotocélulas MPE",
+  "en": "Photocell Tide MPE",
+  "cat": "Texturas",
+  "p": {
+   "m1": 50,
+   "m2": 40
+  },
+  "d": "Ruido de marea del ANS abajo y gotas arriba del Do central: una textura que se toca como un paisaje.",
+  "den": "The ANS’s noise tide below and drops above middle C: a texture you play like a landscape.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Marea",
+     "inst": [
+      "ans58",
+      {},
+      "Marea de ruido MPE"
+     ]
+    },
+    {
+     "name": "Gotas",
+     "inst": [
+      "ans58",
+      {},
+      "Gotas MPE"
+     ],
+     "vol": -4,
+     "n0": 60
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      "i",
+      "bri"
+     ],
+     "desde": -12,
+     "hasta": 18
+    }
+   ],
+   "macNom": [
+    "Gotas",
+    "Brillo"
+   ]
+  },
+  "_ca": [
+   "Marea de fotocèl·lules MPE",
+   "Soroll de marea de l’ANS a baix i gotes a dalt del Do central: una textura que es toca com un paisatge."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Lluvia y gong MPE",
+  "en": "Rain and Gong MPE",
+  "cat": "Texturas",
+  "p": {
+   "m1": 40,
+   "m2": 40
+  },
+  "d": "Dos texturas de Texcel en capa y una nube: armónicos que caen sobre un gong que deriva.",
+  "den": "Two Texcel textures layered with a cloud: harmonics falling onto a drifting gong.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Lluvia",
+     "inst": [
+      "texcel",
+      {},
+      "Lluvia armónica MPE"
+     ],
+     "chain": [
+      [
+       "cloudverb",
+       {
+        "mix": 0.3
+       },
+       "Nube ancha"
+      ]
+     ],
+     "vol": 1.2
+    },
+    {
+     "name": "Gong",
+     "inst": [
+      "texcel",
+      {},
+      "Gong en deriva MPE"
+     ],
+     "vol": -3.8
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      0,
+      "t"
+     ],
+     "desde": -8,
+     "hasta": 12
+    }
+   ],
+   "macNom": [
+    "Gong",
+    "Nube"
+   ]
+  },
+  "_ca": [
+   "Pluja i gong MPE",
+   "Dues textures de Texcel en capa i un núvol: harmònics que cauen sobre un gong que deriva."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Partículas en la nube MPE",
+  "en": "Particles in the Cloud MPE",
+  "cat": "Texturas",
+  "p": {
+   "m1": 50,
+   "m2": 50
+  },
+  "d": "La lluvia de partículas de Elemental en una nube a punto de congelarse: el dedo cambia la geometría de cada gota.",
+  "den": "Elemental’s particle rain in a cloud on the verge of freezing: your finger changes each drop’s geometry.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Partículas",
+     "inst": [
+      "elemental",
+      {},
+      "Lluvia de grano MPE"
+     ],
+     "chain": [
+      [
+       "cloudverb",
+       {},
+       "A punto de congelar"
+      ]
+     ],
+     "vol": 3.1
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "mix"
+     ],
+     "desde": -20,
+     "hasta": 20
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      "i",
+      "spc"
+     ],
+     "desde": -20,
+     "hasta": 20
+    }
+   ],
+   "macNom": [
+    "Nube",
+    "Espacio"
+   ]
+  },
+  "_ca": [
+   "Partícules al núvol MPE",
+   "La pluja de partícules d’Elemental en un núvol a punt de congelar-se: el dit canvia la geometria de cada gota."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Viento y granos MPE",
+  "en": "Wind and Grains MPE",
+  "cat": "Texturas",
+  "p": {
+   "m1": 50,
+   "m2": 40
+  },
+  "d": "Viento afinado, una nube de granos y una flauta lejana arriba: textura de paisaje con tres capas que se abren con el dedo.",
+  "den": "Tuned wind, a grain cloud and a distant flute up top: a landscape texture with three layers that open under your finger.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Viento",
+     "inst": [
+      "raids",
+      {},
+      "Viento afinado MPE"
+     ],
+     "vol": -1.3
+    },
+    {
+     "name": "Granos",
+     "inst": [
+      "raids",
+      {},
+      "Nube granular MPE"
+     ],
+     "vol": -5.3
+    },
+    {
+     "name": "Flauta",
+     "inst": [
+      "elemental",
+      {},
+      "Flauta lejana MPE"
+     ],
+     "vol": -9.3,
+     "n0": 60
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 1,
+     "d": [
+      2,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    }
+   ],
+   "macNom": [
+    "Granos",
+    "Flauta"
+   ]
+  },
+  "_ca": [
+   "Vent i grans MPE",
+   "Vent afinat, un núvol de grans i una flauta llunyana a dalt: textura de paisatge amb tres capes que s’obren amb el dit."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Pliegue de Messiaen MPE",
+  "en": "Messiaen Fold MPE",
+  "cat": "Texturas",
+  "p": {
+   "m1": 40,
+   "m2": 30
+  },
+  "d": "Los modos de Messiaen de FourMS y su pliegue Chebyshev en capa: el dedo retuerce las dos capas a la vez.",
+  "den": "FourMS’s Messiaen modes and its Chebyshev fold layered: your finger twists both layers at once.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Messiaen",
+     "inst": [
+      "fourms",
+      {},
+      "Coro de Messiaen MPE"
+     ]
+    },
+    {
+     "name": "Chebyshev",
+     "inst": [
+      "fourms",
+      {},
+      "Pliegue Chebyshev MPE"
+     ],
+     "vol": -6
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      "i",
+      "wa"
+     ],
+     "desde": -9,
+     "hasta": 21
+    }
+   ],
+   "macNom": [
+    "Pliegue",
+    "Warp"
+   ]
+  },
+  "_ca": [
+   "Plec de Messiaen MPE",
+   "Els modes de Messiaen de FourMS i el seu plec Chebyshev en capa: el dit recargola les dues capes alhora."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Enjambres en capas MPE",
+  "en": "Layered Swarms MPE",
+  "cat": "Texturas",
+  "p": {
+   "m1": 40,
+   "m2": 50
+  },
+  "d": "El enjambre de racimos primos de Modulor y el de Raids en la niebla: cientos de osciladores que el dedo abre.",
+  "den": "Modulor’s prime-cluster swarm and Raids’ foggy swarm: hundreds of oscillators that your finger opens up.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Enjambre",
+     "inst": [
+      "modulor",
+      {},
+      "Enjambre primo MPE"
+     ]
+    },
+    {
+     "name": "Niebla",
+     "inst": [
+      "raids",
+      {},
+      "Enjambre en niebla MPE"
+     ],
+     "vol": -5
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      "i",
+      "fcut"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Niebla",
+    "Corte"
+   ]
+  },
+  "_ca": [
+   "Eixams en capes MPE",
+   "L’eixam de raïms primers de Modulor i el de Raids a la boira: centenars d’osciŀladors que el dit obre."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Lead de flauta y sierra MPE",
+  "en": "Flute and Saw Lead MPE",
+  "cat": "Leads",
+  "p": {
+   "m1": 30,
+   "m2": 50
+  },
+  "d": "Una flauta física con un lead cuadrado por debajo: el dedo sopla más y abre el filtro, la inflexión hace el portamento.",
+  "den": "A physical flute with a square lead underneath: your finger blows harder and opens the filter, bend does the portamento.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Flauta",
+     "inst": [
+      "elemental",
+      {},
+      "Flauta soplada MPE"
+     ]
+    },
+    {
+     "name": "Sierra",
+     "inst": [
+      "raids",
+      {},
+      "Lead cuadrado MPE"
+     ],
+     "vol": -8
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -9,
+     "hasta": 21
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      "i",
+      "soN"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Sierra",
+    "Soplo"
+   ]
+  },
+  "_ca": [
+   "Lead de flauta i serra MPE",
+   "Una flauta física amb un lead quadrat per sota: el dit bufa més i obre el filtre, la inflexió fa el portamento."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Lead de clarinetes MPE",
+  "en": "Clarinet Lead MPE",
+  "cat": "Leads",
+  "p": {
+   "m1": 50
+  },
+  "d": "Dos clarinetes aditivos al unísono: cada uno abre sus armónicos de una manera con el dedo.",
+  "den": "Two additive clarinets in unison: each opens its harmonics its own way under your finger.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "HarmOSC",
+     "inst": [
+      "harmosc",
+      {},
+      "Clarinete impar MPE"
+     ],
+     "vol": -2.1
+    },
+    {
+     "name": "Texcel",
+     "inst": [
+      "texcel",
+      {},
+      "Chalumeau MPE"
+     ],
+     "vol": -5.1
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Chalumeau"
+   ]
+  },
+  "_ca": [
+   "Lead de clarinets MPE",
+   "Dos clarinets additius a l’uníson: cadascun obre els seus harmònics a la seva manera amb el dit."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Hoover expresivo MPE",
+  "en": "Expressive Hoover MPE",
+  "cat": "Leads",
+  "p": {
+   "m1": 40,
+   "m2": 30
+  },
+  "d": "El hoover y la sincronía de Raids con un ping-pong oscuro: rave de los 90 con portamento de dedo.",
+  "den": "Raids’ hoover and sync sweep with a dark ping-pong: 90s rave with finger portamento.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Hoover",
+     "inst": [
+      "raids",
+      {},
+      "Hoover MPE"
+     ],
+     "chain": [
+      [
+       "delay",
+       {
+        "mix": 0.25
+       },
+       "Ping-pong oscuro"
+      ]
+     ],
+     "vol": 4.1
+    },
+    {
+     "name": "Sincronía",
+     "inst": [
+      "raids",
+      {},
+      "Sincronía barrida MPE"
+     ],
+     "vol": -1.9
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      0,
+      "fb"
+     ],
+     "desde": -9,
+     "hasta": 21
+    }
+   ],
+   "macNom": [
+    "Sincronía",
+    "Eco"
+   ]
+  },
+  "_ca": [
+   "Hoover expressiu MPE",
+   "El hoover i la sincronia de Raids amb un ping-pong fosc: rave dels 90 amb portamento de dit."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Lead FM con cinta MPE",
+  "en": "Taped FM Lead MPE",
+  "cat": "Leads",
+  "p": {
+   "m1": 40,
+   "m2": 30
+  },
+  "d": "El lead FM áspero de Surgeon por una cinta y un eco de cinta: el dedo sube el índice y la cinta lo redondea.",
+  "den": "Surgeon’s rough FM lead through tape and a tape echo: your finger raises the index and the tape rounds it off.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Lead",
+     "inst": [
+      "surgeon",
+      {},
+      "Lead FM áspero MPE"
+     ],
+     "chain": [
+      [
+       "tapelab",
+       {},
+       "Cinta a 7,5 ips"
+      ],
+      [
+       "dublay",
+       {},
+       "Corcheas de cinta"
+      ]
+     ],
+     "vol": 4.4
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "drive"
+     ],
+     "desde": -16,
+     "hasta": 24
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      1,
+      "mix"
+     ],
+     "desde": -12,
+     "hasta": 28
+    }
+   ],
+   "macNom": [
+    "Cinta",
+    "Eco"
+   ]
+  },
+  "_ca": [
+   "Lead FM amb cinta MPE",
+   "El lead FM aspre de Surgeon per una cinta i un eco de cinta: el dit puja l’índex i la cinta l’arrodoneix."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Bajo de goma y sub MPE",
+  "en": "Rubber and Sub Bass MPE",
+  "cat": "Bajos",
+  "p": {
+   "m1": 50,
+   "m2": 50
+  },
+  "d": "El bajo de goma FM con un sub de seno de Modulor: el dedo hace hablar a la goma y el sub sostiene.",
+  "den": "The FM rubber bass with a Modulor sine sub: your finger makes the rubber talk while the sub holds.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Caucho",
+     "inst": [
+      "surgeon",
+      {},
+      "Bajo de goma FM MPE"
+     ],
+     "vol": -2
+    },
+    {
+     "name": "Sub",
+     "inst": [
+      "modulor",
+      {},
+      "Bajo dub de seno MPE"
+     ],
+     "vol": -6
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      "i",
+      "fCut"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Sub",
+    "Corte"
+   ]
+  },
+  "_ca": [
+   "Baix de goma i sub MPE",
+   "El baix de goma FM amb un sub de sinus de Modulor: el dit fa parlar la goma i el sub sosté."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Reese en capas MPE",
+  "en": "Layered Reese MPE",
+  "cat": "Bajos",
+  "p": {
+   "m1": 40,
+   "m2": 50
+  },
+  "d": "Tres Reese MPE a la vez: analógico, FM y el clásico de Modulor. El dedo abre los tres y la inflexión los dobla juntos.",
+  "den": "Three MPE Reeses at once: analogue, FM and Modulor’s classic. Your finger opens all three and bend bends them together.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Raids",
+     "inst": [
+      "raids",
+      {},
+      "Reese de los 90 MPE"
+     ],
+     "vol": -3
+    },
+    {
+     "name": "FM",
+     "inst": [
+      "surgeon",
+      {},
+      "Reese FM MPE"
+     ],
+     "vol": -7
+    },
+    {
+     "name": "Clásico",
+     "inst": [
+      "modulor",
+      {},
+      "Reese clásico MPE"
+     ],
+     "vol": -9
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      "i",
+      "fCut"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 1,
+     "d": [
+      2,
+      "i",
+      "fcut"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "FM",
+    "Corte"
+   ]
+  },
+  "_ca": [
+   "Reese en capes MPE",
+   "Tres Reese MPE alhora: analògic, FM i el clàssic de Modulor. El dit obre els tres i la inflexió els doblega junts."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Ácido de dos motores MPE",
+  "en": "Two-Engine Acid MPE",
+  "cat": "Bajos",
+  "p": {
+   "m1": 40,
+   "m2": 40
+  },
+  "d": "Una 303 de Raids y un ácido FM juntos: el dedo hace el barrido del filtro en cada nota, sin tocar el mando.",
+  "den": "A Raids 303 and an FM acid together: your finger does the filter sweep on every note, without touching a knob.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "303",
+     "inst": [
+      "raids",
+      {},
+      "Ácido 303 MPE"
+     ],
+     "vol": -0.9
+    },
+    {
+     "name": "FM",
+     "inst": [
+      "surgeon",
+      {},
+      "Bajo ácido FM MPE"
+     ],
+     "vol": -5.9
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      "i",
+      "fRes"
+     ],
+     "desde": -12,
+     "hasta": 18
+    }
+   ],
+   "macNom": [
+    "FM",
+    "Resonancia"
+   ]
+  },
+  "_ca": [
+   "Àcid de dos motors MPE",
+   "Una 303 de Raids i un àcid FM junts: el dit fa l’escombratge del filtre a cada nota, sense tocar el comandament."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Bajos retorcidos MPE",
+  "en": "Twisted Basses MPE",
+  "cat": "Bajos",
+  "p": {
+   "m1": 40,
+   "m2": 30
+  },
+  "d": "Los dos bajos de FourMS en capa: deslizar el dedo retuerce la onda hasta que gruñe.",
+  "den": "FourMS’s two basses layered: sliding your finger twists the wave until it growls.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Retorcido",
+     "inst": [
+      "fourms",
+      {},
+      "Bajo retorcido MPE"
+     ],
+     "vol": 1
+    },
+    {
+     "name": "Plegado",
+     "inst": [
+      "fourms",
+      {},
+      "Bajo plegado MPE"
+     ],
+     "vol": -4
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      "i",
+      "wa"
+     ],
+     "desde": -9,
+     "hasta": 21
+    }
+   ],
+   "macNom": [
+    "Pliegue",
+    "Warp"
+   ]
+  },
+  "_ca": [
+   "Baixos recargolats MPE",
+   "Els dos baixos de FourMS en capa: lliscar el dit recargola l’ona fins que grunyeix."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Campanas de cristal MPE",
+  "en": "Glass Bells MPE",
+  "cat": "Campanas",
+  "p": {
+   "m1": 40,
+   "m2": 30
+  },
+  "d": "Una campana física de vidrio y otra FM de hielo con ecos que se oscurecen: el dedo cambia el metal de cada golpe.",
+  "den": "A physical glass bell and an icy FM one with darkening echoes: your finger changes the metal of each strike.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Vidrio",
+     "inst": [
+      "elemental",
+      {},
+      "Campana de vidrio MPE"
+     ],
+     "chain": [
+      [
+       "brigadier",
+       {
+        "mix": 3
+       },
+       "Ecos que se oscurecen"
+      ]
+     ],
+     "vol": 1.6
+    },
+    {
+     "name": "Hielo",
+     "inst": [
+      "surgeon",
+      {},
+      "Campanas de hielo MPE"
+     ],
+     "vol": -4.4
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      0,
+      "fb"
+     ],
+     "desde": -9,
+     "hasta": 21
+    }
+   ],
+   "macNom": [
+    "Hielo",
+    "Eco"
+   ]
+  },
+  "_ca": [
+   "Campanes de vidre MPE",
+   "Una campana física de vidre i una altra FM de gel amb ecos que s’enfosqueixen: el dit canvia el metall de cada cop."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Campanas de iglesia MPE",
+  "en": "Church Bells MPE",
+  "cat": "Campanas",
+  "p": {
+   "m1": 50,
+   "m2": 40
+  },
+  "d": "La campana aditiva de Texcel y las tubulares FM en una nave: cada campana se abre al deslizar.",
+  "den": "Texcel’s additive bell and the FM tubular bells in a nave: each bell opens as you slide.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Iglesia",
+     "inst": [
+      "texcel",
+      {},
+      "Campana de iglesia MPE"
+     ],
+     "chain": [
+      [
+       "riiiverb",
+       {
+        "mix": 0.25
+       },
+       "Nave larga"
+      ]
+     ],
+     "vol": 0.9
+    },
+    {
+     "name": "Tubulares",
+     "inst": [
+      "surgeon",
+      {},
+      "Campanas tubulares MPE"
+     ],
+     "vol": -3.1
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      0,
+      "decay"
+     ],
+     "desde": -12,
+     "hasta": 18
+    }
+   ],
+   "macNom": [
+    "Tubulares",
+    "Nave"
+   ]
+  },
+  "_ca": [
+   "Campanes d’església MPE",
+   "La campana additiva de Texcel i les tubulars FM en una nau: cada campana s’obre en lliscar."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Vibráfonos MPE",
+  "en": "Vibraphones MPE",
+  "cat": "Campanas",
+  "p": {
+   "m1": 50
+  },
+  "d": "Un vibráfono FM y otro aditivo al unísono: el dedo abre el brillo de las láminas.",
+  "den": "An FM and an additive vibraphone in unison: your finger opens up the bars’ brightness.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "FM",
+     "inst": [
+      "surgeon",
+      {},
+      "Vibráfono MPE"
+     ],
+     "chain": [
+      [
+       "apan",
+       {},
+       "Trémolo estéreo"
+      ]
+     ],
+     "vol": -0.8
+    },
+    {
+     "name": "Aditivo",
+     "inst": [
+      "texcel",
+      {},
+      "Vibráfono MPE"
+     ],
+     "vol": -3.8
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Aditivo"
+   ]
+  },
+  "_ca": [
+   "Vibràfons MPE",
+   "Un vibràfon FM i un altre additiu a l’uníson: el dit obre la brillantor de les làmines."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Glockenspiel y caja MPE",
+  "en": "Glock and Music Box MPE",
+  "cat": "Campanas",
+  "p": {
+   "m1": 50
+  },
+  "d": "El glockenspiel FM y la caja de música de HarmOSC: para melodías de nana que se iluminan con el dedo.",
+  "den": "The FM glockenspiel and HarmOSC’s music box: lullaby melodies that light up under your finger.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Glock",
+     "inst": [
+      "surgeon",
+      {},
+      "Glockenspiel MPE"
+     ],
+     "vol": -2.2
+    },
+    {
+     "name": "Caja",
+     "inst": [
+      "harmosc",
+      {},
+      "Caja de música MPE"
+     ],
+     "vol": -6.2
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Caja"
+   ]
+  },
+  "_ca": [
+   "Glockenspiel i capsa MPE",
+   "El glockenspiel FM i la capsa de música d’HarmOSC: per a melodies de cançó de bressol que s’iI·luminen amb el dit."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Piano eléctrico doble MPE",
+  "en": "Double E-Piano MPE",
+  "cat": "Teclas",
+  "p": {
+   "m1": 40,
+   "m2": 30
+  },
+  "d": "El DX de toda la vida con un eléctrico de senos debajo: el dedo da más campana a cada nota.",
+  "den": "The classic DX with a sine electric piano underneath: your finger adds more bell to each note.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "DX",
+     "inst": [
+      "surgeon",
+      {},
+      "Piano eléctrico DX MPE"
+     ],
+     "chain": [
+      [
+       "chorus",
+       {
+        "mix": 1
+       },
+       "Rhodes con coro"
+      ]
+     ],
+     "vol": -5.1
+    },
+    {
+     "name": "Senos",
+     "inst": [
+      "fourms",
+      {},
+      "Eléctrico de senos MPE"
+     ],
+     "vol": -9.1
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      0,
+      "depth"
+     ],
+     "desde": -12,
+     "hasta": 28
+    }
+   ],
+   "macNom": [
+    "Senos",
+    "Coro"
+   ]
+  },
+  "_ca": [
+   "Piano elèctric doble MPE",
+   "El DX de tota la vida amb un elèctric de sinus a sota: el dit dona més campana a cada nota."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Wurli y clavinet MPE",
+  "en": "Wurli and Clavinet MPE",
+  "cat": "Teclas",
+  "p": {
+   "m1": 50
+  },
+  "d": "El teclado partido en el Do central: Wurli abajo y clavinet arriba, los dos FM y MPE. Funk con una mano en cada uno.",
+  "den": "The keyboard split at middle C: Wurli below and clavinet above, both FM and MPE. Funk with one hand on each.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Wurli",
+     "inst": [
+      "surgeon",
+      {},
+      "Wurli FM MPE"
+     ],
+     "n1": 59,
+     "vol": 0.5
+    },
+    {
+     "name": "Clavinet",
+     "inst": [
+      "surgeon",
+      {},
+      "Clavinet FM MPE"
+     ],
+     "n0": 60,
+     "vol": -1.5
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      "i",
+      "fCut"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "fCut"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Corte"
+   ]
+  },
+  "_ca": [
+   "Wurli i clavinet MPE",
+   "El teclat partit al Do central: Wurli a baix i clavinet a dalt, tots dos FM i MPE. Funk amb una mà a cadascun."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Piano preparado vivo MPE",
+  "en": "Living Prepared Piano MPE",
+  "cat": "Teclas",
+  "p": {
+   "m1": 30,
+   "m2": 50
+  },
+  "d": "El piano preparado de Elemental en una sala grande: el dedo cambia la geometría de los tornillos de cada cuerda.",
+  "den": "Elemental’s prepared piano in a big room: your finger changes the geometry of each string’s screws.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Piano",
+     "inst": [
+      "elemental",
+      {},
+      "Piano preparado MPE"
+     ],
+     "chain": [
+      [
+       "riiiverb",
+       {},
+       "Sala grande"
+      ]
+     ],
+     "vol": -1.7
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "mix"
+     ],
+     "desde": -12,
+     "hasta": 28
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      "i",
+      "bri"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Sala",
+    "Brillo"
+   ]
+  },
+  "_ca": [
+   "Piano preparat viu MPE",
+   "El piano preparat d’Elemental en una sala gran: el dit canvia la geometria dels cargols de cada corda."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Órgano de dos teclados MPE",
+  "en": "Two-Manual Organ MPE",
+  "cat": "Órganos",
+  "p": {
+   "m1": 50
+  },
+  "d": "Abajo el flautado y arriba el lleno con mixtura, como dos teclados de un órgano de tubos que se abren con el dedo.",
+  "den": "The flue stop below and the full mixture above, like two manuals of a pipe organ that open under your finger.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Flautado",
+     "inst": [
+      "texcel",
+      {},
+      "Flautado de 8 pies MPE"
+     ],
+     "n1": 59,
+     "vol": 1.3
+    },
+    {
+     "name": "Lleno",
+     "inst": [
+      "texcel",
+      {},
+      "Lleno con mixtura MPE"
+     ],
+     "n0": 60,
+     "vol": -1.7
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Lleno"
+   ]
+  },
+  "_ca": [
+   "Orgue de dos teclats MPE",
+   "A baix el flautat i a dalt el ple amb mixtura, com dos teclats d’un orgue de tubs que s’obren amb el dit."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Órgano de jazz MPE",
+  "en": "Jazz Organ MPE",
+  "cat": "Órganos",
+  "p": {
+   "m1": 50,
+   "m2": 40
+  },
+  "d": "El registro de jazz de HarmOSC por un rotativo y el órgano de FourMS debajo: el dedo empuja los registros.",
+  "den": "HarmOSC’s jazz registration through a rotary and FourMS’s organ underneath: your finger pushes the drawbars.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Registro",
+     "inst": [
+      "harmosc",
+      {},
+      "Registro de jazz MPE"
+     ],
+     "chain": [
+      [
+       "desphas",
+       {},
+       "Rotativo"
+      ]
+     ]
+    },
+    {
+     "name": "Registros",
+     "inst": [
+      "fourms",
+      {},
+      "Órgano registros MPE"
+     ],
+     "vol": -6
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "rate"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 1,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    }
+   ],
+   "macNom": [
+    "Rotativo",
+    "Registros"
+   ]
+  },
+  "_ca": [
+   "Orgue de jazz MPE",
+   "El registre de jazz d’HarmOSC per un rotatiu i l’orgue de FourMS a sota: el dit empeny els registres."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Metales de los 80 MPE",
+  "en": "80s Brass MPE",
+  "cat": "Metales",
+  "p": {
+   "m1": 40,
+   "m2": 50
+  },
+  "d": "CS-80, OB y metales FM: la sección de metales de una banda sonora de los 80, con el dedo abriendo el filtro como en el CS-80.",
+  "den": "CS-80, OB and FM brass: the brass section of an 80s soundtrack, with your finger opening the filter like on the CS-80.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "CS-80",
+     "inst": [
+      "raids",
+      {},
+      "Metales CS-80 MPE"
+     ],
+     "vol": -3.1
+    },
+    {
+     "name": "OB",
+     "inst": [
+      "raids",
+      {},
+      "Metales OB MPE"
+     ],
+     "vol": -6.1
+    },
+    {
+     "name": "FM",
+     "inst": [
+      "surgeon",
+      {},
+      "Metales sintéticos MPE"
+     ],
+     "vol": -9.1
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      2,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      "i",
+      "fCut"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 1,
+     "d": [
+      1,
+      "i",
+      "fCut"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "FM",
+    "Corte"
+   ]
+  },
+  "_ca": [
+   "Metalls dels 80 MPE",
+   "CS-80, OB i metalls FM: la secció de metalls d’una banda sonora dels 80, amb el dit obrint el filtre com al CS-80."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Metales con muelle MPE",
+  "en": "Spring Brass MPE",
+  "cat": "Metales",
+  "p": {
+   "m1": 30
+  },
+  "d": "Metales FM por un muelle de surf: espaguetis western con el dedo abriendo el soplo.",
+  "den": "FM brass through a surf spring: spaghetti western with your finger opening the blow.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Metales",
+     "inst": [
+      "surgeon",
+      {},
+      "Metales FM MPE"
+     ],
+     "chain": [
+      [
+       "dublay",
+       {},
+       "Muelle de surf"
+      ]
+     ],
+     "vol": 0.9
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "rev"
+     ],
+     "desde": -12,
+     "hasta": 28
+    }
+   ],
+   "macNom": [
+    "Muelle"
+   ]
+  },
+  "_ca": [
+   "Metalls amb molla MPE",
+   "Metalls FM per una molla de surf: spaghetti western amb el dit obrint el buf."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Pluck de dos costas MPE",
+  "en": "Two-Coast Pluck MPE",
+  "cat": "Plucks",
+  "p": {
+   "m1": 40,
+   "m2": 30
+  },
+  "d": "El pluck de costa oeste de HarmOSC y el de filtro de Raids, con un ping-pong: el dedo abre cada nota.",
+  "den": "HarmOSC’s west-coast pluck and Raids’ filter pluck, with a ping-pong: your finger opens each note.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Oeste",
+     "inst": [
+      "harmosc",
+      {},
+      "Pluck costa oeste MPE"
+     ],
+     "chain": [
+      [
+       "delay",
+       {
+        "mix": 0.25
+       },
+       "Ping-pong a corcheas"
+      ]
+     ],
+     "vol": 4.6
+    },
+    {
+     "name": "Filtro",
+     "inst": [
+      "raids",
+      {},
+      "Pluck de filtro MPE"
+     ],
+     "vol": 0.6
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      0,
+      "fb"
+     ],
+     "desde": -9,
+     "hasta": 21
+    }
+   ],
+   "macNom": [
+    "Filtro",
+    "Eco"
+   ]
+  },
+  "_ca": [
+   "Pluck de dues costes MPE",
+   "El pluck de costa oest d’HarmOSC i el de filtre de Raids, amb un ping-pong: el dit obre cada nota."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Kalimba en sala MPE",
+  "en": "Kalimba Room MPE",
+  "cat": "Plucks",
+  "p": {
+   "m1": 40,
+   "m2": 30
+  },
+  "d": "La kalimba plegada y el pluck de quintas de FourMS: el dedo retuerce cada lengüeta.",
+  "den": "FourMS’s folded kalimba and fifths pluck: your finger twists every tine.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Kalimba",
+     "inst": [
+      "fourms",
+      {},
+      "Kalimba plegada MPE"
+     ],
+     "chain": [
+      [
+       "riiiverb",
+       {},
+       "Cabina"
+      ]
+     ],
+     "vol": -1.1
+    },
+    {
+     "name": "Quintas",
+     "inst": [
+      "fourms",
+      {},
+      "Pluck de quintas MPE"
+     ],
+     "vol": -7.1
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      0,
+      "mix"
+     ],
+     "desde": -12,
+     "hasta": 28
+    }
+   ],
+   "macNom": [
+    "Quintas",
+    "Sala"
+   ]
+  },
+  "_ca": [
+   "Kalimba en sala MPE",
+   "La kalimba plegada i el pluck de quintes de FourMS: el dit recargola cada llengüeta."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Stab de dub vivo MPE",
+  "en": "Living Dub Stab MPE",
+  "cat": "Stabs",
+  "p": {
+   "m1": 40,
+   "m2": 30
+  },
+  "d": "El acorde de cinta dub de Modulor en MPE: cada acorde se abre con el dedo y se pierde en el eco de cinta y el muelle.",
+  "den": "Modulor’s dub tape chord in MPE: each chord opens under your finger and dissolves into tape echo and spring.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Acorde",
+     "inst": [
+      "modulor",
+      {},
+      "Acorde de cinta MPE"
+     ],
+     "chain": [
+      [
+       "dublay",
+       {},
+       "Stab con muelle"
+      ],
+      [
+       "riiiverb",
+       {
+        "mix": 0.15
+       },
+       "Cola dub"
+      ]
+     ],
+     "vol": 3.6
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "fb"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      1,
+      "mix"
+     ],
+     "desde": -12,
+     "hasta": 28
+    }
+   ],
+   "macNom": [
+    "Eco",
+    "Cola"
+   ]
+  },
+  "_ca": [
+   "Stab de dub viu MPE",
+   "L’acord de cinta dub de Modulor en MPE: cada acord s’obre amb el dit i es perd a l’eco de cinta i la molla."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Stab de Detroit MPE",
+  "en": "Detroit Stab MPE",
+  "cat": "Stabs",
+  "p": {
+   "m1": 40,
+   "m2": 30
+  },
+  "d": "El acorde de Detroit y un stab rave menor: cada dedo abre su acorde como un filtro de 909.",
+  "den": "The Detroit chord and a minor rave stab: each finger opens its chord like a filter on a 909 jam.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Detroit",
+     "inst": [
+      "modulor",
+      {},
+      "Acorde de Detroit MPE"
+     ],
+     "chain": [
+      [
+       "brigadier",
+       {
+        "mix": 3
+       },
+       "Tiro de dub techno"
+      ]
+     ]
+    },
+    {
+     "name": "Rave",
+     "inst": [
+      "modulor",
+      {},
+      "Stab rave menor MPE"
+     ],
+     "vol": -6
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      0,
+      "fb"
+     ],
+     "desde": -9,
+     "hasta": 21
+    }
+   ],
+   "macNom": [
+    "Rave",
+    "Eco"
+   ]
+  },
+  "_ca": [
+   "Stab de Detroit MPE",
+   "L’acord de Detroit i un stab rave menor: cada dit obre el seu acord com un filtre."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Escáner y robot MPE",
+  "en": "Scanner and Robot MPE",
+  "cat": "Experimentales",
+  "p": {
+   "m1": 40
+  },
+  "d": "El escáner aleatorio de HarmOSC y la voz de robot de Raids: ruidos que se tocan nota a nota con el dedo.",
+  "den": "HarmOSC’s random scanner and Raids’ robot voice: noises you play note by note with your finger.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Escáner",
+     "inst": [
+      "harmosc",
+      {},
+      "Escáner aleatorio MPE"
+     ],
+     "vol": 0.7
+    },
+    {
+     "name": "Robot",
+     "inst": [
+      "raids",
+      {},
+      "Voz de robot MPE"
+     ],
+     "vol": -4.3
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    }
+   ],
+   "macNom": [
+    "Robot"
+   ]
+  },
+  "_ca": [
+   "Escàner i robot MPE",
+   "L’escàner aleatori d’HarmOSC i la veu de robot de Raids: sorolls que es toquen nota a nota amb el dit."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Cascada que gotea MPE",
+  "en": "Dripping Cascade MPE",
+  "cat": "Experimentales",
+  "p": {
+   "m1": 50
+  },
+  "d": "La cascada FM y el agua que gotea de FourMS, con trozos al revés: experimental y tocable.",
+  "den": "FourMS’s FM cascade and dripping water, with reversed slices: experimental yet playable.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Cascada",
+     "inst": [
+      "fourms",
+      {},
+      "Cascada FM MPE"
+     ],
+     "chain": [
+      [
+       "glitch",
+       {
+        "mix": 0.5
+       },
+       "Ecos al revés"
+      ]
+     ],
+     "vol": -5.2
+    },
+    {
+     "name": "Agua",
+     "inst": [
+      "fourms",
+      {},
+      "Agua que gotea MPE"
+     ],
+     "vol": -9.2,
+     "n0": 60
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Agua"
+   ]
+  },
+  "_ca": [
+   "Cascada que degota MPE",
+   "La cascada FM i l’aigua que degota de FourMS, amb trossos al revés: experimental i tocable."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Metal roto y chatarra MPE",
+  "en": "Broken Metal and Scrap MPE",
+  "cat": "Experimentales",
+  "p": {
+   "m1": 40
+  },
+  "d": "Metal roto de Raids y chatarra FM: percusión industrial afinada que el dedo dobla y retuerce.",
+  "den": "Raids’ broken metal and FM scrap: tuned industrial percussion that your finger bends and twists.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Roto",
+     "inst": [
+      "raids",
+      {},
+      "Metal roto MPE"
+     ],
+     "vol": -4.9
+    },
+    {
+     "name": "Chatarra",
+     "inst": [
+      "surgeon",
+      {},
+      "Chatarra MPE"
+     ],
+     "vol": -9.9
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      "i",
+      "vol"
+     ],
+     "desde": -12,
+     "hasta": 18
+    }
+   ],
+   "macNom": [
+    "Chatarra"
+   ]
+  },
+  "_ca": [
+   "Metall trencat i ferralla MPE",
+   "Metall trencat de Raids i ferralla FM: percussió industrial afinada que el dit doblega i recargola."
+  ],
+  "inst": true
+ },
+ {
+  "n": "Voz: limpieza y brillo",
+  "en": "Vocal: clean and shine",
+  "cat": "Voces",
+  "p": {
+   "m1": 50,
+   "m2": 50
+  },
+  "d": "Resonancias fuera, óptico suave, aire arriba y desesador: la cadena de voz de todos los días. AIRE y COMP la ajustan.",
+  "den": "Resonances out, gentle optical, air on top and de-esser: an everyday vocal chain. AIR and COMP fine-tune it.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Voz",
+     "chain": [
+      [
+       "eqres",
+       {},
+       "Voz sin aspereza"
+      ],
+      [
+       "comp",
+       {},
+       "Voz óptica suave"
+      ],
+      [
+       "eq4",
+       {},
+       "Voz con aire"
+      ],
+      [
+       "eqdyn",
+       {},
+       "Desesador suave"
+      ]
+     ]
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      2,
+      "hiG"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      1,
+      "oRed"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Aire",
+    "Comp"
+   ]
+  },
+  "_ca": [
+   "Veu: neteja i brillantor",
+   "Ressonàncies fora, òptic suau, aire a dalt i de-esser: la cadena de veu de cada dia. AIRE i COMP l’ajusten."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Voz: paralelo y placa",
+  "en": "Vocal: parallel and plate",
+  "cat": "Voces",
+  "p": {
+   "m1": 40,
+   "m2": 40
+  },
+  "d": "La voz con FET, una copia aplastada al lado y una placa de los 70 en su propia rama. PARALELO y PLACA las suben.",
+  "den": "The vocal with FET, a squashed copy alongside and a 70s plate in its own branch. PARALLEL and PLATE raise them.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Seca",
+     "chain": [
+      [
+       "comp",
+       {},
+       "Voz FET clásica"
+      ]
+     ],
+     "vol": -1.6
+    },
+    {
+     "name": "Aplastada",
+     "chain": [
+      [
+       "comp",
+       {},
+       "Voz FET agresiva"
+      ],
+      [
+       "util",
+       {}
+      ]
+     ],
+     "vol": -9.6
+    },
+    {
+     "name": "Placa",
+     "chain": [
+      [
+       "riiiverb",
+       {},
+       "Placa de los 70"
+      ],
+      [
+       "util",
+       {}
+      ]
+     ],
+     "vol": -13.6
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      1,
+      "gain"
+     ],
+     "desde": -16,
+     "hasta": 24
+    },
+    {
+     "m": 1,
+     "d": [
+      2,
+      1,
+      "gain"
+     ],
+     "desde": -16,
+     "hasta": 24
+    }
+   ],
+   "macNom": [
+    "Paralelo",
+    "Placa"
+   ]
+  },
+  "_ca": [
+   "Veu: paral·lel i placa",
+   "La veu amb FET, una còpia aixafada al costat i una placa dels 70 a la seva branca. PARAL·LEL i PLACA les pugen."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Voz: coro de terceras",
+  "en": "Vocal: thirds choir",
+  "cat": "Voces",
+  "p": {
+   "m1": 50
+  },
+  "d": "La voz al centro y, en otra rama, terceras a los lados con su placa: armonías al instante. CORO las sube.",
+  "den": "The voice in the centre and, in another branch, thirds on the sides with their plate: instant harmonies. CHOIR raises them.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Seca"
+    },
+    {
+     "name": "Coro",
+     "chain": [
+      [
+       "gospelia",
+       {
+        "mez": 100
+       },
+       "Terceras a los lados"
+      ],
+      [
+       "riiiverb",
+       {
+        "mix": 0.3
+       },
+       "Placa vocal suave"
+      ],
+      [
+       "util",
+       {}
+      ]
+     ],
+     "vol": -6
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      2,
+      "gain"
+     ],
+     "desde": -20,
+     "hasta": 20
+    }
+   ],
+   "macNom": [
+    "Coro"
+   ]
+  },
+  "_ca": [
+   "Veu: cor de terceres",
+   "La veu al centre i, en una altra branca, terceres als costats amb la seva placa: harmonies a l’instant. COR les puja."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Voz: radio y eco",
+  "en": "Vocal: radio and echo",
+  "cat": "Creativos",
+  "p": {
+   "m1": 40,
+   "m2": 40
+  },
+  "d": "La voz por una bocina, un pedal y un eco de cinta: el efecto de radio para un puente. SUCIEDAD aprieta el pedal.",
+  "den": "The voice through a horn, a pedal and a tape echo: the radio effect for a bridge. DIRT pushes the pedal.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Radio",
+     "chain": [
+      [
+       "bandito",
+       {},
+       "Voz en bocina"
+      ],
+      [
+       "sat",
+       {},
+       "Recorte de pedal"
+      ],
+      [
+       "dublay",
+       {},
+       "Voz con eco de cinta"
+      ]
+     ]
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      2,
+      "mix"
+     ],
+     "desde": -16,
+     "hasta": 24
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      1,
+      "drive"
+     ],
+     "desde": -12,
+     "hasta": 18
+    }
+   ],
+   "macNom": [
+    "Eco",
+    "Suciedad"
+   ]
+  },
+  "_ca": [
+   "Veu: ràdio i eco",
+   "La veu per una botzina, un pedal i un eco de cinta: l’efecte de ràdio per a un pont. BRUTÍCIA prem el pedal."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Batería: bus con sala",
+  "en": "Drums: bus with room",
+  "cat": "Baterías",
+  "p": {
+   "m1": 40,
+   "m2": 40
+  },
+  "d": "Compresión de bus y cinta, y en paralelo una sala viva: la batería se junta y respira. SALA y CINTA la ajustan.",
+  "den": "Bus compression and tape, and a live room in parallel: the drums come together and breathe. ROOM and TAPE adjust it.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Bus",
+     "chain": [
+      [
+       "comp",
+       {},
+       "Bus de batería"
+      ],
+      [
+       "tapelab",
+       {},
+       "Batería a cinta"
+      ]
+     ]
+    },
+    {
+     "name": "Sala",
+     "chain": [
+      [
+       "riiiverb",
+       {
+        "mix": 1
+       },
+       "Batería en sala"
+      ],
+      [
+       "util",
+       {}
+      ]
+     ],
+     "vol": -10
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      1,
+      "gain"
+     ],
+     "desde": -16,
+     "hasta": 24
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      1,
+      "drive"
+     ],
+     "desde": -12,
+     "hasta": 18
+    }
+   ],
+   "macNom": [
+    "Sala",
+    "Cinta"
+   ]
+  },
+  "_ca": [
+   "Bateria: bus amb sala",
+   "Compressió de bus i cinta, i en paral·lel una sala viva: la bateria s’ajunta i respira. SALA i CINTA l’ajusten."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Batería: Nueva York",
+  "en": "Drums: New York",
+  "cat": "Baterías",
+  "p": {
+   "m1": 50
+  },
+  "d": "La compresión de Nueva York con un EQ que limpia la copia aplastada: más golpe sin perder los picos.",
+  "den": "New York compression with an EQ that cleans up the squashed copy: more punch without losing the peaks.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Seca",
+     "vol": -2.1
+    },
+    {
+     "name": "Aplastada",
+     "chain": [
+      [
+       "comp",
+       {},
+       "Batería paralela NY"
+      ],
+      [
+       "eq4",
+       {},
+       "Bombo sin barro"
+      ],
+      [
+       "util",
+       {}
+      ]
+     ],
+     "vol": -8.1
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      2,
+      "gain"
+     ],
+     "desde": -20,
+     "hasta": 20
+    }
+   ],
+   "macNom": [
+    "Paralelo"
+   ]
+  },
+  "_ca": [
+   "Bateria: Nova York",
+   "La compressió de Nova York amb un EQ que neteja la còpia aixafada: més cop sense perdre els pics."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Batería: graves y platos",
+  "en": "Drums: lows and cymbals",
+  "cat": "Baterías",
+  "p": {
+   "m1": 50,
+   "m2": 50
+  },
+  "d": "Parte en 200 Hz: el bombo recortado abajo y los platos abiertos con un coro suave arriba.",
+  "den": "Splits at 200 Hz: the clipped kick below and the cymbals opened with a gentle chorus above.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Graves",
+     "chain": [
+      [
+       "filter",
+       {
+        "type": "lowpass",
+        "freq": 200
+       }
+      ],
+      [
+       "sat",
+       {},
+       "Bombo recortado"
+      ]
+     ]
+    },
+    {
+     "name": "Platos",
+     "chain": [
+      [
+       "filter",
+       {
+        "type": "highpass",
+        "freq": 200
+       }
+      ],
+      [
+       "eq4",
+       {
+        "hiG": 2,
+        "hiF": 10000
+       }
+      ],
+      [
+       "chorus",
+       {
+        "mix": 0.2
+       },
+       "Coro lento y ancho"
+      ]
+     ]
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      1,
+      "drive"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 1,
+     "d": [
+      1,
+      1,
+      "hiG"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Graves",
+    "Platos"
+   ]
+  },
+  "_ca": [
+   "Bateria: greus i plats",
+   "Parteix a 200 Hz: el bombo retallat a baix i els plats oberts amb un cor suau a dalt."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Batería: lo-fi en paralelo",
+  "en": "Drums: parallel lo-fi",
+  "cat": "Lo-fi",
+  "p": {
+   "m1": 50,
+   "m2": 50
+  },
+  "d": "La batería limpia y, al lado, una copia por un S950 y polvo de sampler: grano sin perder pegada.",
+  "den": "Clean drums and, alongside, a copy through an S950 and sampler dust: grain without losing punch.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Seca"
+    },
+    {
+     "name": "Lo-fi",
+     "chain": [
+      [
+       "mycrush",
+       {},
+       "S950 oscuro"
+      ],
+      [
+       "chompwand",
+       {},
+       "Polvo de sampler"
+      ],
+      [
+       "util",
+       {}
+      ]
+     ],
+     "vol": -6
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      2,
+      "gain"
+     ],
+     "desde": -20,
+     "hasta": 20
+    },
+    {
+     "m": 1,
+     "d": [
+      1,
+      0,
+      "bits"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Lo-fi",
+    "Bits"
+   ]
+  },
+  "_ca": [
+   "Bateria: lo-fi en paral·lel",
+   "La bateria neta i, al costat, una còpia per un S950 i pols de sampler: gra sense perdre pegada."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Batería: tartamudeo",
+  "en": "Drums: stutter",
+  "cat": "Ritmo",
+  "p": {
+   "m1": 100,
+   "m2": 50
+  },
+  "d": "Redobles, cortes que vuelven y un filtro que se cierra: la batería se rompe al compás. FILTRO a cero la tapa.",
+  "den": "Rolls, returning cuts and a closing filter: the drums break up in time. FILTER at zero muffles them.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Batería",
+     "chain": [
+      [
+       "bflux",
+       {},
+       "Redoble a fusas"
+      ],
+      [
+       "glitch",
+       {},
+       "Déjà vu de compás"
+      ],
+      [
+       "filter",
+       {
+        "freq": 20000
+       },
+       "Batería oscura"
+      ]
+     ]
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      2,
+      "freq"
+     ],
+     "desde": -60,
+     "hasta": 0
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      1,
+      "prob"
+     ],
+     "desde": -20,
+     "hasta": 20
+    }
+   ],
+   "macNom": [
+    "Filtro",
+    "Glitch"
+   ]
+  },
+  "_ca": [
+   "Bateria: quequeig",
+   "Redobles, talls que tornen i un filtre que es tanca: la bateria es trenca al compàs. FILTRE a zero la tapa."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Bajo: sub y medios",
+  "en": "Bass: sub and mids",
+  "cat": "Bajos",
+  "p": {
+   "m1": 50,
+   "m2": 40
+  },
+  "d": "El sub limpio y en mono, y por encima de 120 Hz la distorsión: el bajo se oye en el móvil sin perder el grave.",
+  "den": "A clean mono sub and, above 120 Hz, the distortion: the bass reads on a phone without losing the low end.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Sub",
+     "chain": [
+      [
+       "filter",
+       {
+        "type": "lowpass",
+        "freq": 120
+       }
+      ],
+      [
+       "util",
+       {},
+       "Graves mono a 100"
+      ]
+     ],
+     "vol": -1.6
+    },
+    {
+     "name": "Medios",
+     "chain": [
+      [
+       "filter",
+       {
+        "type": "highpass",
+        "freq": 120
+       }
+      ],
+      [
+       "jupiter",
+       {},
+       "Bajo de hierro"
+      ],
+      [
+       "util",
+       {
+        "anch": -0.3
+       }
+      ]
+     ],
+     "vol": -1.6
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      2,
+      "gain"
+     ],
+     "desde": -20,
+     "hasta": 20
+    },
+    {
+     "m": 1,
+     "d": [
+      1,
+      1,
+      "mix"
+     ],
+     "desde": -16,
+     "hasta": 24
+    }
+   ],
+   "macNom": [
+    "Medios",
+    "Drive"
+   ]
+  },
+  "_ca": [
+   "Baix: sub i mitjans",
+   "El sub net i en mono, i per sobre de 120 Hz la distorsió: el baix se sent al mòbil sense perdre el greu."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Bajo: cinta y válvula",
+  "en": "Bass: tape and valve",
+  "cat": "Bajos",
+  "p": {
+   "m1": 40,
+   "m2": 40
+  },
+  "d": "Válvula, cinta y óptico en serie: el bajo redondo y quieto de un disco de soul.",
+  "den": "Valve, tape and optical in series: the round, steady bass of a soul record.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Bajo",
+     "chain": [
+      [
+       "retramp",
+       {},
+       "Bajo de válvula"
+      ],
+      [
+       "tapelab",
+       {},
+       "Bajo de cinta"
+      ],
+      [
+       "comp",
+       {},
+       "Bajo óptico"
+      ]
+     ]
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      1,
+      "drive"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      0,
+      "gan"
+     ],
+     "desde": -12,
+     "hasta": 18
+    }
+   ],
+   "macNom": [
+    "Cinta",
+    "Válvula"
+   ]
+  },
+  "_ca": [
+   "Baix: cinta i vàlvula",
+   "Vàlvula, cinta i òptic en sèrie: el baix rodó i quiet d’un disc de soul."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Bajo: wah y fase",
+  "en": "Bass: wah and phase",
+  "cat": "Bajos",
+  "p": {
+   "m1": 50,
+   "m2": 50
+  },
+  "d": "Un filtro de sobre y una fase suave: el bajo de funk que habla con cada nota.",
+  "den": "An envelope filter and a gentle phaser: funk bass that talks on every note.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Bajo",
+     "chain": [
+      [
+       "filter",
+       {},
+       "Bajo con sobre"
+      ],
+      [
+       "desphas",
+       {},
+       "Fase de bajo"
+      ]
+     ]
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "env"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      1,
+      "mix"
+     ],
+     "desde": -20,
+     "hasta": 20
+    }
+   ],
+   "macNom": [
+    "Sobre",
+    "Fase"
+   ]
+  },
+  "_ca": [
+   "Baix: wah i fase",
+   "Un filtre de sobre i una fase suau: el baix de funk que parla amb cada nota."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Guitarra: crunch con eco",
+  "en": "Guitar: crunch with echo",
+  "cat": "Guitarras",
+  "p": {
+   "m1": 50,
+   "m2": 40
+  },
+  "d": "Ampli británico de blues, eco de cinta con puntillo y una sala corta: guitarra de directo.",
+  "den": "A British blues amp, dotted tape echo and a short room: a live guitar sound.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Guitarra",
+     "chain": [
+      [
+       "vamp",
+       {},
+       "Crunch de blues"
+      ],
+      [
+       "dublay",
+       {},
+       "Corchea con puntillo"
+      ],
+      [
+       "riiiverb",
+       {},
+       "Ambiente de guitarra"
+      ]
+     ],
+     "vol": 5.2
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "gan"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      1,
+      "mix"
+     ],
+     "desde": -16,
+     "hasta": 24
+    }
+   ],
+   "macNom": [
+    "Ganancia",
+    "Eco"
+   ]
+  },
+  "_ca": [
+   "Guitarra: crunch amb eco",
+   "Ampli britànic de blues, eco de cinta amb punt i una sala curta: guitarra de directe."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Guitarra: nube oscura",
+  "en": "Guitar: dark cloud",
+  "cat": "Guitarras",
+  "p": {
+   "m1": 50,
+   "m2": 50
+  },
+  "d": "La guitarra limpia y, en otra rama, ping-pong oscuro en una nube: paisajes con una sola guitarra.",
+  "den": "The clean guitar and, in another branch, dark ping-pong into a cloud: soundscapes from a single guitar.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Seca",
+     "chain": [
+      [
+       "comp",
+       {},
+       "Óptico de guitarra"
+      ]
+     ]
+    },
+    {
+     "name": "Nube",
+     "chain": [
+      [
+       "delay",
+       {
+        "mix": 1
+       },
+       "Ping-pong oscuro"
+      ],
+      [
+       "cloudverb",
+       {
+        "mix": 1
+       },
+       "Guitarra ambiental"
+      ],
+      [
+       "util",
+       {}
+      ]
+     ],
+     "vol": -6
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      2,
+      "gain"
+     ],
+     "desde": -20,
+     "hasta": 20
+    },
+    {
+     "m": 1,
+     "d": [
+      1,
+      1,
+      "t"
+     ],
+     "desde": -10,
+     "hasta": 10
+    }
+   ],
+   "macNom": [
+    "Nube",
+    "Tiempo"
+   ]
+  },
+  "_ca": [
+   "Guitarra: núvol fosc",
+   "La guitarra neta i, en una altra branca, ping-pong fosc en un núvol: paisatges amb una sola guitarra."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Guitarra: jazz limpio",
+  "en": "Guitar: clean jazz",
+  "cat": "Guitarras",
+  "p": {
+   "m1": 30
+  },
+  "d": "Ampli americano limpio, compresión pareja y una sala templada: el sonido de la guitarra de jazz.",
+  "den": "A clean American amp, even compression and a warm room: the jazz guitar sound.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Guitarra",
+     "chain": [
+      [
+       "vamp",
+       {},
+       "Limpio de jazz"
+      ],
+      [
+       "comp",
+       {},
+       "Acústica pareja"
+      ],
+      [
+       "reverb",
+       {},
+       "Piano en sala"
+      ]
+     ]
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      2,
+      "mix"
+     ],
+     "desde": -12,
+     "hasta": 28
+    }
+   ],
+   "macNom": [
+    "Sala"
+   ]
+  },
+  "_ca": [
+   "Guitarra: jazz net",
+   "Ampli americà net, compressió parella i una sala temperada: el so de la guitarra de jazz."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Sinte: pad ancho",
+  "en": "Synth: wide pad",
+  "cat": "Sintes",
+  "p": {
+   "m1": 40,
+   "m2": 50
+  },
+  "d": "EQ que limpia, coro lento y más anchura, con una catedral al lado: el pad ocupa todo el estéreo.",
+  "den": "A cleaning EQ, slow chorus and more width, with a cathedral alongside: the pad fills the whole stereo field.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Pad",
+     "chain": [
+      [
+       "eq4",
+       {},
+       "Pad sin barro"
+      ],
+      [
+       "chorus",
+       {},
+       "Coro lento y ancho"
+      ],
+      [
+       "util",
+       {},
+       "Pad más ancho"
+      ]
+     ]
+    },
+    {
+     "name": "Cola",
+     "chain": [
+      [
+       "riiiverb",
+       {
+        "mix": 1
+       },
+       "Pad en catedral"
+      ],
+      [
+       "util",
+       {}
+      ]
+     ],
+     "vol": -12
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      1,
+      "gain"
+     ],
+     "desde": -16,
+     "hasta": 24
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      1,
+      "mix"
+     ],
+     "desde": -20,
+     "hasta": 20
+    }
+   ],
+   "macNom": [
+    "Cola",
+    "Coro"
+   ]
+  },
+  "_ca": [
+   "Sinte: pad ample",
+   "EQ que neteja, cor lent i més amplada, amb una catedral al costat: el pad ocupa tot l’estèreo."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Sinte: lead al frente",
+  "en": "Synth: lead up front",
+  "cat": "Sintes",
+  "p": {
+   "m1": 30,
+   "m2": 40
+  },
+  "d": "Sin pitidos, con calor, una tira que corta y un eco de negra: el lead se pone delante.",
+  "den": "No whistles, some warmth, a strip that cuts and a quarter echo: the lead steps forward.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Lead",
+     "chain": [
+      [
+       "eqres",
+       {},
+       "Lead sin pitido"
+      ],
+      [
+       "sat",
+       {},
+       "Calor suave"
+      ],
+      [
+       "strip",
+       {},
+       "Lead que corta"
+      ],
+      [
+       "delay",
+       {},
+       "Eco a negras"
+      ]
+     ],
+     "vol": 3.5
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      3,
+      "mix"
+     ],
+     "desde": -12,
+     "hasta": 28
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      1,
+      "drive"
+     ],
+     "desde": -12,
+     "hasta": 18
+    }
+   ],
+   "macNom": [
+    "Eco",
+    "Calor"
+   ]
+  },
+  "_ca": [
+   "Sinte: lead al davant",
+   "Sense xiulets, amb calor, una tira que talla i un eco de negra: el lead es posa al davant."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Sinte: arpegio con vida",
+  "en": "Synth: living arpeggio",
+  "cat": "Ritmo",
+  "p": {
+   "m1": 50,
+   "m2": 30
+  },
+  "d": "Un banco de filtros que sube, paneo a semicorcheas y ping-pong: un arpegio quieto cobra movimiento.",
+  "den": "A rising filter bank, 16th-note panning and ping-pong: a static arpeggio comes alive.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Arpegio",
+     "chain": [
+      [
+       "bandito",
+       {},
+       "Escalera que sube"
+      ],
+      [
+       "apan",
+       {},
+       "Vaivén de semicorcheas"
+      ],
+      [
+       "delay",
+       {},
+       "Ping-pong a corcheas"
+      ]
+     ]
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "mix"
+     ],
+     "desde": -20,
+     "hasta": 20
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      2,
+      "mix"
+     ],
+     "desde": -12,
+     "hasta": 28
+    }
+   ],
+   "macNom": [
+    "Bandas",
+    "Eco"
+   ]
+  },
+  "_ca": [
+   "Sinte: arpegi amb vida",
+   "Un banc de filtres que puja, panoràmica a semicorxeres i ping-pong: un arpegi quiet agafa moviment."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Sinte: synthwave",
+  "en": "Synth: synthwave",
+  "cat": "Sintes",
+  "p": {
+   "m1": 50,
+   "m2": 30
+  },
+  "d": "Coro de Juno, eco con puntillo y reverb con puerta: el sonido de los 80 en tres pasos.",
+  "den": "Juno chorus, dotted echo and gated reverb: the 80s sound in three steps.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Sinte",
+     "chain": [
+      [
+       "chorus",
+       {},
+       "Juno modo II"
+      ],
+      [
+       "delay",
+       {},
+       "Corchea con puntillo"
+      ],
+      [
+       "reverb",
+       {},
+       "Gated de los 80"
+      ]
+     ],
+     "vol": 12
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "mix"
+     ],
+     "desde": -20,
+     "hasta": 20
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      2,
+      "mix"
+     ],
+     "desde": -12,
+     "hasta": 28
+    }
+   ],
+   "macNom": [
+    "Coro",
+    "Sala"
+   ]
+  },
+  "_ca": [
+   "Sinte: synthwave",
+   "Cor de Juno, eco amb punt i reverb amb porta: el so dels 80 en tres passos."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Teclas: Rhodes de estudio",
+  "en": "Keys: studio Rhodes",
+  "cat": "Teclas",
+  "p": {
+   "m1": 50,
+   "m2": 40
+  },
+  "d": "Válvula, trémolo estéreo y coro: el Rhodes de un disco de los 70. TRÉMOLO y CORO lo ajustan.",
+  "den": "Valve, stereo tremolo and chorus: the Rhodes from a 70s record. TREMOLO and CHORUS adjust it.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Rhodes",
+     "chain": [
+      [
+       "strip",
+       {},
+       "Rhodes con válvula"
+      ],
+      [
+       "apan",
+       {},
+       "Trémolo estéreo"
+      ],
+      [
+       "chorus",
+       {},
+       "Rhodes con coro"
+      ]
+     ]
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      1,
+      "depth"
+     ],
+     "desde": -20,
+     "hasta": 20
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      2,
+      "mix"
+     ],
+     "desde": -16,
+     "hasta": 24
+    }
+   ],
+   "macNom": [
+    "Trémolo",
+    "Coro"
+   ]
+  },
+  "_ca": [
+   "Tecles: Rhodes d’estudi",
+   "Vàlvula, trèmolo estèreo i cor: el Rhodes d’un disc dels 70. TRÈMOLO i COR l’ajusten."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Teclas: piano íntimo",
+  "en": "Keys: intimate piano",
+  "cat": "Teclas",
+  "p": {
+   "m1": 30,
+   "m2": 40
+  },
+  "d": "Golpes domados, óptico, algo de cinta y una sala: el piano de cerca, como en un disco neoclásico.",
+  "den": "Tamed hits, optical, a bit of tape and a room: the close-up piano of a neoclassical record.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Piano",
+     "chain": [
+      [
+       "eqdyn",
+       {},
+       "Piano sin golpe"
+      ],
+      [
+       "comp",
+       {},
+       "Piano óptico"
+      ],
+      [
+       "tapelab",
+       {},
+       "Cinta de bus suave"
+      ],
+      [
+       "reverb",
+       {},
+       "Piano en sala"
+      ]
+     ]
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      3,
+      "mix"
+     ],
+     "desde": -12,
+     "hasta": 28
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      2,
+      "drive"
+     ],
+     "desde": -12,
+     "hasta": 18
+    }
+   ],
+   "macNom": [
+    "Sala",
+    "Cinta"
+   ]
+  },
+  "_ca": [
+   "Tecles: piano íntim",
+   "Cops domats, òptic, una mica de cinta i una sala: el piano de prop, com en un disc neoclàssic."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Teclas: órgano rotativo",
+  "en": "Keys: rotary organ",
+  "cat": "Teclas",
+  "p": {
+   "m1": 40,
+   "m2": 40
+  },
+  "d": "Válvula, rotativo y cuerpo: el órgano de rock. VELOCIDAD acelera el rotativo como el pedal del Leslie.",
+  "den": "Valve, rotary and body: the rock organ. SPEED speeds the rotary up like a Leslie pedal.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Órgano",
+     "chain": [
+      [
+       "retramp",
+       {
+        "gan": 8
+       },
+       "Válvula al rojo"
+      ],
+      [
+       "desphas",
+       {},
+       "Rotativo"
+      ],
+      [
+       "eq4",
+       {},
+       "Órgano con cuerpo"
+      ]
+     ],
+     "vol": 9.9
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      1,
+      "rate"
+     ],
+     "desde": -16,
+     "hasta": 24
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      0,
+      "gan"
+     ],
+     "desde": -12,
+     "hasta": 18
+    }
+   ],
+   "macNom": [
+    "Rapidez",
+    "Válvula"
+   ]
+  },
+  "_ca": [
+   "Tecles: orgue rotatiu",
+   "Vàlvula, rotatiu i cos: l’orgue de rock. VELOCITAT accelera el rotatiu com el pedal del Leslie."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Bus: pegamento analógico",
+  "en": "Bus: analogue glue",
+  "cat": "Bus",
+  "p": {
+   "m1": 50,
+   "m2": 40
+  },
+  "d": "Compresor 2:1, cinta suave y un EQ que abre: el grupo suena a mesa analógica.",
+  "den": "A 2:1 compressor, gentle tape and an opening EQ: the group sounds like an analogue desk.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Bus",
+     "chain": [
+      [
+       "comp",
+       {},
+       "Bus de mezcla 2:1"
+      ],
+      [
+       "tapelab",
+       {},
+       "Cinta de bus suave"
+      ],
+      [
+       "eq4",
+       {},
+       "Bus más ancho"
+      ]
+     ]
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "th"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      1,
+      "drive"
+     ],
+     "desde": -12,
+     "hasta": 18
+    }
+   ],
+   "macNom": [
+    "Comp",
+    "Cinta"
+   ]
+  },
+  "_ca": [
+   "Bus: cola analògica",
+   "Compressor 2:1, cinta suau i un EQ que obre: el grup sona a taula analògica."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Bus: limpieza dinámica",
+  "en": "Bus: dynamic cleanup",
+  "cat": "Bus",
+  "p": {
+   "m1": 50
+  },
+  "d": "El barro baja sólo cuando se acumula y las resonancias se suavizan: un grupo limpio sin adelgazar.",
+  "den": "The mud dips only when it builds up and the resonances smooth out: a clean group without thinning.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Bus",
+     "chain": [
+      [
+       "eqdyn",
+       {},
+       "Barro dinámico"
+      ],
+      [
+       "eqres",
+       {},
+       "Bus suave"
+      ],
+      [
+       "roteq",
+       {},
+       "Bus: girar graves"
+      ]
+     ]
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "g2"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Barro"
+   ]
+  },
+  "_ca": [
+   "Bus: neteja dinàmica",
+   "El fang baixa només quan s’acumula i les ressonàncies se suavitzen: un grup net sense aprimar-se."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Máster: streaming",
+  "en": "Master: streaming",
+  "cat": "Máster",
+  "p": {
+   "m1": 30,
+   "m2": 50
+  },
+  "d": "Graves al centro, agudos domados, bobina y maximizador a −14: el máster para plataformas en una cadena.",
+  "den": "Lows centred, highs tamed, a reel and a maximiser at −14: a streaming master in one chain.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Máster",
+     "chain": [
+      [
+       "eqlibrum",
+       {},
+       "Graves al centro"
+      ],
+      [
+       "eqdyn",
+       {},
+       "Agudos domados"
+      ],
+      [
+       "tapelab",
+       {},
+       "Bobina a 30 ips"
+      ],
+      [
+       "maxim",
+       {},
+       "Streaming −14"
+      ]
+     ],
+     "vol": -0.6
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      2,
+      "drive"
+     ],
+     "desde": -9,
+     "hasta": 21
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      3,
+      "thr"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Cinta",
+    "Fuerza"
+   ]
+  },
+  "_ca": [
+   "Màster: streaming",
+   "Greus al centre, aguts domats, bobina i maximitzador a −14: el màster per a plataformes en una cadena."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Máster: club",
+  "en": "Master: club",
+  "cat": "Máster",
+  "p": {
+   "m1": 40,
+   "m2": 50
+  },
+  "d": "Graves en mono, multibanda, brillo dorado y un maximizador fuerte: listo para el club.",
+  "den": "Mono lows, multiband, golden sheen and a loud maximiser: ready for the club.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Máster",
+     "chain": [
+      [
+       "util",
+       {},
+       "Graves mono a 100"
+      ],
+      [
+       "eqdyn",
+       {},
+       "Multibanda de máster"
+      ],
+      [
+       "jupiter",
+       {},
+       "Brillo dorado"
+      ],
+      [
+       "maxim",
+       {},
+       "Club fuerte"
+      ]
+     ],
+     "vol": -6.2
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      2,
+      "mix"
+     ],
+     "desde": -16,
+     "hasta": 24
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      3,
+      "thr"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Brillo",
+    "Fuerza"
+   ]
+  },
+  "_ca": [
+   "Màster: club",
+   "Greus en mono, multibanda, brillantor daurada i un maximitzador fort: llest per al club."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Máster: vinilo y calor",
+  "en": "Master: vinyl warmth",
+  "cat": "Máster",
+  "p": {
+   "m1": 40
+  },
+  "d": "Cinta caliente, una sonrisa de EQ y un limitador que apenas toca: un máster con calor de disco.",
+  "den": "Warm tape, an EQ smile and a limiter that barely touches: a master with record warmth.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Máster",
+     "chain": [
+      [
+       "tapelab",
+       {},
+       "Cinta caliente"
+      ],
+      [
+       "eq4",
+       {},
+       "Sonrisa suave"
+      ],
+      [
+       "limiter",
+       {},
+       "Máster suave"
+      ]
+     ]
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "drive"
+     ],
+     "desde": -12,
+     "hasta": 18
+    }
+   ],
+   "macNom": [
+    "Cinta"
+   ]
+  },
+  "_ca": [
+   "Màster: vinil i calor",
+   "Cinta calenta, un somriure d’EQ i un limitador que gairebé no toca: un màster amb calor de disc."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Espacio: sala y nube",
+  "en": "Space: room and cloud",
+  "cat": "Espacio",
+  "p": {
+   "m1": 40,
+   "m2": 50
+  },
+  "d": "Un retorno con dos espacios: una sala real y una nube de Beads detrás. NUBE sube la nube.",
+  "den": "A return with two spaces: a real room and a Beads cloud behind it. CLOUD raises the cloud.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Sala",
+     "chain": [
+      [
+       "riiiverb",
+       {
+        "mix": 1
+       },
+       "Sala grande"
+      ]
+     ]
+    },
+    {
+     "name": "Nube",
+     "chain": [
+      [
+       "cloudverb",
+       {
+        "mix": 1
+       },
+       "Cola oscura de Beads"
+      ],
+      [
+       "util",
+       {}
+      ]
+     ],
+     "vol": -6
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      1,
+      "gain"
+     ],
+     "desde": -16,
+     "hasta": 24
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      0,
+      "decay"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Nube",
+    "Sala"
+   ]
+  },
+  "_ca": [
+   "Espai: sala i núvol",
+   "Un retorn amb dos espais: una sala real i un núvol de Beads darrere. NÚVOL puja el núvol."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Espacio: shimmer",
+  "en": "Space: shimmer",
+  "cat": "Espacio",
+  "p": {
+   "m1": 40
+  },
+  "d": "Una sala oscura y, al lado, una espiral que sube dentro de una placa infinita: la cola brilla hacia arriba.",
+  "den": "A dark hall and, alongside, a rising spiral inside an endless plate: the tail shimmers upwards.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Hall",
+     "chain": [
+      [
+       "riiiverb",
+       {
+        "mix": 1
+       },
+       "Hall oscuro"
+      ]
+     ]
+    },
+    {
+     "name": "Octava",
+     "chain": [
+      [
+       "fluxova",
+       {
+        "mix": 1
+       },
+       "Espiral que sube"
+      ],
+      [
+       "riiiverb",
+       {
+        "mix": 1
+       },
+       "Placa infinita"
+      ],
+      [
+       "util",
+       {}
+      ]
+     ],
+     "vol": -10
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      2,
+      "gain"
+     ],
+     "desde": -16,
+     "hasta": 24
+    }
+   ],
+   "macNom": [
+    "Brillo"
+   ]
+  },
+  "_ca": [
+   "Espai: shimmer",
+   "Una sala fosca i, al costat, una espiral que puja dins d’una placa infinita: la cua brilla cap amunt."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Espacio: muelle y placa",
+  "en": "Space: spring and plate",
+  "cat": "Espacio",
+  "p": {
+   "m1": 50
+  },
+  "d": "Un muelle de amplificador y una placa de estudio a la vez: el espacio de un disco de reggae.",
+  "den": "An amp spring and a studio plate at once: the space of a reggae record.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Muelle",
+     "chain": [
+      [
+       "dublay",
+       {
+        "mix": 100
+       },
+       "Muelle oscuro"
+      ]
+     ]
+    },
+    {
+     "name": "Placa",
+     "chain": [
+      [
+       "riiiverb",
+       {
+        "mix": 1
+       },
+       "Placa de los 70"
+      ],
+      [
+       "util",
+       {}
+      ]
+     ],
+     "vol": -4
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      1,
+      "gain"
+     ],
+     "desde": -20,
+     "hasta": 20
+    }
+   ],
+   "macNom": [
+    "Placa"
+   ]
+  },
+  "_ca": [
+   "Espai: molla i placa",
+   "Una molla d’amplificador i una placa d’estudi alhora: l’espai d’un disc de reggae."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Ecos: dub de tres cabezales",
+  "en": "Echoes: three-head dub",
+  "cat": "Ecos",
+  "p": {
+   "m1": 40,
+   "m2": 30
+  },
+  "d": "Tres cabezales de cinta, un paso alto y una cola: el retorno de dub. INTENSIDAD lleva al borde de la autooscilación.",
+  "den": "Three tape heads, a high-pass and a tail: the dub return. INTENSITY takes it to the edge of self-oscillation.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Eco",
+     "chain": [
+      [
+       "dublay",
+       {
+        "mix": 100
+       },
+       "Galope de 3 cabezales"
+      ],
+      [
+       "filter",
+       {
+        "type": "highpass",
+        "freq": 200
+       }
+      ],
+      [
+       "riiiverb",
+       {
+        "mix": 0.3
+       },
+       "Cola dub"
+      ]
+     ]
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "fb"
+     ],
+     "desde": -16,
+     "hasta": 24
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      1,
+      "freq"
+     ],
+     "desde": -12,
+     "hasta": 28
+    }
+   ],
+   "macNom": [
+    "Intensidad",
+    "Filtro"
+   ]
+  },
+  "_ca": [
+   "Ecos: dub de tres capçals",
+   "Tres capçals de cinta, un pas alt i una cua: el retorn de dub. INTENSITAT el porta a la vora de l’autooscil·lació."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Ecos: cubos y cinta",
+  "en": "Echoes: buckets and tape",
+  "cat": "Ecos",
+  "p": {
+   "m1": 40
+  },
+  "d": "BBD en tresillo a la izquierda y cinta a corcheas a la derecha: dos ecos que se cruzan.",
+  "den": "BBD triplets on the left and tape 8ths on the right: two echoes that cross over.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Cubos",
+     "chain": [
+      [
+       "brigadier",
+       {
+        "mix": 10
+       },
+       "Tresillo de cubos"
+      ]
+     ],
+     "pan": -60,
+     "vol": -0.6
+    },
+    {
+     "name": "Cinta",
+     "chain": [
+      [
+       "dublay",
+       {
+        "mix": 100
+       },
+       "Corcheas de cinta"
+      ]
+     ],
+     "pan": 60,
+     "vol": -0.6
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "fb"
+     ],
+     "desde": -12,
+     "hasta": 18
+    },
+    {
+     "m": 0,
+     "d": [
+      1,
+      0,
+      "fb"
+     ],
+     "desde": -12,
+     "hasta": 18
+    }
+   ],
+   "macNom": [
+    "Repeticiones"
+   ]
+  },
+  "_ca": [
+   "Ecos: galledes i cinta",
+   "BBD en treset a l’esquerra i cinta a corxeres a la dreta: dos ecos que es creuen."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Ecos: espiral",
+  "en": "Echoes: spiral",
+  "cat": "Creativos",
+  "p": {
+   "m1": 40,
+   "m2": 50
+  },
+  "d": "Ecos que suben de frecuencia y rebotan de lado a lado: una escalera de Shepard detrás de cualquier cosa.",
+  "den": "Echoes that rise in frequency and bounce side to side: a Shepard staircase behind anything.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Seca"
+    },
+    {
+     "name": "Espiral",
+     "chain": [
+      [
+       "fluxova",
+       {
+        "mix": 1
+       },
+       "Escalera infinita"
+      ],
+      [
+       "delay",
+       {
+        "mix": 1
+       },
+       "Ping-pong oscuro"
+      ],
+      [
+       "util",
+       {}
+      ]
+     ],
+     "vol": -6
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      2,
+      "gain"
+     ],
+     "desde": -16,
+     "hasta": 24
+    },
+    {
+     "m": 1,
+     "d": [
+      1,
+      0,
+      "hz"
+     ],
+     "desde": -10,
+     "hasta": 10
+    }
+   ],
+   "macNom": [
+    "Espiral",
+    "Subida"
+   ]
+  },
+  "_ca": [
+   "Ecos: espiral",
+   "Ecos que pugen de freqüència i reboten de banda a banda: una escala de Shepard darrere de qualsevol cosa."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Modulación: coro, fase y flanger",
+  "en": "Modulation: chorus, phase and flanger",
+  "cat": "Modulación",
+  "p": {
+   "m1": 50,
+   "m2": 50
+  },
+  "d": "Tres modulaciones en paralelo, una a cada lado y la fase al centro: movimiento por todo el estéreo.",
+  "den": "Three modulations in parallel, one on each side and the phaser in the middle: movement across the stereo.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Coro",
+     "chain": [
+      [
+       "chorus",
+       {
+        "mix": 1
+       },
+       "Juno modo I"
+      ]
+     ],
+     "pan": -70,
+     "vol": -10.3
+    },
+    {
+     "name": "Fase",
+     "chain": [
+      [
+       "desphas",
+       {},
+       "Phaser de pad lento"
+      ]
+     ],
+     "vol": -10.3
+    },
+    {
+     "name": "Flanger",
+     "chain": [
+      [
+       "flangelico",
+       {},
+       "Flanger lento de pad"
+      ]
+     ],
+     "pan": 70,
+     "vol": -10.3
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "mix"
+     ],
+     "desde": -20,
+     "hasta": 20
+    },
+    {
+     "m": 1,
+     "d": [
+      2,
+      0,
+      "mix"
+     ],
+     "desde": -20,
+     "hasta": 20
+    }
+   ],
+   "macNom": [
+    "Coro",
+    "Flanger"
+   ]
+  },
+  "_ca": [
+   "Modulació: cor, fase i flanger",
+   "Tres modulacions en paral·lel, una a cada banda i la fase al centre: moviment per tot l’estèreo."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Modulación: vaivén",
+  "en": "Modulation: swing",
+  "cat": "Modulación",
+  "p": {
+   "m1": 50,
+   "m2": 50
+  },
+  "d": "Un wah a corcheas y un paneo en rampa: el sonido se mueve en dos ejes al compás.",
+  "den": "An 8th-note wah and ramped panning: the sound moves on two axes in time.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Vaivén",
+     "chain": [
+      [
+       "ristle",
+       {},
+       "Wah a corcheas"
+      ],
+      [
+       "apan",
+       {},
+       "Dientes que cruzan"
+      ]
+     ]
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "depth"
+     ],
+     "desde": -20,
+     "hasta": 20
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      1,
+      "depth"
+     ],
+     "desde": -20,
+     "hasta": 20
+    }
+   ],
+   "macNom": [
+    "Wah",
+    "Paneo"
+   ]
+  },
+  "_ca": [
+   "Modulació: vaivé",
+   "Un wah a corxeres i una panoràmica en rampa: el so es mou en dos eixos al compàs."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Distorsión: tres colores",
+  "en": "Distortion: three colours",
+  "cat": "Distorsión",
+  "p": {
+   "m1": 40,
+   "m2": 40
+  },
+  "d": "Válvula, pliegue asimétrico y bits sucios en paralelo: tres distorsiones que se mezclan con dos mandos.",
+  "den": "Valve, asymmetric folding and dirty bits in parallel: three distortions blended with two knobs.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Válvula",
+     "chain": [
+      [
+       "retramp",
+       {},
+       "Válvula al rojo"
+      ]
+     ],
+     "vol": -0.5
+    },
+    {
+     "name": "Pliegue",
+     "chain": [
+      [
+       "ws01",
+       {},
+       "Sesgo que muerde"
+      ],
+      [
+       "util",
+       {}
+      ]
+     ],
+     "vol": -4.5
+    },
+    {
+     "name": "Bits",
+     "chain": [
+      [
+       "mycrush",
+       {},
+       "Diez bits sucios"
+      ],
+      [
+       "util",
+       {}
+      ]
+     ],
+     "vol": -6.5
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      1,
+      "gain"
+     ],
+     "desde": -16,
+     "hasta": 24
+    },
+    {
+     "m": 1,
+     "d": [
+      2,
+      1,
+      "gain"
+     ],
+     "desde": -16,
+     "hasta": 24
+    }
+   ],
+   "macNom": [
+    "Pliegue",
+    "Bits"
+   ]
+  },
+  "_ca": [
+   "Distorsió: tres colors",
+   "Vàlvula, plec asimètric i bits bruts en paral·lel: tres distorsions que es barregen amb dos comandaments."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Distorsión: fuzz y muelle",
+  "en": "Distortion: fuzz and spring",
+  "cat": "Distorsión",
+  "p": {
+   "m1": 50,
+   "m2": 30
+  },
+  "d": "Un muro de ganancia y un muelle oscuro detrás: la guitarra de shoegaze.",
+  "den": "A wall of gain and a dark spring behind it: the shoegaze guitar.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Fuzz",
+     "chain": [
+      [
+       "vamp",
+       {},
+       "Muro de ganancia"
+      ],
+      [
+       "dublay",
+       {},
+       "Muelle oscuro"
+      ]
+     ]
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "gan"
+     ],
+     "desde": -15,
+     "hasta": 15
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      1,
+      "mix"
+     ],
+     "desde": -12,
+     "hasta": 28
+    }
+   ],
+   "macNom": [
+    "Ganancia",
+    "Muelle"
+   ]
+  },
+  "_ca": [
+   "Distorsió: fuzz i molla",
+   "Un mur de guany i una molla fosca darrere: la guitarra de shoegaze."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Lo-fi: casete y vinilo",
+  "en": "Lo-fi: cassette and vinyl",
+  "cat": "Lo-fi",
+  "p": {
+   "m1": 40,
+   "m2": 70
+  },
+  "d": "Una maqueta de casete con crujidos y un paso bajo: lo-fi hip hop en una cadena.",
+  "den": "A cassette demo with crackle and a low-pass: lo-fi hip hop in one chain.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Lo-fi",
+     "chain": [
+      [
+       "tapelab",
+       {},
+       "Casete de 4 pistas"
+      ],
+      [
+       "glitch",
+       {},
+       "Crujidos"
+      ],
+      [
+       "filter",
+       {
+        "type": "lowpass",
+        "freq": 6000
+       }
+      ]
+     ]
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "wdep"
+     ],
+     "desde": -16,
+     "hasta": 24
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      2,
+      "freq"
+     ],
+     "desde": -28,
+     "hasta": 12
+    }
+   ],
+   "macNom": [
+    "Desgaste",
+    "Corte"
+   ]
+  },
+  "_ca": [
+   "Lo-fi: casset i vinil",
+   "Una maqueta de casset amb cruixits i un pas baix: lo-fi hip hop en una cadena."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Lo-fi: radio vieja",
+  "en": "Lo-fi: old radio",
+  "cat": "Lo-fi",
+  "p": {
+   "m1": 30
+  },
+  "d": "Paso banda, bits de juguete a medias y una radio de válvulas: cualquier cosa suena a transistor.",
+  "den": "Band-pass, half toy bits and a valve radio: anything sounds like a transistor set.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Radio",
+     "chain": [
+      [
+       "filter",
+       {},
+       "Paso alto de radio"
+      ],
+      [
+       "mycrush",
+       {
+        "mix": 0.5
+       },
+       "Voz de juguete"
+      ],
+      [
+       "vamp",
+       {},
+       "Radio de válvulas"
+      ]
+     ]
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      1,
+      "mix"
+     ],
+     "desde": -12,
+     "hasta": 28
+    }
+   ],
+   "macNom": [
+    "Bits"
+   ]
+  },
+  "_ca": [
+   "Lo-fi: ràdio vella",
+   "Pas banda, bits de joguina a mitges i una ràdio de vàlvules: qualsevol cosa sona a transistor."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Creativo: resonador afinado",
+  "en": "Creative: tuned resonator",
+  "cat": "Creativos",
+  "p": {
+   "m1": 40,
+   "m2": 50
+  },
+  "d": "La señal seca y una copia por seis resonadores en La menor dentro de una nube: la batería toca un acorde.",
+  "den": "The dry signal and a copy through six A-minor resonators inside a cloud: the drums play a chord.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Seca"
+    },
+    {
+     "name": "Resonador",
+     "chain": [
+      [
+       "resonix",
+       {
+        "mix": 1
+       },
+       "Acorde menor"
+      ],
+      [
+       "cloudverb",
+       {
+        "mix": 0.4
+       },
+       "Nube ancha"
+      ],
+      [
+       "util",
+       {}
+      ]
+     ],
+     "vol": -6
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      2,
+      "gain"
+     ],
+     "desde": -16,
+     "hasta": 24
+    },
+    {
+     "m": 1,
+     "d": [
+      1,
+      0,
+      "dec"
+     ],
+     "desde": -15,
+     "hasta": 15
+    }
+   ],
+   "macNom": [
+    "Acorde",
+    "Caída"
+   ]
+  },
+  "_ca": [
+   "Creatiu: ressonador afinat",
+   "El senyal sec i una còpia per sis ressonadors en La menor dins d’un núvol: la bateria toca un acord."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Creativo: congelar y filtrar",
+  "en": "Creative: freeze and filter",
+  "cat": "Creativos",
+  "p": {
+   "m1": 0,
+   "m2": 50
+  },
+  "d": "Una rama congelada que entra con CONGELADO y se pasea con FILTRO: un colchón hecho de lo que suena.",
+  "den": "A frozen branch that comes in with FROZEN and wanders with FILTER: a bed made from what is playing.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Seca"
+    },
+    {
+     "name": "Congelada",
+     "chain": [
+      [
+       "cloudverb",
+       {},
+       "Nube congelada"
+      ],
+      [
+       "filter",
+       {
+        "type": "bandpass",
+        "freq": 1200,
+        "q": 2
+       }
+      ],
+      [
+       "util",
+       {
+        "gain": -24
+       }
+      ]
+     ]
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      1,
+      2,
+      "gain"
+     ],
+     "desde": 0,
+     "hasta": 60
+    },
+    {
+     "m": 1,
+     "d": [
+      1,
+      1,
+      "freq"
+     ],
+     "desde": -20,
+     "hasta": 20
+    }
+   ],
+   "macNom": [
+    "Congelado",
+    "Filtro"
+   ]
+  },
+  "_ca": [
+   "Creatiu: congelar i filtrar",
+   "Una branca congelada que entra amb CONGELAT i es passeja amb FILTRE: un matalàs fet del que sona."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Creativo: robot y anillo",
+  "en": "Creative: robot and ring",
+  "cat": "Creativos",
+  "p": {
+   "m1": 50,
+   "m2": 40
+  },
+  "d": "Anillo, desplazamiento de frecuencia y un doblaje de cubos: la voz de una máquina.",
+  "den": "Ring modulation, frequency shift and bucket doubling: the voice of a machine.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Robot",
+     "chain": [
+      [
+       "marps",
+       {},
+       "Anillo a 440"
+      ],
+      [
+       "fluxova",
+       {
+        "mix": 0.5
+       },
+       "Hacia abajo"
+      ],
+      [
+       "brigadier",
+       {},
+       "Doblaje de cubos"
+      ]
+     ]
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "mix"
+     ],
+     "desde": -20,
+     "hasta": 20
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      1,
+      "mix"
+     ],
+     "desde": -16,
+     "hasta": 24
+    }
+   ],
+   "macNom": [
+    "Anillo",
+    "Desplazar"
+   ]
+  },
+  "_ca": [
+   "Creatiu: robot i anell",
+   "Anell, desplaçament de freqüència i un doblatge de galledes: la veu d’una màquina."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Ritmo: puerta y eco",
+  "en": "Rhythm: gate and echo",
+  "cat": "Ritmo",
+  "p": {
+   "m1": 70,
+   "m2": 30
+  },
+  "d": "Una puerta a semicorcheas y un ping-pong oscuro: cualquier pad se convierte en un trance gate.",
+  "den": "A 16th-note gate and a dark ping-pong: any pad becomes a trance gate.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Ritmo",
+     "chain": [
+      [
+       "ristle",
+       {},
+       "Trémolo de cuadrada"
+      ],
+      [
+       "delay",
+       {},
+       "Ping-pong oscuro"
+      ]
+     ],
+     "vol": 6
+    }
+   ],
+   "asig": [
+    {
+     "m": 0,
+     "d": [
+      0,
+      0,
+      "depth"
+     ],
+     "desde": -28,
+     "hasta": 12
+    },
+    {
+     "m": 1,
+     "d": [
+      0,
+      1,
+      "mix"
+     ],
+     "desde": -12,
+     "hasta": 28
+    }
+   ],
+   "macNom": [
+    "Puerta",
+    "Eco"
+   ]
+  },
+  "_ca": [
+   "Ritme: porta i eco",
+   "Una porta a semicorxeres i un ping-pong fosc: qualsevol pad es converteix en un trance gate."
+  ],
+  "inst": false
+ },
+ {
+  "n": "Utilidad: graves en su sitio",
+  "en": "Utility: lows in place",
+  "cat": "Utilidad",
+  "p": {},
+  "d": "Fuera el rumble, graves en mono y la fase del bajo alineada con el bombo: tres arreglos en uno.",
+  "den": "Rumble out, mono lows and bass phase aligned with the kick: three fixes in one.",
+  "spec": {
+   "ramas": [
+    {
+     "name": "Utilidad",
+     "chain": [
+      [
+       "util",
+       {},
+       "Fuera el rumble"
+      ],
+      [
+       "util",
+       {},
+       "Graves mono a 100"
+      ],
+      [
+       "roteq",
+       {},
+       "Bajo con el bombo"
+      ]
+     ]
+    }
+   ],
+   "asig": [],
+   "macNom": []
+  },
+  "_ca": [
+   "Utilitat: greus al seu lloc",
+   "Fora el rumble, greus en mono i la fase del baix alineada amb el bombo: tres arranjaments en un."
+  ],
+  "inst": false
+ }
+]

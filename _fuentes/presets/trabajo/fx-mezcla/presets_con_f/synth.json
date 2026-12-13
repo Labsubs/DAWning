@@ -1,0 +1,252 @@
+[
+ {
+  "n": "Bajo a lo Minimoog",
+  "en": "Minimoog-Style Bass",
+  "cat": "Bajos",
+  "p": {
+   "w2": "square",
+   "det": 6,
+   "sub": 0.2,
+   "cut": 340,
+   "res": 3,
+   "env": 1900,
+   "a": 0.003,
+   "d": 0.5,
+   "s": 0.8,
+   "r": 0.08,
+   "mono": 1,
+   "gl": 0.02,
+   "vol": -10.5
+  },
+  "d": "Sierra y cuadrada algo desafinadas por un paso bajo que se cierra en medio segundo: bajo gordo",
+  "den": "Saw and square at 16', slightly detuned, through a low pass closing in half a second: fat bass"
+ },
+ {
+  "n": "Bajo Juno house",
+  "en": "Juno House Bass",
+  "cat": "Bajos",
+  "p": {
+   "w2": "square",
+   "det": 0,
+   "sub": 0.25,
+   "cut": 500,
+   "res": 4,
+   "env": 2600,
+   "a": 0.002,
+   "d": 0.4,
+   "s": 0.35,
+   "r": 0.12,
+   "mono": 1,
+   "vol": -8.5
+  },
+  "d": "Sierra y pulso en fase, como un solo DCO, más sub y filtro que muerde: el bajo house de los Juno",
+  "den": "Saw and pulse locked like a single DCO, plus sub and a biting filter: the Juno house bass"
+ },
+ {
+  "n": "Sub limpio",
+  "en": "Clean Sub",
+  "cat": "Bajos",
+  "p": {
+   "w1": "sine",
+   "w2": "triangle",
+   "det": 0,
+   "sub": 0,
+   "cut": 400,
+   "res": 0.5,
+   "env": 0,
+   "a": 0.004,
+   "d": 4,
+   "s": 1,
+   "r": 0.06,
+   "mono": 1,
+   "gl": 0.03,
+   "vol": -11
+  },
+  "d": "Seno y un triángulo debajo de 400 Hz: sub que se sostiene, con un pelo de armónicos para oírse",
+  "den": "Sine plus a triangle under 400 Hz: a sustained sub with a hint of harmonics so it translates"
+ },
+ {
+  "n": "Bajo electro-funk",
+  "en": "Electro-Funk Bass",
+  "cat": "Bajos",
+  "p": {
+   "w1": "square",
+   "det": 4,
+   "sub": 0.25,
+   "cut": 200,
+   "res": 6,
+   "env": 3500,
+   "a": 0.002,
+   "d": 0.3,
+   "s": 0.45,
+   "r": 0.05,
+   "mono": 1,
+   "vol": -8
+  },
+  "d": "Cuadrada y sierra, latigazo de filtro corto y resonante: el bajo saltarín del electro de los 80",
+  "den": "Square and saw with a short, resonant filter snap: the bouncy 80s electro bass"
+ },
+ {
+  "n": "Ácido 303",
+  "en": "303 Acid",
+  "cat": "Bajos",
+  "p": {
+   "w2": "off",
+   "sub": 0,
+   "cut": 300,
+   "res": 15,
+   "env": 4200,
+   "a": 0.002,
+   "d": 0.3,
+   "s": 0.8,
+   "r": 0.02,
+   "mono": 1,
+   "vol": -4
+  },
+  "d": "Una sierra, mucha resonancia y caída de filtro corta. Lo más cercano: 12 dB y acentos por velocidad",
+  "den": "One saw, high resonance, short filter decay. As close as it gets: 12 dB slope, accents from velocity"
+ },
+ {
+  "n": "Bajo Reese",
+  "en": "Reese Bass",
+  "cat": "Bajos",
+  "p": {
+   "det": 30,
+   "sub": 0.2,
+   "cut": 480,
+   "res": 2,
+   "env": 0,
+   "a": 0.004,
+   "d": 4,
+   "s": 1,
+   "r": 0.12,
+   "mono": 1,
+   "vol": -7
+  },
+  "d": "Dos sierras a ±15 centésimas que baten despacio, filtro quieto: el bajo que gira del techno y jungle",
+  "den": "Two saws ±15 cents apart beating slowly, static filter: the rolling bass of techno and jungle"
+ },
+ {
+  "n": "Sierras gemelas",
+  "en": "Twin Saws",
+  "cat": "Leads",
+  "p": {
+   "det": 12,
+   "sub": 0,
+   "cut": 2400,
+   "res": 2,
+   "env": 1500,
+   "a": 0.005,
+   "d": 1.5,
+   "s": 1,
+   "r": 0.25,
+   "mono": 1,
+   "gl": 0.05,
+   "vol": -9
+  },
+  "d": "Dos sierras desafinadas con un brillo inicial que se templa en segundo y medio, y un poco de glide",
+  "den": "Two detuned saws with an initial shine that mellows over a second and a half, plus a little glide"
+ },
+ {
+  "n": "Cuadrada hueca",
+  "en": "Hollow Square",
+  "cat": "Leads",
+  "p": {
+   "w1": "square",
+   "w2": "square",
+   "det": 7,
+   "sub": 0,
+   "cut": 2600,
+   "res": 3,
+   "env": 600,
+   "a": 0.004,
+   "d": 2,
+   "s": 1,
+   "r": 0.2,
+   "mono": 1,
+   "gl": 0.06,
+   "vol": -14
+  },
+  "d": "Dos cuadradas que baten como un pulso modulado: lead hueco, de clarinete sintético, con glide",
+  "den": "Two beating squares, like a modulated pulse: a hollow synth-clarinet lead with glide"
+ },
+ {
+  "n": "Metales de golpe",
+  "en": "Brass Stab",
+  "cat": "Metales",
+  "p": {
+   "det": 10,
+   "sub": 0,
+   "cut": 700,
+   "res": 1,
+   "env": 3500,
+   "a": 0.05,
+   "d": 0.6,
+   "s": 0.85,
+   "r": 0.15,
+   "vol": -9
+  },
+  "d": "Sierras con ataque de 50 ms y el filtro abriéndose de golpe: metales sencillos para acordes cortos",
+  "den": "Saws with a 50 ms attack and the filter bursting open: simple brass for short chords"
+ },
+ {
+  "n": "Máquina de cuerdas",
+  "en": "String Machine",
+  "cat": "Cuerdas",
+  "p": {
+   "det": 14,
+   "sub": 0,
+   "cut": 2600,
+   "res": 0.5,
+   "env": 0,
+   "a": 0.6,
+   "d": 4,
+   "s": 1,
+   "r": 1.2,
+   "vol": -12.5
+  },
+  "d": "Dos sierras apenas desafinadas, filtro a medias y entrada y salida lentas: un Solina sin chorus",
+  "den": "Two barely detuned saws, half-closed filter, slow in and out: a Solina without the chorus"
+ },
+ {
+  "n": "Pad cálido",
+  "en": "Warm Pad",
+  "cat": "Pads",
+  "p": {
+   "w2": "triangle",
+   "det": 20,
+   "sub": 0,
+   "cut": 900,
+   "res": 1,
+   "env": 0,
+   "a": 0.8,
+   "d": 4,
+   "s": 1,
+   "r": 2.5,
+   "vol": -11.5
+  },
+  "d": "Sierra y triángulo desafinados, oscuros y lentos, con una cola de dos segundos y medio",
+  "den": "Detuned saw and triangle, dark and slow, with a two-and-a-half-second tail"
+ },
+ {
+  "n": "Pluck resonante",
+  "en": "Resonant Pluck",
+  "cat": "Plucks",
+  "p": {
+   "w2": "square",
+   "oct2": 1,
+   "det": 8,
+   "sub": 0,
+   "cut": 350,
+   "res": 5,
+   "env": 5000,
+   "a": 0.001,
+   "d": 0.8,
+   "s": 0,
+   "r": 0.3,
+   "vol": -5
+  },
+  "d": "Sierra y cuadrada una octava arriba, filtro que se cierra con la nota, sin sostenido: pluck",
+  "den": "Saw plus a square an octave up, filter closing with the note and no sustain: an arpeggio pluck"
+ }
+]

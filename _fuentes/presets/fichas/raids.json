@@ -1,0 +1,912 @@
+{
+ "reg": "inst",
+ "n": "Raids",
+ "fam": "inst",
+ "p": [
+  {
+   "k": "mA",
+   "n": "Modelo",
+   "min": 0,
+   "max": 28,
+   "d": 2,
+   "step": 1,
+   "sec": "OSCA"
+  },
+  {
+   "k": "octA",
+   "n": "Octava",
+   "min": -3,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "sec": "OSCA"
+  },
+  {
+   "k": "semA",
+   "n": "Semitonos",
+   "min": -12,
+   "max": 12,
+   "d": 0,
+   "step": 1,
+   "sec": "OSCA"
+  },
+  {
+   "k": "finA",
+   "n": "Fino",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " ct",
+   "sec": "OSCA"
+  },
+  {
+   "k": "timA",
+   "n": "Timbre",
+   "min": 0,
+   "max": 1,
+   "d": 0.5,
+   "sec": "OSCA"
+  },
+  {
+   "k": "colA",
+   "n": "Color",
+   "min": 0,
+   "max": 1,
+   "d": 0.5,
+   "sec": "OSCA"
+  },
+  {
+   "k": "lvlA",
+   "n": "Nivel",
+   "min": -60,
+   "max": 6,
+   "d": 0,
+   "off": -60,
+   "u": " dB",
+   "sec": "OSCA"
+  },
+  {
+   "k": "mB",
+   "n": "Modelo",
+   "min": 0,
+   "max": 28,
+   "d": 9,
+   "step": 1,
+   "sec": "OSCB"
+  },
+  {
+   "k": "octB",
+   "n": "Octava",
+   "min": -3,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "sec": "OSCB"
+  },
+  {
+   "k": "semB",
+   "n": "Semitonos",
+   "min": -12,
+   "max": 12,
+   "d": 0,
+   "step": 1,
+   "sec": "OSCB"
+  },
+  {
+   "k": "finB",
+   "n": "Fino",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " ct",
+   "sec": "OSCB"
+  },
+  {
+   "k": "timB",
+   "n": "Timbre",
+   "min": 0,
+   "max": 1,
+   "d": 0.5,
+   "sec": "OSCB"
+  },
+  {
+   "k": "colB",
+   "n": "Color",
+   "min": 0,
+   "max": 1,
+   "d": 0.5,
+   "sec": "OSCB"
+  },
+  {
+   "k": "lvlB",
+   "n": "Nivel",
+   "min": -60,
+   "max": 6,
+   "d": -60,
+   "off": -60,
+   "u": " dB",
+   "sec": "OSCB"
+  },
+  {
+   "k": "fMod",
+   "n": "Modelo",
+   "min": 0,
+   "max": 4,
+   "d": 0,
+   "step": 1,
+   "sec": "FILT",
+   "sw": [
+    "LIMPIO",
+    "MOOG",
+    "303",
+    "MS-20",
+    "SEM"
+   ]
+  },
+  {
+   "k": "fType",
+   "n": "Tipo",
+   "min": 0,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "sec": "FILT",
+   "sw": [
+    "PASO BAJO",
+    "PASO ALTO",
+    "PASO BANDA",
+    "DIRECTO"
+   ]
+  },
+  {
+   "k": "fCut",
+   "n": "Corte",
+   "min": 30,
+   "max": 18000,
+   "d": 4000,
+   "log": 1,
+   "u": " Hz",
+   "sec": "FILT"
+  },
+  {
+   "k": "fRes",
+   "n": "Resonancia",
+   "min": 0.35,
+   "max": 14,
+   "d": 1.2,
+   "sec": "FILT"
+  },
+  {
+   "k": "fEnv",
+   "n": "Env →",
+   "min": -1,
+   "max": 1,
+   "d": 0.4,
+   "sec": "FILT"
+  },
+  {
+   "k": "fKey",
+   "n": "Seguim.",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "sec": "FILT"
+  },
+  {
+   "k": "fA",
+   "n": "Ataque",
+   "min": 0.001,
+   "max": 4,
+   "d": 0.004,
+   "log": 1,
+   "u": " s",
+   "sec": "ENVF"
+  },
+  {
+   "k": "fD",
+   "n": "Caída",
+   "min": 0.005,
+   "max": 8,
+   "d": 0.4,
+   "log": 1,
+   "u": " s",
+   "sec": "ENVF"
+  },
+  {
+   "k": "fS",
+   "n": "Sostenido",
+   "min": 0,
+   "max": 1,
+   "d": 0.3,
+   "sec": "ENVF"
+  },
+  {
+   "k": "fR",
+   "n": "Release",
+   "min": 0.005,
+   "max": 8,
+   "d": 0.3,
+   "log": 1,
+   "u": " s",
+   "sec": "ENVF"
+  },
+  {
+   "k": "aA",
+   "n": "Ataque",
+   "min": 0.001,
+   "max": 4,
+   "d": 0.004,
+   "log": 1,
+   "u": " s",
+   "sec": "ENVA"
+  },
+  {
+   "k": "aD",
+   "n": "Caída",
+   "min": 0.005,
+   "max": 8,
+   "d": 0.5,
+   "log": 1,
+   "u": " s",
+   "sec": "ENVA"
+  },
+  {
+   "k": "aS",
+   "n": "Sostenido",
+   "min": 0,
+   "max": 1,
+   "d": 0.75,
+   "sec": "ENVA"
+  },
+  {
+   "k": "aR",
+   "n": "Release",
+   "min": 0.005,
+   "max": 8,
+   "d": 0.05,
+   "log": 1,
+   "u": " s",
+   "sec": "ENVA"
+  },
+  {
+   "k": "l1s",
+   "n": "Forma 1",
+   "min": 0,
+   "max": 4,
+   "d": 0,
+   "step": 1,
+   "sec": "LFO",
+   "sw": [
+    "Seno",
+    "Triángulo",
+    "Diente",
+    "Cuadrada",
+    "Aleatorio"
+   ]
+  },
+  {
+   "k": "l1r",
+   "n": "Vel. 1",
+   "min": 0.02,
+   "max": 40,
+   "d": 2,
+   "log": 1,
+   "u": " Hz",
+   "sec": "LFO"
+  },
+  {
+   "k": "l1sy",
+   "n": "Sinc 1",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "LFO",
+   "sw": [
+    "LIBRE",
+    "SINC"
+   ]
+  },
+  {
+   "k": "l1dv",
+   "n": "División 1",
+   "min": 0,
+   "max": 9,
+   "d": 4,
+   "step": 1,
+   "sec": "LFO",
+   "sw": [
+    "4 comp.",
+    "2 comp.",
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "l2s",
+   "n": "Forma 2",
+   "min": 0,
+   "max": 4,
+   "d": 3,
+   "step": 1,
+   "sec": "LFO",
+   "sw": [
+    "Seno",
+    "Triángulo",
+    "Diente",
+    "Cuadrada",
+    "Aleatorio"
+   ]
+  },
+  {
+   "k": "l2r",
+   "n": "Vel. 2",
+   "min": 0.02,
+   "max": 40,
+   "d": 0.4,
+   "log": 1,
+   "u": " Hz",
+   "sec": "LFO"
+  },
+  {
+   "k": "l2sy",
+   "n": "Sinc 2",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "LFO",
+   "sw": [
+    "LIBRE",
+    "SINC"
+   ]
+  },
+  {
+   "k": "l2dv",
+   "n": "División 2",
+   "min": 0,
+   "max": 9,
+   "d": 2,
+   "step": 1,
+   "sec": "LFO",
+   "sw": [
+    "4 comp.",
+    "2 comp.",
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "l3s",
+   "n": "Forma 3",
+   "min": 0,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "sec": "LFO",
+   "sw": [
+    "Seno",
+    "Triángulo",
+    "Diente",
+    "Cuadrada",
+    "Aleatorio"
+   ]
+  },
+  {
+   "k": "l3r",
+   "n": "Vel. 3",
+   "min": 0.02,
+   "max": 40,
+   "d": 0.12,
+   "log": 1,
+   "u": " Hz",
+   "sec": "LFO"
+  },
+  {
+   "k": "l3sy",
+   "n": "Sinc 3",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "LFO",
+   "sw": [
+    "LIBRE",
+    "SINC"
+   ]
+  },
+  {
+   "k": "l3dv",
+   "n": "División 3",
+   "min": 0,
+   "max": 9,
+   "d": 1,
+   "step": 1,
+   "sec": "LFO",
+   "sw": [
+    "4 comp.",
+    "2 comp.",
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "fxOn",
+   "n": "WFX",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "FX",
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "fxPos",
+   "n": "Posición",
+   "min": 0,
+   "max": 2,
+   "d": 2,
+   "step": 1,
+   "sec": "FX",
+   "sw": [
+    "PRE VCF",
+    "PRE VCA",
+    "POST VCA"
+   ]
+  },
+  {
+   "k": "fxAlg",
+   "n": "Algoritmo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "sec": "FX"
+  },
+  {
+   "k": "fxTim",
+   "n": "Timbre",
+   "min": 0,
+   "max": 1,
+   "d": 0.5,
+   "sec": "FX"
+  },
+  {
+   "k": "fxLv1",
+   "n": "Nivel A",
+   "min": 0,
+   "max": 1,
+   "d": 0.6,
+   "sec": "FX"
+  },
+  {
+   "k": "fxLv2",
+   "n": "Nivel B",
+   "min": 0,
+   "max": 1,
+   "d": 0.6,
+   "sec": "FX"
+  },
+  {
+   "k": "fxMix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "sec": "FX"
+  },
+  {
+   "k": "m1s",
+   "n": "Origen 1",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "sec": "MOD"
+  },
+  {
+   "k": "m1d",
+   "n": "Destino 1",
+   "min": 0,
+   "max": 28,
+   "d": 0,
+   "step": 1,
+   "sec": "MOD"
+  },
+  {
+   "k": "m1a",
+   "n": "Cantidad 1",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "sec": "MOD"
+  },
+  {
+   "k": "m1x",
+   "n": "Multiplicador 1",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sec": "MOD",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "m2s",
+   "n": "Origen 2",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "sec": "MOD"
+  },
+  {
+   "k": "m2d",
+   "n": "Destino 2",
+   "min": 0,
+   "max": 28,
+   "d": 0,
+   "step": 1,
+   "sec": "MOD"
+  },
+  {
+   "k": "m2a",
+   "n": "Cantidad 2",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "sec": "MOD"
+  },
+  {
+   "k": "m2x",
+   "n": "Multiplicador 2",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sec": "MOD",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "m3s",
+   "n": "Origen 3",
+   "min": 0,
+   "max": 9,
+   "d": 1,
+   "step": 1,
+   "sec": "MOD"
+  },
+  {
+   "k": "m3d",
+   "n": "Destino 3",
+   "min": 0,
+   "max": 28,
+   "d": 0,
+   "step": 1,
+   "sec": "MOD"
+  },
+  {
+   "k": "m3a",
+   "n": "Cantidad 3",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "sec": "MOD"
+  },
+  {
+   "k": "m3x",
+   "n": "Multiplicador 3",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sec": "MOD",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "m4s",
+   "n": "Origen 4",
+   "min": 0,
+   "max": 9,
+   "d": 4,
+   "step": 1,
+   "sec": "MOD"
+  },
+  {
+   "k": "m4d",
+   "n": "Destino 4",
+   "min": 0,
+   "max": 28,
+   "d": 0,
+   "step": 1,
+   "sec": "MOD"
+  },
+  {
+   "k": "m4a",
+   "n": "Cantidad 4",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "sec": "MOD"
+  },
+  {
+   "k": "m4x",
+   "n": "Multiplicador 4",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sec": "MOD",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "m5s",
+   "n": "Origen 5",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "sec": "MOD"
+  },
+  {
+   "k": "m5d",
+   "n": "Destino 5",
+   "min": 0,
+   "max": 28,
+   "d": 0,
+   "step": 1,
+   "sec": "MOD"
+  },
+  {
+   "k": "m5a",
+   "n": "Cantidad 5",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "sec": "MOD"
+  },
+  {
+   "k": "m5x",
+   "n": "Multiplicador 5",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sec": "MOD",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "m6s",
+   "n": "Origen 6",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "sec": "MOD"
+  },
+  {
+   "k": "m6d",
+   "n": "Destino 6",
+   "min": 0,
+   "max": 28,
+   "d": 0,
+   "step": 1,
+   "sec": "MOD"
+  },
+  {
+   "k": "m6a",
+   "n": "Cantidad 6",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "sec": "MOD"
+  },
+  {
+   "k": "m6x",
+   "n": "Multiplicador 6",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sec": "MOD",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "m7s",
+   "n": "Origen 7",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "sec": "MOD"
+  },
+  {
+   "k": "m7d",
+   "n": "Destino 7",
+   "min": 0,
+   "max": 28,
+   "d": 0,
+   "step": 1,
+   "sec": "MOD"
+  },
+  {
+   "k": "m7a",
+   "n": "Cantidad 7",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "sec": "MOD"
+  },
+  {
+   "k": "m7x",
+   "n": "Multiplicador 7",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sec": "MOD",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "m8s",
+   "n": "Origen 8",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "sec": "MOD"
+  },
+  {
+   "k": "m8d",
+   "n": "Destino 8",
+   "min": 0,
+   "max": 28,
+   "d": 0,
+   "step": 1,
+   "sec": "MOD"
+  },
+  {
+   "k": "m8a",
+   "n": "Cantidad 8",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "sec": "MOD"
+  },
+  {
+   "k": "m8x",
+   "n": "Multiplicador 8",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sec": "MOD",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "mono",
+   "n": "Voces",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "SAL",
+   "sw": [
+    "POLIFÓNICO",
+    "MONO"
+   ]
+  },
+  {
+   "k": "glide",
+   "n": "Glide",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "u": " s",
+   "sec": "SAL"
+  },
+  {
+   "k": "mpr",
+   "n": "Rango MPE",
+   "min": 0,
+   "max": 96,
+   "d": 48,
+   "step": 1,
+   "u": " st",
+   "sec": "SAL"
+  },
+  {
+   "k": "vol",
+   "n": "Volumen",
+   "min": -40,
+   "max": 6,
+   "d": -12,
+   "u": " dB",
+   "sec": "SAL"
+  }
+ ]
+}

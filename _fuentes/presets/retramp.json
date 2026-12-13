@@ -1,0 +1,146 @@
+[
+ {
+  "n": "Voz por válvula",
+  "en": "Tube Vocal",
+  "cat": "Voces",
+  "p": {
+   "mod": 2,
+   "gan": 16,
+   "niv": -14,
+   "hp": 2,
+   "sal": -2
+  },
+  "d": "La primera válvula empujada y la segunda bajada: segundo armónico, voz gruesa",
+  "den": "First tube pushed, second pulled back: second harmonic, a thicker vocal"
+ },
+ {
+  "n": "Bajo en hierro",
+  "en": "Iron Bass",
+  "cat": "Bajos",
+  "p": {
+   "mod": 0,
+   "gan": 22,
+   "sal": -21
+  },
+  "d": "CLASE A empujado 22 dB: los transformadores engordan y redondean el grave",
+  "den": "CLASS A pushed 22 dB: the transformers fatten and round the low end"
+ },
+ {
+  "n": "Batería discreta",
+  "en": "Discrete Drums",
+  "cat": "Baterías",
+  "p": {
+   "mod": 1,
+   "gan": 14,
+   "sal": -14
+  },
+  "d": "DISCRETO empujado: impares y un codo más duro que aprieta los golpes",
+  "den": "DISCRETE pushed: odd harmonics and a harder knee that tightens the hits"
+ },
+ {
+  "n": "Acústica por 1073",
+  "en": "1073 Acoustic",
+  "cat": "Guitarras",
+  "p": {
+   "mod": 0,
+   "gan": 10,
+   "sal": -10,
+   "hp": 2
+  },
+  "d": "CLASE A con 10 dB de más y paso alto a 80 Hz: hierro y algo de cuerpo",
+  "den": "CLASS A with 10 dB extra and HP at 80 Hz: iron and a bit of body"
+ },
+ {
+  "n": "Sinte por consola",
+  "en": "Console Synth",
+  "cat": "Sintes",
+  "p": {
+   "mod": 3,
+   "gan": 16,
+   "sal": -16
+  },
+  "d": "CONSOLA empujada hasta rozar el recorte: limpia hasta que corta en seco",
+  "den": "CONSOLE pushed to the edge: clean until it clips hard"
+ },
+ {
+  "n": "Rhodes clásico",
+  "en": "Classic Electric Piano",
+  "cat": "Teclas",
+  "p": {
+   "mod": 2,
+   "voz": 1,
+   "gan": 10,
+   "niv": -6,
+   "sal": -4
+  },
+  "d": "VÁLVULA en voz CLÁSICA, más oscura y más sucia: piano eléctrico de los 70",
+  "den": "TUBE in CLASSIC voice, darker and dirtier: a 70s electric piano"
+ },
+ {
+  "n": "Bus con hierro",
+  "en": "Iron Bus",
+  "cat": "Bus",
+  "p": {
+   "mod": 0,
+   "gan": 6,
+   "sal": -6
+  },
+  "d": "CLASE A con 6 dB de más: el color del canal de consola, casi sin oírse",
+  "den": "CLASS A with 6 dB extra: console channel colour, barely audible"
+ },
+ {
+  "n": "Válvula al rojo",
+  "en": "Red-hot Tube",
+  "cat": "Distorsión",
+  "p": {
+   "mod": 2,
+   "gan": 24,
+   "niv": 6,
+   "sal": -24
+  },
+  "d": "Las dos válvulas a fondo: saturación densa de impares para guitarra o sinte",
+  "den": "Both tubes flat out: dense odd-harmonic saturation for guitar or synth"
+ },
+ {
+  "n": "Bajo de válvula",
+  "en": "Valve Bass",
+  "cat": "Bajos",
+  "p": {
+   "mod": 1,
+   "gan": 12,
+   "niv": -10,
+   "hp": 1,
+   "sal": -11.2
+  },
+  "d": "El previo de válvula a media ganancia: el bajo gana redondez y armónicos",
+  "den": "The valve preamp at medium gain: the bass gains roundness and harmonics"
+ },
+ {
+  "n": "Caja por consola",
+  "en": "Console Snare",
+  "cat": "Baterías",
+  "p": {
+   "mod": 2,
+   "gan": 18,
+   "niv": -15,
+   "hp": 2,
+   "sal": -0.3
+  },
+  "d": "Consola empujada: la caja se espesa y suena más grande",
+  "den": "Pushed console: the snare thickens and sounds bigger"
+ },
+ {
+  "n": "Guitarra con hierro",
+  "en": "Iron Guitar",
+  "cat": "Guitarras",
+  "p": {
+   "mod": 3,
+   "gan": 10,
+   "niv": -8,
+   "hp": 2,
+   "sal": -9.9
+  },
+  "d": "Transformador saturado: la guitarra limpia gana calor y se asienta",
+  "den": "A saturated transformer: the clean guitar gains warmth and settles"
+ }
+]

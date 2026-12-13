@@ -1,0 +1,13 @@
+.DS_Store
+__pycache__/
+*.pyc
+# Built by _mac/hacer.sh and _mac/plugins.sh
+_mac/motor/motor1.node
+_mac/motor/dawning-plugin
+_mac/motor/dawning-ara
+DAWning (Mac).app/
+# The copy of dawning.html inside the launcher is filled in at build time
+DAWning.app/Contents/Resources/dawning.html
+# Written by the MCP server when DAWning connects
+mcp/catalogo.cache.json
+*.dmg

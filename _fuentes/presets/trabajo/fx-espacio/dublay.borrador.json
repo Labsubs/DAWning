@@ -1,0 +1,11 @@
+[
+ {"n":"SlapCinta","cat":"Ecos","p":{"modo":0,"ms":120,"fb":5,"wow":15,"sat":30,"rev":0,"mix":25},"mat":["voz"]},
+ {"n":"Corcheas","cat":"Ecos","p":{"modo":0,"sync":1,"div":3,"fb":30,"wow":20,"rev":15,"mix":25},"mat":["voz"]},
+ {"n":"Galope","cat":"Ecos","p":{"modo":6,"ms":160,"fb":35,"wow":25,"rev":20,"mix":30},"mat":["guitarra"]},
+ {"n":"TiroDub","cat":"Ecos","p":{"modo":0,"sync":1,"div":2,"fb":72,"wow":30,"agudo":-4,"sat":50,"rev":25,"mix":100},"mat":["voz","bateria"]},
+ {"n":"Perry","cat":"Ecos","p":{"modo":5,"ms":180,"fb":60,"wow":35,"grave":-2,"agudo":-3,"sat":45,"rev":35,"mix":100},"mat":["voz"]},
+ {"n":"StabDub","cat":"Ecos","p":{"modo":4,"ms":375,"fb":55,"wow":25,"grave":-5,"agudo":-6,"sat":35,"rev":30,"mix":100},"mat":["sinte"]},
+ {"n":"Muelle","cat":"Guitarras","p":{"modo":0,"ms":20,"fb":0,"wow":10,"sat":20,"rev":80,"mix":25}},
+ {"n":"Oscila","cat":"Creativos","p":{"modo":6,"ms":300,"fb":97,"wow":50,"sat":70,"rev":20,"mix":100,"out":-6}},
+ {"n":"Deriva","cat":"Lo-fi","p":{"modo":3,"ms":420,"fb":50,"wow":85,"agudo":-6,"sat":60,"rev":15,"mix":40}}
+]

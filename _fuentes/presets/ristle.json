@@ -1,0 +1,170 @@
+[
+ {
+  "n": "Trémolo industrial",
+  "en": "Industrial Tremolo",
+  "cat": "Guitarras",
+  "p": {
+   "forma": 3,
+   "rate": 6,
+   "depth": 0.9,
+   "drive": 0.3,
+   "bias": 0.4,
+   "nivel": -0.7
+  },
+  "d": "Cuadrada a 6 Hz que trocea la guitarra y la ensucia al abrir: el Gristleizer en el pedalero",
+  "den": "A 6 Hz square chopping the guitar and dirtying it as it opens: the Gristleizer on the pedalboard"
+ },
+ {
+  "n": "Bajo a corcheas",
+  "en": "Eighth-Note Bass",
+  "cat": "Bajos",
+  "p": {
+   "sync": 1,
+   "div": 3,
+   "forma": 3,
+   "depth": 0.5,
+   "dest": 2,
+   "freq": 400,
+   "drive": 0.5,
+   "bias": 0.5,
+   "nivel": -3.5
+  },
+  "d": "Filtro y VCA a corcheas con la distorsión sesgada: un bajo que late y gruñe a lo industrial",
+  "den": "Filter and VCA on eighths with biased drive: a bass that pulses and growls, industrial style"
+ },
+ {
+  "n": "Voz de fábrica",
+  "en": "Factory Voice",
+  "cat": "Voces",
+  "p": {
+   "forma": 0,
+   "rate": 7,
+   "depth": 0.6,
+   "dest": 1,
+   "freq": 1200,
+   "drive": 0.5,
+   "bias": 0.3,
+   "nivel": -7.6
+  },
+  "d": "Los dos picos del filtro temblando a 7 Hz y el drive sesgado: una voz por megafonía oxidada",
+  "den": "The two filter peaks wobbling at 7 Hz plus biased drive: a voice through a rusty tannoy"
+ },
+ {
+  "n": "Wah respirando",
+  "en": "Breathing Wah",
+  "cat": "Modulación",
+  "p": {
+   "forma": 1,
+   "rate": 0.5,
+   "depth": 0.7,
+   "dest": 1,
+   "freq": 700,
+   "drive": 0.3,
+   "nivel": -2.7
+  },
+  "d": "Triángulo lento sobre el filtro de dos picos: un wah que va y viene cada dos segundos",
+  "den": "Slow triangle on the two-peak filter: a wah that comes and goes every two seconds"
+ },
+ {
+  "n": "Sierra a semicorcheas",
+  "en": "Sixteenth Saw",
+  "cat": "Ritmo",
+  "p": {
+   "sync": 1,
+   "div": 5,
+   "forma": 2,
+   "depth": 0.8,
+   "drive": 0.2,
+   "nivel": 2
+  },
+  "d": "VCA en sierra a semicorcheas, al tempo: cada nota se corta en rampas. Lo que el de 1975 no sabía",
+  "den": "Sawtooth VCA on sixteenths, tempo-synced: every note cut into ramps. What the 1975 box couldn't do"
+ },
+ {
+  "n": "Sesgo roto",
+  "en": "Broken Bias",
+  "cat": "Distorsión",
+  "p": {
+   "drive": 0.8,
+   "bias": 1,
+   "nivel": -13
+  },
+  "d": "Sin modulación: sólo el drive con el bias a tope, asimétrico y lleno de pares. Muy sucio",
+  "den": "No modulation: just drive with bias maxed, asymmetric and full of even harmonics. Very dirty"
+ },
+ {
+  "n": "Anillo al borde",
+  "en": "Ring on the Edge",
+  "cat": "Creativos",
+  "p": {
+   "forma": 0,
+   "rate": 110,
+   "depth": 1,
+   "drive": 0.4,
+   "bias": 0.5,
+   "nivel": -3
+  },
+  "d": "El LFO a 110 Hz, ya en audio: el trémolo se convierte en modulación en anillo y bandas laterales",
+  "den": "LFO at 110 Hz, now in audio range: the tremolo turns into ring modulation and sidebands"
+ },
+ {
+  "n": "Trémolo de cuadrada",
+  "en": "Square Tremolo",
+  "cat": "Ritmo",
+  "p": {
+   "forma": 2,
+   "sync": 1,
+   "div": 4,
+   "depth": 1,
+   "dest": 0,
+   "nivel": 1
+  },
+  "d": "Volumen a semicorcheas en cuadrada: el pad se corta en pedacitos",
+  "den": "Square-wave volume in 16ths: the pad gets chopped into pieces"
+ },
+ {
+  "n": "Wah a corcheas",
+  "en": "8th Wah",
+  "cat": "Modulación",
+  "p": {
+   "forma": 0,
+   "sync": 1,
+   "div": 3,
+   "depth": 0.8,
+   "dest": 1,
+   "freq": 1200,
+   "nivel": 3.6
+  },
+  "d": "El filtro va y viene a corcheas: un wah que lleva el tempo",
+  "den": "The filter swings in 8ths: a wah that keeps time"
+ },
+ {
+  "n": "Bajo roto",
+  "en": "Broken Bass",
+  "cat": "Distorsión",
+  "p": {
+   "forma": 3,
+   "rate": 30,
+   "depth": 0.5,
+   "drive": 0.6,
+   "bias": 0.5,
+   "nivel": -2.5
+  },
+  "d": "Drive con sesgo y un LFO rápido: el bajo chisporrotea",
+  "den": "Biased drive and a fast LFO: the bass sputters"
+ },
+ {
+  "n": "Trémolo de seno lento",
+  "en": "Slow Sine Tremolo",
+  "cat": "Modulación",
+  "p": {
+   "forma": 0,
+   "rate": 3,
+   "depth": 0.5,
+   "dest": 0,
+   "nivel": 2.3
+  },
+  "d": "Volumen en seno a 3 Hz: el trémolo suave de un ampli de surf",
+  "den": "Sine volume at 3 Hz: the gentle tremolo of a surf amp"
+ }
+]

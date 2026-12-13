@@ -1,0 +1,97 @@
+[
+ {
+  "n": "Graves en mono",
+  "en": "Mono Lows",
+  "cat": "Utilidad",
+  "p": {
+   "anch": -1,
+   "wf": 150
+  },
+  "d": "Lo que queda por debajo de 150 Hz, a mono: bombo y bajo quietos en el centro",
+  "den": "Everything under 150 Hz to mono: kick and bass locked in the centre"
+ },
+ {
+  "n": "Pad más ancho",
+  "en": "Wider Pad",
+  "cat": "Sintes",
+  "p": {
+   "anch": 0.5,
+   "wf": 300
+  },
+  "d": "Ensancha el lado por encima de 300 Hz y deja los graves donde estaban",
+  "den": "Widens the side above 300 Hz, leaving the lows where they were"
+ },
+ {
+  "n": "Agudos abiertos",
+  "en": "Open Highs",
+  "cat": "Máster",
+  "p": {
+   "anch": 0.25,
+   "wf": 4000
+  },
+  "d": "Un 25 % más de lado por encima de 4 kHz: aire más abierto sin tocar el centro",
+  "den": "25% more side above 4 kHz: wider air without touching the centre"
+ },
+ {
+  "n": "Comprobar en mono",
+  "en": "Mono Check",
+  "cat": "Utilidad",
+  "p": {
+   "anch": -1
+  },
+  "d": "Toda la mezcla a mono: para oír qué se cancela antes de entregar",
+  "den": "Whole mix to mono: hear what cancels before you deliver"
+ },
+ {
+  "n": "Polaridad invertida",
+  "en": "Polarity Flip",
+  "cat": "Utilidad",
+  "p": {
+   "inv": "sí"
+  },
+  "d": "Invierte la polaridad: para dos micros del mismo instrumento que se restan",
+  "den": "Flips polarity: for two mics on one source that cancel"
+ },
+ {
+  "n": "Estéreo más estrecho",
+  "en": "Narrower Stereo",
+  "cat": "Utilidad",
+  "p": {
+   "anch": -0.4
+  },
+  "d": "Cierra el estéreo un 40 %: para un sinte que ocupa demasiado",
+  "den": "Narrows the stereo by 40 %: for a synth that takes too much room"
+ },
+ {
+  "n": "Graves mono a 100",
+  "en": "Mono Lows at 100",
+  "cat": "Bajos",
+  "p": {
+   "anch": -1,
+   "wf": 100
+  },
+  "d": "Todo lo que está bajo 100 Hz al centro: el bajo aguanta en un club",
+  "den": "Everything under 100 Hz in the centre: the bass holds up in a club"
+ },
+ {
+  "n": "Fuera el rumble",
+  "en": "Remove Rumble",
+  "cat": "Utilidad",
+  "p": {
+   "rmb": 40,
+   "rpd": 2
+  },
+  "d": "Corta lo que hay bajo 40 Hz con pendiente fuerte: sin bajar nada útil",
+  "den": "Cuts below 40 Hz with a steep slope: nothing useful lost"
+ },
+ {
+  "n": "Bajo en mono",
+  "en": "Mono Bass",
+  "cat": "Bajos",
+  "p": {
+   "anch": -1
+  },
+  "d": "Todo el bajo al centro: nada de graves que se escapan por los lados",
+  "den": "The whole bass in the centre: no lows escaping to the sides"
+ }
+]

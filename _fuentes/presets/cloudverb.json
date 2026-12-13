@@ -1,0 +1,383 @@
+[
+ {
+  "n": "Retorno Clouds",
+  "en": "Clouds return",
+  "cat": "Espacio",
+  "p": {
+   "mod": 0,
+   "t": 0.85,
+   "amo": 0.3,
+   "dif": 0.7,
+   "mix": 1,
+   "pre": 0.02,
+   "out": -1.8
+  },
+  "d": "Retorno 100 % húmedo: el tanque de Clouds a 32 kHz y 12 bits, casi un segundo de cola, oscura y con grano",
+  "den": "100% wet return: the Clouds tank at 32 kHz and 12 bits, almost a second of tail, dark and grainy"
+ },
+ {
+  "n": "Retorno Beads largo",
+  "en": "Long Beads return",
+  "cat": "Espacio",
+  "p": {
+   "mod": 1,
+   "t": 0.93,
+   "amo": 0.2,
+   "dif": 0.625,
+   "mix": 1,
+   "pre": 0.03,
+   "out": -5.4
+  },
+  "d": "Retorno 100 % húmedo: Beads a 48 kHz con el Tiempo alto, una cola limpia de unos dos segundos y medio",
+  "den": "100% wet return: Beads at 48 kHz with Time up high, a clean tail of about two and a half seconds"
+ },
+ {
+  "n": "Nube ancha",
+  "en": "Wide cloud",
+  "cat": "Espacio",
+  "p": {
+   "mod": 1,
+   "t": 0.9,
+   "amo": 0.3,
+   "dif": 0.7,
+   "mix": 1,
+   "anc": 1.8,
+   "mpr": 1.4,
+   "mfr": 0.3,
+   "out": -6.3
+  },
+  "d": "Retorno 100 % húmedo con el Ancho al 180 %: la cola se abre más allá de los altavoces y en mono suena igual",
+  "den": "100% wet return with Width at 180%: the tail opens out past the speakers and sounds the same in mono"
+ },
+ {
+  "n": "Pre-delay a corcheas",
+  "en": "Eighth-note pre-delay",
+  "cat": "Espacio",
+  "p": {
+   "mod": 1,
+   "t": 0.75,
+   "amo": 0.35,
+   "dif": 0.625,
+   "mix": 1,
+   "psy": 1,
+   "pdv": 0,
+   "out": -0.5
+  },
+  "d": "Retorno 100 % húmedo con el pre-delay AL TEMPO a corcheas: la cola entra en el contratiempo",
+  "den": "100% wet return with the pre-delay TO TEMPO in eighth notes: the tail comes in on the offbeat"
+ },
+ {
+  "n": "Voz en Beads",
+  "en": "Vocal in Beads",
+  "cat": "Voces",
+  "p": {
+   "mod": 1,
+   "t": 0.55,
+   "amo": 0.45,
+   "dif": 0.625,
+   "mix": 0.14,
+   "pre": 0.04,
+   "anc": 1.2,
+   "out": 1.1
+  },
+  "d": "Beads corto y algo oscuro, con 40 ms de pre-delay para que la voz salga delante de su reverb",
+  "den": "Short, slightly dark Beads with 40 ms of pre-delay so the vocal comes out ahead of its reverb"
+ },
+ {
+  "n": "Voz de Clouds",
+  "en": "Clouds vocal",
+  "cat": "Voces",
+  "p": {
+   "mod": 0,
+   "t": 0.5,
+   "amo": 0.5,
+   "dif": 0.7,
+   "mix": 0.16,
+   "pre": 0.025,
+   "out": 2.2
+  },
+  "d": "Un poco del tanque de Clouds en inserción: una sala corta con el color de 32 kHz",
+  "den": "A little of the Clouds tank as an insert: a short room with the 32 kHz colour"
+ },
+ {
+  "n": "Guitarra ambiental",
+  "en": "Ambient guitar",
+  "cat": "Guitarras",
+  "p": {
+   "mod": 1,
+   "t": 0.8,
+   "amo": 0.35,
+   "dif": 0.7,
+   "mix": 0.28,
+   "psy": 1,
+   "pdv": 3,
+   "anc": 1.4,
+   "out": -1.0
+  },
+  "d": "Beads largo detrás de los arpegios, con el pre-delay a semicorcheas y el Ancho al 140 %",
+  "den": "Long Beads behind the arpeggios, with the pre-delay in sixteenths and Width at 140%"
+ },
+ {
+  "n": "Pad de módulo",
+  "en": "Modular pad",
+  "cat": "Sintes",
+  "p": {
+   "mod": 1,
+   "t": 0.88,
+   "amo": 0.2,
+   "dif": 0.7,
+   "mix": 0.3,
+   "anc": 1.6,
+   "mpr": 1.3,
+   "mfr": 0.35,
+   "out": -3.2
+  },
+  "d": "Beads abierto para un pad: cola larga y brillante, la modulación un poco por encima y el Ancho al 160 %",
+  "den": "Open Beads for a pad: long bright tail, modulation a little above the module and Width at 160%"
+ },
+ {
+  "n": "Pluck en nube",
+  "en": "Pluck in a cloud",
+  "cat": "Sintes",
+  "p": {
+   "mod": 0,
+   "t": 0.62,
+   "amo": 0.3,
+   "dif": 0.75,
+   "mix": 0.25,
+   "pre": 0.01,
+   "anc": 1.3,
+   "out": 3.7
+  },
+  "d": "Clouds detrás de un pluck o una secuencia: cada nota deja su estela granulada",
+  "den": "Clouds behind a pluck or a sequence: every note leaves its grainy trail"
+ },
+ {
+  "n": "Piano en Beads",
+  "en": "Piano in Beads",
+  "cat": "Teclas",
+  "p": {
+   "mod": 1,
+   "t": 0.65,
+   "amo": 0.35,
+   "dif": 0.625,
+   "mix": 0.2,
+   "pre": 0.015,
+   "anc": 1.1,
+   "out": 0.4
+  },
+  "d": "Una sala de Beads para piano o Rhodes, con el pre-delay justo para no emborronar el ataque",
+  "den": "A Beads room for piano or Rhodes, with just enough pre-delay not to blur the attack"
+ },
+ {
+  "n": "Sala de 12 bits",
+  "en": "12-bit room",
+  "cat": "Baterías",
+  "p": {
+   "mod": 0,
+   "t": 0.1,
+   "amo": 0.7,
+   "dif": 0.8,
+   "mix": 0.12,
+   "anc": 0.8,
+   "out": 1.9
+  },
+  "d": "Clouds con el Tiempo al mínimo y oscuro alrededor de la batería: aire con el grano de los 12 bits",
+  "den": "Clouds with Time at minimum and dark, around the drums: air with the 12-bit grain"
+ },
+ {
+  "n": "Caja en Beads",
+  "en": "Beads snare",
+  "cat": "Baterías",
+  "p": {
+   "mod": 1,
+   "t": 0.42,
+   "amo": 0.3,
+   "dif": 0.625,
+   "mix": 0.14,
+   "pre": 0.01,
+   "out": 0.7
+  },
+  "d": "Beads corto y brillante para la caja y las palmas, separado del golpe por 10 ms",
+  "den": "Short, bright Beads for snare and claps, 10 ms behind the hit"
+ },
+ {
+  "n": "Bajo con cola mono",
+  "en": "Bass with mono tail",
+  "cat": "Bajos",
+  "p": {
+   "mod": 1,
+   "t": 0.35,
+   "amo": 0.7,
+   "dif": 0.625,
+   "mix": 0.1,
+   "anc": 0,
+   "out": 1.1
+  },
+  "d": "El Ancho a 0: un poco de sala oscura en el bajo sin sacar nada del centro",
+  "den": "Width at 0: a little dark room on the bass without taking anything out of the centre"
+ },
+ {
+  "n": "Pegamento ancho",
+  "en": "Wide glue",
+  "cat": "Bus",
+  "p": {
+   "mod": 1,
+   "t": 0.35,
+   "amo": 0.5,
+   "dif": 0.625,
+   "mix": 0.08,
+   "anc": 1.5,
+   "out": 0.7
+  },
+  "d": "Una pizca de Beads en el bus para juntar la mezcla, con el Ancho al 150 % para que no la estreche",
+  "den": "A pinch of Beads on the bus to pull the mix together, with Width at 150% so it does not narrow it"
+ },
+ {
+  "n": "Cola que ondula",
+  "en": "Swaying tail",
+  "cat": "Modulación",
+  "p": {
+   "mod": 0,
+   "t": 0.85,
+   "amo": 0.35,
+   "dif": 0.7,
+   "mix": 0.32,
+   "mpr": 2,
+   "mfr": 2.5,
+   "out": 3.4
+  },
+  "d": "La Profundidad al doble y el LFO a 2,5 Hz: la cola de Clouds se desafina como un coro",
+  "den": "Depth doubled and the LFO at 2.5 Hz: the Clouds tail detunes like a chorus"
+ },
+ {
+  "n": "Cinta de Clouds",
+  "en": "Clouds tape",
+  "cat": "Lo-fi",
+  "p": {
+   "mod": 0,
+   "t": 0.75,
+   "amo": 0.75,
+   "dif": 0.7,
+   "mix": 0.38,
+   "mpr": 1.8,
+   "mfr": 0.15,
+   "anc": 0.6,
+   "out": 4.7
+  },
+  "d": "Clouds muy amortiguado, estrecho y con un vaivén lento: una reverb de cinta gastada",
+  "den": "Heavily damped, narrow Clouds with a slow sway: a worn-out tape reverb"
+ },
+ {
+  "n": "A punto de congelar",
+  "en": "About to freeze",
+  "cat": "Creativos",
+  "p": {
+   "mod": 1,
+   "t": 0.99,
+   "amo": 0.05,
+   "dif": 0.9,
+   "mix": 0.5,
+   "anc": 2,
+   "mpr": 0.5,
+   "out": -10.5
+  },
+  "d": "Beads al máximo y el Ancho al 200 %: la cola más larga del tanque, de más de cuatro segundos. Pulsa CONGELAR para sostenerla",
+  "den": "Beads at full and Width at 200%: the tank's longest tail, over four seconds. Press FREEZE to hold it"
+ },
+ {
+  "n": "Muelle sin difusión",
+  "en": "Undiffused spring",
+  "cat": "Creativos",
+  "p": {
+   "mod": 0,
+   "t": 0.7,
+   "amo": 0.2,
+   "dif": 0,
+   "mix": 0.35,
+   "out": 4.1
+  },
+  "d": "La Difusión a 0: los primeros ecos del tanque se oyen sueltos, metálicos, como un muelle",
+  "den": "Diffusion at 0: the tank's first echoes are heard one by one, metallic, like a spring"
+ },
+ {
+  "n": "Nube congelada",
+  "en": "Frozen Cloud",
+  "cat": "Creativos",
+  "p": {
+   "mod": 1,
+   "t": 0.95,
+   "amo": 0.25,
+   "dif": 0.85,
+   "mix": 0.6,
+   "frz": 1,
+   "out": -3
+  },
+  "d": "Congelada: lo que entra se queda colgado en una nube que no acaba",
+  "den": "Frozen: whatever comes in hangs in a cloud that never ends"
+ },
+ {
+  "n": "Cola oscura de Beads",
+  "en": "Dark Beads Tail",
+  "cat": "Espacio",
+  "p": {
+   "mod": 1,
+   "t": 0.88,
+   "amo": 0.7,
+   "dif": 0.75,
+   "mix": 1,
+   "pre": 0.03,
+   "out": -2.5
+  },
+  "d": "Cola larga y muy amortiguada: espacio grande que no ensucia los agudos",
+  "den": "Long, heavily damped tail: a big space that keeps the highs clean"
+ },
+ {
+  "n": "Sala corta de Clouds",
+  "en": "Short Clouds Room",
+  "cat": "Baterías",
+  "p": {
+   "mod": 0,
+   "t": 0.35,
+   "amo": 0.4,
+   "dif": 0.6,
+   "mix": 0.2,
+   "out": 2.7
+  },
+  "d": "Tiempo corto y poca mezcla: la batería gana una sala con grano",
+  "den": "Short time, low mix: the drums gain a grainy room"
+ },
+ {
+  "n": "Pre-delay a negras",
+  "en": "Quarter Pre-delay",
+  "cat": "Espacio",
+  "p": {
+   "mod": 1,
+   "t": 0.8,
+   "amo": 0.4,
+   "dif": 0.7,
+   "mix": 1,
+   "psy": 1,
+   "pdv": 2,
+   "out": -2
+  },
+  "d": "La cola entra una negra después: el golpe suena seco y la nube llega luego",
+  "den": "The tail arrives a quarter later: the hit sounds dry and the cloud follows"
+ },
+ {
+  "n": "Voz en mono ancha",
+  "en": "Wide Vocal Cloud",
+  "cat": "Voces",
+  "p": {
+   "mod": 0,
+   "t": 0.6,
+   "amo": 0.5,
+   "dif": 0.7,
+   "mix": 0.22,
+   "anc": 2,
+   "out": 2.7
+  },
+  "d": "Poca mezcla y el ancho al máximo: la voz al centro y el espacio a los lados",
+  "den": "Low mix and maximum width: the voice in the centre, the space at the sides"
+ }
+]

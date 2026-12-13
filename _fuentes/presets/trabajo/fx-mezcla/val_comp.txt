@@ -1,0 +1,22 @@
+
+comp: 18 presets
+Voz FET clásica | Voces | -10 | 0.1 | {"sub":-2,"grave":3.2,"medgrave":-0.1,"medio":2.7,"presencia":2.4,"brillo":2.8,"aire":3} | 1 | 
+Voz óptica suave | Voces | -8.6 | -0.5 | {"sub":0.3,"grave":2.3,"medgrave":-0.7,"medio":2.3,"presencia":1.5,"brillo":1.7,"aire":1.7} | 1 | 
+Voz rap al frente | Voces | -11.1 | 0.1 | {"sub":-1.4,"grave":3.8,"medgrave":-0.1,"medio":3.3,"presencia":3,"brillo":3.4,"aire":3.7} | 1 | 
+Nivelador de voz | Voces | -6 | -0.5 | {"sub":0.2,"grave":1.6,"medgrave":-0.6,"medio":1.4,"presencia":0.9,"brillo":1,"aire":1} | 1 | 
+Bombo con pegada | Baterías | -5.8 | 0 | {"sub":2.2,"grave":-1.3,"medgrave":1.7,"medio":0.6,"presencia":-0.4,"brillo":0.2,"aire":0.4} | 1 | 
+Caja que restalla | Baterías | -2.2 | -0.1 | {"sub":-0.3,"grave":-0.3,"medgrave":4.1,"medio":0.6,"presencia":0.5,"brillo":0.4,"aire":0.5} | 1 | 
+Bus de batería | Baterías | -3.3 | -0.1 | {"sub":-1.2,"grave":0,"medgrave":2.7,"medio":0.5,"presencia":0.4,"brillo":0.3,"aire":0.4} | 1 | 
+Batería paralela NY | Baterías | -7.3 | 0.3 | {"sub":1.2,"grave":-0.1,"medgrave":-0.1,"medio":1.2,"presencia":0.3,"brillo":0.5,"aire":0.6} | 1 | 
+Sala aplastada | Creativos | -11.4 | 0.6 | {"sub":0.2,"grave":-1.3,"medgrave":2.8,"medio":2.9,"presencia":1.5,"brillo":-1.1,"aire":-1.2} | 0.96 | 
+Bajo óptico | Bajos | -4.4 | -0.4 | {"sub":-0.5,"grave":-0.3,"medgrave":-0.5,"medio":-0.5,"presencia":-0.3,"brillo":-0.6,"aire":-0.9} | 1 | 
+Bajo FET firme | Bajos | -3.1 | 0 | {"sub":-0.3,"grave":0,"medgrave":0.1,"medio":0.2,"presencia":0.4,"brillo":0.6,"aire":0.8} | 1 | 
+Bajo a raya | Bajos | -4.1 | -0.1 | {"sub":-0.1,"grave":-0.1,"medgrave":0.1,"medio":0.1,"presencia":0.2,"brillo":0.1,"aire":0.1} | 1 | 
+Guitarra con chasquido | Guitarras | -9.9 | 0.6 | {"sub":-0.3,"grave":2.1,"medgrave":1.9,"medio":1.5,"presencia":-0.4,"brillo":-1.5,"aire":-0.9} | 1 | 
+Acústica pareja | Guitarras | -10.1 | 0 | {"sub":-0.9,"grave":1.3,"medgrave":1.1,"medio":0.9,"presencia":-0.8,"brillo":-1.8,"aire":-1.3} | 1 | 
+Pad nivelado | Sintes | -6.5 | -0.3 | {"sub":-0.2,"grave":-0.6,"medgrave":-0.2,"medio":-0.1,"presencia":-0.1,"brillo":-0.2,"aire":-0.2} | 0.81 | 
+Piano óptico | Teclas | -6 | 0.1 | {"sub":3.3,"grave":0,"medgrave":-0.3,"medio":-0.9,"presencia":-1.6,"brillo":2.8,"aire":2.8} | 1 | 
+Pegamento de bus | Bus | -4.9 | 0 | {"sub":-0.4,"grave":0.1,"medgrave":0.1,"medio":0,"presencia":-0.2,"brillo":-0.1,"aire":0.2} | 0.98 | 
+Máster suave | Máster | -5.5 | 0 | {"sub":-0.2,"grave":0,"medgrave":0,"medio":0,"presencia":-0.1,"brillo":0,"aire":0.1} | 0.98 | 
+
+Sin avisos.

@@ -1,0 +1,47 @@
+{
+ "reg": "mfx",
+ "n": "NoteLungo",
+ "fam": "mfx",
+ "p": [
+  {
+   "k": "lon",
+   "n": "Longitud",
+   "min": 0,
+   "max": 8,
+   "d": 0,
+   "step": 1,
+   "sec": "LONGITUD",
+   "sw": [
+    "ORIGINAL",
+    "1/32",
+    "1/16T",
+    "1/16",
+    "1/8T",
+    "1/8",
+    "1/4",
+    "1/2",
+    "1/1"
+   ]
+  },
+  {
+   "k": "gate",
+   "n": "Gate",
+   "min": 5,
+   "max": 400,
+   "d": 100,
+   "step": 1,
+   "u": " %",
+   "sec": "LONGITUD"
+  },
+  {
+   "k": "suma",
+   "n": "Añadir",
+   "min": -16,
+   "max": 16,
+   "d": 0,
+   "step": 1,
+   "u": " /32",
+   "sec": "LONGITUD"
+  }
+ ]
+}

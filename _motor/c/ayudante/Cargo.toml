@@ -1,0 +1,19 @@
+# Fase 0 (c) del motor nativo de DAWning (`claude/motor-fase0.md`): un
+# ayudante que aloja UN plugin (CLAP, VST3 o AU) en su propio proceso, con su
+# ventana, y le pasa audio por memoria compartida. AU y VST3 con `rack`
+# (MIT/Apache; compila su parte de C++ con CMake y baja el SDK de VST3 de
+# GitHub); CLAP con `clack-host` (MIT/Apache).
+[package]
+name = "ayudante0"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+rack = "=0.4.8"
+clack-host = "=0.2.0"
+clack-extensions = { version = "=0.2.0", features = ["clack-host", "gui", "audio-ports"] }
+libc = "0.2"
+
+[profile.release]
+opt-level = 3

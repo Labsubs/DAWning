@@ -1,0 +1,103 @@
+[
+ {
+  "n": "Ida y vuelta trance",
+  "en": "Trance Up-Down",
+  "cat": "Trance",
+  "p": {
+   "mode": 2,
+   "oct": 2,
+   "gate": 0.45,
+   "hold": 1
+  },
+  "d": "Sube y baja dos octavas a semicorcheas, picado y con Hold: el arpegio del trance",
+  "den": "Up and down two octaves in 16ths, clipped, with Hold: the trance arpeggio"
+ },
+ {
+  "n": "Escalera de Berlín",
+  "en": "Berlin Staircase",
+  "cat": "Arpegios",
+  "p": {
+   "oct": 3,
+   "gate": 0.3,
+   "hold": 1
+  },
+  "d": "Sube tres octavas a semicorcheas muy cortas, como un secuenciador analógico de la escuela de Berlín",
+  "den": "Climbs three octaves in very short 16ths, like a Berlin School analogue sequencer"
+ },
+ {
+  "n": "Tresillos que caen",
+  "en": "Falling Triplets",
+  "cat": "Arpegios",
+  "p": {
+   "mode": 1,
+   "rate": 4,
+   "oct": 2
+  },
+  "d": "Baja dos octavas en tresillos de semicorchea: seis notas por pulso que ruedan contra el cuatro",
+  "den": "Falls two octaves in 16th triplets: six notes a beat rolling against the four"
+ },
+ {
+  "n": "Octavas disco",
+  "en": "Disco Octaves",
+  "cat": "Disco",
+  "p": {
+   "rate": 1,
+   "oct": 2,
+   "gate": 0.5
+  },
+  "d": "Con una nota da el bajo de octavas partidas a corcheas; con un acorde, un arpegio de dos octavas",
+  "den": "One note gives broken-octave eighths; a chord gives a two-octave arpeggio"
+ },
+ {
+  "n": "Octavas hi-NRG",
+  "en": "Hi-NRG Octaves",
+  "cat": "Disco",
+  "p": {
+   "oct": 2,
+   "gate": 0.35
+  },
+  "d": "Con una nota, octavas a semicorcheas cortas: el bajo secuenciado del hi-NRG y el italo",
+  "den": "One note gives short 16th octaves: the sequenced bass of hi-NRG and italo"
+ },
+ {
+  "n": "Stab a corcheas",
+  "en": "Eighth Stabs",
+  "cat": "House",
+  "p": {
+   "mode": 5,
+   "rate": 1,
+   "gate": 0.18,
+   "hold": 1
+  },
+  "d": "Repite el acorde entero a corcheas, muy corto: el stab de órgano o de piano del house",
+  "den": "Repeats the whole chord in short eighths: the house organ or piano stab"
+ },
+ {
+  "n": "Puerta trance",
+  "en": "Trance Gate",
+  "cat": "Trance",
+  "p": {
+   "mode": 5,
+   "gate": 0.5,
+   "hold": 1
+  },
+  "d": "El acorde troceado a semicorcheas a medio paso: la puerta rítmica de los pads del trance",
+  "den": "The chord chopped into half-length 16ths: the rhythmic gate of trance pads"
+ },
+ {
+  "n": "Lluvia ambient",
+  "en": "Ambient Rain",
+  "cat": "Ambient",
+  "p": {
+   "mode": 4,
+   "rate": 1,
+   "oct": 3,
+   "gate": 1.7,
+   "vel": 70,
+   "hold": 1,
+   "seed": 23
+  },
+  "d": "Notas del acorde al azar en tres octavas, largas y solapadas y más flojas: para pianos y campanas",
+  "den": "Random chord notes over three octaves, long, overlapping and softer: for pianos and bells"
+ }
+]

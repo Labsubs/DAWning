@@ -1,0 +1,197 @@
+[
+ {
+  "n": "Placa EMT vocal",
+  "en": "EMT vocal plate",
+  "cat": "Espacio",
+  "p": {
+   "alg": 0,
+   "decay": 2.0,
+   "damp": 0.4,
+   "bw": 0.75,
+   "mod": 0.3,
+   "pre": 0.07,
+   "mix": 1
+  },
+  "d": "Retorno 100 % húmedo: placa de 2 s con 70 ms de pre-delay, la voz delante y la placa detrás",
+  "den": "100% wet return: 2 s plate with 70 ms pre-delay, the vocal in front and the plate behind"
+ },
+ {
+  "n": "Hall de concierto",
+  "en": "Concert hall",
+  "cat": "Espacio",
+  "p": {
+   "alg": 1,
+   "size": 1.1,
+   "decay": 2.6,
+   "damp": 0.45,
+   "bw": 0.7,
+   "mod": 0.35,
+   "pre": 0.03,
+   "mix": 1
+  },
+  "d": "Retorno 100 % húmedo: el tanque de Dattorro a medida de nave, 2,5 s de cola para teclas y cuerdas",
+  "den": "100% wet return: the Dattorro tank at hall size, 2.5 s of tail for keys and strings"
+ },
+ {
+  "n": "Sala grande",
+  "en": "Large room",
+  "cat": "Espacio",
+  "p": {
+   "alg": 4,
+   "size": 1.2,
+   "decay": 2.2,
+   "damp": 0.5,
+   "refl": 0.5,
+   "pre": 0.02,
+   "mix": 1
+  },
+  "d": "Retorno 100 % húmedo: la sala grande de Gardner, que tarda en llenarse; cola de unos 1,9 s",
+  "den": "100% wet return: Gardner's large room, slow to fill up; around 1.9 s of tail"
+ },
+ {
+  "n": "Nave larga",
+  "en": "Long nave",
+  "cat": "Espacio",
+  "p": {
+   "alg": 1,
+   "size": 1.15,
+   "decay": 6,
+   "damp": 0.4,
+   "bw": 0.55,
+   "diff": 0.75,
+   "mod": 0.6,
+   "pre": 0.05,
+   "mix": 1
+  },
+  "d": "Retorno 100 % húmedo: hall de 6 s, modulado y sin aristas, para pads, drones y transiciones",
+  "den": "100% wet return: 6 s modulated hall with no hard edges, for pads, drones and transitions"
+ },
+ {
+  "n": "Cola dub",
+  "en": "Dub tail",
+  "cat": "Espacio",
+  "p": {
+   "alg": 5,
+   "size": 1.2,
+   "decay": 4,
+   "damp": 0.6,
+   "diff": 0.8,
+   "mod": 0.5,
+   "pre": 0.02,
+   "mix": 1
+  },
+  "d": "Retorno 100 % húmedo: la FDN de ocho líneas, oscura y de 4 s; pide un compresor con sidechain detrás",
+  "den": "100% wet return: the eight-line FDN, dark, 4 s long; wants a sidechained compressor after it"
+ },
+ {
+  "n": "Placa vocal suave",
+  "en": "Gentle vocal plate",
+  "cat": "Voces",
+  "p": {
+   "alg": 0,
+   "decay": 1.8,
+   "damp": 0.45,
+   "bw": 0.7,
+   "pre": 0.06,
+   "mix": 0.12
+  },
+  "d": "Inserción: un poco de placa de 1,8 s con pre-delay, para que la voz no suene seca sin alejarla",
+  "den": "Insert: a touch of 1.8 s plate with pre-delay, so the vocal isn't dry without pushing it back"
+ },
+ {
+  "n": "Cabina",
+  "en": "Vocal booth",
+  "cat": "Voces",
+  "p": {
+   "alg": 2,
+   "decay": 0.4,
+   "damp": 0.5,
+   "refl": 0.7,
+   "pre": 0.005,
+   "mix": 0.1
+  },
+  "d": "Inserción: la sala pequeña de Gardner, 0,4 s: el aire de una cabina para voces grabadas en seco",
+  "den": "Insert: Gardner's small room, 0.4 s: the air of a booth for vocals recorded dry"
+ },
+ {
+  "n": "Placa de caja",
+  "en": "Snare plate",
+  "cat": "Baterías",
+  "p": {
+   "alg": 0,
+   "size": 0.8,
+   "decay": 1.1,
+   "damp": 0.3,
+   "bw": 0.9,
+   "pre": 0,
+   "mix": 0.12
+  },
+  "d": "Inserción: placa corta y brillante, de un segundo, sin pre-delay: le da cuerpo a caja y toms",
+  "den": "Insert: short bright one-second plate, no pre-delay: gives body to snare and toms"
+ },
+ {
+  "n": "Sala de batería",
+  "en": "Drum room",
+  "cat": "Baterías",
+  "p": {
+   "alg": 3,
+   "decay": 0.7,
+   "damp": 0.45,
+   "refl": 0.6,
+   "pre": 0.015,
+   "mix": 0.15
+  },
+  "d": "Inserción: la sala media de Gardner, 0,6 s con 15 ms de pre-delay, como los micros de ambiente",
+  "den": "Insert: Gardner's medium room, 0.6 s with 15 ms pre-delay, like the ambience mics"
+ },
+ {
+  "n": "Pegamento de sala",
+  "en": "Room glue",
+  "cat": "Bus",
+  "p": {
+   "alg": 3,
+   "size": 0.6,
+   "decay": 0.5,
+   "damp": 0.5,
+   "refl": 0.5,
+   "pre": 0.01,
+   "mix": 0.08
+  },
+  "d": "Inserción en un bus: una sala de 0,3 s muy baja que pone todo en el mismo sitio sin oírse",
+  "den": "Bus insert: a very low 0.3 s room that puts everything in the same place without being heard"
+ },
+ {
+  "n": "Resonador metálico",
+  "en": "Metal resonator",
+  "cat": "Creativos",
+  "p": {
+   "alg": 5,
+   "size": 0.25,
+   "decay": 3,
+   "damp": 0.1,
+   "diff": 0,
+   "mod": 0,
+   "pre": 0,
+   "mix": 0.35
+  },
+  "d": "La FDN sin difusión ni modulación y a tamaño mínimo: suena metálica a propósito, como un tubo",
+  "den": "The FDN with no diffusion or modulation at minimum size: deliberately metallic, like a pipe"
+ },
+ {
+  "n": "Placa infinita",
+  "en": "Endless plate",
+  "cat": "Creativos",
+  "p": {
+   "alg": 0,
+   "size": 2,
+   "decay": 12,
+   "damp": 0.2,
+   "bw": 0.5,
+   "mod": 0.8,
+   "pre": 0,
+   "mix": 0.6
+  },
+  "d": "Placa de 12 s, enorme y modulada: un acorde se queda flotando como un pad congelado",
+  "den": "12 s plate, huge and modulated: a chord stays hanging like a frozen pad"
+ }
+]

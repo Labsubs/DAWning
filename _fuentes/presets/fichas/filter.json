@@ -1,0 +1,97 @@
+{
+ "reg": "fx",
+ "n": "Filtr",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "mod",
+   "n": "Modelo",
+   "min": 0,
+   "max": 4,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LIMPIO",
+    "MOOG",
+    "303",
+    "MS-20",
+    "SEM"
+   ]
+  },
+  {
+   "k": "type",
+   "n": "Tipo",
+   "d": "lowpass",
+   "opts": [
+    "lowpass",
+    "highpass",
+    "bandpass",
+    "notch"
+   ],
+   "rotulos": [
+    "PASO BAJO",
+    "PASO ALTO",
+    "PASO BANDA",
+    "NOTCH"
+   ]
+  },
+  {
+   "k": "freq",
+   "n": "Frecuencia",
+   "min": 20,
+   "max": 20000,
+   "d": 20000,
+   "log": 1,
+   "u": "Hz"
+  },
+  {
+   "k": "q",
+   "n": "Resonancia",
+   "min": 0.1,
+   "max": 20,
+   "d": 0.7
+  },
+  {
+   "k": "env",
+   "n": "Cantidad",
+   "min": -12000,
+   "max": 12000,
+   "d": 0,
+   "u": " ct"
+  },
+  {
+   "k": "atk",
+   "n": "Ataque",
+   "min": 0.0005,
+   "max": 0.5,
+   "d": 0.01,
+   "log": 1,
+   "u": " s"
+  },
+  {
+   "k": "rel",
+   "n": "Caída",
+   "min": 0.01,
+   "max": 2,
+   "d": 0.2,
+   "log": 1,
+   "u": " s"
+  },
+  {
+   "k": "drv",
+   "n": "Empuje",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "out",
+   "n": "Salida",
+   "min": -24,
+   "max": 12,
+   "d": 0,
+   "u": " dB"
+  }
+ ]
+}

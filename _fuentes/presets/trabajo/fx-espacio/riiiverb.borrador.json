@@ -1,0 +1,14 @@
+[
+ {"n":"PlacaVozRet","cat":"Espacio","p":{"alg":0,"decay":2.0,"damp":0.4,"bw":0.75,"mod":0.3,"pre":0.07,"mix":1},"mat":["voz"]},
+ {"n":"Hall","cat":"Espacio","p":{"alg":1,"size":1.1,"decay":2.6,"damp":0.45,"bw":0.7,"mod":0.35,"pre":0.03,"mix":1},"mat":["piano"]},
+ {"n":"Nave","cat":"Espacio","p":{"alg":1,"size":1.15,"decay":9,"damp":0.3,"bw":0.6,"diff":0.75,"mod":0.6,"pre":0.05,"mix":1},"mat":["sinte"]},
+ {"n":"DubFDN","cat":"Espacio","p":{"alg":5,"size":1.5,"decay":4.5,"damp":0.75,"diff":0.8,"mod":0.5,"pre":0.02,"mix":1},"mat":["sinte"]},
+ {"n":"PlacaVozIns","cat":"Voces","p":{"alg":0,"decay":1.8,"damp":0.45,"bw":0.7,"pre":0.06,"mix":0.12}},
+ {"n":"Cabina","cat":"Voces","p":{"alg":2,"decay":0.4,"damp":0.5,"refl":0.7,"pre":0.005,"mix":0.1}},
+ {"n":"PlacaCaja","cat":"Baterías","p":{"alg":0,"size":0.8,"decay":1.1,"damp":0.3,"bw":0.9,"pre":0,"mix":0.12}},
+ {"n":"SalaBat","cat":"Baterías","p":{"alg":3,"decay":0.7,"damp":0.45,"refl":0.6,"pre":0.015,"mix":0.15}},
+ {"n":"SalaPiano","cat":"Teclas","p":{"alg":4,"size":1.2,"decay":2.2,"damp":0.5,"refl":0.5,"pre":0.02,"mix":0.12}},
+ {"n":"Pegamento","cat":"Bus","p":{"alg":3,"size":0.6,"decay":0.5,"damp":0.5,"refl":0.5,"pre":0.01,"mix":0.08}},
+ {"n":"Metal","cat":"Creativos","p":{"alg":5,"size":0.25,"decay":3,"damp":0.1,"diff":0,"mod":0,"pre":0,"mix":0.35},"mat":["bateria"]},
+ {"n":"Infinita","cat":"Creativos","p":{"alg":0,"size":2,"decay":12,"damp":0.2,"bw":0.5,"mod":0.8,"pre":0,"mix":0.6},"mat":["sinte"]}
+]

@@ -1,0 +1,104 @@
+{
+ "reg": "fx",
+ "n": "Flangelico",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "matrix",
+   "n": "Matriz",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "PEINE",
+   "sw": [
+    "BARRIDO",
+    "MATRIZ"
+   ]
+  },
+  {
+   "k": "range",
+   "n": "Recorrido",
+   "min": 0,
+   "max": 1,
+   "d": 0.5,
+   "sec": "PEINE"
+  },
+  {
+   "k": "color",
+   "n": "Color",
+   "min": 0,
+   "max": 1,
+   "d": 0.6,
+   "sec": "PEINE"
+  },
+  {
+   "k": "sync",
+   "n": "Sincronizar",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "LFO",
+   "sw": [
+    "LIBRE",
+    "AL TEMPO"
+   ]
+  },
+  {
+   "k": "div",
+   "n": "División",
+   "min": 0,
+   "max": 6,
+   "d": 2,
+   "step": 1,
+   "sec": "LFO",
+   "sw": [
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T"
+   ]
+  },
+  {
+   "k": "rate",
+   "n": "Frecuencia",
+   "min": 0.02,
+   "max": 10,
+   "d": 0.35,
+   "log": 1,
+   "u": " Hz",
+   "sec": "LFO"
+  },
+  {
+   "k": "ancho",
+   "n": "Ancho",
+   "min": 0,
+   "max": 180,
+   "d": 0,
+   "step": 1,
+   "u": "°",
+   "sec": "LFO"
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "sec": "SALIDA"
+  },
+  {
+   "k": "out",
+   "n": "Nivel",
+   "min": -24,
+   "max": 12,
+   "d": 0,
+   "u": " dB",
+   "sec": "SALIDA"
+  }
+ ]
+}

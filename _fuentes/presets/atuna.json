@@ -1,0 +1,115 @@
+[
+ {
+  "n": "Afinación invisible",
+  "en": "Invisible Tuning",
+  "cat": "Voces",
+  "p": {
+   "vel": 70,
+   "hum": 50
+  },
+  "d": "Corrección lenta y humanizada a la escala del proyecto: acerca la nota y respeta el vibrato",
+  "den": "Slow, humanised correction to the project scale: nudges the note and keeps the vibrato"
+ },
+ {
+  "n": "Sólo afinar",
+  "en": "Just Tune",
+  "cat": "Voces",
+  "p": {
+   "esc": 1,
+   "escl": 11,
+   "vel": 100,
+   "hum": 60
+  },
+  "d": "Escala propia cromática: lleva cada nota a su semitono más cercano, sin elegir tonalidad",
+  "den": "Own chromatic scale: pulls each note to its nearest semitone without choosing a key"
+ },
+ {
+  "n": "Pop pulido",
+  "en": "Polished Pop",
+  "cat": "Voces",
+  "p": {
+   "vel": 25,
+   "hum": 30
+  },
+  "d": "25 ms con algo de humanizar: la voz principal de radio, afinada y aún con vida",
+  "den": "25 ms with some humanise: the radio lead vocal, in tune and still alive"
+ },
+ {
+  "n": "Trap ceñido",
+  "en": "Tight Trap",
+  "cat": "Voces",
+  "p": {
+   "vel": 5,
+   "hum": 10
+  },
+  "d": "5 ms: casi el salto robótico, con un pelo de deslizamiento entre notas. El trap de hoy",
+  "den": "5 ms: nearly the robotic jump, with a hair of glide between notes. Today's trap"
+ },
+ {
+  "n": "Efecto robot",
+  "en": "Robot Effect",
+  "cat": "Voces",
+  "p": {
+   "vel": 0
+  },
+  "d": "Rapidez a cero: salta de nota a nota sin vibrato ni ligadura, el efecto de «Believe»",
+  "den": "Zero speed: jumps note to note with no vibrato or glide, the «Believe» effect"
+ },
+ {
+  "n": "Octava arriba",
+  "en": "Octave Up",
+  "cat": "Creativos",
+  "p": {
+   "vel": 10,
+   "tr": 12
+  },
+  "d": "Afinada y una octava arriba con los formantes quietos: la misma voz, no una ardilla. Baja ~5 dB",
+  "den": "Tuned and an octave up with formants kept: the same voice, not a chipmunk. About 5 dB quieter"
+ },
+ {
+  "n": "Afinación natural",
+  "en": "Natural Tuning",
+  "cat": "Voces",
+  "p": {
+   "vel": 120,
+   "hum": 70
+  },
+  "d": "Corrección lenta y humana: endereza las notas largas y deja vivos los adornos",
+  "den": "Slow, human correction: straightens long notes and leaves the ornaments alive"
+ },
+ {
+  "n": "Coros a raya",
+  "en": "Tight Backings",
+  "cat": "Voces",
+  "p": {
+   "vel": 35,
+   "hum": 30
+  },
+  "d": "Rápida pero no robótica: los coros se empastan sin oírse el truco",
+  "den": "Fast but not robotic: backing vocals blend without hearing the trick"
+ },
+ {
+  "n": "Quinta abajo",
+  "en": "Fifth Down",
+  "cat": "Creativos",
+  "p": {
+   "vel": 20,
+   "hum": 20,
+   "tr": -7
+  },
+  "d": "Afinada y una quinta abajo: una voz grave y extraña bajo la original",
+  "den": "Tuned and a fifth down: a low, strange voice under the original"
+ },
+ {
+  "n": "Robot grave",
+  "en": "Low Robot",
+  "cat": "Creativos",
+  "p": {
+   "vel": 0,
+   "hum": 0,
+   "tr": -12
+  },
+  "d": "Corrección instantánea una octava abajo: el robot de voz grave",
+  "den": "Instant correction an octave down: the deep-voiced robot"
+ }
+]

@@ -1,0 +1,105 @@
+[
+ {
+  "n": "Voz por válvula",
+  "en": "Tube Vocal",
+  "cat": "Voces",
+  "p": {
+   "mod": 2,
+   "gan": 16,
+   "niv": -14,
+   "hp": 2,
+   "sal": -2
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Bajo en hierro",
+  "en": "Iron Bass",
+  "cat": "Bajos",
+  "p": {
+   "mod": 0,
+   "gan": 22,
+   "sal": -21
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Batería discreta",
+  "en": "Discrete Drums",
+  "cat": "Baterías",
+  "p": {
+   "mod": 1,
+   "gan": 14,
+   "sal": -14
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Acústica por 1073",
+  "en": "1073 Acoustic",
+  "cat": "Guitarras",
+  "p": {
+   "mod": 0,
+   "gan": 10,
+   "sal": -10,
+   "hp": 2
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Sinte por consola",
+  "en": "Console Synth",
+  "cat": "Sintes",
+  "p": {
+   "mod": 3,
+   "gan": 16,
+   "sal": -16
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Rhodes clásico",
+  "en": "Classic Electric Piano",
+  "cat": "Teclas",
+  "p": {
+   "mod": 2,
+   "voz": 1,
+   "gan": 10,
+   "niv": -6,
+   "sal": -4
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Bus con hierro",
+  "en": "Iron Bus",
+  "cat": "Bus",
+  "p": {
+   "mod": 0,
+   "gan": 6,
+   "sal": -6
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Válvula al rojo",
+  "en": "Red-hot Tube",
+  "cat": "Distorsión",
+  "p": {
+   "mod": 2,
+   "gan": 24,
+   "niv": 6,
+   "sal": -24
+  },
+  "d": "",
+  "den": "",
+  "_f": "guitarra"
+ }
+]

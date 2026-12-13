@@ -1,0 +1,502 @@
+[
+ {
+  "n": "Tríada menor",
+  "en": "Minor Triad",
+  "cat": "Acordes",
+  "p": {
+   "s1": 3,
+   "s2": 7,
+   "s3": -12,
+   "v3": 80
+  },
+  "d": "Tercera menor y quinta, con la raíz doblada una octava abajo un poco más floja",
+  "den": "Minor third and fifth, with the root doubled an octave below, a little softer"
+ },
+ {
+  "n": "Séptima menor",
+  "en": "Minor Seventh",
+  "cat": "Acordes",
+  "p": {
+   "s1": 3,
+   "s2": 7,
+   "s3": 10
+  },
+  "d": "Menor con 7.ª: 3, 7 y 10 semitonos, el acorde de casi todo el techno y el house",
+  "den": "Minor with a 7th: 3, 7 and 10 semitones, the chord behind most techno and house"
+ },
+ {
+  "n": "Séptimas de la escala",
+  "en": "Diatonic Sevenths",
+  "cat": "Acordes",
+  "p": {
+   "s1": 4,
+   "s2": 7,
+   "s3": 11,
+   "scl": 1
+  },
+  "d": "Cuatriada ajustada a la escala del proyecto: cada grado da la séptima que le toca",
+  "den": "Four-note chord snapped to the project key: each degree gets its own seventh"
+ },
+ {
+  "n": "Cuartas modales",
+  "en": "Modal Fourths",
+  "cat": "Acordes",
+  "p": {
+   "s1": 5,
+   "v1": 90,
+   "s2": 10,
+   "v2": 90,
+   "s3": 15,
+   "v3": 90,
+   "s4": 19
+  },
+  "d": "Tres cuartas y una tercera mayor encima: el voicing «So What» del jazz modal",
+  "den": "Three fourths and a major third on top: the \"So What\" voicing of modal jazz"
+ },
+ {
+  "n": "Stab de dub",
+  "en": "Dub Stab",
+  "cat": "Dub",
+  "p": {
+   "s1": 3,
+   "v1": 85,
+   "s2": 7,
+   "v2": 85,
+   "s3": 10,
+   "v3": 90,
+   "s4": 14
+  },
+  "d": "Menor con 7.ª y 9.ª, cerrado y con la novena arriba: el acorde del dub techno",
+  "den": "Minor 7th with a 9th, close voiced with the ninth on top: the dub techno chord"
+ },
+ {
+  "n": "Stab invertido",
+  "en": "Inverted Stab",
+  "cat": "House",
+  "p": {
+   "s1": -2,
+   "v1": 90,
+   "s2": 3,
+   "s3": 7
+  },
+  "d": "Menor 7.ª en tercera inversión, la séptima debajo de la raíz: el stab de órgano del house",
+  "den": "Minor 7th in third inversion, seventh under the root: the house organ stab"
+ },
+ {
+  "n": "Menor once",
+  "en": "Minor Eleven",
+  "cat": "House",
+  "p": {
+   "s1": 3,
+   "v1": 85,
+   "s2": 7,
+   "v2": 80,
+   "s3": 10,
+   "v3": 85,
+   "s4": 14,
+   "v4": 75,
+   "s5": 17,
+   "v5": 90
+  },
+  "d": "Menor 7.ª con 9.ª y 11.ª, voces altas más suaves: el acorde ancho del deep house",
+  "den": "Minor 7th with 9th and 11th, upper voices softer: the wide deep house chord"
+ },
+ {
+  "n": "Mayor nueve",
+  "en": "Major Nine",
+  "cat": "Disco",
+  "p": {
+   "s1": 4,
+   "v1": 90,
+   "s2": 7,
+   "v2": 85,
+   "s3": 11,
+   "v3": 90,
+   "s4": 14
+  },
+  "d": "Mayor 7.ª con 9.ª: el acorde brillante de la disco y del house de los 90",
+  "den": "Major 7th with a 9th: the bright chord of disco and 90s house"
+ },
+ {
+  "n": "Quinta y octava",
+  "en": "Fifth and Octave",
+  "cat": "Techno",
+  "p": {
+   "s1": 7,
+   "s2": 12,
+   "v2": 90,
+   "s3": -12,
+   "v3": 85
+  },
+  "d": "Raíz, quinta, octava y octava baja, sin tercera: ni mayor ni menor, para stabs secos",
+  "den": "Root, fifth, octave and sub octave, no third: neither major nor minor, for dry stabs"
+ },
+ {
+  "n": "Stab rave",
+  "en": "Rave Stab",
+  "cat": "Techno",
+  "p": {
+   "s1": 3,
+   "s2": 7,
+   "s3": 12,
+   "s4": -12,
+   "v4": 90
+  },
+  "d": "Tríada menor doblada en dos octavas: el stab grueso del rave y del hardcore",
+  "den": "Minor triad doubled across two octaves: the fat rave and hardcore stab"
+ },
+ {
+  "n": "Novena dominante",
+  "en": "Dominant Ninth",
+  "cat": "Funk",
+  "p": {
+   "s1": 4,
+   "v1": 90,
+   "s2": 10,
+   "v2": 90,
+   "s3": 14
+  },
+  "d": "Tercera, séptima menor y novena: el acorde de nueve del funk, sin la quinta",
+  "den": "Third, minor seventh and ninth: the funk ninth chord, fifth left out"
+ },
+ {
+  "n": "Menor nueve lo-fi",
+  "en": "Lo-fi Minor Nine",
+  "cat": "Hip hop",
+  "p": {
+   "s1": -12,
+   "v1": 75,
+   "s2": 3,
+   "v2": 85,
+   "s3": 10,
+   "v3": 85,
+   "s4": 14,
+   "v4": 90
+  },
+  "d": "Menor 9.ª sin quinta y con la raíz abajo: el voicing de piano eléctrico del hip hop lo-fi",
+  "den": "Minor 9th without the fifth, root below: the electric piano voicing of lo-fi hip hop"
+ },
+ {
+  "n": "Lidio abierto",
+  "en": "Open Lydian",
+  "cat": "Ambient",
+  "p": {
+   "s1": -12,
+   "v1": 80,
+   "s2": 7,
+   "v2": 85,
+   "s3": 11,
+   "v3": 80,
+   "s4": 14,
+   "v4": 85,
+   "s5": 18,
+   "v5": 75
+  },
+  "d": "Mayor 7.ª con 9.ª y 11.ª aumentada repartida en tres octavas: claro y suspendido",
+  "den": "Major 7th with 9th and sharp 11th spread over three octaves: bright and floating"
+ },
+ {
+  "n": "Racimo cromático",
+  "en": "Chromatic Cluster",
+  "cat": "Experimentales",
+  "p": {
+   "s1": 1,
+   "v1": 90,
+   "s2": 2,
+   "v2": 90,
+   "s3": 3,
+   "v3": 90
+  },
+  "d": "Cuatro semitonos seguidos a la vez: un cluster, roce puro para texturas y golpes",
+  "den": "Four adjacent semitones at once: a cluster, pure friction for textures and hits"
+ },
+ {
+  "n": "Acorde místico",
+  "en": "Mystic Chord",
+  "cat": "Experimentales",
+  "p": {
+   "s1": 6,
+   "v1": 90,
+   "s2": 10,
+   "v2": 90,
+   "s3": 16,
+   "v3": 85,
+   "s4": 21,
+   "v4": 85,
+   "s5": 26
+  },
+  "d": "Cuartas aumentadas, disminuidas y justas apiladas: el acorde místico de Scriabin",
+  "den": "Stacked augmented, diminished and perfect fourths: Scriabin's mystic chord"
+ },
+ {
+  "n": "Octavas",
+  "en": "Octaves",
+  "cat": "Utilidad",
+  "p": {
+   "s1": -12,
+   "v1": 90,
+   "s2": 12,
+   "v2": 90
+  },
+  "d": "La nota una octava abajo y otra arriba: engorda sin tocar la armonía",
+  "den": "The note an octave below and one above: thickens without touching the harmony"
+ },
+ {
+  "n": "Tríada mayor",
+  "en": "Major Triad",
+  "cat": "Acordes",
+  "p": {
+   "s1": 4,
+   "s2": 7
+  },
+  "d": "Tercera mayor y quinta sobre cada nota: la tríada básica",
+  "den": "Major third and fifth over every note: the basic triad"
+ },
+ {
+  "n": "Sus2",
+  "en": "Sus2",
+  "cat": "Acordes",
+  "p": {
+   "s1": 2,
+   "s2": 7
+  },
+  "d": "Segunda y quinta: un acorde abierto que no es ni mayor ni menor",
+  "den": "Second and fifth: an open chord that is neither major nor minor"
+ },
+ {
+  "n": "Sus4",
+  "en": "Sus4",
+  "cat": "Acordes",
+  "p": {
+   "s1": 5,
+   "s2": 7
+  },
+  "d": "Cuarta y quinta: la tensión que pide resolver",
+  "den": "Fourth and fifth: the tension that wants to resolve"
+ },
+ {
+  "n": "Mayor siete",
+  "en": "Major Seventh",
+  "cat": "Acordes",
+  "p": {
+   "s1": 4,
+   "s2": 7,
+   "s3": 11
+  },
+  "d": "Tríada mayor con la séptima mayor: el acorde del soul suave",
+  "den": "Major triad with the major seventh: the smooth soul chord"
+ },
+ {
+  "n": "Disminuido",
+  "en": "Diminished",
+  "cat": "Acordes",
+  "p": {
+   "s1": 3,
+   "s2": 6,
+   "s3": 9
+  },
+  "d": "Terceras menores apiladas: el acorde de suspense de cine mudo",
+  "den": "Stacked minor thirds: the silent-film suspense chord"
+ },
+ {
+  "n": "Aumentado",
+  "en": "Augmented",
+  "cat": "Experimentales",
+  "p": {
+   "s1": 4,
+   "s2": 8
+  },
+  "d": "Terceras mayores apiladas: suena a sueño o a pregunta sin respuesta",
+  "den": "Stacked major thirds: it sounds like a dream or an unanswered question"
+ },
+ {
+  "n": "Menor siete abierto",
+  "en": "Open Minor Seventh",
+  "cat": "House",
+  "p": {
+   "s1": 7,
+   "s2": 10,
+   "s3": 15,
+   "s4": -12,
+   "v4": 85
+  },
+  "d": "Fundamental abajo, quinta, séptima y décima: el acorde de órgano del deep house",
+  "den": "Root below, fifth, seventh and tenth: the deep house organ chord"
+ },
+ {
+  "n": "Stab de quintas",
+  "en": "Fifths Stab",
+  "cat": "Techno",
+  "p": {
+   "s1": 7,
+   "s2": 12,
+   "s3": 19
+  },
+  "d": "Quinta, octava y quinta encima: el stab hueco del techno de Detroit",
+  "den": "Fifth, octave and fifth above: the hollow Detroit techno stab"
+ },
+ {
+  "n": "Menor once disco",
+  "en": "Disco Minor Eleventh",
+  "cat": "Disco",
+  "p": {
+   "s1": 3,
+   "s2": 7,
+   "s3": 10,
+   "s4": 17,
+   "v4": 80
+  },
+  "d": "Menor siete con la oncena arriba: las cuerdas del disco de Filadelfia",
+  "den": "Minor seventh with the eleventh on top: Philadelphia disco strings"
+ },
+ {
+  "n": "Acorde de Rhodes",
+  "en": "Rhodes Voicing",
+  "cat": "Hip hop",
+  "p": {
+   "s1": 10,
+   "s2": 14,
+   "s3": 15,
+   "s4": 19,
+   "v1": 85,
+   "v2": 75
+  },
+  "d": "Séptima, novena y décima sin quinta: la posición de piano del hip hop de los 90",
+  "den": "Seventh, ninth and tenth without the fifth: the 90s hip hop piano voicing"
+ },
+ {
+  "n": "Trance épico",
+  "en": "Epic Trance",
+  "cat": "Trance",
+  "p": {
+   "s1": 7,
+   "s2": 12,
+   "s3": 15,
+   "s4": 19,
+   "s5": 24,
+   "v5": 80
+  },
+  "d": "Acorde menor abierto en tres octavas: el supersaw que llena el estadio",
+  "den": "An open minor chord across three octaves: the stadium-filling supersaw"
+ },
+ {
+  "n": "Acorde de dub menor",
+  "en": "Dub Minor Chord",
+  "cat": "Dub",
+  "p": {
+   "s1": 3,
+   "s2": 7,
+   "s3": 10,
+   "s4": 14,
+   "v3": 85,
+   "v4": 70
+  },
+  "d": "Menor nueve con las de arriba más suaves: el acorde que se pierde en el eco",
+  "den": "Minor ninth with softer top notes: the chord that fades into the echo"
+ },
+ {
+  "n": "Cuartas apiladas",
+  "en": "Stacked Fourths",
+  "cat": "Ambient",
+  "p": {
+   "s1": 5,
+   "s2": 10,
+   "s3": 15
+  },
+  "d": "Cuatro cuartas justas: armonía abierta, sin centro, para pads",
+  "den": "Four perfect fourths: open harmony with no centre, for pads"
+ },
+ {
+  "n": "Quintas en cascada",
+  "en": "Cascading Fifths",
+  "cat": "Ambient",
+  "p": {
+   "s1": 7,
+   "s2": 14,
+   "s3": 21,
+   "v2": 85,
+   "v3": 70
+  },
+  "d": "Quintas una encima de otra, cada vez más suaves: una nube lidia",
+  "den": "Fifths stacked one on another, each softer: a Lydian cloud"
+ },
+ {
+  "n": "Dominante alterado",
+  "en": "Altered Dominant",
+  "cat": "Funk",
+  "p": {
+   "s1": 4,
+   "s2": 10,
+   "s3": 15,
+   "s4": 20
+  },
+  "d": "Séptima con novena aumentada y trecena bemol: tensión de jazz funk",
+  "den": "Seventh with a sharp nine and flat thirteen: jazz-funk tension"
+ },
+ {
+  "n": "Escala en tríadas",
+  "en": "Scale Triads",
+  "cat": "Acordes",
+  "p": {
+   "s1": 4,
+   "s2": 7,
+   "scl": 1
+  },
+  "d": "Tríadas ajustadas a la escala: cada nota da su acorde diatónico",
+  "den": "Triads fitted to the scale: every note gives its diatonic chord"
+ },
+ {
+  "n": "Escala en novenas",
+  "en": "Scale Ninths",
+  "cat": "Acordes",
+  "p": {
+   "s1": 4,
+   "s2": 7,
+   "s3": 11,
+   "s4": 14,
+   "scl": 1,
+   "v4": 85
+  },
+  "d": "Acordes de novena ajustados a la escala: armonía rica con una tecla",
+  "den": "Ninth chords fitted to the scale: rich harmony from one key"
+ },
+ {
+  "n": "Electro de octavas",
+  "en": "Electro Octaves",
+  "cat": "Electro",
+  "p": {
+   "s1": 12,
+   "s2": -12,
+   "v1": 80,
+   "v2": 90
+  },
+  "d": "Octava arriba y abajo: el bajo y el lead del electro con una sola nota",
+  "den": "Octave up and down: electro bass and lead from one note"
+ },
+ {
+  "n": "Clúster de segundas",
+  "en": "Seconds Cluster",
+  "cat": "Experimentales",
+  "p": {
+   "s1": 1,
+   "s2": 2,
+   "s3": 3,
+   "v1": 80,
+   "v2": 70,
+   "v3": 60
+  },
+  "d": "Cuatro semitonos juntos: un racimo que vibra, de Ligeti",
+  "den": "Four semitones together: a quivering cluster, after Ligeti"
+ },
+ {
+  "n": "Minimal de una nota",
+  "en": "Minimal One Note",
+  "cat": "Minimal",
+  "p": {
+   "s1": 12,
+   "v1": 55
+  },
+  "d": "La octava arriba muy suave: engorda sin que se oiga el acorde",
+  "den": "A very soft octave above: thickens without sounding like a chord"
+ }
+]

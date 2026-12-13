@@ -1,0 +1,14 @@
+
+tapelab: 10 presets
+Cinta caliente | Bus | -8.2 | 0 | {"sub":0.5,"grave":0.7,"medgrave":-0.7,"medio":-1.1,"presencia":-2.3,"brillo":-4.6,"aire":-8} | 0.99 | 
+Bobina a 30 ips | Máster | -3.3 | 0 | {"sub":-0.7,"grave":0.6,"medgrave":-0.5,"medio":-0.9,"presencia":-1.4,"brillo":-2.3,"aire":-3.3} | 0.98 | 
+Batería a cinta | Baterías | -4.6 | 0 | {"sub":0.5,"grave":0.1,"medgrave":-0.3,"medio":0.2,"presencia":-3.8,"brillo":-5.5,"aire":-7.2} | 1 | 
+Bajo en cinta | Bajos | -6.3 | 0 | {"sub":-0.3,"grave":0.8,"medgrave":-1.4,"medio":-0.9,"presencia":0.6,"brillo":2.5,"aire":5.2} | 1 | 
+Voz en cinta | Voces | -6.4 | 0 | {"sub":4.9,"grave":0.8,"medgrave":0,"medio":0.5,"presencia":-0.3,"brillo":0.9,"aire":-1.5} | 1 | 
+Cinta a 7,5 ips | Sintes | -7.1 | 0 | {"sub":3.2,"grave":0.2,"medgrave":0,"medio":-3.4,"presencia":-6.8,"brillo":-10.6,"aire":-16.7} | 0.6 | 
+Casete gastado | Lo-fi | -7.1 | 0 | {"sub":0.7,"grave":0.5,"medgrave":0.3,"medio":-2.1,"presencia":-9,"brillo":-19.8,"aire":-34.5} | 0.98 | 
+Pista de VHS | Lo-fi | -6.9 | 0 | {"sub":0.7,"grave":0.6,"medgrave":0.1,"medio":-3.3,"presencia":-13.4,"brillo":-29.5,"aire":-56.5} | 0.98 | 
+Cinta masticada | Creativos | -6.8 | 0 | {"sub":1.9,"grave":-0.2,"medgrave":-0.1,"medio":-0.9,"presencia":-3.8,"brillo":-8,"aire":-13.5} | 0.98 | 
+Bias bajo | Distorsión | -7 | 0 | {"sub":0.5,"grave":0.9,"medgrave":-0.9,"medio":-1.8,"presencia":-4.1,"brillo":-8,"aire":-12.7} | 0.99 | 
+
+Sin avisos.

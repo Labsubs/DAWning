@@ -1,0 +1,133 @@
+{
+ "reg": "fx",
+ "n": "Deess",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "det",
+   "n": "Detector",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "DETECTOR",
+   "sw": [
+    "RMS",
+    "PICO"
+   ]
+  },
+  {
+   "k": "modo",
+   "n": "Modo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "DETECTOR",
+   "sw": [
+    "ANCHO",
+    "PARTIDO"
+   ]
+  },
+  {
+   "k": "thr",
+   "n": "Umbral",
+   "min": -60,
+   "max": 0,
+   "d": -18,
+   "u": "dB",
+   "sec": "DETECTOR"
+  },
+  {
+   "k": "ratio",
+   "n": "Ratio",
+   "min": 1,
+   "max": 20,
+   "d": 3,
+   "log": 1,
+   "u": ":1",
+   "sec": "DETECTOR"
+  },
+  {
+   "k": "lax",
+   "n": "Holgura",
+   "min": 1,
+   "max": 100,
+   "d": 15,
+   "step": 1,
+   "sec": "DETECTOR"
+  },
+  {
+   "k": "mk",
+   "n": "Ganancia",
+   "min": 0,
+   "max": 36,
+   "d": 0,
+   "u": "dB",
+   "sec": "DETECTOR"
+  },
+  {
+   "k": "f1",
+   "n": "División",
+   "min": 1000,
+   "max": 18000,
+   "d": 6000,
+   "log": 1,
+   "u": " Hz",
+   "sec": "CLAVE"
+  },
+  {
+   "k": "g1",
+   "n": "Nivel de la división",
+   "min": -24,
+   "max": 24,
+   "d": 0,
+   "corto": "Nivel",
+   "u": "dB",
+   "sec": "CLAVE"
+  },
+  {
+   "k": "f2",
+   "n": "Pico",
+   "min": 1000,
+   "max": 18000,
+   "d": 4500,
+   "log": 1,
+   "u": " Hz",
+   "sec": "CLAVE"
+  },
+  {
+   "k": "g2",
+   "n": "Nivel del pico",
+   "min": -24,
+   "max": 24,
+   "d": 12,
+   "corto": "Nivel",
+   "u": "dB",
+   "sec": "CLAVE"
+  },
+  {
+   "k": "q2",
+   "n": "Q del pico",
+   "min": 0.1,
+   "max": 20,
+   "d": 1,
+   "log": 1,
+   "corto": "Q",
+   "sec": "CLAVE"
+  },
+  {
+   "k": "lis",
+   "n": "Escuchar",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "CLAVE",
+   "sw": [
+    "NO",
+    "LA CLAVE"
+   ]
+  }
+ ]
+}

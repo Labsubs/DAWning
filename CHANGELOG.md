@@ -1,0 +1,45 @@
+# Changelog
+
+All notable changes to DAWning are listed here. Versions follow `MAJOR.MINOR`; before 1.0, a minor version can change anything.
+
+## [0.8] — 2026-12-13
+
+The first public release. DAWning had been developed privately since 8 September 2026 (more than a thousand commits in fourteen weeks); this release publishes its current state.
+
+### What is in it
+
+- **The whole DAW in one HTML file**: arrangement, Launcher, mixer, MIDI and audio editors, automation, groove, scales, transpose track, markers and tempo map, freeze and flatten, latency compensation.
+- **About 120 devices**: 25 synths, 7 drum machines, 49 audio effects, 18 MIDI devices, 7 modulators, 8 generators and 4 analysers, plus parallel Chains and Instrument Chains. See [docs/features.md](docs/features.md).
+- **Engines compiled from their original firmware or code** to WebAssembly: Peaks, Elements, the Erica Synths LXR-02, OB-Xf, Dexed, setBfree, CRT-4 and Pure Data.
+- **AI on your own machine**: Loop Kreaitor, Kit Kreaitor, AutoMid, DrumValuta, Separate stems and Separate drums.
+- **Project memory**: the Log (every step, with branches), Catch-up (a summary per work session) and Recipes (devices, channels and mixes as text).
+- **Control from an AI agent** through MCP, with more than sixty orders.
+- **DAWning (Mac)** for Apple silicon: a native audio engine with multithreaded processing, multichannel interfaces, VST3/AU/CLAP plugins (with ARA 2), a native recorder and native MIDI.
+- **DAWning (Chrome)**: a Mac launcher for Chrome with a local helper for recording and multichannel inputs.
+- **Hardware**: Push 3 with MPE, Launchpad, Launch Control, Mackie Control, Console 1 and Console 1 Fader, Ableton Link, MIDI clock, CV out, outboard inserts, TouchDAWn and Stream Deck.
+- **Exchange**: DAWproject import and export, Ableton Live sets through DawVert, WAV/FLAC/MP3, stems, MIDI, and the Bouncing Remix HTML player.
+- **English, Spanish and Catalan**, with a reference guide covering every device and feature.
+
+### Latest changes before the release
+
+- The bar counter shows bars, hours:minutes:seconds or SMPTE (23.976, 24, 25, 29.97 drop-frame and non-drop, 30 fps).
+- Transport and tool boxes redrawn as flat pills; MIDI editor tools at 24 px.
+- Bouncing Remix: asks where to save the `.html` before rendering; waveforms of the parts and hits of the rhythms in its cells; changing tempo stretches the parts; a built-in guide.
+- Faster export: rendering across threads, quicker conversion, muted tracks skipped, and a working Cancel.
+- Recipes, Log, Catch-up and the Bouncing Remix export.
+
+### Known limitations
+
+- DAWning (Mac) runs only on Apple silicon and is not signed with an Apple Developer ID.
+- Some devices and features are newer than others and have only been tested on the author's setup: see each article in the reference guide.
+- Large projects with a long Log make project files grow; DAWning offers to empty the Log.
+- A few messages in the browser version still appear in Spanish when the interface is in English.
+
+### Development timeline before 0.8
+
+- **September 2026**: the first version, the device chain and the first instruments (Raids, HarmOSC, Modulor), Push support, themes, groove and the fluxing engines.
+- **October 2026**: generators (Loop Kreaitor, Markov, HarmoClip, DrumValuta), Romplakt, LXRDrums, the MCP server, DawVert and Ableton Live, Console 1, MPE.
+- **November 2026**: the Catalan translation, Elemental, Granulizer, Racks and Chains, the MIDI editor's drum mode, and the first phases of the native engine and DAWning (Mac).
+- **December 2026**: the native engine with threads and plugins, ARA 2, FLAC and MP3 export, new instruments (Bishop, Obi, Borg, Retrochips, CZ-Top, Oktowallet, Padsoniq, Chorail), Recipes, Log, Catch-up and Bouncing Remix.
+
+[0.8]: https://github.com/Labsubs/DAWning/releases/tag/v0.8

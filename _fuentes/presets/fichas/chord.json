@@ -1,0 +1,180 @@
+{
+ "reg": "mfx",
+ "n": "Chordie",
+ "fam": "mfx",
+ "p": [
+  {
+   "k": "s1",
+   "n": "Voz 1",
+   "min": -36,
+   "max": 36,
+   "d": 0,
+   "step": 1,
+   "u": " st",
+   "sec": "VOCES"
+  },
+  {
+   "k": "v1",
+   "n": "Vel. 1",
+   "min": 0,
+   "max": 200,
+   "d": 100,
+   "step": 1,
+   "u": " %",
+   "sec": "VOCES"
+  },
+  {
+   "k": "s2",
+   "n": "Voz 2",
+   "min": -36,
+   "max": 36,
+   "d": 0,
+   "step": 1,
+   "u": " st",
+   "sec": "VOCES"
+  },
+  {
+   "k": "v2",
+   "n": "Vel. 2",
+   "min": 0,
+   "max": 200,
+   "d": 100,
+   "step": 1,
+   "u": " %",
+   "sec": "VOCES"
+  },
+  {
+   "k": "s3",
+   "n": "Voz 3",
+   "min": -36,
+   "max": 36,
+   "d": 0,
+   "step": 1,
+   "u": " st",
+   "sec": "VOCES"
+  },
+  {
+   "k": "v3",
+   "n": "Vel. 3",
+   "min": 0,
+   "max": 200,
+   "d": 100,
+   "step": 1,
+   "u": " %",
+   "sec": "VOCES"
+  },
+  {
+   "k": "s4",
+   "n": "Voz 4",
+   "min": -36,
+   "max": 36,
+   "d": 0,
+   "step": 1,
+   "u": " st",
+   "sec": "VOCES"
+  },
+  {
+   "k": "v4",
+   "n": "Vel. 4",
+   "min": 0,
+   "max": 200,
+   "d": 100,
+   "step": 1,
+   "u": " %",
+   "sec": "VOCES"
+  },
+  {
+   "k": "s5",
+   "n": "Voz 5",
+   "min": -36,
+   "max": 36,
+   "d": 0,
+   "step": 1,
+   "u": " st",
+   "sec": "VOCES"
+  },
+  {
+   "k": "v5",
+   "n": "Vel. 5",
+   "min": 0,
+   "max": 200,
+   "d": 100,
+   "step": 1,
+   "u": " %",
+   "sec": "VOCES"
+  },
+  {
+   "k": "s6",
+   "n": "Voz 6",
+   "min": -36,
+   "max": 36,
+   "d": 0,
+   "step": 1,
+   "u": " st",
+   "sec": "VOCES"
+  },
+  {
+   "k": "v6",
+   "n": "Vel. 6",
+   "min": 0,
+   "max": 200,
+   "d": 100,
+   "step": 1,
+   "u": " %",
+   "sec": "VOCES"
+  },
+  {
+   "k": "s7",
+   "n": "Voz 7",
+   "min": -36,
+   "max": 36,
+   "d": 0,
+   "step": 1,
+   "u": " st",
+   "sec": "VOCES"
+  },
+  {
+   "k": "v7",
+   "n": "Vel. 7",
+   "min": 0,
+   "max": 200,
+   "d": 100,
+   "step": 1,
+   "u": " %",
+   "sec": "VOCES"
+  },
+  {
+   "k": "s8",
+   "n": "Voz 8",
+   "min": -36,
+   "max": 36,
+   "d": 0,
+   "step": 1,
+   "u": " st",
+   "sec": "VOCES"
+  },
+  {
+   "k": "v8",
+   "n": "Vel. 8",
+   "min": 0,
+   "max": 200,
+   "d": 100,
+   "step": 1,
+   "u": " %",
+   "sec": "VOCES"
+  },
+  {
+   "k": "scl",
+   "n": "Ajustar",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "ESCALA",
+   "sw": [
+    "NO",
+    "ESCALA DEL PROYECTO"
+   ]
+  }
+ ]
+}

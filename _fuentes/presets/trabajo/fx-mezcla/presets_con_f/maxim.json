@@ -1,0 +1,126 @@
+[
+ {
+  "n": "Streaming −14",
+  "en": "Streaming −14",
+  "cat": "Máster",
+  "p": {
+   "modo": 1,
+   "est": 1,
+   "thr": -5,
+   "ceil": -1,
+   "obj": -14
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Transparente",
+  "en": "Transparent",
+  "cat": "Máster",
+  "p": {
+   "modo": 1,
+   "est": 1,
+   "thr": -7,
+   "car": 8,
+   "ceil": -1,
+   "obj": -12
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Pegada intacta",
+  "en": "Punch Intact",
+  "cat": "Máster",
+  "p": {
+   "modo": 2,
+   "est": 1,
+   "thr": -7,
+   "enf": 40,
+   "indT": 60,
+   "ceil": -1,
+   "obj": -11
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Club fuerte",
+  "en": "Loud Club",
+  "cat": "Máster",
+  "p": {
+   "modo": 2,
+   "est": 2,
+   "thr": -12,
+   "clip": 30,
+   "ceil": -0.3,
+   "obj": -8
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Techno denso",
+  "en": "Dense Techno",
+  "cat": "Máster",
+  "p": {
+   "modo": 2,
+   "est": 2,
+   "thr": -12,
+   "clip": 50,
+   "up": 20,
+   "enf": 25,
+   "indT": 50,
+   "ceil": -0.3,
+   "obj": -7.5
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "House que respira",
+  "en": "Breathing House",
+  "cat": "Máster",
+  "p": {
+   "modo": 1,
+   "est": 0,
+   "thr": -13,
+   "car": 6,
+   "ceil": -0.5,
+   "obj": -11
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Directo sin retraso",
+  "en": "Zero-lag Live",
+  "cat": "Máster",
+  "p": {
+   "modo": 0,
+   "est": 1,
+   "thr": -7,
+   "ceil": -1,
+   "tp": 0,
+   "obj": -12
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Recorte duro",
+  "en": "Hard Clip",
+  "cat": "Máster",
+  "p": {
+   "modo": 1,
+   "est": 3,
+   "thr": -11.5,
+   "clip": 70,
+   "car": 3,
+   "ceil": -0.3,
+   "obj": -8
+  },
+  "d": "",
+  "den": ""
+ }
+]

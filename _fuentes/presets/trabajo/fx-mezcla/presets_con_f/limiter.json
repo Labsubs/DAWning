@@ -1,0 +1,53 @@
+[
+ {
+  "n": "Red de seguridad",
+  "en": "Safety Net",
+  "cat": "Máster",
+  "p": {
+   "ceil": -1,
+   "la": 5,
+   "rel": 120
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Máster con pegada",
+  "en": "Punchy Master",
+  "cat": "Máster",
+  "p": {
+   "gain": 6,
+   "ceil": -1,
+   "la": 2,
+   "rel": 80
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Pared de ladrillo",
+  "en": "Brickwall",
+  "cat": "Máster",
+  "p": {
+   "gain": 10,
+   "ceil": -0.3,
+   "la": 5,
+   "rel": 250
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Aplastado",
+  "en": "Squashed",
+  "cat": "Creativos",
+  "p": {
+   "gain": 18,
+   "ceil": -8,
+   "la": 0.5,
+   "rel": 30
+  },
+  "d": "",
+  "den": ""
+ }
+]

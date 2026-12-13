@@ -1,0 +1,113 @@
+[
+ {
+  "n": "Slapback rockabilly",
+  "en": "Rockabilly slapback",
+  "cat": "Ecos",
+  "p": {
+   "sync": "off",
+   "ms": 110,
+   "fb": 0.05,
+   "tone": 3500,
+   "mix": 0.25
+  },
+  "d": "Un solo rebote a 110 ms y oscuro, como el eco de cinta de Sun Studio en voces y guitarras de los 50",
+  "den": "A single dark bounce at 110 ms, like the Sun Studio tape echo on 50s vocals and guitars"
+ },
+ {
+  "n": "Corchea con puntillo",
+  "en": "Dotted eighth",
+  "cat": "Ecos",
+  "p": {
+   "div": "1/8.",
+   "fb": 0.25,
+   "tone": 5000,
+   "mix": 0.3
+  },
+  "d": "Eco a 3/16 con pocas repeticiones que rellena las semicorcheas de un arpegio: la guitarra de los 80",
+  "den": "3/16 echo with few repeats that fills in the sixteenths of an arpeggio: the 80s guitar trick"
+ },
+ {
+  "n": "Ping-pong a corcheas",
+  "en": "Eighth-note ping-pong",
+  "cat": "Ecos",
+  "p": {
+   "div": "1/8",
+   "pp": "on",
+   "fb": 0.45,
+   "tone": 4500,
+   "mix": 0.25
+  },
+  "d": "Las repeticiones a corcheas saltan de izquierda a derecha: abre una fuente mono sin tocar el centro",
+  "den": "Eighth-note repeats bounce left to right: widens a mono source without touching the centre"
+ },
+ {
+  "n": "Tresillo ping-pong",
+  "en": "Triplet ping-pong",
+  "cat": "Ecos",
+  "p": {
+   "div": "1/8T",
+   "pp": "on",
+   "amp": 0.7,
+   "fb": 0.35,
+   "tone": 7000,
+   "mix": 0.2
+  },
+  "d": "Rebotes en tresillo de corchea, menos abiertos: hace rodar un charles o una percusión recta",
+  "den": "Eighth-triplet bounces, slightly narrower: makes a straight hi-hat or percussion roll"
+ },
+ {
+  "n": "Rebote a semicorcheas",
+  "en": "Sixteenth bounce",
+  "cat": "Baterías",
+  "p": {
+   "div": "1/16",
+   "fb": 0.25,
+   "tone": 8000,
+   "mix": 0.15
+  },
+  "d": "Dos o tres ecos a semicorcheas, bajos y claros: espesa un patrón de percusión sin emborronarlo",
+  "den": "Two or three quiet, bright sixteenth echoes: thickens a percussion pattern without blurring it"
+ },
+ {
+  "n": "Eco de dub techno",
+  "en": "Dub techno echo",
+  "cat": "Ecos",
+  "p": {
+   "div": "1/8.",
+   "fb": 0.62,
+   "tone": 1800,
+   "mix": 0.3
+  },
+  "d": "3/16 con mucha realimentación y lazo oscuro: el stab de acorde que se pierde en la niebla",
+  "den": "3/16 with heavy feedback and a dark loop: the chord stab that fades into the fog"
+ },
+ {
+  "n": "Tiro dub a negras",
+  "en": "Quarter dub throw",
+  "cat": "Ecos",
+  "p": {
+   "div": "1/4",
+   "pp": "on",
+   "amp": 0.5,
+   "fb": 0.62,
+   "tone": 1500,
+   "mix": 1
+  },
+  "d": "Retorno 100 % húmedo para lanzar golpes sueltos de caja o voz: negras oscuras que se apagan despacio",
+  "den": "100% wet return for throwing single snare or vocal hits: dark quarter notes that die away slowly"
+ },
+ {
+  "n": "Blancas ambient",
+  "en": "Ambient half notes",
+  "cat": "Ecos",
+  "p": {
+   "div": "1/2",
+   "pp": "on",
+   "fb": 0.6,
+   "tone": 3000,
+   "mix": 1
+  },
+  "d": "Retorno 100 % húmedo: ecos a la blanca de lado a lado que dejan una estela larga bajo pianos y pads",
+  "den": "100% wet return: half-note echoes side to side, leaving a long trail under pianos and pads"
+ }
+]

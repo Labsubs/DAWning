@@ -1,0 +1,94 @@
+[
+ {
+  "n": "808 de serie",
+  "en": "Stock 808",
+  "cat": "Clásicas",
+  "p": {
+   "kit": 1,
+   "vol": -6
+  },
+  "d": "La TR-808 tal cual: bombo de puente en T, caja, palmas de tres ráfagas, cencerro y platillo",
+  "den": "The TR-808 as it comes: bridged-T kick, snare, three-burst clap, cowbell and cymbal"
+ },
+ {
+  "n": "909 de serie",
+  "en": "Stock 909",
+  "cat": "Clásicas",
+  "p": {
+   "kit": 2,
+   "vol": -6
+  },
+  "d": "La TR-909 tal cual: bombo con barrido y clic, caja de ruido, palmas de cuatro, ride y crash",
+  "den": "The TR-909 as it comes: swept kick with click, noisy snare, four-burst clap, ride and crash"
+ },
+ {
+  "n": "909 de techno",
+  "en": "Techno 909",
+  "cat": "Techno",
+  "p": {
+   "kit": 2,
+   "tune": -1,
+   "decay": 0.8,
+   "snap": 0.85,
+   "vol": -6
+  },
+  "d": "909 un semitono abajo, más corta y con más clic: bombo seco y que pega para el techno de pista",
+  "den": "909 a semitone down, shorter and clickier: a dry punchy kick for dancefloor techno"
+ },
+ {
+  "n": "909 de house",
+  "en": "House 909",
+  "cat": "House",
+  "p": {
+   "kit": 2,
+   "tune": 1,
+   "decay": 1.15,
+   "snap": 0.45,
+   "vol": -6
+  },
+  "d": "909 un semitono arriba y algo más larga: bombo redondo, palmas con cola y charles abiertos",
+  "den": "909 a semitone up and a bit longer: round kick, clap with tail and open hats"
+ },
+ {
+  "n": "Electro seco",
+  "en": "Dry Electro",
+  "cat": "Electro",
+  "p": {
+   "kit": 1,
+   "tune": 2,
+   "decay": 0.6,
+   "snap": 0.8,
+   "vol": -6
+  },
+  "d": "808 dos semitonos arriba y corta: bombo apretado, caja con mucha bordonera y toms de electro",
+  "den": "808 two semitones up and short: tight kick, very snappy snare and electro toms"
+ },
+ {
+  "n": "808 de boom largo",
+  "en": "Long Boom 808",
+  "cat": "Hip hop",
+  "p": {
+   "kit": 1,
+   "tune": -3,
+   "decay": 2.2,
+   "snap": 0.2,
+   "vol": -6
+  },
+  "d": "808 tres semitonos abajo con la caída larga: el bombo que retumba de dos segundos del hip hop",
+  "den": "808 three semitones down with long decay: the two-second rumbling hip hop kick"
+ },
+ {
+  "n": "Boceto lo-fi",
+  "en": "Lo-fi Sketch",
+  "cat": "Lo-fi",
+  "p": {
+   "kit": 0,
+   "tune": -4,
+   "decay": 0.7,
+   "snap": 0.1,
+   "vol": -6
+  },
+  "d": "El kit BASIC cuatro semitonos abajo, corto y sin chasquido: golpes blandos para lo-fi",
+  "den": "The BASIC kit four semitones down, short and without snap: soft hits for lo-fi"
+ }
+]

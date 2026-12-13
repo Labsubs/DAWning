@@ -1,0 +1,866 @@
+[
+{
+"k": "Volume",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.5,
+"ops": null
+},
+{
+"k": "Transpose",
+"lo": -24.0,
+"hi": 24.0,
+"t": "f",
+"d": 0.5,
+"ops": null
+},
+{
+"k": "Tune",
+"lo": -100.0,
+"hi": 100.0,
+"t": "f",
+"d": 0.5,
+"ops": null
+},
+{
+"k": "Polyphony",
+"lo": 1.0,
+"hi": 32,
+"t": "i",
+"d": 0.225806,
+"ops": null
+},
+{
+"k": "HQMode",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "UnisonVoices",
+"lo": 1.0,
+"hi": 32,
+"t": "i",
+"d": 0.225806,
+"ops": null
+},
+{
+"k": "Portamento",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "Unison",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "UnisonDetune",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.25,
+"ops": null
+},
+{
+"k": "EnvLegatoMode",
+"lo": 0.0,
+"hi": 3.0,
+"t": "i",
+"d": 0.0,
+"ops": [
+"Both",
+"Filter",
+"Amp",
+"Retrigger"
+]
+},
+{
+"k": "NotePriority",
+"lo": 0.0,
+"hi": 2.0,
+"t": "i",
+"d": 0.0,
+"ops": [
+"Last",
+"Low",
+"High"
+]
+},
+{
+"k": "VoiceReassign",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "Osc1Pitch",
+"lo": -24.0,
+"hi": 24.0,
+"t": "f",
+"d": 0.5,
+"ops": null
+},
+{
+"k": "Osc2Detune",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "Osc2Pitch",
+"lo": -24.0,
+"hi": 24.0,
+"t": "f",
+"d": 0.5,
+"ops": null
+},
+{
+"k": "Osc2Keytrack",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 1.0,
+"ops": null
+},
+{
+"k": "Osc1SawWave",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 1.0,
+"ops": null
+},
+{
+"k": "Osc1PulseWave",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "Osc2SawWave",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 1.0,
+"ops": null
+},
+{
+"k": "Osc2PulseWave",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "OscPW",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "Osc2PWOffset",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "EnvToPitchAmount",
+"lo": 0.0,
+"hi": 36.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "EnvToPitchBothOscs",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 1.0,
+"ops": null
+},
+{
+"k": "EnvToPitchInvert",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "EnvToPWAmount",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "EnvToPWBothOscs",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 1.0,
+"ops": null
+},
+{
+"k": "EnvToPWInvert",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "OscCrossmod",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "OscSync",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "OscBrightness",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 1.0,
+"ops": null
+},
+{
+"k": "Osc1Mix",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 1.0,
+"ops": null
+},
+{
+"k": "Osc2Mix",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "RingModMix",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "NoiseMix",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "NoiseColor",
+"lo": 0.0,
+"hi": 2.0,
+"t": "i",
+"d": 0.0,
+"ops": [
+"White",
+"Pink",
+"Red"
+]
+},
+{
+"k": "PitchBendUp",
+"lo": 0.0,
+"hi": 48,
+"t": "i",
+"d": 0.041667,
+"ops": null
+},
+{
+"k": "PitchBendDown",
+"lo": 0.0,
+"hi": 48,
+"t": "i",
+"d": 0.041667,
+"ops": null
+},
+{
+"k": "BendOsc2Only",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "VibratoWave",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 0.0,
+"ops": [
+"Sine",
+"Square"
+]
+},
+{
+"k": "VibratoRate",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.3,
+"ops": null
+},
+{
+"k": "FilterCutoff",
+"lo": -45.0,
+"hi": 75.0,
+"t": "f",
+"d": 1.0,
+"ops": null
+},
+{
+"k": "FilterResonance",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "FilterEnvAmount",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "FilterKeyFollow",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "FilterMode",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "Filter2PoleBPBlend",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "Filter2PolePush",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "Filter4PoleMode",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "Filter4PoleXpander",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "FilterXpanderMode",
+"lo": 0.0,
+"hi": 14.0,
+"t": "i",
+"d": 0.0,
+"ops": [
+"LP4",
+"LP3",
+"LP2",
+"LP1",
+"HP3",
+"HP2",
+"HP1",
+"BP4",
+"BP2",
+"N2",
+"PH3",
+"HP2+LP1",
+"HP3+LP1",
+"N2+LP1",
+"PH3+LP1"
+]
+},
+{
+"k": "LFO1TempoSync",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "LFO1Rate",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.5,
+"ops": null
+},
+{
+"k": "LFO1ModAmount1",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "LFO1ModAmount2",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "LFO1Wave1",
+"lo": -1.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "LFO1Wave2",
+"lo": -1.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.5,
+"ops": null
+},
+{
+"k": "LFO1Wave3",
+"lo": -1.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.5,
+"ops": null
+},
+{
+"k": "LFO1PW",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "LFO1ToOsc1Pitch",
+"lo": 0.0,
+"hi": 2.0,
+"t": "i",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "LFO1ToOsc2Pitch",
+"lo": 0.0,
+"hi": 2.0,
+"t": "i",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "LFO1ToFilterCutoff",
+"lo": 0.0,
+"hi": 2.0,
+"t": "i",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "LFO1ToOsc1PW",
+"lo": 0.0,
+"hi": 2.0,
+"t": "i",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "LFO1ToOsc2PW",
+"lo": 0.0,
+"hi": 2.0,
+"t": "i",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "LFO1ToVolume",
+"lo": 0.0,
+"hi": 2.0,
+"t": "i",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "LFO2TempoSync",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "LFO2Rate",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.5,
+"ops": null
+},
+{
+"k": "LFO2ModAmount1",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "LFO2ModAmount2",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "LFO2Wave1",
+"lo": -1.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "LFO2Wave2",
+"lo": -1.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.5,
+"ops": null
+},
+{
+"k": "LFO2Wave3",
+"lo": -1.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.5,
+"ops": null
+},
+{
+"k": "LFO2PW",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "LFO2ToOsc1Pitch",
+"lo": 0.0,
+"hi": 2.0,
+"t": "i",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "LFO2ToOsc2Pitch",
+"lo": 0.0,
+"hi": 2.0,
+"t": "i",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "LFO2ToFilterCutoff",
+"lo": 0.0,
+"hi": 2.0,
+"t": "i",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "LFO2ToOsc1PW",
+"lo": 0.0,
+"hi": 2.0,
+"t": "i",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "LFO2ToOsc2PW",
+"lo": 0.0,
+"hi": 2.0,
+"t": "i",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "LFO2ToVolume",
+"lo": 0.0,
+"hi": 2.0,
+"t": "i",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "FilterEnvAttack",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "FilterEnvDecay",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "FilterEnvSustain",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 1.0,
+"ops": null
+},
+{
+"k": "FilterEnvRelease",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "FilterEnvAttackCurve",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "VelToFilterEnv",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "FilterEnvInvert",
+"lo": 0.0,
+"hi": 1.0,
+"t": "b",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "AmpEnvAttack",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "AmpEnvDecay",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "AmpEnvSustain",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 1.0,
+"ops": null
+},
+{
+"k": "AmpEnvRelease",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "AmpEnvAttackCurve",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "VelToAmpEnv",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.0,
+"ops": null
+},
+{
+"k": "PortamentoSlop",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.25,
+"ops": null
+},
+{
+"k": "FilterSlop",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.25,
+"ops": null
+},
+{
+"k": "EnvelopeSlop",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.25,
+"ops": null
+},
+{
+"k": "LevelSlop",
+"lo": 0.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.25,
+"ops": null
+},
+{
+"k": "PanVoice1",
+"lo": -1.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.5,
+"ops": null
+},
+{
+"k": "PanVoice2",
+"lo": -1.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.5,
+"ops": null
+},
+{
+"k": "PanVoice3",
+"lo": -1.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.5,
+"ops": null
+},
+{
+"k": "PanVoice4",
+"lo": -1.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.5,
+"ops": null
+},
+{
+"k": "PanVoice5",
+"lo": -1.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.5,
+"ops": null
+},
+{
+"k": "PanVoice6",
+"lo": -1.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.5,
+"ops": null
+},
+{
+"k": "PanVoice7",
+"lo": -1.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.5,
+"ops": null
+},
+{
+"k": "PanVoice8",
+"lo": -1.0,
+"hi": 1.0,
+"t": "f",
+"d": 0.5,
+"ops": null
+}
+]

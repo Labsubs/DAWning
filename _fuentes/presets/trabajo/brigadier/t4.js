@@ -1,0 +1,10 @@
+const r = {};
+r.entrada = await brillo({ t: 400, fb: 0, mix: 0 }, { dur: 1, necos: 1 });
+r.oscurecen = await brillo({ t: 400, fb: 7, mix: 10, lazo: 2, fc: 1000, fq: 2 }, { dur: 3 });
+r.oscurecenInt = await brillo({ t: 400, fb: 7, mix: 10 }, { dur: 3 });
+r.tiro = await brillo({ sync: 1, div: 4, fb: 7, mix: 10, lazo: 2, fc: 1400, fq: 3 }, { dur: 3 });
+r.tiro2 = await brillo({ sync: 1, div: 4, fb: 7, mix: 10, lazo: 2, fc: 1100, fq: 1, lg: 2 }, { dur: 3 });
+r.estela = await brillo({ lng: 1, sync: 1, div: 0, fb: 5.5, mix: 10 }, { dur: 5, necos: 4 });
+r.negras = await brillo({ lng: 1, sync: 1, div: 2, fb: 6, mix: 10 }, { dur: 3, necos: 4 });
+r.slap = await brillo({ t: 95, fb: 0.5, mix: 10 }, { dur: 1, necos: 2 });
+return r;

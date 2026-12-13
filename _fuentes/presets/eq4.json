@@ -1,0 +1,461 @@
+[
+ {
+  "n": "Voz presente",
+  "en": "Present Vocal",
+  "cat": "Voces",
+  "p": {
+   "hp": 90,
+   "lmG": -2.5,
+   "lmF": 300,
+   "hmG": 2.5,
+   "hmF": 5000,
+   "hmQ": 0.8,
+   "hiG": 2.5,
+   "hiF": 12000,
+   "out": 1.5
+  },
+  "d": "Paso alto a 90, −2,5 dB a 300 Hz, +2,5 a 5k y estante de aire a 12k",
+  "den": "HP at 90, −2.5 dB at 300 Hz, +2.5 at 5k and a 12k air shelf"
+ },
+ {
+  "n": "Voz cálida",
+  "en": "Warm Vocal",
+  "cat": "Voces",
+  "p": {
+   "hp": 70,
+   "lowBell": 1,
+   "lowG": 2,
+   "lowF": 180,
+   "hmG": -2,
+   "hmF": 3500,
+   "hmQ": 1.2,
+   "hiG": 1,
+   "hiF": 10000
+  },
+  "d": "Cuerpo a 180 Hz y −2 dB a 3,5k: más pecho y menos dureza",
+  "den": "Body at 180 Hz and −2 dB at 3.5k: more chest, less edge"
+ },
+ {
+  "n": "Voz sin barro",
+  "en": "Unmuddy Vocal",
+  "cat": "Voces",
+  "p": {
+   "hp": 100,
+   "lmG": -4,
+   "lmF": 250,
+   "lmQ": 1.4,
+   "hmG": -2,
+   "hmF": 800,
+   "hmQ": 1.5,
+   "hiG": 1.5,
+   "hiF": 10000,
+   "out": 2.5
+  },
+  "d": "Correctiva: paso alto a 100, −4 dB a 250 Hz y −2 dB a 800 (nasal)",
+  "den": "Corrective: HP at 100, −4 dB at 250 Hz and −2 dB at 800 (nasal)"
+ },
+ {
+  "n": "Bombo con pegada",
+  "en": "Punchy Kick",
+  "cat": "Baterías",
+  "p": {
+   "hp": 30,
+   "lowBell": 1,
+   "lowG": 3,
+   "lowF": 60,
+   "lmG": -4,
+   "lmF": 380,
+   "lmQ": 2,
+   "hmG": 3,
+   "hmF": 4000,
+   "hmQ": 1.2,
+   "out": -1.3
+  },
+  "d": "Campana a 60 Hz, −4 dB estrecho a 380 (cartón) y clic a 4k",
+  "den": "60 Hz bell, narrow −4 dB at 380 (cardboard) and 4k click"
+ },
+ {
+  "n": "Caja gorda",
+  "en": "Fat Snare",
+  "cat": "Baterías",
+  "p": {
+   "hp": 70,
+   "lowBell": 1,
+   "lowG": 2.5,
+   "lowF": 200,
+   "lmG": -3,
+   "lmF": 450,
+   "lmQ": 2,
+   "hmG": 3,
+   "hmF": 5000,
+   "lp": 15000,
+   "out": 2
+  },
+  "d": "Cuerpo a 200 Hz, −3 dB a 450 Hz y crack a 5k; paso bajo a 15k",
+  "den": "Body at 200 Hz, −3 dB at 450 Hz and 5k crack; low pass at 15k"
+ },
+ {
+  "n": "Batería abierta",
+  "en": "Open Drums",
+  "cat": "Baterías",
+  "p": {
+   "lowG": 1.5,
+   "lowF": 60,
+   "lmG": -2,
+   "lmF": 400,
+   "hiG": 2,
+   "hiF": 10000
+  },
+  "d": "Para el bus: graves a 60 Hz, −2 dB a 400 y estante de brillo a 10k",
+  "den": "For the bus: 60 Hz lows, −2 dB at 400 and a 10k sheen shelf"
+ },
+ {
+  "n": "Bajo definido",
+  "en": "Defined Bass",
+  "cat": "Bajos",
+  "p": {
+   "hp": 30,
+   "lmG": -3,
+   "lmF": 300,
+   "lmQ": 1.2,
+   "hmG": 3,
+   "hmF": 800,
+   "hiBell": 1,
+   "hiG": 2,
+   "hiF": 2500
+  },
+  "d": "Paso alto a 30, −3 dB a 300 Hz, +3 a 800 y pulsación a 2,5k",
+  "den": "HP at 30, −3 dB at 300 Hz, +3 at 800 and pluck at 2.5k"
+ },
+ {
+  "n": "Sub redondo",
+  "en": "Round Sub",
+  "cat": "Bajos",
+  "p": {
+   "lowBell": 1,
+   "lowG": 2,
+   "lowF": 50,
+   "lmG": -2.5,
+   "lmF": 250,
+   "lp": 5000
+  },
+  "d": "Campana a 50 Hz, −2,5 dB a 250 y paso bajo a 5k: sub de 808 o de sinte",
+  "den": "50 Hz bell, −2.5 dB at 250 and low pass at 5k: 808 or synth sub"
+ },
+ {
+  "n": "Acústica brillante",
+  "en": "Bright Acoustic",
+  "cat": "Guitarras",
+  "p": {
+   "hp": 100,
+   "lmG": -3,
+   "lmF": 250,
+   "lmQ": 1.2,
+   "hmG": 2,
+   "hmF": 5000,
+   "hiG": 2.5,
+   "hiF": 12000
+  },
+  "d": "Paso alto a 100, −3 dB a 250 Hz (caja), brillo a 5k y aire a 12k",
+  "den": "HP at 100, −3 dB at 250 Hz (boxiness), 5k sparkle and 12k air"
+ },
+ {
+  "n": "Eléctrica sin barro",
+  "en": "Clean Electric",
+  "cat": "Guitarras",
+  "p": {
+   "hp": 90,
+   "lp": 9000,
+   "lowBell": 1,
+   "lowG": -2.5,
+   "lowF": 300,
+   "lmG": 2,
+   "lmF": 1500,
+   "hmG": -2,
+   "hmF": 3000,
+   "hmQ": 2
+  },
+  "d": "−2,5 dB a 300, +2 a 1,5k, −2 estrecho a 3k (dureza) y filtros a 90 Hz y 9 kHz",
+  "den": "−2.5 dB at 300, +2 at 1.5k, narrow −2 at 3k (harshness), 90 Hz and 9 kHz filters"
+ },
+ {
+  "n": "Pad sin barro",
+  "en": "Clear Pad",
+  "cat": "Sintes",
+  "p": {
+   "hp": 150,
+   "lmG": -2.5,
+   "lmF": 400,
+   "lmQ": 0.8,
+   "hiG": 2,
+   "hiF": 10000,
+   "out": 1.5
+  },
+  "d": "Paso alto a 150 Hz, −2,5 dB ancho a 400 y estante de aire a 10k",
+  "den": "HP at 150 Hz, wide −2.5 dB at 400 and a 10k air shelf"
+ },
+ {
+  "n": "Lead con presencia",
+  "en": "Present Lead",
+  "cat": "Sintes",
+  "p": {
+   "hp": 120,
+   "hmG": 3,
+   "hmF": 2500,
+   "hiG": 1.5,
+   "hiF": 8000
+  },
+  "d": "Paso alto a 120, +3 dB a 2,5k y algo de brillo a 8k",
+  "den": "HP at 120, +3 dB at 2.5k and a little 8k sheen"
+ },
+ {
+  "n": "Piano claro",
+  "en": "Clear Piano",
+  "cat": "Teclas",
+  "p": {
+   "hp": 50,
+   "lmG": -2.5,
+   "lmF": 280,
+   "hmG": 2,
+   "hmF": 3500,
+   "hiG": 2,
+   "hiF": 10000,
+   "out": 1.2
+  },
+  "d": "−2,5 dB a 280 Hz, ataque a 3,5k y estante de brillo a 10k",
+  "den": "−2.5 dB at 280 Hz, 3.5k attack and a 10k sheen shelf"
+ },
+ {
+  "n": "Rhodes cálido",
+  "en": "Warm Electric Piano",
+  "cat": "Teclas",
+  "p": {
+   "lmG": 1.5,
+   "lmF": 250,
+   "hmG": -2,
+   "hmF": 3000,
+   "lp": 10000
+  },
+  "d": "Cuerpo a 250 Hz, −2 dB a 3k y paso bajo a 10k: suave y redondo",
+  "den": "Body at 250 Hz, −2 dB at 3k and low pass at 10k: soft and round"
+ },
+ {
+  "n": "Sonrisa suave",
+  "en": "Gentle Smile",
+  "cat": "Bus",
+  "p": {
+   "lowG": 1.5,
+   "lowF": 80,
+   "lmG": -1.5,
+   "lmF": 450,
+   "lmQ": 0.6,
+   "hiG": 1.5,
+   "hiF": 10000
+  },
+  "d": "La «sonrisa» de bus: +1,5 dB de graves y agudos y −1,5 dB ancho a 450 Hz",
+  "den": "The bus «smile»: +1.5 dB lows and highs, wide −1.5 dB at 450 Hz"
+ },
+ {
+  "n": "Brillo de máster",
+  "en": "Master Sheen",
+  "cat": "Máster",
+  "p": {
+   "hp": 25,
+   "lmG": -1,
+   "lmF": 300,
+   "lmQ": 0.7,
+   "hiG": 1.5,
+   "hiF": 12000
+  },
+  "d": "Paso alto a 25 Hz, −1 dB ancho a 300 y +1,5 dB de aire a 12k",
+  "den": "HP at 25 Hz, wide −1 dB at 300 and +1.5 dB of 12k air"
+ },
+ {
+  "n": "Teléfono",
+  "en": "Telephone",
+  "cat": "Creativos",
+  "p": {
+   "hp": 400,
+   "lp": 3400,
+   "lmG": 4,
+   "lmF": 1500,
+   "lmQ": 0.8,
+   "out": 6
+  },
+  "d": "Banda de 400 Hz a 3,4 kHz con un realce a 1,5k: auricular de teléfono",
+  "den": "400 Hz to 3.4 kHz band with a 1.5k lift: a telephone earpiece"
+ },
+ {
+  "n": "Limpiar extremos",
+  "en": "Trim Extremes",
+  "cat": "Utilidad",
+  "p": {
+   "hp": 30,
+   "lp": 18000
+  },
+  "d": "Paso alto a 30 Hz y paso bajo a 18 kHz: fuera lo que no se oye y gasta margen",
+  "den": "HP at 30 Hz and LP at 18 kHz: out with what eats headroom unheard"
+ },
+ {
+  "n": "Voz con aire",
+  "en": "Airy Vocal",
+  "cat": "Voces",
+  "p": {
+   "hp": 100,
+   "lmG": -1.5,
+   "lmF": 350,
+   "hiG": 4,
+   "hiF": 14000,
+   "out": 1.2
+  },
+  "d": "Paso alto a 100 Hz y estantería en 14 kHz: la voz respira arriba",
+  "den": "High-pass at 100 Hz and a 14 kHz shelf: the voice breathes up top"
+ },
+ {
+  "n": "Bombo sin barro",
+  "en": "Clean Kick",
+  "cat": "Baterías",
+  "p": {
+   "hp": 30,
+   "lowG": 2,
+   "lowF": 60,
+   "lowBell": 1,
+   "lmG": -5,
+   "lmF": 350,
+   "lmQ": 1.5,
+   "hmG": 2,
+   "hmF": 3500,
+   "out": -0.7
+  },
+  "d": "Campana en 60 Hz, fuera 350 Hz y clic en 3,5 kHz: el bombo de techno",
+  "den": "A bell at 60 Hz, 350 Hz cut and a click at 3.5 kHz: the techno kick"
+ },
+ {
+  "n": "Bajo con dedo",
+  "en": "Finger Bass",
+  "cat": "Bajos",
+  "p": {
+   "hp": 35,
+   "lowG": 1.5,
+   "lowF": 80,
+   "lmG": -2,
+   "lmF": 250,
+   "hmG": 3,
+   "hmF": 1200,
+   "hmQ": 1.2,
+   "out": -0.5
+  },
+  "d": "Más 1,2 kHz y menos 250 Hz: se oyen las notas del bajo en altavoces pequeños",
+  "den": "More 1.2 kHz and less 250 Hz: the bass notes come through on small speakers"
+ },
+ {
+  "n": "Guitarra que corta",
+  "en": "Cutting Guitar",
+  "cat": "Guitarras",
+  "p": {
+   "hp": 110,
+   "lmG": -3,
+   "lmF": 400,
+   "hmG": 3,
+   "hmF": 2500,
+   "hmQ": 0.9,
+   "hiG": -2,
+   "hiF": 9000,
+   "out": -0.9
+  },
+  "d": "Graves fuera, presencia en 2,5 kHz y menos fritura: la eléctrica corta la mezcla",
+  "den": "Lows out, presence at 2.5 kHz and less fizz: the electric cuts through"
+ },
+ {
+  "n": "Pad oscuro",
+  "en": "Dark Pad",
+  "cat": "Sintes",
+  "p": {
+   "hp": 120,
+   "lp": 7000,
+   "lmG": -2,
+   "lmF": 300,
+   "hiG": -3,
+   "out": 1.5
+  },
+  "d": "Paso alto a 120 Hz y paso bajo a 7 kHz: el pad se retira al fondo",
+  "den": "High-pass at 120 Hz, low-pass at 7 kHz: the pad steps back"
+ },
+ {
+  "n": "Órgano con cuerpo",
+  "en": "Full Organ",
+  "cat": "Teclas",
+  "p": {
+   "lowG": 2,
+   "lowF": 120,
+   "hmG": -2,
+   "hmF": 3500,
+   "hiG": 1.5,
+   "out": -0.5
+  },
+  "d": "Graves arriba, medio alto un poco abajo: el órgano llena sin chillar",
+  "den": "Lows up, upper mids slightly down: the organ fills without screaming"
+ },
+ {
+  "n": "Bus más ancho",
+  "en": "Open Bus",
+  "cat": "Bus",
+  "p": {
+   "hp": 25,
+   "lmG": -1,
+   "lmF": 400,
+   "hiG": 1.5,
+   "hiF": 12000,
+   "out": -0.2
+  },
+  "d": "Muy poco: menos 400 Hz y algo de aire. El grupo se abre sin cambiar",
+  "den": "Very little: less 400 Hz and some air. The group opens up without changing"
+ },
+ {
+  "n": "Voz de radio",
+  "en": "Radio Vocal",
+  "cat": "Creativos",
+  "p": {
+   "hp": 400,
+   "lp": 4000,
+   "hmG": 6,
+   "hmF": 1800,
+   "hmQ": 1.5,
+   "out": 4
+  },
+  "d": "Sólo de 400 Hz a 4 kHz con un pico en 1,8 kHz: la voz por la radio",
+  "den": "Only 400 Hz to 4 kHz with a peak at 1.8 kHz: the voice on the radio"
+ },
+ {
+  "n": "Caja con chasquido",
+  "en": "Snappy Snare",
+  "cat": "Baterías",
+  "p": {
+   "hp": 80,
+   "lmG": 2,
+   "lmF": 200,
+   "hmG": 3,
+   "hmF": 5000,
+   "hiG": 2,
+   "out": 2.8
+  },
+  "d": "Cuerpo en 200 Hz y chasquido en 5 kHz: la caja sale delante",
+  "den": "Body at 200 Hz and snap at 5 kHz: the snare steps forward"
+ },
+ {
+  "n": "Hats sin dureza",
+  "en": "Smooth Hats",
+  "cat": "Baterías",
+  "p": {
+   "hp": 300,
+   "hmG": -3,
+   "hmF": 7000,
+   "hmQ": 1.5,
+   "hiG": 1,
+   "hiF": 14000,
+   "out": 13
+  },
+  "d": "Paso alto y menos 7 kHz: los hats dejan de picar",
+  "den": "High-pass and less 7 kHz: the hats stop stinging"
+ }
+]

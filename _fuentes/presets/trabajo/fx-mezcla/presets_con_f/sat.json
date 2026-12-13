@@ -1,0 +1,79 @@
+[
+ {
+  "n": "Cinta en el bus",
+  "en": "Tape on the Bus",
+  "cat": "Bus",
+  "p": {
+   "kind": "tape",
+   "drive": 0.03,
+   "out": -4
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Voz con calor",
+  "en": "Warm Vocal",
+  "cat": "Voces",
+  "p": {
+   "kind": "tape",
+   "drive": 0.06,
+   "mix": 0.5,
+   "out": -3
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Bajo saturado",
+  "en": "Saturated Bass",
+  "cat": "Bajos",
+  "p": {
+   "kind": "soft",
+   "drive": 0.4,
+   "mix": 0.5,
+   "out": -7
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Batería con grano",
+  "en": "Gritty Drums",
+  "cat": "Baterías",
+  "p": {
+   "kind": "hard",
+   "drive": 0.15,
+   "mix": 0.35,
+   "out": -6.5
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Sinte plegado",
+  "en": "Folded Synth",
+  "cat": "Distorsión",
+  "p": {
+   "kind": "fold",
+   "drive": 0.35,
+   "out": -14.6
+  },
+  "d": "",
+  "den": "",
+  "_f": "sinte"
+ },
+ {
+  "n": "Recorte de pedal",
+  "en": "Pedal Clip",
+  "cat": "Distorsión",
+  "p": {
+   "kind": "hard",
+   "drive": 0.6,
+   "out": -20.8
+  },
+  "d": "",
+  "den": "",
+  "_f": "guitarra"
+ }
+]

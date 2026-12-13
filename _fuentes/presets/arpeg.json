@@ -1,0 +1,199 @@
+[
+ {
+  "n": "Ida y vuelta trance",
+  "en": "Trance Up-Down",
+  "cat": "Trance",
+  "p": {
+   "mode": 2,
+   "oct": 2,
+   "gate": 0.45,
+   "hold": 1
+  },
+  "d": "Sube y baja dos octavas a semicorcheas, picado y con Hold: el arpegio del trance",
+  "den": "Up and down two octaves in 16ths, clipped, with Hold: the trance arpeggio"
+ },
+ {
+  "n": "Escalera de Berlín",
+  "en": "Berlin Staircase",
+  "cat": "Arpegios",
+  "p": {
+   "oct": 3,
+   "gate": 0.3,
+   "hold": 1
+  },
+  "d": "Sube tres octavas a semicorcheas muy cortas, como un secuenciador analógico de la escuela de Berlín",
+  "den": "Climbs three octaves in very short 16ths, like a Berlin School analogue sequencer"
+ },
+ {
+  "n": "Tresillos que caen",
+  "en": "Falling Triplets",
+  "cat": "Arpegios",
+  "p": {
+   "mode": 1,
+   "rate": 4,
+   "oct": 2
+  },
+  "d": "Baja dos octavas en tresillos de semicorchea: seis notas por pulso que ruedan contra el cuatro",
+  "den": "Falls two octaves in 16th triplets: six notes a beat rolling against the four"
+ },
+ {
+  "n": "Octavas disco",
+  "en": "Disco Octaves",
+  "cat": "Disco",
+  "p": {
+   "rate": 1,
+   "oct": 2,
+   "gate": 0.5
+  },
+  "d": "Con una nota da el bajo de octavas partidas a corcheas; con un acorde, un arpegio de dos octavas",
+  "den": "One note gives broken-octave eighths; a chord gives a two-octave arpeggio"
+ },
+ {
+  "n": "Octavas hi-NRG",
+  "en": "Hi-NRG Octaves",
+  "cat": "Disco",
+  "p": {
+   "oct": 2,
+   "gate": 0.35
+  },
+  "d": "Con una nota, octavas a semicorcheas cortas: el bajo secuenciado del hi-NRG y el italo",
+  "den": "One note gives short 16th octaves: the sequenced bass of hi-NRG and italo"
+ },
+ {
+  "n": "Stab a corcheas",
+  "en": "Eighth Stabs",
+  "cat": "House",
+  "p": {
+   "mode": 5,
+   "rate": 1,
+   "gate": 0.18,
+   "hold": 1
+  },
+  "d": "Repite el acorde entero a corcheas, muy corto: el stab de órgano o de piano del house",
+  "den": "Repeats the whole chord in short eighths: the house organ or piano stab"
+ },
+ {
+  "n": "Puerta trance",
+  "en": "Trance Gate",
+  "cat": "Trance",
+  "p": {
+   "mode": 5,
+   "gate": 0.5,
+   "hold": 1
+  },
+  "d": "El acorde troceado a semicorcheas a medio paso: la puerta rítmica de los pads del trance",
+  "den": "The chord chopped into half-length 16ths: the rhythmic gate of trance pads"
+ },
+ {
+  "n": "Lluvia ambient",
+  "en": "Ambient Rain",
+  "cat": "Ambient",
+  "p": {
+   "mode": 4,
+   "rate": 1,
+   "oct": 3,
+   "gate": 1.7,
+   "vel": 70,
+   "hold": 1,
+   "seed": 23
+  },
+  "d": "Notas del acorde al azar en tres octavas, largas y solapadas y más flojas: para pianos y campanas",
+  "den": "Random chord notes over three octaves, long, overlapping and softer: for pianos and bells"
+ },
+ {
+  "n": "Arpegio ácido",
+  "en": "Acid Arpeggio",
+  "cat": "Acid",
+  "p": {
+   "mode": 0,
+   "rate": 3,
+   "oct": 2,
+   "gate": 0.35,
+   "hold": 1
+  },
+  "d": "Semicorcheas hacia arriba en dos octavas, cortas: la línea de 303 a partir de un acorde",
+  "den": "Upward 16ths across two octaves, short: a 303 line from a chord"
+ },
+ {
+  "n": "Al azar con groove",
+  "en": "Swung Random",
+  "cat": "House",
+  "p": {
+   "mode": 4,
+   "rate": 3,
+   "oct": 2,
+   "gate": 0.5,
+   "grv": 1,
+   "hold": 1
+  },
+  "d": "Notas del acorde al azar a semicorcheas con groove: un riff que no se repite",
+  "den": "Random chord notes in swung 16ths: a riff that never repeats"
+ },
+ {
+  "n": "Corcheas de electro",
+  "en": "Electro 8ths",
+  "cat": "Electro",
+  "p": {
+   "mode": 3,
+   "rate": 1,
+   "oct": 1,
+   "gate": 0.7
+  },
+  "d": "Abajo y arriba a corcheas: el arpegio robótico del electro",
+  "den": "Down and up in 8ths: the robotic electro arpeggio"
+ },
+ {
+  "n": "Fusas brillantes",
+  "en": "Sparkling 32nds",
+  "cat": "Trance",
+  "p": {
+   "mode": 0,
+   "rate": 5,
+   "oct": 3,
+   "gate": 0.3,
+   "hold": 1
+  },
+  "d": "Fusas en tres octavas: un brillo continuo por encima del pad",
+  "den": "32nds across three octaves: a continuous sparkle over the pad"
+ },
+ {
+  "n": "Negras lentas",
+  "en": "Slow Quarters",
+  "cat": "Ambient",
+  "p": {
+   "mode": 2,
+   "rate": 0,
+   "oct": 2,
+   "gate": 1.8
+  },
+  "d": "Negras largas que se pisan: un arpegio que suena a pad",
+  "den": "Long, overlapping quarters: an arpeggio that sounds like a pad"
+ },
+ {
+  "n": "Acorde a semicorcheas",
+  "en": "16th Chords",
+  "cat": "Techno",
+  "p": {
+   "mode": 5,
+   "rate": 3,
+   "gate": 0.25,
+   "hold": 1
+  },
+  "d": "Todo el acorde a la vez a semicorcheas y muy corto: stabs en bucle",
+  "den": "The whole chord at once in short 16ths: looping stabs"
+ },
+ {
+  "n": "Tresillos de funk",
+  "en": "Funk Triplets",
+  "cat": "Funk",
+  "p": {
+   "mode": 2,
+   "rate": 4,
+   "oct": 1,
+   "gate": 0.5,
+   "grv": 1
+  },
+  "d": "Semicorcheas de tresillo con groove: el clavinet que no para",
+  "den": "Swung 16th triplets: the clavinet that never stops"
+ }
+]

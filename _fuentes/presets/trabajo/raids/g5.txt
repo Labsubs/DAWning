@@ -1,0 +1,5 @@
+Ácido 303              vol 6 lufs -20.3 pico -11.3 cen 161
+Supersierra trance     vol -5.4 lufs -20 pico -8.1 cen 1212
+Lead cuadrado          vol -10.8 lufs -20.1 pico -19.4 cen 596
+Pluck de filtro        vol -1.7 lufs -19.9 pico -11.6 cen 475
+Viento afinado         vol -4.7 lufs -19.8 pico -6.3 cen 322

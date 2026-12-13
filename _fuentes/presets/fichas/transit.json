@@ -1,0 +1,142 @@
+{
+ "reg": "fx",
+ "n": "Transit",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "atq",
+   "n": "Ataque",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "TRANSITORIOS"
+  },
+  {
+   "k": "tatq",
+   "n": "Tiempo de ataque",
+   "min": 1,
+   "max": 500,
+   "d": 30,
+   "log": 1,
+   "corto": "Tiempo",
+   "u": " ms",
+   "sec": "TRANSITORIOS"
+  },
+  {
+   "k": "sos",
+   "n": "Sostenido",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "TRANSITORIOS"
+  },
+  {
+   "k": "tsos",
+   "n": "Tiempo de sostenido",
+   "min": 1,
+   "max": 5000,
+   "d": 300,
+   "log": 1,
+   "corto": "Tiempo",
+   "u": " ms",
+   "sec": "TRANSITORIOS"
+  },
+  {
+   "k": "usos",
+   "n": "Umbral de sostenido",
+   "min": -60,
+   "max": 0,
+   "d": 0,
+   "corto": "Umbral",
+   "u": "dB",
+   "sec": "TRANSITORIOS"
+  },
+  {
+   "k": "desde",
+   "n": "Desde",
+   "min": 20,
+   "max": 20000,
+   "d": 20,
+   "log": 1,
+   "u": " Hz",
+   "sec": "BANDA"
+  },
+  {
+   "k": "hasta",
+   "n": "Hasta",
+   "min": 20,
+   "max": 20000,
+   "d": 20000,
+   "log": 1,
+   "u": " Hz",
+   "sec": "BANDA"
+  },
+  {
+   "k": "lis",
+   "n": "Escuchar",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "BANDA",
+   "sw": [
+    "NO",
+    "LA BANDA"
+   ]
+  },
+  {
+   "k": "ant",
+   "n": "Anticipación",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "u": " ms",
+   "sec": "SALIDA",
+   "lect": [
+    [
+     0,
+     "0.00 ms"
+    ],
+    [
+     1.25,
+     "1.25 ms"
+    ],
+    [
+     2.5,
+     "2.50 ms"
+    ],
+    [
+     3.75,
+     "3.75 ms"
+    ],
+    [
+     5,
+     "5.00 ms"
+    ]
+   ]
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 100,
+   "d": 100,
+   "step": 1,
+   "u": " %",
+   "sec": "SALIDA"
+  },
+  {
+   "k": "out",
+   "n": "Salida",
+   "min": -24,
+   "max": 12,
+   "d": 0,
+   "u": "dB",
+   "sec": "SALIDA"
+  }
+ ]
+}

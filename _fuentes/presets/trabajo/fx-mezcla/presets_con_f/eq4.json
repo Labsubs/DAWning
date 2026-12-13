@@ -1,0 +1,299 @@
+[
+ {
+  "n": "Voz presente",
+  "en": "Present Vocal",
+  "cat": "Voces",
+  "p": {
+   "hp": 90,
+   "lmG": -2.5,
+   "lmF": 300,
+   "hmG": 2.5,
+   "hmF": 5000,
+   "hmQ": 0.8,
+   "hiG": 2.5,
+   "hiF": 12000,
+   "out": 1.5
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Voz cálida",
+  "en": "Warm Vocal",
+  "cat": "Voces",
+  "p": {
+   "hp": 70,
+   "lowBell": 1,
+   "lowG": 2,
+   "lowF": 180,
+   "hmG": -2,
+   "hmF": 3500,
+   "hmQ": 1.2,
+   "hiG": 1,
+   "hiF": 10000
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Voz sin barro",
+  "en": "Unmuddy Vocal",
+  "cat": "Voces",
+  "p": {
+   "hp": 100,
+   "lmG": -4,
+   "lmF": 250,
+   "lmQ": 1.4,
+   "hmG": -2,
+   "hmF": 800,
+   "hmQ": 1.5,
+   "hiG": 1.5,
+   "hiF": 10000,
+   "out": 2.5
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Bombo con pegada",
+  "en": "Punchy Kick",
+  "cat": "Baterías",
+  "p": {
+   "hp": 30,
+   "lowBell": 1,
+   "lowG": 3,
+   "lowF": 60,
+   "lmG": -4,
+   "lmF": 380,
+   "lmQ": 2,
+   "hmG": 3,
+   "hmF": 4000,
+   "hmQ": 1.2,
+   "out": -1.3
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Caja gorda",
+  "en": "Fat Snare",
+  "cat": "Baterías",
+  "p": {
+   "hp": 70,
+   "lowBell": 1,
+   "lowG": 2.5,
+   "lowF": 200,
+   "lmG": -3,
+   "lmF": 450,
+   "lmQ": 2,
+   "hmG": 3,
+   "hmF": 5000,
+   "lp": 15000,
+   "out": 2
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Batería abierta",
+  "en": "Open Drums",
+  "cat": "Baterías",
+  "p": {
+   "lowG": 1.5,
+   "lowF": 60,
+   "lmG": -2,
+   "lmF": 400,
+   "hiG": 2,
+   "hiF": 10000
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Bajo definido",
+  "en": "Defined Bass",
+  "cat": "Bajos",
+  "p": {
+   "hp": 30,
+   "lmG": -3,
+   "lmF": 300,
+   "lmQ": 1.2,
+   "hmG": 3,
+   "hmF": 800,
+   "hiBell": 1,
+   "hiG": 2,
+   "hiF": 2500
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Sub redondo",
+  "en": "Round Sub",
+  "cat": "Bajos",
+  "p": {
+   "lowBell": 1,
+   "lowG": 2,
+   "lowF": 50,
+   "lmG": -2.5,
+   "lmF": 250,
+   "lp": 5000
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Acústica brillante",
+  "en": "Bright Acoustic",
+  "cat": "Guitarras",
+  "p": {
+   "hp": 100,
+   "lmG": -3,
+   "lmF": 250,
+   "lmQ": 1.2,
+   "hmG": 2,
+   "hmF": 5000,
+   "hiG": 2.5,
+   "hiF": 12000
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Eléctrica sin barro",
+  "en": "Clean Electric",
+  "cat": "Guitarras",
+  "p": {
+   "hp": 90,
+   "lp": 9000,
+   "lowBell": 1,
+   "lowG": -2.5,
+   "lowF": 300,
+   "lmG": 2,
+   "lmF": 1500,
+   "hmG": -2,
+   "hmF": 3000,
+   "hmQ": 2
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Pad sin barro",
+  "en": "Clear Pad",
+  "cat": "Sintes",
+  "p": {
+   "hp": 150,
+   "lmG": -2.5,
+   "lmF": 400,
+   "lmQ": 0.8,
+   "hiG": 2,
+   "hiF": 10000,
+   "out": 1.5
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Lead con presencia",
+  "en": "Present Lead",
+  "cat": "Sintes",
+  "p": {
+   "hp": 120,
+   "hmG": 3,
+   "hmF": 2500,
+   "hiG": 1.5,
+   "hiF": 8000
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Piano claro",
+  "en": "Clear Piano",
+  "cat": "Teclas",
+  "p": {
+   "hp": 50,
+   "lmG": -2.5,
+   "lmF": 280,
+   "hmG": 2,
+   "hmF": 3500,
+   "hiG": 2,
+   "hiF": 10000,
+   "out": 1.2
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Rhodes cálido",
+  "en": "Warm Electric Piano",
+  "cat": "Teclas",
+  "p": {
+   "lmG": 1.5,
+   "lmF": 250,
+   "hmG": -2,
+   "hmF": 3000,
+   "lp": 10000
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Sonrisa suave",
+  "en": "Gentle Smile",
+  "cat": "Bus",
+  "p": {
+   "lowG": 1.5,
+   "lowF": 80,
+   "lmG": -1.5,
+   "lmF": 450,
+   "lmQ": 0.6,
+   "hiG": 1.5,
+   "hiF": 10000
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Brillo de máster",
+  "en": "Master Sheen",
+  "cat": "Máster",
+  "p": {
+   "hp": 25,
+   "lmG": -1,
+   "lmF": 300,
+   "lmQ": 0.7,
+   "hiG": 1.5,
+   "hiF": 12000
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Teléfono",
+  "en": "Telephone",
+  "cat": "Creativos",
+  "p": {
+   "hp": 400,
+   "lp": 3400,
+   "lmG": 4,
+   "lmF": 1500,
+   "lmQ": 0.8,
+   "out": 6
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Limpiar extremos",
+  "en": "Trim Extremes",
+  "cat": "Utilidad",
+  "p": {
+   "hp": 30,
+   "lp": 18000
+  },
+  "d": "",
+  "den": ""
+ }
+]

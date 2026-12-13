@@ -1,0 +1,21 @@
+{
+ "reg": "inst",
+ "n": "Drammar",
+ "fam": "drum",
+ "p": [
+  {
+   "k": "pads",
+   "n": "Pads",
+   "d": {},
+   "hidden": 1
+  },
+  {
+   "k": "vol",
+   "n": "Volumen",
+   "min": -36,
+   "max": 6,
+   "d": -5,
+   "u": " dB"
+  }
+ ]
+}

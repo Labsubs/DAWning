@@ -1,0 +1,237 @@
+{
+ "reg": "fx",
+ "n": "Maxim",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "thr",
+   "n": "Umbral",
+   "min": -30,
+   "max": 0,
+   "d": 0,
+   "u": "dB",
+   "sec": "MAXIMIZAR",
+   "lect": [
+    [
+     -30,
+     "-30.0dB"
+    ],
+    [
+     -22.5,
+     "-22.5dB"
+    ],
+    [
+     -15,
+     "-15.0dB"
+    ],
+    [
+     -7.5,
+     "-7.5dB"
+    ],
+    [
+     0,
+     "0.0dB"
+    ]
+   ]
+  },
+  {
+   "k": "car",
+   "n": "Carácter",
+   "min": 0,
+   "max": 10,
+   "d": 5,
+   "sec": "MAXIMIZAR",
+   "lect": [
+    [
+     0,
+     "0.0"
+    ],
+    [
+     2.5,
+     "2.5"
+    ],
+    [
+     5,
+     "5.0"
+    ],
+    [
+     7.5,
+     "7.5"
+    ],
+    [
+     10,
+     "10.0"
+    ]
+   ]
+  },
+  {
+   "k": "modo",
+   "n": "Modo",
+   "min": 0,
+   "max": 3,
+   "d": 1,
+   "step": 1,
+   "sec": "MAXIMIZAR",
+   "sw": [
+    "LL",
+    "I",
+    "II",
+    "MULTI"
+   ]
+  },
+  {
+   "k": "est",
+   "n": "Estilo",
+   "min": 0,
+   "max": 3,
+   "d": 1,
+   "step": 1,
+   "sec": "MAXIMIZAR",
+   "sw": [
+    "BOMBEO",
+    "EQUILIBRADO",
+    "NÍTIDO",
+    "RECORTE"
+   ]
+  },
+  {
+   "k": "ceil",
+   "n": "Techo",
+   "min": -12,
+   "max": 0,
+   "d": -0.3,
+   "u": "dB",
+   "sec": "SALIDA",
+   "lect": [
+    [
+     -12,
+     "-12.0dB"
+    ],
+    [
+     -9,
+     "-9.0dB"
+    ],
+    [
+     -6,
+     "-6.0dB"
+    ],
+    [
+     -3,
+     "-3.0dB"
+    ],
+    [
+     0,
+     "0.0dB"
+    ]
+   ]
+  },
+  {
+   "k": "tp",
+   "n": "Detector",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "SALIDA",
+   "sw": [
+    "MUESTRA",
+    "PICO REAL"
+   ]
+  },
+  {
+   "k": "apr",
+   "n": "Aprender",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "SALIDA",
+   "sw": [
+    "APRENDER",
+    "APRENDIENDO"
+   ]
+  },
+  {
+   "k": "obj",
+   "n": "Objetivo",
+   "min": -24,
+   "max": -5,
+   "d": -14,
+   "step": 0.5,
+   "u": "LUFS",
+   "sec": "SALIDA",
+   "lect": [
+    [
+     -24,
+     "-24.0LUFS"
+    ],
+    [
+     -19.25,
+     "-19.3LUFS"
+    ],
+    [
+     -14.5,
+     "-14.5LUFS"
+    ],
+    [
+     -9.75,
+     "-9.8LUFS"
+    ],
+    [
+     -5,
+     "-5.0LUFS"
+    ]
+   ]
+  },
+  {
+   "k": "enf",
+   "n": "Énfasis",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "TRANSITORIOS"
+  },
+  {
+   "k": "indT",
+   "n": "Independencia de transitorios",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "TRANSITORIOS"
+  },
+  {
+   "k": "indS",
+   "n": "Independencia de sostenido",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "TRANSITORIOS"
+  },
+  {
+   "k": "clip",
+   "n": "Recorte suave",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "COLOR"
+  },
+  {
+   "k": "up",
+   "n": "Ascendente",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "COLOR"
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+{
+ "reg": "fx",
+ "n": "Dalai",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "sync",
+   "n": "Sincronizar",
+   "d": "on",
+   "opts": [
+    "off",
+    "on"
+   ]
+  },
+  {
+   "k": "div",
+   "n": "División",
+   "d": "1/8",
+   "opts": [
+    "1/4",
+    "1/8",
+    "1/8.",
+    "1/8T",
+    "1/16",
+    "1/16.",
+    "1/2"
+   ]
+  },
+  {
+   "k": "ms",
+   "n": "Tiempo libre",
+   "min": 5,
+   "max": 2000,
+   "d": 300,
+   "log": 1,
+   "u": "ms"
+  },
+  {
+   "k": "pp",
+   "n": "Ping pong",
+   "d": "off",
+   "opts": [
+    "off",
+    "on"
+   ]
+  },
+  {
+   "k": "amp",
+   "n": "Amplitud",
+   "min": 0,
+   "max": 1,
+   "d": 1
+  },
+  {
+   "k": "fb",
+   "n": "Feedback",
+   "min": 0,
+   "max": 0.95,
+   "d": 0.4
+  },
+  {
+   "k": "tone",
+   "n": "Brillo",
+   "min": 200,
+   "max": 18000,
+   "d": 6000,
+   "log": 1,
+   "u": "Hz"
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 1,
+   "d": 0.3
+  },
+  {
+   "k": "out",
+   "n": "Salida",
+   "min": -24,
+   "max": 12,
+   "d": 0,
+   "u": " dB"
+  }
+ ]
+}

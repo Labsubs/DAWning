@@ -1,0 +1,14 @@
+[
+ {"n":"Moog","cat":"Bajos","_nota":[36,1],"p":{"w1":"sawtooth","w2":"square","det":6,"sub":0.2,"cut":300,"res":3,"env":1900,"a":0.003,"d":0.5,"s":0.8,"r":0.08,"mono":1,"gl":0.02,"vol":-10}},
+ {"n":"Juno","cat":"Bajos","_nota":[36,1],"p":{"w1":"sawtooth","w2":"square","det":0,"sub":0.25,"cut":500,"res":4,"env":2600,"a":0.002,"d":0.4,"s":0.35,"r":0.12,"mono":1,"vol":-7}},
+ {"n":"Sub","cat":"Bajos","_nota":[36,1],"p":{"w1":"sine","w2":"triangle","det":0,"sub":0,"cut":400,"res":0.5,"env":0,"a":0.004,"d":4,"s":1,"r":0.06,"mono":1,"gl":0.03,"vol":-11}},
+ {"n":"Electro","cat":"Bajos","_nota":[36,1],"p":{"w1":"square","w2":"sawtooth","det":4,"sub":0.25,"cut":200,"res":6,"env":3500,"a":0.002,"d":0.3,"s":0.45,"r":0.05,"mono":1,"vol":-6}},
+ {"n":"Acido","cat":"Bajos","_nota":[36,0.25],"p":{"w1":"sawtooth","w2":"off","sub":0,"cut":300,"res":15,"env":4200,"a":0.002,"d":0.3,"s":0.8,"r":0.02,"mono":1,"vol":-4}},
+ {"n":"Reese","cat":"Bajos","_nota":[36,2],"p":{"w1":"sawtooth","w2":"sawtooth","det":30,"sub":0.2,"cut":480,"res":2,"env":0,"a":0.004,"d":4,"s":1,"r":0.12,"mono":1,"vol":-8}},
+ {"n":"LeadSierra","cat":"Leads","_nota":[60,1],"p":{"w1":"sawtooth","w2":"sawtooth","det":12,"sub":0,"cut":2400,"res":2,"env":1500,"a":0.005,"d":1.5,"s":1,"r":0.25,"mono":1,"gl":0.05,"vol":-8}},
+ {"n":"LeadCuad","cat":"Leads","_nota":[60,1],"p":{"w1":"square","w2":"square","oct2":-1,"det":5,"sub":0,"cut":2200,"res":3,"env":600,"a":0.004,"d":2,"s":1,"r":0.2,"mono":1,"gl":0.06,"vol":-11}},
+ {"n":"Metales","cat":"Metales","_nota":[60,1],"p":{"w1":"sawtooth","w2":"sawtooth","det":10,"sub":0,"cut":700,"res":1,"env":3500,"a":0.05,"d":0.6,"s":0.85,"r":0.15,"vol":-7}},
+ {"n":"Cuerdas","cat":"Cuerdas","_nota":[60,3],"p":{"w1":"sawtooth","w2":"sawtooth","det":14,"sub":0,"cut":2600,"res":0.5,"env":0,"a":0.6,"d":4,"s":1,"r":1.2,"vol":-11}},
+ {"n":"Pad","cat":"Pads","_nota":[60,3],"p":{"w1":"sawtooth","w2":"triangle","oct2":-1,"det":20,"sub":0,"cut":900,"res":1,"env":0,"a":1.2,"d":4,"s":1,"r":2.5,"vol":-10}},
+ {"n":"Pluck","cat":"Plucks","_nota":[60,1],"p":{"w1":"sawtooth","w2":"square","oct2":1,"det":8,"sub":0,"cut":350,"res":5,"env":5000,"a":0.001,"d":0.8,"s":0,"r":0.3,"vol":-6}}
+]

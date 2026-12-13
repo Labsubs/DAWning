@@ -1,0 +1,17 @@
+{
+  "name": "TouchDAWn by Labsubs",
+  "short_name": "TouchDAWn",
+  "description": "Superficie de control táctil para DAWning: mezclador, Lanzador, dispositivos y teclado.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0C0E10",
+  "theme_color": "#1B1E22",
+  "icons": [
+    { "src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "iconos/icono-mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

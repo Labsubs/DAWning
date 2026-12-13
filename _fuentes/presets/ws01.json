@@ -1,0 +1,118 @@
+[
+ {
+  "n": "Curva cálida",
+  "en": "Warm Curve",
+  "cat": "Sintes",
+  "p": {
+   "tab": 10,
+   "drive": 100,
+   "out": -14.5
+  },
+  "d": "La cúbica de siempre leída entera: impares suaves que redondean los picos sin ensuciar",
+  "den": "The classic cubic read end to end: soft odd harmonics that round the peaks without grime"
+ },
+ {
+  "n": "Wurly de tabla",
+  "en": "Table Wurly",
+  "cat": "Teclas",
+  "p": {
+   "tab": 11,
+   "drive": 35,
+   "out": -8
+  },
+  "d": "La curva asimétrica WURLY: pares y ladrido de piano eléctrico al tocar fuerte",
+  "den": "The asymmetric WURLY curve: even harmonics and electric-piano bark when played hard"
+ },
+ {
+  "n": "Fuzz asimétrico",
+  "en": "Asymmetric Fuzz",
+  "cat": "Guitarras",
+  "p": {
+   "tab": 9,
+   "drive": 60,
+   "bias": 70,
+   "out": -9
+  },
+  "d": "Súper cuadrada con el sesgo al 70 %: armónicos pares a puñados, un fuzz de transistor roto",
+  "den": "Super square with bias at 70%: fistfuls of even harmonics, a broken-transistor fuzz"
+ },
+ {
+  "n": "Bajo con dientes",
+  "en": "Bass With Teeth",
+  "cat": "Bajos",
+  "p": {
+   "tab": 9,
+   "drive": 75,
+   "bias": 65,
+   "mix": 0.6,
+   "out": -11
+  },
+  "d": "Media súper cuadrada sesgada en paralelo: el bajo gana mordida y conserva su fundamental",
+  "den": "Half a biased super square in parallel: the bass gains bite and keeps its fundamental"
+ },
+ {
+  "n": "Peine VZ",
+  "en": "VZ Comb",
+  "cat": "Distorsión",
+  "p": {
+   "tab": 3,
+   "drive": 25,
+   "out": -17
+  },
+  "d": "Diez ciclos de seno como curva: un peine de armónicos altos, el metal de los Casio VZ",
+  "den": "Ten sine cycles as the curve: a comb of high harmonics, the metal of the Casio VZ"
+ },
+ {
+  "n": "Doble pliegue",
+  "en": "Double Fold",
+  "cat": "Creativos",
+  "p": {
+   "tab": 1,
+   "drive": 100,
+   "out": -18.5
+  },
+  "d": "DOBLE SENO a fondo: lo flojo pasa casi limpio y los picos se pliegan sobre sí mismos",
+  "den": "DOUBLE SINE flat out: quiet parts pass almost clean and the peaks fold over themselves"
+ },
+ {
+  "n": "Tabla suave",
+  "en": "Gentle Table",
+  "cat": "Sintes",
+  "p": {
+   "tab": 1,
+   "drive": 30,
+   "bias": 50,
+   "mix": 0.6,
+   "out": -11.1
+  },
+  "d": "Poco empuje mezclado al 60 %: añade armónicos sin cambiar el sonido",
+  "den": "Low drive mixed at 60 %: adds harmonics without changing the sound"
+ },
+ {
+  "n": "Sesgo que muerde",
+  "en": "Biting Bias",
+  "cat": "Distorsión",
+  "p": {
+   "tab": 5,
+   "drive": 75,
+   "bias": 75,
+   "out": -8
+  },
+  "d": "Tabla con el sesgo corrido: distorsión asimétrica y áspera",
+  "den": "A table with the bias shifted: rough, asymmetric distortion"
+ },
+ {
+  "n": "Batería plegada",
+  "en": "Folded Drums",
+  "cat": "Distorsión",
+  "p": {
+   "tab": 8,
+   "drive": 60,
+   "bias": 50,
+   "mix": 0.5,
+   "out": -4
+  },
+  "d": "Pliegue al 50 %: la batería gana un brillo metálico y roto",
+  "den": "Folding at 50 %: the drums gain a broken metallic sheen"
+ }
+]

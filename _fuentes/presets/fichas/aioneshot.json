@@ -1,0 +1,67 @@
+{
+ "reg": "fx",
+ "n": "Kit Kreaitor",
+ "fam": "gen",
+ "p": [
+  {
+   "k": "desc",
+   "n": "Descripción",
+   "d": ""
+  },
+  {
+   "k": "seg",
+   "n": "Duración",
+   "min": 0.5,
+   "max": 6,
+   "d": 1.5,
+   "step": 0.1,
+   "lect": [
+    [
+     0.5,
+     "0,5 s"
+    ],
+    [
+     1.875,
+     "1,9 s"
+    ],
+    [
+     3.25,
+     "3,3 s"
+    ],
+    [
+     4.625,
+     "4,6 s"
+    ],
+    [
+     6,
+     "6,0 s"
+    ]
+   ]
+  },
+  {
+   "k": "tono",
+   "n": "Tono",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "DEL PROYECTO",
+    "TAL CUAL"
+   ]
+  },
+  {
+   "k": "mod",
+   "n": "Modelo",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "AUTOMÁTICO",
+    "SMALL",
+    "MEDIUM"
+   ]
+  }
+ ]
+}

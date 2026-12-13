@@ -1,0 +1,110 @@
+{
+ "reg": "mfx",
+ "n": "Scaler",
+ "fam": "mfx",
+ "p": [
+  {
+   "k": "seguir",
+   "n": "Origen",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "ESCALA",
+   "sw": [
+    "PROPIA",
+    "DEL PROYECTO"
+   ]
+  },
+  {
+   "k": "esc",
+   "n": "Escala",
+   "min": 0,
+   "max": 11,
+   "d": 11,
+   "step": 1,
+   "sec": "ESCALA",
+   "sw": [
+    "Mayor",
+    "Menor natural",
+    "Menor armónica",
+    "Dórico",
+    "Frigio",
+    "Frigio dominante",
+    "Lidio",
+    "Mixolidio",
+    "Locrio",
+    "Pentatónica menor",
+    "Blues",
+    "Cromática"
+   ]
+  },
+  {
+   "k": "ton",
+   "n": "Tónica",
+   "min": 0,
+   "max": 11,
+   "d": 0,
+   "step": 1,
+   "sec": "ESCALA",
+   "lect": [
+    [
+     0,
+     "C"
+    ],
+    [
+     2.75,
+     "D#"
+    ],
+    [
+     5.5,
+     "F#"
+    ],
+    [
+     8.25,
+     "G#"
+    ],
+    [
+     11,
+     "B"
+    ]
+   ]
+  },
+  {
+   "k": "red",
+   "n": "Redondeo",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sec": "AJUSTE",
+   "sw": [
+    "CERCANA",
+    "ABAJO",
+    "ARRIBA"
+   ]
+  },
+  {
+   "k": "fuera",
+   "n": "Fuera de escala",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "AJUSTE",
+   "sw": [
+    "AJUSTAR",
+    "ELIMINAR"
+   ]
+  },
+  {
+   "k": "gr",
+   "n": "Grados",
+   "min": -14,
+   "max": 14,
+   "d": 0,
+   "step": 1,
+   "sec": "AJUSTE"
+  }
+ ]
+}

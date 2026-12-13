@@ -1,0 +1,1186 @@
+{
+ "reg": "inst",
+ "n": "Trashpler",
+ "fam": "inst",
+ "p": [
+  {
+   "k": "modo",
+   "n": "Modo",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "CLÁSICO",
+    "TROZOS",
+    "TEXTURA"
+   ]
+  },
+  {
+   "k": "rev",
+   "n": "Reverso",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "ADELANTE",
+    "REVERSO"
+   ]
+  },
+  {
+   "k": "root",
+   "n": "Nota raíz",
+   "min": 0,
+   "max": 127,
+   "d": 60,
+   "step": 1,
+   "lect": [
+    [
+     0,
+     "C-1"
+    ],
+    [
+     31.75,
+     "G#1"
+    ],
+    [
+     63.5,
+     "E4"
+    ],
+    [
+     95.25,
+     "B6"
+    ],
+    [
+     127,
+     "G9"
+    ]
+   ]
+  },
+  {
+   "k": "ini",
+   "n": "Inicio",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "fin",
+   "n": "Fin",
+   "min": 0,
+   "max": 100,
+   "d": 100,
+   "u": " %"
+  },
+  {
+   "k": "lazo",
+   "n": "Bucle",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "UNA VEZ",
+    "BUCLE",
+    "VAIVÉN"
+   ]
+  },
+  {
+   "k": "lb",
+   "n": "Largo del bucle",
+   "min": 1,
+   "max": 100,
+   "d": 50,
+   "u": " %"
+  },
+  {
+   "k": "xf",
+   "n": "Fundido",
+   "min": 0,
+   "max": 50,
+   "d": 10,
+   "u": " %"
+  },
+  {
+   "k": "tModo",
+   "n": "Trocear",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "GOLPES",
+    "REJILLA"
+   ]
+  },
+  {
+   "k": "tSens",
+   "n": "Sensibilidad",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "u": " %"
+  },
+  {
+   "k": "tDiv",
+   "n": "Divisiones",
+   "min": 0,
+   "max": 3,
+   "d": 1,
+   "step": 1,
+   "lect": [
+    [
+     0,
+     "4"
+    ],
+    [
+     0.75,
+     "8"
+    ],
+    [
+     1.5,
+     "16"
+    ],
+    [
+     2.25,
+     "16"
+    ],
+    [
+     3,
+     "32"
+    ]
+   ]
+  },
+  {
+   "k": "tRep",
+   "n": "Disparo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "UNA VEZ",
+    "PUERTA"
+   ]
+  },
+  {
+   "k": "gVel",
+   "n": "Avance",
+   "min": -200,
+   "max": 200,
+   "d": 25,
+   "u": " %"
+  },
+  {
+   "k": "gTam",
+   "n": "Grano",
+   "min": 10,
+   "max": 1000,
+   "d": 80,
+   "log": 1,
+   "u": " ms"
+  },
+  {
+   "k": "gDen",
+   "n": "Densidad",
+   "min": 1,
+   "max": 200,
+   "d": 20,
+   "log": 1,
+   "u": " /s"
+  },
+  {
+   "k": "gDis",
+   "n": "Dispersión",
+   "min": 0,
+   "max": 100,
+   "d": 10,
+   "u": " %"
+  },
+  {
+   "k": "gDes",
+   "n": "Desafinar",
+   "min": 0,
+   "max": 1200,
+   "d": 0,
+   "u": " ct"
+  },
+  {
+   "k": "gEst",
+   "n": "Estéreo",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "u": " %"
+  },
+  {
+   "k": "oct",
+   "n": "Octava",
+   "min": -3,
+   "max": 3,
+   "d": 0,
+   "step": 1
+  },
+  {
+   "k": "fino",
+   "n": "Fino",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " ct"
+  },
+  {
+   "k": "gl",
+   "n": "Glide",
+   "min": 0,
+   "max": 2,
+   "d": 0.05,
+   "u": " s"
+  },
+  {
+   "k": "mpr",
+   "n": "Rango MPE",
+   "min": 0,
+   "max": 96,
+   "d": 48,
+   "step": 1,
+   "u": " st"
+  },
+  {
+   "k": "mono",
+   "n": "Voces",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "POLI",
+    "MONO"
+   ]
+  },
+  {
+   "k": "fMod",
+   "n": "Modelo de filtro",
+   "min": 0,
+   "max": 4,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LIMPIO",
+    "MOOG",
+    "303",
+    "MS-20",
+    "SEM"
+   ]
+  },
+  {
+   "k": "ft",
+   "n": "Respuesta",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "BAJO",
+    "BANDA",
+    "ALTO"
+   ]
+  },
+  {
+   "k": "cut",
+   "n": "Corte",
+   "min": 20,
+   "max": 20000,
+   "d": 20000,
+   "log": 1,
+   "u": "Hz"
+  },
+  {
+   "k": "res",
+   "n": "Resonancia",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "fKey",
+   "n": "Seguim. teclado",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "fEnv",
+   "n": "Env. filtro",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "fVel",
+   "n": "Vel. filtro",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "fDrv",
+   "n": "Empuje",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "fa",
+   "n": "Ataque filtro",
+   "min": 0.001,
+   "max": 4,
+   "d": 0.002,
+   "log": 1,
+   "u": " s"
+  },
+  {
+   "k": "fd",
+   "n": "Caída filtro",
+   "min": 0.005,
+   "max": 8,
+   "d": 0.3,
+   "log": 1,
+   "u": " s"
+  },
+  {
+   "k": "fs",
+   "n": "Sostenido filtro",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "fr",
+   "n": "Liberación filtro",
+   "min": 0.005,
+   "max": 8,
+   "d": 0.3,
+   "log": 1,
+   "u": " s"
+  },
+  {
+   "k": "a",
+   "n": "Ataque",
+   "min": 0.001,
+   "max": 4,
+   "d": 0.002,
+   "log": 1,
+   "u": "s"
+  },
+  {
+   "k": "d",
+   "n": "Caída",
+   "min": 0.005,
+   "max": 8,
+   "d": 0.3,
+   "log": 1,
+   "u": " s"
+  },
+  {
+   "k": "s",
+   "n": "Sostenido",
+   "min": 0,
+   "max": 100,
+   "d": 100,
+   "u": " %"
+  },
+  {
+   "k": "r",
+   "n": "Liberación",
+   "min": 0.005,
+   "max": 8,
+   "d": 0.08,
+   "log": 1,
+   "u": "s"
+  },
+  {
+   "k": "vVol",
+   "n": "Vel. volumen",
+   "min": 0,
+   "max": 100,
+   "d": 80,
+   "u": " %"
+  },
+  {
+   "k": "vIni",
+   "n": "Vel. inicio",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "epo",
+   "n": "Época",
+   "min": 0,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "SIN ÉPOCA",
+    "8 BITS",
+    "SP-1200",
+    "S950"
+   ]
+  },
+  {
+   "k": "bits",
+   "n": "Bits",
+   "min": 2,
+   "max": 16,
+   "d": 12,
+   "step": 1
+  },
+  {
+   "k": "khz",
+   "n": "Muestreo",
+   "min": 2,
+   "max": 48,
+   "d": 26.04,
+   "log": 1,
+   "u": " kHz"
+  },
+  {
+   "k": "sat",
+   "n": "Saturación",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %"
+  },
+  {
+   "k": "l1s",
+   "n": "Forma 1",
+   "min": 0,
+   "max": 4,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "Seno",
+    "Triángulo",
+    "Diente",
+    "Cuadrada",
+    "Aleatorio"
+   ]
+  },
+  {
+   "k": "l1sy",
+   "n": "Sinc 1",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LIBRE",
+    "SINC"
+   ]
+  },
+  {
+   "k": "l1r",
+   "n": "Vel. 1",
+   "min": 0.02,
+   "max": 40,
+   "d": 2,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "l1dv",
+   "n": "División 1",
+   "min": 0,
+   "max": 9,
+   "d": 4,
+   "step": 1,
+   "sw": [
+    "4 comp.",
+    "2 comp.",
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "l2s",
+   "n": "Forma 2",
+   "min": 0,
+   "max": 4,
+   "d": 3,
+   "step": 1,
+   "sw": [
+    "Seno",
+    "Triángulo",
+    "Diente",
+    "Cuadrada",
+    "Aleatorio"
+   ]
+  },
+  {
+   "k": "l2sy",
+   "n": "Sinc 2",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LIBRE",
+    "SINC"
+   ]
+  },
+  {
+   "k": "l2r",
+   "n": "Vel. 2",
+   "min": 0.02,
+   "max": 40,
+   "d": 0.4,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "l2dv",
+   "n": "División 2",
+   "min": 0,
+   "max": 9,
+   "d": 2,
+   "step": 1,
+   "sw": [
+    "4 comp.",
+    "2 comp.",
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "l3s",
+   "n": "Forma 3",
+   "min": 0,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "Seno",
+    "Triángulo",
+    "Diente",
+    "Cuadrada",
+    "Aleatorio"
+   ]
+  },
+  {
+   "k": "l3sy",
+   "n": "Sinc 3",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LIBRE",
+    "SINC"
+   ]
+  },
+  {
+   "k": "l3r",
+   "n": "Vel. 3",
+   "min": 0.02,
+   "max": 40,
+   "d": 0.12,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "l3dv",
+   "n": "División 3",
+   "min": 0,
+   "max": 9,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "4 comp.",
+    "2 comp.",
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "m1s",
+   "n": "Origen 1",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LFO 1",
+    "LFO 2",
+    "LFO 3",
+    "Env. filtro",
+    "Velocidad",
+    "Nota",
+    "Aleatorio",
+    "Inflexión (MPE)",
+    "Deslizamiento (MPE)",
+    "Presión (MPE)"
+   ]
+  },
+  {
+   "k": "m1d",
+   "n": "Destino 1",
+   "min": 0,
+   "max": 13,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "—",
+    "Tono",
+    "Inicio",
+    "Corte",
+    "Resonancia",
+    "Volumen",
+    "Panorama",
+    "Tamaño de grano",
+    "Densidad",
+    "Bits",
+    "Frec. de muestreo",
+    "Frecuencia LFO 1",
+    "Frecuencia LFO 2",
+    "Frecuencia LFO 3"
+   ]
+  },
+  {
+   "k": "m1a",
+   "n": "Cantidad 1",
+   "min": -1,
+   "max": 1,
+   "d": 0
+  },
+  {
+   "k": "m1x",
+   "n": "Multiplicador 1",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "m2s",
+   "n": "Origen 2",
+   "min": 0,
+   "max": 9,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "LFO 1",
+    "LFO 2",
+    "LFO 3",
+    "Env. filtro",
+    "Velocidad",
+    "Nota",
+    "Aleatorio",
+    "Inflexión (MPE)",
+    "Deslizamiento (MPE)",
+    "Presión (MPE)"
+   ]
+  },
+  {
+   "k": "m2d",
+   "n": "Destino 2",
+   "min": 0,
+   "max": 13,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "—",
+    "Tono",
+    "Inicio",
+    "Corte",
+    "Resonancia",
+    "Volumen",
+    "Panorama",
+    "Tamaño de grano",
+    "Densidad",
+    "Bits",
+    "Frec. de muestreo",
+    "Frecuencia LFO 1",
+    "Frecuencia LFO 2",
+    "Frecuencia LFO 3"
+   ]
+  },
+  {
+   "k": "m2a",
+   "n": "Cantidad 2",
+   "min": -1,
+   "max": 1,
+   "d": 0
+  },
+  {
+   "k": "m2x",
+   "n": "Multiplicador 2",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "m3s",
+   "n": "Origen 3",
+   "min": 0,
+   "max": 9,
+   "d": 2,
+   "step": 1,
+   "sw": [
+    "LFO 1",
+    "LFO 2",
+    "LFO 3",
+    "Env. filtro",
+    "Velocidad",
+    "Nota",
+    "Aleatorio",
+    "Inflexión (MPE)",
+    "Deslizamiento (MPE)",
+    "Presión (MPE)"
+   ]
+  },
+  {
+   "k": "m3d",
+   "n": "Destino 3",
+   "min": 0,
+   "max": 13,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "—",
+    "Tono",
+    "Inicio",
+    "Corte",
+    "Resonancia",
+    "Volumen",
+    "Panorama",
+    "Tamaño de grano",
+    "Densidad",
+    "Bits",
+    "Frec. de muestreo",
+    "Frecuencia LFO 1",
+    "Frecuencia LFO 2",
+    "Frecuencia LFO 3"
+   ]
+  },
+  {
+   "k": "m3a",
+   "n": "Cantidad 3",
+   "min": -1,
+   "max": 1,
+   "d": 0
+  },
+  {
+   "k": "m3x",
+   "n": "Multiplicador 3",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "m4s",
+   "n": "Origen 4",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LFO 1",
+    "LFO 2",
+    "LFO 3",
+    "Env. filtro",
+    "Velocidad",
+    "Nota",
+    "Aleatorio",
+    "Inflexión (MPE)",
+    "Deslizamiento (MPE)",
+    "Presión (MPE)"
+   ]
+  },
+  {
+   "k": "m4d",
+   "n": "Destino 4",
+   "min": 0,
+   "max": 13,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "—",
+    "Tono",
+    "Inicio",
+    "Corte",
+    "Resonancia",
+    "Volumen",
+    "Panorama",
+    "Tamaño de grano",
+    "Densidad",
+    "Bits",
+    "Frec. de muestreo",
+    "Frecuencia LFO 1",
+    "Frecuencia LFO 2",
+    "Frecuencia LFO 3"
+   ]
+  },
+  {
+   "k": "m4a",
+   "n": "Cantidad 4",
+   "min": -1,
+   "max": 1,
+   "d": 0
+  },
+  {
+   "k": "m4x",
+   "n": "Multiplicador 4",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "m5s",
+   "n": "Origen 5",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LFO 1",
+    "LFO 2",
+    "LFO 3",
+    "Env. filtro",
+    "Velocidad",
+    "Nota",
+    "Aleatorio",
+    "Inflexión (MPE)",
+    "Deslizamiento (MPE)",
+    "Presión (MPE)"
+   ]
+  },
+  {
+   "k": "m5d",
+   "n": "Destino 5",
+   "min": 0,
+   "max": 13,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "—",
+    "Tono",
+    "Inicio",
+    "Corte",
+    "Resonancia",
+    "Volumen",
+    "Panorama",
+    "Tamaño de grano",
+    "Densidad",
+    "Bits",
+    "Frec. de muestreo",
+    "Frecuencia LFO 1",
+    "Frecuencia LFO 2",
+    "Frecuencia LFO 3"
+   ]
+  },
+  {
+   "k": "m5a",
+   "n": "Cantidad 5",
+   "min": -1,
+   "max": 1,
+   "d": 0
+  },
+  {
+   "k": "m5x",
+   "n": "Multiplicador 5",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "m6s",
+   "n": "Origen 6",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LFO 1",
+    "LFO 2",
+    "LFO 3",
+    "Env. filtro",
+    "Velocidad",
+    "Nota",
+    "Aleatorio",
+    "Inflexión (MPE)",
+    "Deslizamiento (MPE)",
+    "Presión (MPE)"
+   ]
+  },
+  {
+   "k": "m6d",
+   "n": "Destino 6",
+   "min": 0,
+   "max": 13,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "—",
+    "Tono",
+    "Inicio",
+    "Corte",
+    "Resonancia",
+    "Volumen",
+    "Panorama",
+    "Tamaño de grano",
+    "Densidad",
+    "Bits",
+    "Frec. de muestreo",
+    "Frecuencia LFO 1",
+    "Frecuencia LFO 2",
+    "Frecuencia LFO 3"
+   ]
+  },
+  {
+   "k": "m6a",
+   "n": "Cantidad 6",
+   "min": -1,
+   "max": 1,
+   "d": 0
+  },
+  {
+   "k": "m6x",
+   "n": "Multiplicador 6",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "m7s",
+   "n": "Origen 7",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LFO 1",
+    "LFO 2",
+    "LFO 3",
+    "Env. filtro",
+    "Velocidad",
+    "Nota",
+    "Aleatorio",
+    "Inflexión (MPE)",
+    "Deslizamiento (MPE)",
+    "Presión (MPE)"
+   ]
+  },
+  {
+   "k": "m7d",
+   "n": "Destino 7",
+   "min": 0,
+   "max": 13,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "—",
+    "Tono",
+    "Inicio",
+    "Corte",
+    "Resonancia",
+    "Volumen",
+    "Panorama",
+    "Tamaño de grano",
+    "Densidad",
+    "Bits",
+    "Frec. de muestreo",
+    "Frecuencia LFO 1",
+    "Frecuencia LFO 2",
+    "Frecuencia LFO 3"
+   ]
+  },
+  {
+   "k": "m7a",
+   "n": "Cantidad 7",
+   "min": -1,
+   "max": 1,
+   "d": 0
+  },
+  {
+   "k": "m7x",
+   "n": "Multiplicador 7",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "m8s",
+   "n": "Origen 8",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LFO 1",
+    "LFO 2",
+    "LFO 3",
+    "Env. filtro",
+    "Velocidad",
+    "Nota",
+    "Aleatorio",
+    "Inflexión (MPE)",
+    "Deslizamiento (MPE)",
+    "Presión (MPE)"
+   ]
+  },
+  {
+   "k": "m8d",
+   "n": "Destino 8",
+   "min": 0,
+   "max": 13,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "—",
+    "Tono",
+    "Inicio",
+    "Corte",
+    "Resonancia",
+    "Volumen",
+    "Panorama",
+    "Tamaño de grano",
+    "Densidad",
+    "Bits",
+    "Frec. de muestreo",
+    "Frecuencia LFO 1",
+    "Frecuencia LFO 2",
+    "Frecuencia LFO 3"
+   ]
+  },
+  {
+   "k": "m8a",
+   "n": "Cantidad 8",
+   "min": -1,
+   "max": 1,
+   "d": 0
+  },
+  {
+   "k": "m8x",
+   "n": "Multiplicador 8",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "vol",
+   "n": "Volumen",
+   "min": -36,
+   "max": 6,
+   "d": -6,
+   "u": "dB"
+  }
+ ]
+}

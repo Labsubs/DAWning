@@ -1,0 +1,209 @@
+[
+ {
+  "n": "Voz pop",
+  "en": "Pop Vocal",
+  "cat": "Voces",
+  "p": {
+   "modo": 1,
+   "thr": -36,
+   "ratio": 4,
+   "f1": 6000,
+   "f2": 6500,
+   "g2": 10
+  },
+  "d": "Partido en 6 kHz: baja las eses sin tocar el cuerpo de la voz",
+  "den": "Split at 6 kHz: lowers the esses without touching the body of the voice"
+ },
+ {
+  "n": "Voz grave",
+  "en": "Low Voice",
+  "cat": "Voces",
+  "p": {
+   "modo": 1,
+   "thr": -36,
+   "ratio": 4,
+   "f1": 4800,
+   "f2": 5000,
+   "g2": 10
+  },
+  "d": "Para voces graves, cuyas eses caen más abajo, hacia los 5 kHz",
+  "den": "For low voices, whose esses sit lower, around 5 kHz"
+ },
+ {
+  "n": "Voz aguda",
+  "en": "High Voice",
+  "cat": "Voces",
+  "p": {
+   "modo": 1,
+   "thr": -36,
+   "ratio": 4,
+   "f1": 7000,
+   "f2": 7800,
+   "g2": 10
+  },
+  "d": "Para voces agudas, con las eses hacia los 7–8 kHz",
+  "den": "For high voices, with esses around 7–8 kHz"
+ },
+ {
+  "n": "Susurro",
+  "en": "Whisper",
+  "cat": "Voces",
+  "p": {
+   "modo": 1,
+   "thr": -44,
+   "ratio": 3,
+   "lax": 35,
+   "f1": 5500,
+   "f2": 6000,
+   "g2": 8
+  },
+  "d": "Umbral bajo y suelta lenta para una voz íntima llena de aire",
+  "den": "Low threshold and slow release for an intimate, airy voice"
+ },
+ {
+  "n": "Locución",
+  "en": "Voice-over",
+  "cat": "Voces",
+  "p": {
+   "thr": -36,
+   "ratio": 3,
+   "lax": 25,
+   "f1": 4500,
+   "f2": 5500,
+   "g2": 8
+  },
+  "d": "Banda ancha y suave: podcast y locución, sin que la voz cambie de color",
+  "den": "Gentle and wideband: podcast and voice-over, without changing the tone"
+ },
+ {
+  "n": "Rap rápido",
+  "en": "Fast Rap",
+  "cat": "Voces",
+  "p": {
+   "det": 1,
+   "modo": 1,
+   "thr": -34,
+   "ratio": 6,
+   "lax": 5,
+   "f1": 5500,
+   "f2": 6500,
+   "g2": 10
+  },
+  "d": "Detector de pico y muy rápido: agarra cada ese aunque las frases vayan deprisa",
+  "den": "Peak detector and very fast: catches every ess however quick the phrases"
+ },
+ {
+  "n": "Coros",
+  "en": "Backing Vocals",
+  "cat": "Voces",
+  "p": {
+   "modo": 1,
+   "thr": -38,
+   "ratio": 3,
+   "lax": 40,
+   "f1": 6000,
+   "f2": 7000,
+   "g2": 8
+  },
+  "d": "Suave y lento: las eses de varias voces dejan de amontonarse",
+  "den": "Soft and slow: the esses of several voices stop piling up"
+ },
+ {
+  "n": "Platos que no pican",
+  "en": "Tame Cymbals",
+  "cat": "Baterías",
+  "p": {
+   "modo": 1,
+   "thr": -34,
+   "ratio": 3,
+   "lax": 30,
+   "f1": 8000,
+   "f2": 9500,
+   "g2": 6
+  },
+  "d": "Recoge el chisporroteo de platos y charles por encima de 8 kHz",
+  "den": "Tames cymbal and hi-hat sizzle above 8 kHz"
+ },
+ {
+  "n": "Charles suave",
+  "en": "Soft Hi-hat",
+  "cat": "Baterías",
+  "p": {
+   "det": 1,
+   "modo": 1,
+   "thr": -34,
+   "ratio": 4,
+   "lax": 8,
+   "f1": 6500,
+   "f2": 8000,
+   "g2": 8
+  },
+  "d": "Rápido y partido: el charles deja de cortar sin perder el ritmo",
+  "den": "Fast and split: the hi-hat stops cutting without losing the groove"
+ },
+ {
+  "n": "Acústica sin chirrido",
+  "en": "Squeak-free Acoustic",
+  "cat": "Guitarras",
+  "p": {
+   "modo": 1,
+   "thr": -32,
+   "ratio": 4,
+   "lax": 12,
+   "f1": 3200,
+   "f2": 3800,
+   "q2": 2,
+   "g2": 10,
+   "mk": 5
+  },
+  "d": "Apunta a los chirridos de los dedos en las cuerdas entorchadas",
+  "den": "Aims at finger squeaks on the wound strings"
+ },
+ {
+  "n": "Sinte sin silbido",
+  "en": "No-whistle Synth",
+  "cat": "Sintes",
+  "p": {
+   "modo": 1,
+   "thr": -34,
+   "ratio": 3,
+   "lax": 20,
+   "f1": 5000,
+   "f2": 4500,
+   "q2": 3,
+   "g2": 10
+  },
+  "d": "Doma la resonancia que silba en un filtro abierto",
+  "den": "Tames the resonance that whistles in an open filter"
+ },
+ {
+  "n": "Máster: agudos domados",
+  "en": "Master: Tamed Highs",
+  "cat": "Máster",
+  "p": {
+   "modo": 1,
+   "thr": -32,
+   "ratio": 2,
+   "lax": 50,
+   "f1": 8000,
+   "f2": 9000,
+   "g2": 6
+  },
+  "d": "Lento y de ratio 2:1: quita aspereza a una mezcla sin apagarla",
+  "den": "Slow, 2:1 ratio: takes harshness off a mix without dulling it"
+ },
+ {
+  "n": "Escuchar la clave",
+  "en": "Listen to the Key",
+  "cat": "Utilidad",
+  "p": {
+   "lis": 1,
+   "modo": 1,
+   "f1": 6000,
+   "f2": 6500,
+   "g2": 10
+  },
+  "d": "Para buscar la ese: se oye lo que oye el detector. Quítalo al acabar",
+  "den": "To find the ess: you hear what the detector hears. Turn it off when done"
+ }
+]

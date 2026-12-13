@@ -1,0 +1,74 @@
+{
+ "reg": "mfx",
+ "n": "Velour",
+ "fam": "mfx",
+ "p": [
+  {
+   "k": "fija",
+   "n": "Fija",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "off": 0.5,
+   "sec": "CURVA"
+  },
+  {
+   "k": "drive",
+   "n": "Empuje",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "CURVA"
+  },
+  {
+   "k": "din",
+   "n": "Dinámica",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "CURVA"
+  },
+  {
+   "k": "piso",
+   "n": "Mínima",
+   "min": 1,
+   "max": 127,
+   "d": 1,
+   "step": 1,
+   "sec": "RANGO"
+  },
+  {
+   "k": "techo",
+   "n": "Máxima",
+   "min": 1,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "RANGO"
+  },
+  {
+   "k": "azar",
+   "n": "Azar",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "AZAR"
+  },
+  {
+   "k": "seed",
+   "n": "Semilla",
+   "min": 1,
+   "max": 999,
+   "d": 1,
+   "step": 1,
+   "sec": "AZAR"
+  }
+ ]
+}

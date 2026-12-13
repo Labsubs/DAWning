@@ -1,0 +1,9 @@
+
+util: 5 presets
+Graves en mono | Utilidad | -6.1 | 0 | {"sub":0,"grave":0,"medgrave":0,"medio":0,"presencia":0,"brillo":0,"aire":0} | 0.98 | 
+Pad más ancho | Sintes | -4.9 | 0.3 | {"sub":0,"grave":-0.1,"medgrave":0,"medio":0,"presencia":0,"brillo":0,"aire":0} | 0.68 | 
+Agudos abiertos | Máster | -5.4 | 0 | {"sub":0,"grave":0,"medgrave":0,"medio":0,"presencia":0,"brillo":0,"aire":0} | 0.98 | 
+Comprobar en mono | Utilidad | -6.4 | -0.1 | {"sub":0,"grave":0,"medgrave":0,"medio":0,"presencia":0,"brillo":0,"aire":0} | 1 | 
+Polaridad invertida | Utilidad | -6 | 0 | {"sub":0,"grave":0,"medgrave":0,"medio":0,"presencia":0,"brillo":0,"aire":0} | 0.98 | 
+
+Sin avisos.

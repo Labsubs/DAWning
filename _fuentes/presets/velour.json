@@ -1,0 +1,114 @@
+[
+ {
+  "n": "Todo a cien",
+  "en": "All At 100",
+  "cat": "Utilidad",
+  "p": {
+   "fija": 100
+  },
+  "d": "Todas las notas a velocidad 100, las toques como las toques: el golpe uniforme de una máquina",
+  "den": "Every note at velocity 100, however you play it: the even hit of a machine"
+ },
+ {
+  "n": "Teclado parejo",
+  "en": "Even Keys",
+  "cat": "Utilidad",
+  "p": {
+   "din": 70,
+   "piso": 60,
+   "techo": 110
+  },
+  "d": "Acerca lo flojo y lo fuerte al centro y lo encierra entre 60 y 110: un teclado que no se descontrola",
+  "den": "Pulls soft and loud towards the middle and keeps them between 60 and 110: a keyboard that stays in line"
+ },
+ {
+  "n": "Pegada máxima",
+  "en": "Hit Hard",
+  "cat": "Techno",
+  "p": {
+   "drive": 60,
+   "piso": 90
+  },
+  "d": "Empuja las velocidades hacia arriba y no deja bajar de 90: golpes siempre fuertes",
+  "den": "Pushes velocities up and never lets them drop below 90: always hard hits"
+ },
+ {
+  "n": "Dinámica abierta",
+  "en": "Open Dynamics",
+  "cat": "Utilidad",
+  "p": {
+   "din": -60
+  },
+  "d": "Aleja lo flojo de lo fuerte: más contraste entre las notas suaves y las marcadas",
+  "den": "Pushes soft away from loud: more contrast between gentle and accented notes"
+ },
+ {
+  "n": "Humanizar",
+  "en": "Humanize",
+  "cat": "House",
+  "p": {
+   "azar": 18,
+   "seed": 7
+  },
+  "d": "Mueve un poco la velocidad de cada nota al azar; la misma zona suena igual cada vez",
+  "den": "Moves each note's velocity a little at random; the same stretch sounds the same every time"
+ },
+ {
+  "n": "Notas fantasma",
+  "en": "Ghost Notes",
+  "cat": "Funk",
+  "p": {
+   "drive": -80,
+   "techo": 70
+  },
+  "d": "Hunde las velocidades medias y no pasa de 70: las notas flojas quedan como fantasmas",
+  "den": "Sinks the middle velocities and never goes above 70: soft notes become ghosts"
+ },
+ {
+  "n": "Acentos al azar",
+  "en": "Random Accents",
+  "cat": "Breaks",
+  "p": {
+   "azar": 55,
+   "piso": 50,
+   "seed": 23
+  },
+  "d": "Cada nota cae entre 50 y el máximo con un buen margen de azar: acentos que cambian por todo el compás",
+  "den": "Each note lands anywhere from 50 up with plenty of chance: accents that shift all through the bar"
+ },
+ {
+  "n": "Toque suave",
+  "en": "Soft Touch",
+  "cat": "Utilidad",
+  "p": {
+   "din": -40,
+   "techo": 90
+  },
+  "d": "Menos dinámica y nada por encima de 90: para pianos que suenan a golpe",
+  "den": "Less dynamics and nothing above 90: for pianos that sound too hard"
+ },
+ {
+  "n": "Acentos de techno",
+  "en": "Techno Accents",
+  "cat": "Techno",
+  "p": {
+   "drive": 40,
+   "azar": 25,
+   "piso": 70
+  },
+  "d": "Más empuje y algo de azar: los hats y las percusiones cobran vida",
+  "den": "More drive and some randomness: hats and percussion come alive"
+ },
+ {
+  "n": "Batería tocada",
+  "en": "Played Drums",
+  "cat": "Breaks",
+  "p": {
+   "din": 30,
+   "azar": 15,
+   "piso": 40
+  },
+  "d": "Más dinámica y un poco de azar: la batería programada suena tocada",
+  "den": "More dynamics and a little randomness: programmed drums sound played"
+ }
+]

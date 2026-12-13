@@ -1,0 +1,87 @@
+[
+ {
+  "n": "Autopan a negras",
+  "en": "Quarter-note autopan",
+  "cat": "Modulación",
+  "p": {
+   "modo": 0,
+   "lfo": 1,
+   "forma": 0,
+   "div": 2,
+   "depth": 0.7
+  },
+  "d": "Paneo senoidal de un tiempo de vuelta, al 70 %: la fuente va y viene sin llegar a los extremos",
+  "den": "Sine pan, one beat per cycle, at 70%: the source comes and goes without hitting the edges"
+ },
+ {
+  "n": "Vaivén de corcheas",
+  "en": "Eighth-note sway",
+  "cat": "Ritmo",
+  "p": {
+   "modo": 0,
+   "lfo": 1,
+   "forma": 1,
+   "div": 3,
+   "depth": 0.9
+  },
+  "d": "Triangular a corcheas casi de lado a lado: charles y percusiones que rebotan de un altavoz al otro",
+  "den": "Eighth-note triangle almost side to side: hats and percussion bouncing between speakers"
+ },
+ {
+  "n": "Giro en tresillo",
+  "en": "Triplet spin",
+  "cat": "Ritmo",
+  "p": {
+   "modo": 0,
+   "lfo": 1,
+   "forma": 0,
+   "div": 4,
+   "depth": 0.8
+  },
+  "d": "Paneo a tresillos de corchea sobre un compás recto: un movimiento que cruza el ritmo",
+  "den": "Eighth-triplet panning over a straight beat: movement that cuts across the rhythm"
+ },
+ {
+  "n": "Vaivén de compás",
+  "en": "One-bar drift",
+  "cat": "Sintes",
+  "p": {
+   "modo": 1,
+   "lfo": 1,
+   "forma": 0,
+   "div": 0,
+   "depth": 0.5
+  },
+  "d": "En balance, un compás por vuelta, a media cantidad: el pad respira de lado a lado sin perder estéreo",
+  "den": "Balance mode, one bar per cycle, half depth: the pad breathes side to side, keeping its stereo"
+ },
+ {
+  "n": "Deriva lenta",
+  "en": "Slow drift",
+  "cat": "Teclas",
+  "p": {
+   "modo": 1,
+   "lfo": 1,
+   "sync": 0,
+   "rate": 0.07,
+   "depth": 0.35
+  },
+  "d": "Libre, a 0,07 Hz —un ciclo cada 14 s— y poca cantidad: movimiento que se nota sin que se oiga",
+  "den": "Free-running at 0.07 Hz —one cycle every 14 s— and shallow: movement you feel more than hear"
+ },
+ {
+  "n": "Contrapunto 180°",
+  "en": "Opposite 180°",
+  "cat": "Utilidad",
+  "p": {
+   "modo": 0,
+   "lfo": 1,
+   "forma": 0,
+   "div": 2,
+   "depth": 0.7,
+   "fase": 180
+  },
+  "d": "El autopan a negras con la fase dada la vuelta: ponlo en una segunda pista y se cruzan",
+  "den": "The quarter-note autopan with flipped phase: put it on a second track and they cross over"
+ }
+]

@@ -1,0 +1,238 @@
+{
+ "reg": "fx",
+ "n": "Resonix",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "modo",
+   "n": "Modo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "AFINACIÓN",
+   "sw": [
+    "CUERDA",
+    "TUBO"
+   ]
+  },
+  {
+   "k": "scl",
+   "n": "Escala",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "AFINACIÓN",
+   "sw": [
+    "LIBRE",
+    "ESCALA"
+   ]
+  },
+  {
+   "k": "nota",
+   "n": "Nota",
+   "min": 24,
+   "max": 96,
+   "d": 48,
+   "step": 1,
+   "sec": "AFINACIÓN",
+   "lect": [
+    [
+     24,
+     "C1"
+    ],
+    [
+     42,
+     "F#2"
+    ],
+    [
+     60,
+     "C4"
+    ],
+    [
+     78,
+     "F#5"
+    ],
+    [
+     96,
+     "C7"
+    ]
+   ]
+  },
+  {
+   "k": "fino",
+   "n": "Fino",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "u": " ct",
+   "sec": "AFINACIÓN"
+  },
+  {
+   "k": "ancho",
+   "n": "Ancho",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %",
+   "sec": "AFINACIÓN"
+  },
+  {
+   "k": "dec",
+   "n": "Decaimiento",
+   "min": 0.02,
+   "max": 20,
+   "d": 1.2,
+   "log": 1,
+   "u": " s",
+   "sec": "CUERPO"
+  },
+  {
+   "k": "amort",
+   "n": "Amortiguación",
+   "min": 0,
+   "max": 100,
+   "d": 40,
+   "u": " %",
+   "sec": "CUERPO"
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 1,
+   "d": 0.5,
+   "sec": "CUERPO"
+  },
+  {
+   "k": "out",
+   "n": "Nivel",
+   "min": -24,
+   "max": 12,
+   "d": 0,
+   "u": " dB",
+   "sec": "CUERPO"
+  },
+  {
+   "k": "i1",
+   "n": "I",
+   "min": -24,
+   "max": 36,
+   "d": 0,
+   "step": 1,
+   "u": " st",
+   "sec": "BANDAS"
+  },
+  {
+   "k": "g1",
+   "n": "Nivel I",
+   "min": -36,
+   "max": 12,
+   "d": 0,
+   "off": -35,
+   "u": " dB",
+   "sec": "BANDAS"
+  },
+  {
+   "k": "i2",
+   "n": "II",
+   "min": -24,
+   "max": 36,
+   "d": 7,
+   "step": 1,
+   "u": " st",
+   "sec": "BANDAS"
+  },
+  {
+   "k": "g2",
+   "n": "Nivel II",
+   "min": -36,
+   "max": 12,
+   "d": -3,
+   "off": -35,
+   "u": " dB",
+   "sec": "BANDAS"
+  },
+  {
+   "k": "i3",
+   "n": "III",
+   "min": -24,
+   "max": 36,
+   "d": 12,
+   "step": 1,
+   "u": " st",
+   "sec": "BANDAS"
+  },
+  {
+   "k": "g3",
+   "n": "Nivel III",
+   "min": -36,
+   "max": 12,
+   "d": -5,
+   "off": -35,
+   "u": " dB",
+   "sec": "BANDAS"
+  },
+  {
+   "k": "i4",
+   "n": "IV",
+   "min": -24,
+   "max": 36,
+   "d": 19,
+   "step": 1,
+   "u": " st",
+   "sec": "BANDAS"
+  },
+  {
+   "k": "g4",
+   "n": "Nivel IV",
+   "min": -36,
+   "max": 12,
+   "d": -7,
+   "off": -35,
+   "u": " dB",
+   "sec": "BANDAS"
+  },
+  {
+   "k": "i5",
+   "n": "V",
+   "min": -24,
+   "max": 36,
+   "d": 24,
+   "step": 1,
+   "u": " st",
+   "sec": "BANDAS"
+  },
+  {
+   "k": "g5",
+   "n": "Nivel V",
+   "min": -36,
+   "max": 12,
+   "d": -9,
+   "off": -35,
+   "u": " dB",
+   "sec": "BANDAS"
+  },
+  {
+   "k": "i6",
+   "n": "VI",
+   "min": -24,
+   "max": 36,
+   "d": 28,
+   "step": 1,
+   "u": " st",
+   "sec": "BANDAS"
+  },
+  {
+   "k": "g6",
+   "n": "Nivel VI",
+   "min": -36,
+   "max": 12,
+   "d": -12,
+   "off": -35,
+   "u": " dB",
+   "sec": "BANDAS"
+  }
+ ]
+}

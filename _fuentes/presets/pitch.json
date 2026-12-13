@@ -1,0 +1,64 @@
+[
+ {
+  "n": "Octava abajo",
+  "en": "Octave Down",
+  "cat": "Utilidad",
+  "p": {
+   "st": -12
+  },
+  "d": "Doce semitonos abajo: el teclado suena una octava más grave",
+  "den": "Twelve semitones down: the keyboard plays an octave lower"
+ },
+ {
+  "n": "Octava arriba",
+  "en": "Octave Up",
+  "cat": "Utilidad",
+  "p": {
+   "st": 12
+  },
+  "d": "Doce semitonos arriba: el teclado suena una octava más aguda",
+  "den": "Twelve semitones up: the keyboard plays an octave higher"
+ },
+ {
+  "n": "Al sótano",
+  "en": "Down to the Sub",
+  "cat": "Utilidad",
+  "p": {
+   "st": -24,
+   "fold": 1
+  },
+  "d": "Dos octavas abajo, plegando al rango lo que se salga: para llevar una línea al sub",
+  "den": "Two octaves down, folding back anything out of range: to drop a line into the sub"
+ },
+ {
+  "n": "Quinta arriba",
+  "en": "Fifth Up",
+  "cat": "Utilidad",
+  "p": {
+   "st": 7
+  },
+  "d": "Todo siete semitonos arriba",
+  "den": "Everything seven semitones up"
+ },
+ {
+  "n": "Cuarta abajo",
+  "en": "Fourth Down",
+  "cat": "Utilidad",
+  "p": {
+   "st": -5
+  },
+  "d": "Todo cinco semitonos abajo",
+  "den": "Everything five semitones down"
+ },
+ {
+  "n": "Dos octavas arriba",
+  "en": "Two Octaves Up",
+  "cat": "Utilidad",
+  "p": {
+   "st": 24,
+   "fold": 1
+  },
+  "d": "Dos octavas arriba, plegando lo que se sale del teclado",
+  "den": "Two octaves up, folding back whatever leaves the keyboard"
+ }
+]

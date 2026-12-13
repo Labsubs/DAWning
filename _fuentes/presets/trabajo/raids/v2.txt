@@ -1,0 +1,28 @@
+
+raids: 24 presets
+Reese de los 90 | Bajos | -15 | -20.1 | 142 | 1 | 
+Ácido 303 | Bajos | -11.3 | -20.3 | 161 | 1 | 
+Bajo Moog | Bajos | -13.9 | -20 | 148 | 1 | 
+Bajo a lo TX81Z | Bajos | -11.8 | -20 | 179 | 1 | 
+Wobble | Bajos | -10.3 | -20.1 | 240 | 1 | 
+Hoover | Leads | -12.3 | -20.1 | 799 | 1 | 
+Sincronía que barre | Leads | -18.2 | -20 | 1908 | 1 | 
+Supersierra trance | Leads | -8.1 | -20 | 1212 | 1 | 
+Lead cuadrado | Leads | -19.4 | -20.1 | 596 | 1 | 
+Chip de 8 bits | Leads | -18 | -20 | 891 | 1 | 
+Pad de PWM | Pads | -11 | -19.9 | 364 | 1 | 
+Coro de vocales | Pads | -10.5 | -20.1 | 1081 | 1 | 
+Tabla que respira | Pads | -9.8 | -20 | 500 | 1 | 
+Metales CS-80 | Metales | -11.6 | -20 | 545 | 1 | 
+Metales OB | Metales | -7.4 | -20 | 385 | 1 | 
+Máquina de cuerdas | Cuerdas | -8.6 | -20.1 | 540 | 1 | 
+Cuerdas frotadas | Cuerdas | -11.1 | -20 | 839 | 1 | 
+Cuerda pulsada | Plucks | -5.5 | -20.1 | 2852 | 1 | 
+Pluck de filtro | Plucks | -11.6 | -19.9 | 475 | 1 | 
+Campana FM | Campanas | -12.2 | -19.9 | 3704 | 1 | 
+Viento afinado | Texturas | -8.1 | -19.8 | 321 | 1 | 
+Nube granular | Texturas | -12.9 | -20.1 | 3754 | 1 | 
+Voz de robot | Experimentales | -13.5 | -20.1 | 2039 | 1 | 
+Metal roto | Experimentales | -9.5 | -19.9 | 2795 | 1 | 
+
+Sin avisos.

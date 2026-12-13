@@ -1,0 +1,82 @@
+[
+ {
+  "n": "Reactor",
+  "en": "Jet plane",
+  "cat": "Modulación",
+  "p": {
+   "range": 0.85,
+   "color": 0.75,
+   "rate": 0.1,
+   "out": 2.8
+  },
+  "d": "Barrido de diez segundos hasta los graves con regeneración alta: el avión del flanger de cinta",
+  "den": "Ten-second sweep down into the lows with high regeneration: the tape-flanging jet plane"
+ },
+ {
+  "n": "Bombardero al compás",
+  "en": "Bar-long jet",
+  "cat": "Baterías",
+  "p": {
+   "range": 0.9,
+   "color": 0.8,
+   "sync": 1,
+   "div": 0,
+   "out": 0.8
+  },
+  "d": "El reactor sincronizado a un compás: el peine sube y baja con la frase del bucle de batería",
+  "den": "The jet synced to one bar: the comb rises and falls with the drum loop's phrase"
+ },
+ {
+  "n": "Mistress de guitarra",
+  "en": "Mistress shimmer",
+  "cat": "Guitarras",
+  "p": {
+   "range": 0.3,
+   "color": 0.1,
+   "rate": 0.5,
+   "out": 3.2
+  },
+  "d": "Recorrido corto y casi sin color: el brillo líquido, entre coro y flanger, del Electric Mistress",
+  "den": "Short range and almost no colour: the liquid chorus-like shimmer of the Electric Mistress"
+ },
+ {
+  "n": "Peine estéreo",
+  "en": "Stereo comb",
+  "cat": "Sintes",
+  "p": {
+   "range": 0.5,
+   "color": 0.55,
+   "rate": 0.15,
+   "ancho": 90,
+   "out": 3
+  },
+  "d": "Barrido lento con los dos lados a 90°: el peine se mueve en direcciones distintas y abre el pad",
+  "den": "Slow sweep with the sides 90° apart: the comb moves differently on each side and opens the pad"
+ },
+ {
+  "n": "Matriz de campana",
+  "en": "Bell matrix",
+  "cat": "Creativos",
+  "p": {
+   "matrix": 1,
+   "range": 0.15,
+   "color": 0.85,
+   "out": 2.5
+  },
+  "d": "Modo matriz, peine congelado arriba y regeneración alta: timbre de campana, metálico y afinado",
+  "den": "Matrix mode, comb frozen high with heavy regeneration: a bell-like, pitched metallic tone"
+ },
+ {
+  "n": "Matriz nasal",
+  "en": "Nasal matrix",
+  "cat": "Creativos",
+  "p": {
+   "matrix": 1,
+   "range": 0.5,
+   "color": 0.7,
+   "out": 3.4
+  },
+  "d": "Modo matriz con el peine en medios: un formante fijo y nasal, como hablar por un tubo",
+  "den": "Matrix mode with the comb in the mids: a fixed, nasal formant, like talking through a tube"
+ }
+]

@@ -1,0 +1,12 @@
+
+maxim: 8 presets
+Streaming −14 | Máster | -1 | 5 | {"sub":5,"grave":5,"medgrave":5,"medio":5,"presencia":5,"brillo":5,"aire":5} | 0.98 | 
+Transparente | Máster | -1 | 6.2 | {"sub":6.2,"grave":6,"medgrave":6.4,"medio":6.4,"presencia":6.2,"brillo":5.9,"aire":6} | 0.98 | 
+Pegada intacta | Máster | -1 | 8.1 | {"sub":8.6,"grave":7.4,"medgrave":8.9,"medio":8.9,"presencia":8.1,"brillo":6.8,"aire":6.6} | 0.98 | 
+Club fuerte | Máster | -0.3 | 10.2 | {"sub":10.8,"grave":9.6,"medgrave":11.2,"medio":11.2,"presencia":10.4,"brillo":9.1,"aire":8.9} | 0.98 | 
+Techno denso | Máster | -0.3 | 11.4 | {"sub":12,"grave":10.8,"medgrave":12.5,"medio":12.5,"presencia":11.5,"brillo":9.8,"aire":9.6} | 0.98 | 
+House que respira | Máster | -0.5 | 7.6 | {"sub":7.6,"grave":7.1,"medgrave":8.3,"medio":8.2,"presencia":7.4,"brillo":6.7,"aire":6.7} | 0.98 | 
+Directo sin retraso | Máster | -1 | 6.6 | {"sub":6.7,"grave":6.4,"medgrave":6.8,"medio":6.8,"presencia":6.6,"brillo":6.3,"aire":6.3} | 0.98 | 
+Recorte duro | Máster | -0.3 | 10.5 | {"sub":11,"grave":10.2,"medgrave":11.1,"medio":11.1,"presencia":10.6,"brillo":9.8,"aire":9.6} | 0.98 | 
+
+Sin avisos.

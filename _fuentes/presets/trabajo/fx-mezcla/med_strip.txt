@@ -1,0 +1,40 @@
+Voz pop brillante      voz      dL  -0.3  pk -10.4  cresta 10.7→6.6  gan[p10 media p90] -4 1.6 4  cen 411→548  corr 1 lmc -233.4
+   sub -20.7 grave     1 medgr  -0.5 medio   3.2 prese   4.1 brill   4.9 aire     6
+Voz rap al frente      voz      dL     0  pk   -12  cresta 10.7→4.7  gan[p10 media p90] -4 2.1 5  cen 411→546  corr 1 lmc -233.6
+   sub -11.1 grave   4.8 medgr  -0.4 medio   4.2 prese   4.8 brill     5 aire   3.9
+Voz cálida de válvula  voz      dL  -0.1  pk  -9.6  cresta 10.7→7.2  gan[p10 media p90] -4 2 4  cen 411→515  corr 1 lmc -233.6
+   sub -18.1 grave   2.9 medgr  -0.3 medio   2.9 prese   0.9 brill   2.8 aire     4
+Voz íntima             voz      dL  -0.1  pk    -8  cresta 10.7→8.8  gan[p10 media p90] -3 1.3 3  cen 411→506  corr 1 lmc -233.6
+   sub -14.5 grave   1.8 medgr  -0.3 medio   2.7 prese   2.6 brill     3 aire   4.8
+Coros de fondo         voz      dL  -0.1  pk  -9.8  cresta 10.7→7  gan[p10 media p90] -4 2.1 4  cen 411→524  corr 1 lmc -233.6
+   sub -33.1 grave   0.6 medgr  -0.3 medio   3.8 prese   1.9 brill   0.8 aire -13.8
+Bombo techno           bateria  dL     0  pk  -9.4  cresta 14.9→11.5  gan[p10 media p90] -2 3.5 6  cen 234→146  corr 1 lmc -39.7
+   sub   2.4 grave  -1.3 medgr   1.5 medio  -1.1 prese  -0.3 brill  -1.3 aire  -1.6
+Caja con chasquido     bateria  dL   0.1  pk    -1  cresta 14.9→19.8  gan[p10 media p90] -16 -10.5 1  cen 234→524  corr 1 lmc -35.1
+   sub   -11 grave   0.7 medgr   5.9 medio   2.7 prese   4.9 brill   3.2 aire   2.3
+Bus de batería         bateria  dL  -0.2  pk  -5.9  cresta 14.9→15.2  gan[p10 media p90] -1 1.8 5  cen 234→243  corr 1 lmc -38.6
+   sub  -0.3 grave  -0.3 medgr   1.8 medio   0.7 prese    -1 brill  -0.3 aire   0.5
+Batería paralela       bateria  dL  -0.1  pk  -7.7  cresta 14.9→13.3  gan[p10 media p90] -1 1 2  cen 234→221  corr 1 lmc -39.6
+   sub     1 grave  -0.7 medgr     1 medio   2.2 prese  -0.1 brill   0.2 aire   0.3
+Batería seca           bateria  dL  -0.2  pk    -2  cresta 14.9→19.1  gan[p10 media p90] -6 -3.7 0  cen 234→328  corr 1 lmc -38.2
+   sub  -3.5 grave   0.3 medgr   3.2 medio     1 prese   0.9 brill   0.7 aire   0.7
+Bajo óptico redondo    bajo     dL  -0.6  pk    -4  cresta 6.7→9.3  gan[p10 media p90] -1 -0.2 0  cen 171→157  corr 1 lmc -239.7
+   sub   0.3 grave  -0.8 medgr  -1.8 medio   0.2 prese  -0.3 brill  -0.5 aire  -0.8
+Bajo sinte con mordida bajo     dL   0.1  pk    -6  cresta 6.7→6.6  gan[p10 media p90] 0 0.3 1  cen 171→152  corr 1 lmc -240.2
+   sub   0.5 grave   0.5 medgr  -2.2 medio  -1.4 prese   1.3 brill   4.6 aire   5.4
+Acústica clara         guitarra dL   0.3  pk  -9.6  cresta 16.2→12.3  gan[p10 media p90] -1 0.5 2  cen 3127→3048  corr 1 lmc -16.2
+   sub -23.5 grave  -2.1 medgr   0.2 medio   0.9 prese   0.4 brill  -0.9 aire   0.1
+Eléctrica en su sitio  guitarra dL  -0.1  pk   -11  cresta 16.2→11.3  gan[p10 media p90] -2 1 3  cen 3127→1784  corr 1 lmc -16
+   sub -19.8 grave  -1.1 medgr   0.2 medio   1.8 prese  -0.6 brill    -5 aire -23.2
+Pad que deja sitio     sinte    dL  -0.2  pk  -4.7  cresta 9.2→10.7  gan[p10 media p90] -1 -0.2 1  cen 592→702  corr 0.81 lmc -9.8
+   sub   -36 grave  -1.6 medgr  -0.5 medio   1.2 prese   1.5 brill     2 aire   2.8
+Lead que corta         sinte    dL  -0.6  pk  -8.8  cresta 9.2→7  gan[p10 media p90] -2 -0.6 1  cen 592→780  corr 0.8 lmc -9.6
+   sub   4.4 grave    -2 medgr  -1.3 medio   1.3 prese   3.1 brill   1.5 aire   1.1
+Piano de pop           piano    dL  -0.3  pk  -6.5  cresta 16.6→16.4  gan[p10 media p90] -1 0.1 1  cen 265→272  corr 1 lmc -228.5
+   sub  -2.1 grave  -0.2 medgr  -0.8 medio   0.8 prese   1.8 brill     3 aire   3.8
+Rhodes con válvula     piano    dL  -0.1  pk -10.1  cresta 16.6→12.6  gan[p10 media p90] -2 1.6 5  cen 265→245  corr 1 lmc -228.6
+   sub   2.8 grave  -0.2 medgr  -0.6 medio  -2.3 prese    -3 brill   3.8 aire   2.3
+Grupo con pegamento    mezcla   dL  -0.3  pk  -4.9  cresta 12.9→14.3  gan[p10 media p90] -1 -0.2 1  cen 370→371  corr 0.98 lmc -20.1
+   sub  -0.7 grave  -0.2 medgr  -0.3 medio  -0.3 prese  -0.5 brill  -0.2 aire   0.1
+Voz de radio           voz      dL   0.7  pk -14.3  cresta 10.7→1.7  gan[p10 media p90] -6 3 6  cen 411→707  corr 1 lmc -234.1
+   sub  -4.7 grave   -11 medgr  -0.2 medio   9.1 prese   9.1 brill  -1.4 aire -12.1

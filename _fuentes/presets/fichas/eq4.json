@@ -1,0 +1,178 @@
+{
+ "reg": "fx",
+ "n": "EQFour",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "eqOn",
+   "n": "EQ",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "eqChar",
+   "n": "Carácter",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "MODERN",
+    "VINTAGE"
+   ]
+  },
+  {
+   "k": "hp",
+   "n": "Paso alto",
+   "min": 20,
+   "max": 800,
+   "d": 20,
+   "log": 1,
+   "off": 21,
+   "u": " Hz"
+  },
+  {
+   "k": "lp",
+   "n": "Paso bajo",
+   "min": 1000,
+   "max": 22000,
+   "d": 22000,
+   "log": 1,
+   "off": 21000,
+   "u": " Hz"
+  },
+  {
+   "k": "lowG",
+   "n": "Graves",
+   "min": -15,
+   "max": 15,
+   "d": 0,
+   "u": " dB"
+  },
+  {
+   "k": "lowF",
+   "n": "Frec.",
+   "min": 20,
+   "max": 500,
+   "d": 100,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "lowBell",
+   "n": "Tipo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "SHELF",
+    "BELL"
+   ]
+  },
+  {
+   "k": "lmG",
+   "n": "Medio-bajo",
+   "min": -15,
+   "max": 15,
+   "d": 0,
+   "u": " dB"
+  },
+  {
+   "k": "lmF",
+   "n": "Frec.",
+   "min": 60,
+   "max": 2000,
+   "d": 500,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "lmQ",
+   "n": "Q",
+   "min": 0.3,
+   "max": 6,
+   "d": 1
+  },
+  {
+   "k": "hmG",
+   "n": "Medio-alto",
+   "min": -15,
+   "max": 15,
+   "d": 0,
+   "u": " dB"
+  },
+  {
+   "k": "hmF",
+   "n": "Frec.",
+   "min": 500,
+   "max": 12000,
+   "d": 3000,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "hmQ",
+   "n": "Q",
+   "min": 0.3,
+   "max": 6,
+   "d": 1
+  },
+  {
+   "k": "hiG",
+   "n": "Agudos",
+   "min": -15,
+   "max": 15,
+   "d": 0,
+   "u": " dB"
+  },
+  {
+   "k": "hiF",
+   "n": "Frec.",
+   "min": 1500,
+   "max": 20000,
+   "d": 10000,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "hiBell",
+   "n": "Tipo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "SHELF",
+    "BELL"
+   ]
+  },
+  {
+   "k": "out",
+   "n": "Nivel",
+   "min": -24,
+   "max": 24,
+   "d": 0,
+   "u": " dB"
+  },
+  {
+   "k": "spec",
+   "n": "Espectro",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "SIN ESPECTRO",
+    "POST",
+    "PRE"
+   ]
+  }
+ ]
+}

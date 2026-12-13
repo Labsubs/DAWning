@@ -1,0 +1,37 @@
+--- src/msfa/dx7note.h	2026-12-12 11:09:34.372315862 +0000
++++ src/msfa/dx7note.h	2026-12-12 11:00:51.391364004 +0000
+@@ -68,6 +68,14 @@
+     std::shared_ptr<TuningState> tuning_state_;
+ 
+     int mpePitchBend = 8192;
++    int32_t mtxPb = 0;  // DAWning: el tono de la matriz, en unidades de logfreq (1<<24 = octava)
++    int32_t mtxNivel[6] = {0, 0, 0, 0, 0, 0};  // DAWning: nivel de cada operador (1<<24 = 6 dB)
++    // DAWning: la realimentación (0..7) y las profundidades del LFO (0..99), sin tocar las envolventes
++    void mtxFijar(int fb, int pmd, int amd) {
++        fb_shift_ = fb != 0 ? 8 - fb : 16;  // 8 = FEEDBACK_BITDEPTH de dx7note.cc
++        pitchmoddepth_ = (pmd * 165) >> 6;
++        ampmoddepth_ = (amd * 165) >> 6;
++    }
+     int mpePressure = 0;
+     int mpeTimbre = 0;
+     
+--- src/msfa/dx7note.cc	2026-12-12 11:09:34.372260032 +0000
++++ src/msfa/dx7note.cc	2026-12-12 11:00:45.269531586 +0000
+@@ -252,6 +252,7 @@
+         // std::cout << mpePitchBend << " " << 0x2000 << " " << d << std::endl;
+         pb += d;
+     }
++    pb += mtxPb;
+ 
+     if( ! tuning_state_->is_standard_tuning() && pb != 0 )
+     {
+@@ -322,7 +323,8 @@
+                 params_[op].freq = Freqlut::lookup(basepitch + pitch_mod);
+             }
+ 
+-            int32_t level = env_[op].getsample();
++            int32_t level = env_[op].getsample() + mtxNivel[op];
++            if (level < 0) level = 0;
+             if (ampmodsens_[op] != 0) {
+                 uint32_t sensamp = (uint32_t)(((uint64_t) amd_mod) * ((uint64_t) ampmodsens_[op]) >> 24);
+                 

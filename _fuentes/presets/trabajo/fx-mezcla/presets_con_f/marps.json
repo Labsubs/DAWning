@@ -1,0 +1,80 @@
+[
+ {
+  "n": "Vocoder de sierra",
+  "en": "Sawtooth Vocoder",
+  "cat": "Voces",
+  "p": {
+   "alg": 1,
+   "shape": 2,
+   "freq": 110,
+   "out": -12
+  },
+  "d": "El vocoder de 20 bandas con una sierra fija en La2: la voz habla en una sola nota, de robot",
+  "den": "The 20-band vocoder on a fixed A2 saw: the voice speaks on a single robot note"
+ },
+ {
+  "n": "Anillo que sigue",
+  "en": "Tracking Ring",
+  "cat": "Voces",
+  "p": {
+   "alg": 0.3333333333333333,
+   "follow": 1,
+   "fine": 700,
+   "out": -11
+  },
+  "d": "Anillo de diodos con la portadora una quinta sobre lo que se canta: metálico pero afinado",
+  "den": "Diode ring with the carrier a fifth above what is sung: metallic yet in tune"
+ },
+ {
+  "n": "Octavador",
+  "en": "Octaver",
+  "cat": "Bajos",
+  "p": {
+   "alg": 0.8333333333333334,
+   "follow": 1,
+   "tim": 0.3,
+   "out": -3
+  },
+  "d": "El comparador en su zona de pedal de octava: el bajo suma su octava de arriba, áspera",
+  "den": "The comparator in its octave-pedal zone: the bass gains a rough octave above"
+ },
+ {
+  "n": "Plegador",
+  "en": "Wavefolder",
+  "cat": "Distorsión",
+  "p": {
+   "alg": 0.16666666666666666,
+   "lvl1": 0.85,
+   "lvl2": 0,
+   "tim": 0.7,
+   "out": -17.5
+  },
+  "d": "FOLD sin portadora y con la entrada caliente: la onda se dobla sobre sí misma, a lo West Coast",
+  "den": "FOLD with no carrier and a hot input: the wave folds back on itself, West Coast style"
+ },
+ {
+  "n": "Anillo de diodos",
+  "en": "Diode Ring",
+  "cat": "Creativos",
+  "p": {
+   "alg": 0.3333333333333333,
+   "freq": 220,
+   "out": -11
+  },
+  "d": "Anillo analógico contra un seno fijo de 220 Hz, con el recorte de los diodos: campanas y radio",
+  "den": "Analogue ring against a fixed 220 Hz sine, with diode clipping: bells and radio"
+ },
+ {
+  "n": "XOR de 16 bits",
+  "en": "16-Bit XOR",
+  "cat": "Creativos",
+  "p": {
+   "alg": 0.6666666666666666,
+   "shape": 3,
+   "freq": 110,
+   "out": -14
+  },
+  "d": "Los bits de la señal cruzados con una cuadrada de 110 Hz: ruido digital con forma de nota",
+  "den": "The signal's bits XORed with a 110 Hz square: digital noise shaped like a note"
+ }
+]

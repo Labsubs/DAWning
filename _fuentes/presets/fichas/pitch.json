@@ -1,0 +1,28 @@
+{
+ "reg": "mfx",
+ "n": "Pitchie",
+ "fam": "mfx",
+ "p": [
+  {
+   "k": "st",
+   "n": "Semitonos",
+   "min": -36,
+   "max": 36,
+   "d": 0,
+   "step": 1,
+   "u": " st"
+  },
+  {
+   "k": "fold",
+   "n": "Plegar",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "NO",
+    "AL RANGO"
+   ]
+  }
+ ]
+}

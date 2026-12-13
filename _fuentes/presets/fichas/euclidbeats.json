@@ -1,0 +1,594 @@
+{
+ "reg": "mfx",
+ "n": "EuclidBeats",
+ "fam": "mfx",
+ "p": [
+  {
+   "k": "gate",
+   "n": "Gate",
+   "min": 0.05,
+   "max": 1,
+   "d": 0.5,
+   "sec": "AJUSTES"
+  },
+  {
+   "k": "acc",
+   "n": "Acento",
+   "min": 0,
+   "max": 60,
+   "d": 25,
+   "step": 1,
+   "sec": "AJUSTES"
+  },
+  {
+   "k": "grv",
+   "n": "Groove",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "AJUSTES"
+  },
+  {
+   "k": "vc",
+   "n": "Volcar",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "n1",
+   "n": "Sonido 1",
+   "d": -1,
+   "hidden": 1
+  },
+  {
+   "k": "m1",
+   "n": "Silenciar 1",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "PARTE 1"
+  },
+  {
+   "k": "l1",
+   "n": "Pasos 1",
+   "min": 1,
+   "max": 32,
+   "d": 16,
+   "step": 1,
+   "sec": "PARTE 1"
+  },
+  {
+   "k": "p1",
+   "n": "Pulsos 1",
+   "min": 0,
+   "max": 32,
+   "d": 4,
+   "step": 1,
+   "sec": "PARTE 1"
+  },
+  {
+   "k": "o1",
+   "n": "Desplazar 1",
+   "min": 0,
+   "max": 31,
+   "d": 0,
+   "step": 1,
+   "sec": "PARTE 1"
+  },
+  {
+   "k": "a1",
+   "n": "Acentos 1",
+   "min": 0,
+   "max": 32,
+   "d": 0,
+   "step": 1,
+   "sec": "PARTE 1"
+  },
+  {
+   "k": "r1",
+   "n": "Resolución 1",
+   "min": 0,
+   "max": 9,
+   "d": 7,
+   "step": 1,
+   "sec": "PARTE 1"
+  },
+  {
+   "k": "v1",
+   "n": "Vel. 1",
+   "min": 1,
+   "max": 127,
+   "d": 110,
+   "step": 1,
+   "sec": "PARTE 1"
+  },
+  {
+   "k": "n2",
+   "n": "Sonido 2",
+   "d": -1,
+   "hidden": 1
+  },
+  {
+   "k": "m2",
+   "n": "Silenciar 2",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "PARTE 2"
+  },
+  {
+   "k": "l2",
+   "n": "Pasos 2",
+   "min": 1,
+   "max": 32,
+   "d": 16,
+   "step": 1,
+   "sec": "PARTE 2"
+  },
+  {
+   "k": "p2",
+   "n": "Pulsos 2",
+   "min": 0,
+   "max": 32,
+   "d": 2,
+   "step": 1,
+   "sec": "PARTE 2"
+  },
+  {
+   "k": "o2",
+   "n": "Desplazar 2",
+   "min": 0,
+   "max": 31,
+   "d": 4,
+   "step": 1,
+   "sec": "PARTE 2"
+  },
+  {
+   "k": "a2",
+   "n": "Acentos 2",
+   "min": 0,
+   "max": 32,
+   "d": 0,
+   "step": 1,
+   "sec": "PARTE 2"
+  },
+  {
+   "k": "r2",
+   "n": "Resolución 2",
+   "min": 0,
+   "max": 9,
+   "d": 7,
+   "step": 1,
+   "sec": "PARTE 2"
+  },
+  {
+   "k": "v2",
+   "n": "Vel. 2",
+   "min": 1,
+   "max": 127,
+   "d": 100,
+   "step": 1,
+   "sec": "PARTE 2"
+  },
+  {
+   "k": "n3",
+   "n": "Sonido 3",
+   "d": -1,
+   "hidden": 1
+  },
+  {
+   "k": "m3",
+   "n": "Silenciar 3",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "PARTE 3"
+  },
+  {
+   "k": "l3",
+   "n": "Pasos 3",
+   "min": 1,
+   "max": 32,
+   "d": 16,
+   "step": 1,
+   "sec": "PARTE 3"
+  },
+  {
+   "k": "p3",
+   "n": "Pulsos 3",
+   "min": 0,
+   "max": 32,
+   "d": 4,
+   "step": 1,
+   "sec": "PARTE 3"
+  },
+  {
+   "k": "o3",
+   "n": "Desplazar 3",
+   "min": 0,
+   "max": 31,
+   "d": 2,
+   "step": 1,
+   "sec": "PARTE 3"
+  },
+  {
+   "k": "a3",
+   "n": "Acentos 3",
+   "min": 0,
+   "max": 32,
+   "d": 0,
+   "step": 1,
+   "sec": "PARTE 3"
+  },
+  {
+   "k": "r3",
+   "n": "Resolución 3",
+   "min": 0,
+   "max": 9,
+   "d": 7,
+   "step": 1,
+   "sec": "PARTE 3"
+  },
+  {
+   "k": "v3",
+   "n": "Vel. 3",
+   "min": 1,
+   "max": 127,
+   "d": 88,
+   "step": 1,
+   "sec": "PARTE 3"
+  },
+  {
+   "k": "n4",
+   "n": "Sonido 4",
+   "d": -1,
+   "hidden": 1
+  },
+  {
+   "k": "m4",
+   "n": "Silenciar 4",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "PARTE 4"
+  },
+  {
+   "k": "l4",
+   "n": "Pasos 4",
+   "min": 1,
+   "max": 32,
+   "d": 8,
+   "step": 1,
+   "sec": "PARTE 4"
+  },
+  {
+   "k": "p4",
+   "n": "Pulsos 4",
+   "min": 0,
+   "max": 32,
+   "d": 3,
+   "step": 1,
+   "sec": "PARTE 4"
+  },
+  {
+   "k": "o4",
+   "n": "Desplazar 4",
+   "min": 0,
+   "max": 31,
+   "d": 0,
+   "step": 1,
+   "sec": "PARTE 4"
+  },
+  {
+   "k": "a4",
+   "n": "Acentos 4",
+   "min": 0,
+   "max": 32,
+   "d": 0,
+   "step": 1,
+   "sec": "PARTE 4"
+  },
+  {
+   "k": "r4",
+   "n": "Resolución 4",
+   "min": 0,
+   "max": 9,
+   "d": 7,
+   "step": 1,
+   "sec": "PARTE 4"
+  },
+  {
+   "k": "v4",
+   "n": "Vel. 4",
+   "min": 1,
+   "max": 127,
+   "d": 96,
+   "step": 1,
+   "sec": "PARTE 4"
+  },
+  {
+   "k": "n5",
+   "n": "Sonido 5",
+   "d": -1,
+   "hidden": 1
+  },
+  {
+   "k": "m5",
+   "n": "Silenciar 5",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "PARTE 5"
+  },
+  {
+   "k": "l5",
+   "n": "Pasos 5",
+   "min": 1,
+   "max": 32,
+   "d": 12,
+   "step": 1,
+   "sec": "PARTE 5"
+  },
+  {
+   "k": "p5",
+   "n": "Pulsos 5",
+   "min": 0,
+   "max": 32,
+   "d": 5,
+   "step": 1,
+   "sec": "PARTE 5"
+  },
+  {
+   "k": "o5",
+   "n": "Desplazar 5",
+   "min": 0,
+   "max": 31,
+   "d": 0,
+   "step": 1,
+   "sec": "PARTE 5"
+  },
+  {
+   "k": "a5",
+   "n": "Acentos 5",
+   "min": 0,
+   "max": 32,
+   "d": 0,
+   "step": 1,
+   "sec": "PARTE 5"
+  },
+  {
+   "k": "r5",
+   "n": "Resolución 5",
+   "min": 0,
+   "max": 9,
+   "d": 7,
+   "step": 1,
+   "sec": "PARTE 5"
+  },
+  {
+   "k": "v5",
+   "n": "Vel. 5",
+   "min": 1,
+   "max": 127,
+   "d": 90,
+   "step": 1,
+   "sec": "PARTE 5"
+  },
+  {
+   "k": "n6",
+   "n": "Sonido 6",
+   "d": -1,
+   "hidden": 1
+  },
+  {
+   "k": "m6",
+   "n": "Silenciar 6",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "PARTE 6"
+  },
+  {
+   "k": "l6",
+   "n": "Pasos 6",
+   "min": 1,
+   "max": 32,
+   "d": 16,
+   "step": 1,
+   "sec": "PARTE 6"
+  },
+  {
+   "k": "p6",
+   "n": "Pulsos 6",
+   "min": 0,
+   "max": 32,
+   "d": 5,
+   "step": 1,
+   "sec": "PARTE 6"
+  },
+  {
+   "k": "o6",
+   "n": "Desplazar 6",
+   "min": 0,
+   "max": 31,
+   "d": 0,
+   "step": 1,
+   "sec": "PARTE 6"
+  },
+  {
+   "k": "a6",
+   "n": "Acentos 6",
+   "min": 0,
+   "max": 32,
+   "d": 0,
+   "step": 1,
+   "sec": "PARTE 6"
+  },
+  {
+   "k": "r6",
+   "n": "Resolución 6",
+   "min": 0,
+   "max": 9,
+   "d": 7,
+   "step": 1,
+   "sec": "PARTE 6"
+  },
+  {
+   "k": "v6",
+   "n": "Vel. 6",
+   "min": 1,
+   "max": 127,
+   "d": 86,
+   "step": 1,
+   "sec": "PARTE 6"
+  },
+  {
+   "k": "n7",
+   "n": "Sonido 7",
+   "d": -1,
+   "hidden": 1
+  },
+  {
+   "k": "m7",
+   "n": "Silenciar 7",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "PARTE 7"
+  },
+  {
+   "k": "l7",
+   "n": "Pasos 7",
+   "min": 1,
+   "max": 32,
+   "d": 7,
+   "step": 1,
+   "sec": "PARTE 7"
+  },
+  {
+   "k": "p7",
+   "n": "Pulsos 7",
+   "min": 0,
+   "max": 32,
+   "d": 3,
+   "step": 1,
+   "sec": "PARTE 7"
+  },
+  {
+   "k": "o7",
+   "n": "Desplazar 7",
+   "min": 0,
+   "max": 31,
+   "d": 0,
+   "step": 1,
+   "sec": "PARTE 7"
+  },
+  {
+   "k": "a7",
+   "n": "Acentos 7",
+   "min": 0,
+   "max": 32,
+   "d": 0,
+   "step": 1,
+   "sec": "PARTE 7"
+  },
+  {
+   "k": "r7",
+   "n": "Resolución 7",
+   "min": 0,
+   "max": 9,
+   "d": 7,
+   "step": 1,
+   "sec": "PARTE 7"
+  },
+  {
+   "k": "v7",
+   "n": "Vel. 7",
+   "min": 1,
+   "max": 127,
+   "d": 82,
+   "step": 1,
+   "sec": "PARTE 7"
+  },
+  {
+   "k": "n8",
+   "n": "Sonido 8",
+   "d": -1,
+   "hidden": 1
+  },
+  {
+   "k": "m8",
+   "n": "Silenciar 8",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "PARTE 8"
+  },
+  {
+   "k": "l8",
+   "n": "Pasos 8",
+   "min": 1,
+   "max": 32,
+   "d": 9,
+   "step": 1,
+   "sec": "PARTE 8"
+  },
+  {
+   "k": "p8",
+   "n": "Pulsos 8",
+   "min": 0,
+   "max": 32,
+   "d": 4,
+   "step": 1,
+   "sec": "PARTE 8"
+  },
+  {
+   "k": "o8",
+   "n": "Desplazar 8",
+   "min": 0,
+   "max": 31,
+   "d": 0,
+   "step": 1,
+   "sec": "PARTE 8"
+  },
+  {
+   "k": "a8",
+   "n": "Acentos 8",
+   "min": 0,
+   "max": 32,
+   "d": 0,
+   "step": 1,
+   "sec": "PARTE 8"
+  },
+  {
+   "k": "r8",
+   "n": "Resolución 8",
+   "min": 0,
+   "max": 9,
+   "d": 7,
+   "step": 1,
+   "sec": "PARTE 8"
+  },
+  {
+   "k": "v8",
+   "n": "Vel. 8",
+   "min": 1,
+   "max": 127,
+   "d": 80,
+   "step": 1,
+   "sec": "PARTE 8"
+  }
+ ]
+}

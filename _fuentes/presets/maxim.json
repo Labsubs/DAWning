@@ -1,0 +1,170 @@
+[
+ {
+  "n": "Streaming −14",
+  "en": "Streaming −14",
+  "cat": "Máster",
+  "p": {
+   "modo": 1,
+   "est": 1,
+   "thr": -5,
+   "ceil": -1,
+   "obj": -14
+  },
+  "d": "Una premezcla a −18 LUFS sube a unos −14 con el techo a −1 dB de pico real",
+  "den": "Lifts a −18 LUFS premix to about −14, ceiling at −1 dB true peak"
+ },
+ {
+  "n": "Transparente",
+  "en": "Transparent",
+  "cat": "Máster",
+  "p": {
+   "modo": 1,
+   "est": 1,
+   "thr": -7,
+   "car": 8,
+   "ceil": -1,
+   "obj": -12
+  },
+  "d": "Limitación lenta de 1–2 dB, techo a −1: más volumen sin que se note",
+  "den": "Slow 1–2 dB of limiting, −1 ceiling: louder without it showing"
+ },
+ {
+  "n": "Pegada intacta",
+  "en": "Punch Intact",
+  "cat": "Máster",
+  "p": {
+   "modo": 2,
+   "est": 1,
+   "thr": -7,
+   "enf": 40,
+   "indT": 60,
+   "ceil": -1,
+   "obj": -11
+  },
+  "d": "Énfasis de transitorios y golpes por canal: unos −11 LUFS que conservan el bombo",
+  "den": "Transient emphasis and unlinked hits: about −11 LUFS that keep the kick"
+ },
+ {
+  "n": "Club fuerte",
+  "en": "Loud Club",
+  "cat": "Máster",
+  "p": {
+   "modo": 2,
+   "est": 2,
+   "thr": -12,
+   "clip": 30,
+   "ceil": -0.3,
+   "obj": -8
+  },
+  "d": "Modo II nítido con recorte suave: unos −9 LUFS para sistema de club",
+  "den": "Crisp mode II with soft clip: about −9 LUFS for a club rig"
+ },
+ {
+  "n": "Techno denso",
+  "en": "Dense Techno",
+  "cat": "Máster",
+  "p": {
+   "modo": 2,
+   "est": 2,
+   "thr": -12,
+   "clip": 50,
+   "up": 20,
+   "enf": 25,
+   "indT": 50,
+   "ceil": -0.3,
+   "obj": -7.5
+  },
+  "d": "Recorte, compresión ascendente y énfasis: unos −7,5 LUFS densos y con golpe",
+  "den": "Clipping, upward compression and emphasis: about −7.5 LUFS, dense and punchy"
+ },
+ {
+  "n": "House que respira",
+  "en": "Breathing House",
+  "cat": "Máster",
+  "p": {
+   "modo": 1,
+   "est": 0,
+   "thr": -13,
+   "car": 6,
+   "ceil": -0.5,
+   "obj": -11
+  },
+  "d": "Estilo BOMBEO: el máster respira con el bombo, como en el house francés",
+  "den": "PUMP style: the master breathes with the kick, French house style"
+ },
+ {
+  "n": "Directo sin retraso",
+  "en": "Zero-lag Live",
+  "cat": "Máster",
+  "p": {
+   "modo": 0,
+   "est": 1,
+   "thr": -7,
+   "ceil": -1,
+   "tp": 0,
+   "obj": -12
+  },
+  "d": "Modo LL, 1,5 ms de anticipación: para tocar en directo sin latencia",
+  "den": "LL mode, 1.5 ms look-ahead: for live playing without latency"
+ },
+ {
+  "n": "Recorte duro",
+  "en": "Hard Clip",
+  "cat": "Máster",
+  "p": {
+   "modo": 1,
+   "est": 3,
+   "thr": -11.5,
+   "clip": 70,
+   "car": 3,
+   "ceil": -0.3,
+   "obj": -8
+  },
+  "d": "Estilo RECORTE con recorte suave alto: volumen de recortador con grano",
+  "den": "CLIP style with heavy soft clip: clipper loudness with grit"
+ },
+ {
+  "n": "Podcast −16",
+  "en": "Podcast −16",
+  "cat": "Máster",
+  "p": {
+   "modo": 1,
+   "est": 0,
+   "thr": -4,
+   "ceil": -1,
+   "obj": -16
+  },
+  "d": "Objetivo −16 LUFS y estilo suave: voz hablada pareja y sin cansar",
+  "den": "Target −16 LUFS, soft style: even spoken word that doesn’t tire"
+ },
+ {
+  "n": "Hip hop con grave",
+  "en": "Hip Hop Low End",
+  "cat": "Máster",
+  "p": {
+   "modo": 1,
+   "est": 2,
+   "thr": -7,
+   "ceil": -1,
+   "obj": -10,
+   "indT": 40
+  },
+  "d": "Fuerte, con los transitorios protegidos: el 808 y la caja siguen pegando",
+  "den": "Loud, with transients protected: the 808 and snare keep hitting"
+ },
+ {
+  "n": "Ambient con aire",
+  "en": "Airy Ambient",
+  "cat": "Máster",
+  "p": {
+   "modo": 0,
+   "est": 0,
+   "thr": -2,
+   "ceil": -1,
+   "obj": -18,
+   "indS": 50
+  },
+  "d": "Muy poco y dejando respirar lo sostenido: los pads no se aplastan",
+  "den": "Very little, letting the sustain breathe: the pads don’t get squashed"
+ }
+]

@@ -1,0 +1,92 @@
+[
+ {
+  "n": "Red de seguridad",
+  "en": "Safety Net",
+  "cat": "Máster",
+  "p": {
+   "ceil": -1,
+   "la": 5,
+   "rel": 120
+  },
+  "d": "Techo a −1 dB sin ganancia: no toca nada hasta que un pico se escapa",
+  "den": "−1 dB ceiling, no gain: touches nothing until a peak escapes"
+ },
+ {
+  "n": "Máster con pegada",
+  "en": "Punchy Master",
+  "cat": "Máster",
+  "p": {
+   "gain": 6,
+   "ceil": -1,
+   "la": 2,
+   "rel": 80
+  },
+  "d": "+6 dB contra un techo de −1 con look-ahead corto: volumen sin perder golpe",
+  "den": "+6 dB into a −1 ceiling with short look-ahead: loudness that keeps the hit"
+ },
+ {
+  "n": "Pared de ladrillo",
+  "en": "Brickwall",
+  "cat": "Máster",
+  "p": {
+   "gain": 10,
+   "ceil": -0.3,
+   "la": 5,
+   "rel": 250
+  },
+  "d": "+10 dB contra −0,3 dB con liberación lenta: volumen de máster de club",
+  "den": "+10 dB into −0.3 dB with slow release: club-master loudness"
+ },
+ {
+  "n": "Aplastado",
+  "en": "Squashed",
+  "cat": "Creativos",
+  "p": {
+   "gain": 18,
+   "ceil": -8,
+   "la": 0.5,
+   "rel": 30
+  },
+  "d": "+18 dB con liberación de 30 ms: todo aplastado y bombeando, como efecto",
+  "den": "+18 dB with 30 ms release: everything squashed and pumping, as an effect"
+ },
+ {
+  "n": "Techo a −1 dB",
+  "en": "−1 dB Ceiling",
+  "cat": "Máster",
+  "p": {
+   "ceil": -1,
+   "gain": 2,
+   "la": 5,
+   "rel": 200
+  },
+  "d": "Dos decibelios de empuje y el techo a −1: listo para subir a plataformas",
+  "den": "Two decibels of push and a −1 ceiling: ready for streaming platforms"
+ },
+ {
+  "n": "Batería limitada",
+  "en": "Limited Drum Bus",
+  "cat": "Baterías",
+  "p": {
+   "ceil": -5.5,
+   "gain": 1,
+   "la": 1,
+   "rel": 60
+  },
+  "d": "Look-ahead corto y release rápido: la batería gana densidad sin perder golpe",
+  "den": "Short look-ahead and fast release: the drums gain density without losing hit"
+ },
+ {
+  "n": "Máster suave",
+  "en": "Gentle Limiting",
+  "cat": "Máster",
+  "p": {
+   "ceil": -0.5,
+   "gain": 1,
+   "la": 8,
+   "rel": 400
+  },
+  "d": "Un decibelio y release lento: sólo atrapa algún pico suelto",
+  "den": "One decibel and a slow release: it only catches the odd stray peak"
+ }
+]

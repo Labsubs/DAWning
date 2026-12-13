@@ -1,0 +1,14 @@
+{
+  "name": "dawning",
+  "owner": {
+    "name": "Lord Labsubs"
+  },
+  "description": "DAWning: el DAW del navegador, manejado desde Claude.",
+  "plugins": [
+    {
+      "name": "dawning",
+      "source": "./dawning",
+      "description": "Maneja DAWning —el DAW del navegador— desde un agente: pistas, instrumentos, mandos, notas, automatización, Lanzador, audio del disco, medir, grabar, exportar y guardar."
+    }
+  ]
+}

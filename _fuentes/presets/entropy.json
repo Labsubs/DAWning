@@ -1,0 +1,87 @@
+[
+ {
+  "n": "Hasta una octava",
+  "en": "Up To An Octave",
+  "cat": "Experimentales",
+  "p": {
+   "prob": 35,
+   "rango": 12
+  },
+  "d": "Una de cada tres notas salta hasta una octava arriba o abajo: melodías que se escapan",
+  "den": "One note in three jumps up to an octave either way: melodies that wander off"
+ },
+ {
+  "n": "Pizca de azar",
+  "en": "Pinch of Chance",
+  "cat": "Utilidad",
+  "p": {
+   "prob": 15,
+   "rango": 3,
+   "escala": 1
+  },
+  "d": "Una de cada siete notas se mueve hasta tres semitonos y cae en la escala del proyecto: variación que no desafina",
+  "den": "One note in seven moves up to three semitones and lands in the project scale: variation that stays in tune"
+ },
+ {
+  "n": "Melodía a la deriva",
+  "en": "Drifting Melody",
+  "cat": "Ambient",
+  "p": {
+   "prob": 40,
+   "rango": 4,
+   "escala": 1,
+   "seed": 11
+  },
+  "d": "Cuatro de cada diez notas se desvían unos grados, siempre dentro de la escala: una melodía que no acaba de repetirse",
+  "den": "Four notes in ten drift a few degrees, always inside the scale: a melody that never quite repeats"
+ },
+ {
+  "n": "Notas que caen",
+  "en": "Falling Notes",
+  "cat": "Experimentales",
+  "p": {
+   "prob": 50,
+   "rango": 7,
+   "signo": 1
+  },
+  "d": "La mitad de las notas baja hasta siete semitonos: la melodía se hunde sin avisar",
+  "den": "Half the notes drop up to seven semitones: the melody sinks without warning"
+ },
+ {
+  "n": "Ascenso nervioso",
+  "en": "Nervous Climb",
+  "cat": "Acid",
+  "p": {
+   "prob": 45,
+   "rango": 5,
+   "signo": 0,
+   "escala": 1
+  },
+  "d": "Casi la mitad de las notas sube unos grados dentro de la escala: una línea ácida que se impacienta",
+  "den": "Nearly half the notes climb a few degrees inside the scale: an acid line losing patience"
+ },
+ {
+  "n": "Huecos",
+  "en": "Gaps",
+  "cat": "Minimal",
+  "p": {
+   "omite": 25
+  },
+  "d": "Descarta una de cada cuatro notas: patrones con silencios que cambian con la semilla",
+  "den": "Drops one note in four: patterns with gaps that change with the seed"
+ },
+ {
+  "n": "Caos controlado",
+  "en": "Controlled Chaos",
+  "cat": "Experimentales",
+  "p": {
+   "prob": 70,
+   "rango": 12,
+   "omite": 20,
+   "escala": 1,
+   "seed": 42
+  },
+  "d": "Muchas notas cambian hasta una octava y una de cada cinco se pierde, pero todo cae en la escala",
+  "den": "Many notes change by up to an octave and one in five is lost, but everything lands in the scale"
+ }
+]

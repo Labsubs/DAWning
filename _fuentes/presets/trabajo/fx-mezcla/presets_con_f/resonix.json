@@ -1,0 +1,155 @@
+[
+ {
+  "n": "Cuerdas simpáticas",
+  "en": "Sympathetic Strings",
+  "cat": "Guitarras",
+  "p": {
+   "mix": 0.3,
+   "i2": 7,
+   "i3": 12,
+   "i4": 19,
+   "i5": 24,
+   "i6": 31,
+   "g2": -3,
+   "g3": -4,
+   "g4": -6,
+   "g5": -8,
+   "g6": -10,
+   "dec": 2,
+   "amort": 25,
+   "ancho": 15,
+   "out": -14
+  },
+  "d": "Seis cuerdas en quintas y octavas que vibran con lo que entra, a lo sitar. Afina con NOTA",
+  "den": "Six strings in fifths and octaves ringing along with the input, sitar-style. Tune with NOTE"
+ },
+ {
+  "n": "Bombo afinado",
+  "en": "Tuned Kick",
+  "cat": "Baterías",
+  "p": {
+   "nota": 36,
+   "mix": 0.4,
+   "i2": 12,
+   "g2": -8,
+   "g3": -36,
+   "g4": -36,
+   "g5": -36,
+   "g6": -36,
+   "dec": 0.5,
+   "amort": 85,
+   "out": -2.5
+  },
+  "d": "Una banda grave muy amortiguada y su octava: los golpes graves cantan un Do2. Cámbialo con NOTA",
+  "den": "One heavily damped low band plus its octave: low hits sing a C2. Change it with NOTE"
+ },
+ {
+  "n": "Batería en Do menor",
+  "en": "Drums in C Minor",
+  "cat": "Creativos",
+  "p": {
+   "mix": 0.5,
+   "i2": 7,
+   "i3": 12,
+   "i4": 15,
+   "i5": 19,
+   "i6": 22,
+   "g2": -2,
+   "g3": -3,
+   "g4": -4,
+   "g5": -5,
+   "g6": -6,
+   "dec": 1.2,
+   "amort": 50,
+   "out": -13
+  },
+  "d": "Cada golpe toca un Do menor séptima abierto, como los Resonators de Ableton sobre un loop",
+  "den": "Every hit plays an open C minor seventh, like Ableton Resonators on a loop"
+ },
+ {
+  "n": "Marimba de tubos",
+  "en": "Tube Marimba",
+  "cat": "Creativos",
+  "p": {
+   "modo": 1,
+   "mix": 0.5,
+   "i2": 12,
+   "i3": 19,
+   "i4": 24,
+   "g4": -6,
+   "g5": -36,
+   "g6": -36,
+   "dec": 0.6,
+   "amort": 70,
+   "out": -10
+  },
+  "d": "Tubos tapados, sólo armónicos impares, cortos y apagados: la percusión suena a madera afinada",
+  "den": "Stopped tubes, odd harmonics only, short and damped: percussion turns to tuned wood"
+ },
+ {
+  "n": "Placa metálica",
+  "en": "Metal Plate",
+  "cat": "Creativos",
+  "p": {
+   "mix": 0.45,
+   "amort": 0,
+   "dec": 0.5,
+   "i2": 6,
+   "i3": 11,
+   "i4": 17,
+   "i5": 23,
+   "i6": 30,
+   "g2": -2,
+   "g3": -4,
+   "g4": -5,
+   "g5": -6,
+   "g6": -8,
+   "out": -8
+  },
+  "d": "Tritonos y séptimas mayores sin amortiguar: un racimo de metal que no es ningún acorde",
+  "den": "Undamped tritones and major sevenths: a cluster of metal that is no chord at all"
+ },
+ {
+  "n": "Voz en acorde mayor",
+  "en": "Major Chord Voice",
+  "cat": "Creativos",
+  "p": {
+   "modo": 1,
+   "mix": 0.6,
+   "i2": 4,
+   "i3": 7,
+   "i4": 12,
+   "i5": -12,
+   "i6": 16,
+   "g5": -6,
+   "g6": -9,
+   "dec": 3,
+   "amort": 30,
+   "ancho": 10,
+   "out": -18
+  },
+  "d": "La voz excita un Do mayor de tubos: el coro de máquina de los Resonators, sin vocoder",
+  "den": "The voice excites a tube C major: the Resonators machine choir, no vocoder needed"
+ },
+ {
+  "n": "Drone de quintas",
+  "en": "Fifths Drone",
+  "cat": "Creativos",
+  "p": {
+   "modo": 1,
+   "mix": 0.5,
+   "nota": 36,
+   "i2": 7,
+   "i3": 12,
+   "i4": 19,
+   "i5": 24,
+   "i6": 31,
+   "dec": 20,
+   "amort": 60,
+   "ancho": 5,
+   "out": -24
+  },
+  "d": "Quintas apiladas desde Do2 que tardan veinte segundos en apagarse: cualquier cosa se vuelve drone",
+  "den": "Stacked fifths from C2 that take twenty seconds to die: anything becomes a drone"
+ }
+]

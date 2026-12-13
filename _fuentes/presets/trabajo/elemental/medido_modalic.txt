@@ -1,0 +1,16 @@
+
+modalic: 12 presets
+Batería afinada | Baterías | -6.2 | 0 | {"sub":0.2,"grave":0.4,"medgrave":1.8,"medio":3.2,"presencia":0.3,"brillo":-0.9,"aire":-1} | 1 | 
+Marimba fantasma | Baterías | -5.1 | 0 | {"sub":-0.2,"grave":-0.1,"medgrave":6.2,"medio":5.1,"presencia":5.8,"brillo":5.4,"aire":0.8} | 1 | 
+Caja de resonancia | Guitarras | -6.7 | 0 | {"sub":-1.5,"grave":-0.6,"medgrave":-0.1,"medio":1.5,"presencia":-0.2,"brillo":-1.5,"aire":-1.6} | 1 | 
+Campana en la voz | Voces | -7.3 | 0 | {"sub":-1.5,"grave":-1.6,"medgrave":0.2,"medio":-1.3,"presencia":0,"brillo":-0.7,"aire":-1.2} | 1 | 
+Cuerda simpática | Sintes | -8.1 | 0 | {"sub":0.4,"grave":1.5,"medgrave":2.9,"medio":-3.2,"presencia":-7.1,"brillo":-7.4,"aire":-7.4} | 0.94 | 
+Cuerdas simpáticas | Creativos | -5.5 | 3 | {"sub":-2.8,"grave":1.1,"medgrave":10.3,"medio":1.7,"presencia":-3.7,"brillo":-4.6,"aire":-4.4} | 0.79 | 
+Dron de quintas | Creativos | -9.3 | 0 | {"sub":-9.3,"grave":-1.7,"medgrave":6.7,"medio":-2.6,"presencia":-8.3,"brillo":-13.2,"aire":-12.9} | 0.63 | 
+Bajo resonante | Bajos | -3.5 | 0 | {"sub":-0.2,"grave":2.2,"medgrave":-0.2,"medio":-0.3,"presencia":-0.1,"brillo":-0.1,"aire":-0.1} | 1 | 
+Soplo por el tubo | Sintes | -4.7 | 0 | {"sub":-2.3,"grave":-3.7,"medgrave":0.9,"medio":3.2,"presencia":-0.6,"brillo":-2.5,"aire":-2.9} | 0.91 | 
+Placa metálica | Espacio | -5.4 | 0 | {"sub":-5.1,"grave":-1.6,"medgrave":-5,"medio":0.1,"presencia":9.3,"brillo":13.7,"aire":-5} | 0.87 | 
+Sala de Elements | Espacio | -4.5 | 0 | {"sub":-2.4,"grave":-0.9,"medgrave":-1.7,"medio":5.6,"presencia":4.2,"brillo":7,"aire":0.7} | 0.74 | 
+Resonador lo-fi | Lo-fi | -5.5 | 0 | {"sub":-5.2,"grave":-1.8,"medgrave":4.2,"medio":-3.5,"presencia":-2.5,"brillo":-2.8,"aire":-6.6} | 0.44 | 
+
+Sin avisos.

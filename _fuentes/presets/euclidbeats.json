@@ -1,0 +1,208 @@
+[
+ {
+  "n": "Cuatro al suelo",
+  "en": "Four on the Floor",
+  "cat": "House",
+  "p": {
+   "m2": 1,
+   "m4": 0,
+   "l4": 16,
+   "p4": 2,
+   "o4": 4,
+   "m5": 0,
+   "l5": 16,
+   "p5": 7,
+   "o5": 0,
+   "a5": 3,
+   "v5": 70
+  },
+  "d": "Bombo a negras, palmas en el 2 y el 4, charles a contratiempo y un tom de relleno de siete en dieciséis con tres acentos",
+  "den": "Kick on the beat, claps on 2 and 4, off-beat hi-hat and a seven-in-sixteen tom fill with three accents"
+ },
+ {
+  "n": "Techno rodante",
+  "en": "Rolling Techno",
+  "cat": "Techno",
+  "p": {
+   "m2": 1,
+   "m4": 0,
+   "l4": 16,
+   "p4": 2,
+   "o4": 4,
+   "v4": 92,
+   "p3": 12,
+   "o3": 0,
+   "a3": 4,
+   "v3": 78,
+   "m5": 0,
+   "l5": 16,
+   "p5": 3,
+   "o5": 2,
+   "v5": 76
+  },
+  "d": "Bombo a negras, palmas en el 2 y el 4, doce charles de dieciséis con cuatro acentos y un tom de tres en dieciséis",
+  "den": "Kick on the beat, claps on 2 and 4, twelve hi-hats in sixteen with four accents and a three-in-sixteen tom"
+ },
+ {
+  "n": "Tresillo y cinquillo",
+  "en": "Tresillo and Cinquillo",
+  "cat": "Funk",
+  "p": {
+   "l1": 8,
+   "p1": 3,
+   "m2": 1,
+   "l3": 8,
+   "p3": 8,
+   "o3": 0,
+   "a3": 4,
+   "v3": 74,
+   "m6": 0,
+   "l6": 8,
+   "p6": 5,
+   "v6": 92,
+   "o6": 6
+  },
+  "d": "El tresillo cubano en el bombo, E(3,8), y el cinquillo en el aro, E(5,8), sobre corcheas de charles acentuadas",
+  "den": "The Cuban tresillo on the kick, E(3,8), and the cinquillo on the rim, E(5,8), over accented eighth-note hi-hats"
+ },
+ {
+  "n": "Bossa euclídea",
+  "en": "Euclidean Bossa",
+  "cat": "Experimentales",
+  "p": {
+   "l1": 16,
+   "p1": 3,
+   "o1": 0,
+   "m2": 1,
+   "m6": 0,
+   "l6": 16,
+   "p6": 5,
+   "o6": 6,
+   "v6": 95,
+   "p3": 8,
+   "o3": 0,
+   "v3": 70
+  },
+  "d": "E(5,16), el ritmo de la bossa nova, en el aro, con el bombo de tres en dieciséis y charles a corcheas",
+  "den": "E(5,16), the bossa nova rhythm, on the rim, with a three-in-sixteen kick and eighth-note hi-hats"
+ },
+ {
+  "n": "Breakbeat euclídeo",
+  "en": "Euclidean Breakbeat",
+  "cat": "Breaks",
+  "p": {
+   "p1": 3,
+   "p3": 8,
+   "o3": 0,
+   "a3": 4,
+   "v3": 80,
+   "m6": 0,
+   "l6": 16,
+   "p6": 3,
+   "o6": 7,
+   "v6": 70
+  },
+  "d": "Bombo de tres en dieciséis, caja en el 2 y el 4, charles a corcheas con acentos y un aro de tres desplazado siete pasos",
+  "den": "Three-in-sixteen kick, snare on 2 and 4, accented eighth-note hi-hats and a three-hit rim shifted seven steps"
+ },
+ {
+  "n": "Dub de tres",
+  "en": "Three-Hit Dub",
+  "cat": "Dub",
+  "p": {
+   "p1": 2,
+   "p2": 1,
+   "o2": 8,
+   "m6": 0,
+   "l6": 16,
+   "p6": 3,
+   "o6": 3,
+   "v6": 80,
+   "v3": 80
+  },
+  "d": "Bombo en el 1 y el 3, un solo golpe de caja en el 3, charles a contratiempo y un aro de tres en dieciséis",
+  "den": "Kick on 1 and 3, a single snare hit on 3, off-beat hi-hat and a three-in-sixteen rim"
+ },
+ {
+  "n": "Electro roto",
+  "en": "Broken Electro",
+  "cat": "Electro",
+  "p": {
+   "p1": 5,
+   "o1": 0,
+   "a1": 2,
+   "p3": 11,
+   "o3": 0,
+   "a3": 3,
+   "v3": 76,
+   "m4": 0,
+   "l4": 16,
+   "p4": 2,
+   "o4": 4,
+   "m8": 0,
+   "l8": 16,
+   "p8": 3,
+   "o8": 1,
+   "v8": 72
+  },
+  "d": "Bombo de cinco en dieciséis con dos acentos, caja y palmas en el 2 y el 4, once charles y un cencerro de tres",
+  "den": "Five-in-sixteen kick with two accents, snare and claps on 2 and 4, eleven hi-hats and a three-hit cowbell"
+ },
+ {
+  "n": "Minimal desfasado",
+  "en": "Drifting Minimal",
+  "cat": "Minimal",
+  "p": {
+   "m2": 1,
+   "l3": 15,
+   "p3": 6,
+   "o3": 1,
+   "v3": 72,
+   "m5": 0,
+   "l5": 13,
+   "p5": 3,
+   "v5": 70,
+   "m6": 0,
+   "l6": 11,
+   "p6": 2,
+   "v6": 76
+  },
+  "d": "Bombo a negras y tres partes de 15, 13 y 11 pasos que se desplazan contra el compás y tardan en volver a coincidir",
+  "den": "Kick on the beat and three parts of 15, 13 and 11 steps that drift against the bar and take long to line up again"
+ },
+ {
+  "n": "Polimetría 16 contra 12",
+  "en": "Polymeter 16 against 12",
+  "cat": "Experimentales",
+  "p": {
+   "m4": 0,
+   "l4": 12,
+   "p4": 5,
+   "m5": 0,
+   "l5": 10,
+   "p5": 3,
+   "m7": 0,
+   "l7": 7,
+   "p7": 2
+  },
+  "d": "Bombo, caja y charles de dieciséis contra palmas de 12, un tom de 10 y un charles abierto de 7",
+  "den": "Sixteen-step kick, snare and hi-hat against twelve-step claps, a ten-step tom and a seven-step open hi-hat"
+ },
+ {
+  "n": "Tresillos contra semicorcheas",
+  "en": "Triplets against Sixteenths",
+  "cat": "Experimentales",
+  "p": {
+   "r3": 8,
+   "l3": 12,
+   "p3": 7,
+   "o3": 0,
+   "m5": 0,
+   "r5": 6,
+   "l5": 6,
+   "p5": 4
+  },
+  "d": "Charles de siete en doce en tresillo de semicorchea y un tom de cuatro en seis en tresillo de corchea, contra el bombo y la caja rectos",
+  "den": "Seven-in-twelve hi-hat in sixteenth triplets and a four-in-six tom in eighth triplets, against a straight kick and snare"
+ }
+]

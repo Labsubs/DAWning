@@ -1,0 +1,133 @@
+[
+ {
+  "n": "Voz: bajar picos",
+  "en": "Vocal: Lower Peaks",
+  "cat": "Voces",
+  "p": {
+   "et": 2,
+   "f": 300,
+   "q": 0.7
+  },
+  "d": "Dos etapas a 300 Hz: en una voz la onda se reparte y el pico suele bajar alrededor de 1 dB sin cambiar el timbre",
+  "den": "Two stages at 300 Hz: on a vocal the wave spreads and the peak usually drops about 1 dB without changing the tone"
+ },
+ {
+  "n": "Bajo con el bombo",
+  "en": "Bass with Kick",
+  "cat": "Bajos",
+  "p": {
+   "et": 2,
+   "f": 80,
+   "q": 0.7
+  },
+  "d": "Dos etapas a 80 Hz en el bajo: si bajo y bombo se restan al sonar juntos, prueba esto antes que la polaridad",
+  "den": "Two stages at 80 Hz on the bass: if bass and kick cancel when they play together, try this before the polarity"
+ },
+ {
+  "n": "Bombo con el bajo",
+  "en": "Kick with Bass",
+  "cat": "Baterías",
+  "p": {
+   "et": 1,
+   "f": 70,
+   "q": 0.8
+  },
+  "d": "Una etapa a 70 Hz en el bombo: para girarlo cuando se resta con el bajo",
+  "den": "One stage at 70 Hz on the kick: to turn it when it cancels against the bass"
+ },
+ {
+  "n": "Caja más redonda",
+  "en": "Rounder Snare",
+  "cat": "Baterías",
+  "p": {
+   "et": 2,
+   "f": 220,
+   "q": 1
+  },
+  "d": "Dos etapas a 220 Hz: el cuerpo de la caja llega un pelo después del chasquido",
+  "den": "Two stages at 220 Hz: the snare body lands a hair after the crack"
+ },
+ {
+  "n": "Dos micros en fase",
+  "en": "Two Mics in Phase",
+  "cat": "Guitarras",
+  "p": {
+   "et": 1,
+   "f": 300,
+   "q": 0.5
+  },
+  "d": "Una etapa ancha a 300 Hz: para el micro que no casa con el otro en los medios graves",
+  "den": "One wide stage at 300 Hz: for the mic that does not match the other in the low mids"
+ },
+ {
+  "n": "Bus: girar graves",
+  "en": "Bus: Turn the Lows",
+  "cat": "Bus",
+  "p": {
+   "et": 3,
+   "f": 120,
+   "q": 0.7
+  },
+  "d": "Tres etapas a 120 Hz en el bus de batería: los graves se reparten detrás del golpe",
+  "den": "Three stages at 120 Hz on the drum bus: the lows spread behind the hit"
+ },
+ {
+  "n": "Máster: menos cresta",
+  "en": "Master: Less Crest",
+  "cat": "Máster",
+  "p": {
+   "et": 4,
+   "f": 100,
+   "q": 0.6
+  },
+  "d": "Cuatro etapas a 100 Hz: en una mezcla con picos de grave puede bajar la cresta cerca de 1 dB antes del limitador",
+  "den": "Four stages at 100 Hz: on a mix with bass peaks it can lower the crest by about 1 dB before the limiter"
+ },
+ {
+  "n": "Polaridad invertida",
+  "en": "Polarity Flip",
+  "cat": "Utilidad",
+  "p": {
+   "et": 0,
+   "pol": 1
+  },
+  "d": "Sólo le da la vuelta a la señal, sin girar nada",
+  "den": "Just flips the signal, without turning anything"
+ },
+ {
+  "n": "Dispersión",
+  "en": "Dispersion",
+  "cat": "Creativos",
+  "p": {
+   "et": 8,
+   "f": 1500,
+   "q": 3
+  },
+  "d": "Ocho etapas estrechas a 1,5 kHz: los transitorios se estiran en un «piu» de láser",
+  "den": "Eight narrow stages at 1.5 kHz: the transients smear into a laser «pew»"
+ },
+ {
+  "n": "Voz más redonda",
+  "en": "Rounder Vocal",
+  "cat": "Voces",
+  "p": {
+   "et": 1,
+   "f": 200,
+   "q": 0.7
+  },
+  "d": "Una etapa a 200 Hz: suaviza la cresta sin tocar el timbre",
+  "den": "One stage at 200 Hz: softens the crest without touching the tone"
+ },
+ {
+  "n": "Agudos girados",
+  "en": "Rotated Highs",
+  "cat": "Creativos",
+  "p": {
+   "et": 8,
+   "f": 4000,
+   "q": 1.2
+  },
+  "d": "Ocho etapas a 4 kHz: los transitorios se emborronan y suenan a láser",
+  "den": "Eight stages at 4 kHz: transients smear and sound laser-like"
+ }
+]

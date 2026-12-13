@@ -1,0 +1,62 @@
+[
+ {
+  "n": "Juno modo I",
+  "en": "Juno mode I",
+  "cat": "Sintes",
+  "p": {
+   "rate": 0.5,
+   "depth": 0.002,
+   "mix": 0.38
+  },
+  "d": "LFO lento de medio hercio y poca excursión, la idea del modo I del Juno; retardo base más largo",
+  "den": "Slow half-hertz LFO with little excursion, the Juno mode I idea; longer base delay"
+ },
+ {
+  "n": "Juno modo II",
+  "en": "Juno mode II",
+  "cat": "Sintes",
+  "p": {
+   "rate": 0.83,
+   "depth": 0.002,
+   "mix": 0.38
+  },
+  "d": "El mismo coro a 0,83 Hz, más vivo, como el modo II del Juno; para pads y cuerdas de sinte",
+  "den": "The same chorus at 0.83 Hz, livelier, like Juno mode II; for pads and synth strings"
+ },
+ {
+  "n": "Juno I+II",
+  "en": "Juno I+II",
+  "cat": "Sintes",
+  "p": {
+   "rate": 8,
+   "depth": 0.0003,
+   "mix": 0.55
+  },
+  "d": "Modulación rápida y mínima, casi un vibrato que temblequea: el modo I+II del Juno",
+  "den": "Fast, tiny modulation, almost a shimmering vibrato: the Juno I+II mode"
+ },
+ {
+  "n": "Coro de guitarra 80s",
+  "en": "80s guitar chorus",
+  "cat": "Guitarras",
+  "p": {
+   "rate": 1.2,
+   "depth": 0.003,
+   "mix": 0.4
+  },
+  "d": "Coro de pedal a 1,2 Hz, ancho y líquido, para guitarras limpias de los 80",
+  "den": "Pedal-style chorus at 1.2 Hz, wide and liquid, for clean 80s guitars"
+ },
+ {
+  "n": "Doblaje de voz",
+  "en": "Vocal widener",
+  "cat": "Voces",
+  "p": {
+   "rate": 0.25,
+   "depth": 0.0015,
+   "mix": 0.25
+  },
+  "d": "Muy lento y poco: ensancha la voz como una segunda toma sin que se oiga el vaivén",
+  "den": "Very slow and shallow: widens the vocal like a second take without an audible wobble"
+ }
+]

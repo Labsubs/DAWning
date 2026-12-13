@@ -1,0 +1,397 @@
+{
+ "reg": "fx",
+ "n": "LeFou",
+ "fam": "mod",
+ "p": [
+  {
+   "k": "forma",
+   "n": "Forma",
+   "min": 0,
+   "max": 7,
+   "d": 0,
+   "step": 1,
+   "sec": "FORMA",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA ↑",
+    "SIERRA ↓",
+    "CUADRADA",
+    "ESCALERA",
+    "ALEATORIO",
+    "DERIVA"
+   ]
+  },
+  {
+   "k": "sim",
+   "n": "Simetría",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "sec": "FORMA"
+  },
+  {
+   "k": "suave",
+   "n": "Suavizado",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "sec": "FORMA"
+  },
+  {
+   "k": "gli",
+   "n": "Glitch",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "sec": "FORMA"
+  },
+  {
+   "k": "sync",
+   "n": "Sincronizar",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "VELOCIDAD",
+   "sw": [
+    "LIBRE",
+    "AL TEMPO"
+   ]
+  },
+  {
+   "k": "disp",
+   "n": "Reinicio",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "VELOCIDAD",
+   "sw": [
+    "CORRIDO",
+    "AL COMPÁS"
+   ]
+  },
+  {
+   "k": "rate",
+   "n": "Frecuencia",
+   "min": 0.01,
+   "max": 20,
+   "d": 1,
+   "log": 1,
+   "u": " Hz",
+   "sec": "VELOCIDAD"
+  },
+  {
+   "k": "div",
+   "n": "División",
+   "min": 0,
+   "max": 9,
+   "d": 4,
+   "step": 1,
+   "sec": "VELOCIDAD",
+   "sw": [
+    "4 comp.",
+    "2 comp.",
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "fase",
+   "n": "Fase",
+   "min": 0,
+   "max": 360,
+   "d": 0,
+   "step": 1,
+   "u": "°",
+   "sec": "VELOCIDAD"
+  },
+  {
+   "k": "r1d",
+   "n": "Destino 1",
+   "d": "",
+   "hidden": false,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r1a",
+   "n": "Cantidad 1",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": false,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r1x",
+   "n": "Multiplicador 1",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": false,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "r2d",
+   "n": "Destino 2",
+   "d": "",
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r2a",
+   "n": "Cantidad 2",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r2x",
+   "n": "Multiplicador 2",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "r3d",
+   "n": "Destino 3",
+   "d": "",
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r3a",
+   "n": "Cantidad 3",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r3x",
+   "n": "Multiplicador 3",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "r4d",
+   "n": "Destino 4",
+   "d": "",
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r4a",
+   "n": "Cantidad 4",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r4x",
+   "n": "Multiplicador 4",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "r5d",
+   "n": "Destino 5",
+   "d": "",
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r5a",
+   "n": "Cantidad 5",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r5x",
+   "n": "Multiplicador 5",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "r6d",
+   "n": "Destino 6",
+   "d": "",
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r6a",
+   "n": "Cantidad 6",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r6x",
+   "n": "Multiplicador 6",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "r7d",
+   "n": "Destino 7",
+   "d": "",
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r7a",
+   "n": "Cantidad 7",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r7x",
+   "n": "Multiplicador 7",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "r8d",
+   "n": "Destino 8",
+   "d": "",
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r8a",
+   "n": "Cantidad 8",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r8x",
+   "n": "Multiplicador 8",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  }
+ ]
+}

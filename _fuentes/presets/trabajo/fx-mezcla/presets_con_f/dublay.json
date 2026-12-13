@@ -1,0 +1,153 @@
+[
+ {
+  "n": "Slapback de cinta",
+  "en": "Tape slapback",
+  "cat": "Ecos",
+  "p": {
+   "modo": 0,
+   "ms": 120,
+   "fb": 5,
+   "wow": 15,
+   "sat": 30,
+   "rev": 0,
+   "mix": 25
+  },
+  "d": "Cabezal 1 a 120 ms, una repetición sucia de cinta y nada de muelle: rockabilly y voces de los 50",
+  "den": "Head 1 at 120 ms, one dirty tape repeat and no spring: rockabilly and 50s vocals"
+ },
+ {
+  "n": "Corcheas de cinta",
+  "en": "Tape eighths",
+  "cat": "Ecos",
+  "p": {
+   "modo": 0,
+   "sync": 1,
+   "div": 3,
+   "fb": 30,
+   "wow": 20,
+   "rev": 15,
+   "mix": 25
+  },
+  "d": "Cabezal 1 a corcheas, al tempo, con algo de muelle: el eco de voz de directo, que se va ensuciando",
+  "den": "Head 1 on eighth notes, synced, with a little spring: the live vocal echo that gets dirtier"
+ },
+ {
+  "n": "Galope de 3 cabezales",
+  "en": "Three-head gallop",
+  "cat": "Ecos",
+  "p": {
+   "modo": 6,
+   "ms": 160,
+   "fb": 35,
+   "wow": 25,
+   "rev": 20,
+   "mix": 25
+  },
+  "d": "Los tres cabezales a la vez: la figura irregular a 160, 300 y 440 ms que suena tocada, no cuadrada",
+  "den": "All three heads: the uneven figure at 160, 300 and 440 ms that sounds played, not gridded"
+ },
+ {
+  "n": "Tiro dub de cinta",
+  "en": "Tape dub throw",
+  "cat": "Ecos",
+  "p": {
+   "modo": 0,
+   "sync": 1,
+   "div": 2,
+   "fb": 55,
+   "wow": 30,
+   "agudo": -4,
+   "sat": 40,
+   "rev": 25,
+   "mix": 100
+  },
+  "d": "Retorno 100 % húmedo: negras que se ensucian y oscurecen en cada vuelta, para lanzar caja o voz",
+  "den": "100% wet return: quarter notes that get dirtier and darker each pass, for throwing snare or vocal"
+ },
+ {
+  "n": "Cabezales 2+3 dub",
+  "en": "Heads 2+3 dub",
+  "cat": "Ecos",
+  "p": {
+   "modo": 5,
+   "ms": 180,
+   "fb": 42,
+   "wow": 35,
+   "grave": -2,
+   "agudo": -3,
+   "sat": 40,
+   "rev": 35,
+   "mix": 100
+  },
+  "d": "Retorno 100 % húmedo: cabezales 2 y 3 con muelle, el eco cojo y húmedo de la escuela de Lee Perry",
+  "den": "100% wet return: heads 2 and 3 with spring, the limping wet echo of the Lee Perry school"
+ },
+ {
+  "n": "Stab de dub techno",
+  "en": "Dub techno stab",
+  "cat": "Ecos",
+  "p": {
+   "modo": 4,
+   "ms": 375,
+   "fb": 40,
+   "wow": 25,
+   "grave": -5,
+   "agudo": -6,
+   "sat": 35,
+   "rev": 30,
+   "mix": 100
+  },
+  "d": "Retorno 100 % húmedo: cabezales 1 y 3, el 1 a 3/16 a 120 BPM, sin graves ni agudos, para stabs",
+  "den": "100% wet return: heads 1 and 3, head 1 at 3/16 at 120 BPM, no lows or highs, for chord stabs"
+ },
+ {
+  "n": "Muelle de surf",
+  "en": "Surf spring",
+  "cat": "Guitarras",
+  "p": {
+   "modo": 0,
+   "ms": 20,
+   "fb": 0,
+   "wow": 10,
+   "sat": 20,
+   "rev": 80,
+   "mix": 25
+  },
+  "d": "El muelle casi solo, con un eco de 20 ms que apenas espesa: el «boing» de las guitarras surf",
+  "den": "Almost just the spring, with a 20 ms echo that barely thickens: the surf guitar «boing»"
+ },
+ {
+  "n": "Cinta a la deriva",
+  "en": "Drifting tape",
+  "cat": "Lo-fi",
+  "p": {
+   "modo": 3,
+   "ms": 420,
+   "fb": 40,
+   "wow": 85,
+   "agudo": -6,
+   "sat": 60,
+   "rev": 15,
+   "mix": 40
+  },
+  "d": "Wow a fondo y cinta saturada: los ecos se desafinan y se deshacen, como una máquina cansada",
+  "den": "Full wow and saturated tape: the echoes go out of tune and fall apart, like a tired machine"
+ },
+ {
+  "n": "Autooscilación",
+  "en": "Runaway feedback",
+  "cat": "Creativos",
+  "p": {
+   "modo": 6,
+   "ms": 300,
+   "fb": 97,
+   "wow": 50,
+   "sat": 70,
+   "rev": 20,
+   "mix": 100,
+   "out": -6
+  },
+  "d": "Intensidad pasada de uno: la cinta se realimenta sola y crece. Toca el tiempo; súbelo con cuidado",
+  "den": "Intensity past unity: the tape feeds itself and grows. Play the time knob; bring it in carefully"
+ }
+]

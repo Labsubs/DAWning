@@ -1,0 +1,151 @@
+[
+ {
+  "n": "Cinta en el bus",
+  "en": "Tape on the Bus",
+  "cat": "Bus",
+  "p": {
+   "kind": "tape",
+   "drive": 0.03,
+   "out": -4
+  },
+  "d": "Curva de cinta suave: redondea los picos 2 dB y pega el grupo",
+  "den": "Gentle tape curve: rounds peaks by 2 dB and glues the group"
+ },
+ {
+  "n": "Voz con calor",
+  "en": "Warm Vocal",
+  "cat": "Voces",
+  "p": {
+   "kind": "tape",
+   "drive": 0.06,
+   "mix": 0.5,
+   "out": -3
+  },
+  "d": "Cinta al 50 % en paralelo: armónicos suaves sin perder la voz limpia",
+  "den": "Tape at 50% parallel: soft harmonics while keeping the clean vocal"
+ },
+ {
+  "n": "Bajo saturado",
+  "en": "Saturated Bass",
+  "cat": "Bajos",
+  "p": {
+   "kind": "soft",
+   "drive": 0.4,
+   "mix": 0.5,
+   "out": -7
+  },
+  "d": "Tangente en paralelo: armónicos que hacen oír el bajo en altavoces pequeños",
+  "den": "Parallel tanh: harmonics that make the bass heard on small speakers"
+ },
+ {
+  "n": "Batería con grano",
+  "en": "Gritty Drums",
+  "cat": "Baterías",
+  "p": {
+   "kind": "hard",
+   "drive": 0.15,
+   "mix": 0.35,
+   "out": -6.5
+  },
+  "d": "Recorte duro al 35 %: grano y densidad sin perder el golpe limpio",
+  "den": "Hard clip at 35%: grit and density while keeping the clean hit"
+ },
+ {
+  "n": "Sinte plegado",
+  "en": "Folded Synth",
+  "cat": "Distorsión",
+  "p": {
+   "kind": "fold",
+   "drive": 0.35,
+   "out": -14.6
+  },
+  "d": "Plegado de onda: armónicos metálicos que cambian con la dinámica",
+  "den": "Wavefolding: metallic harmonics that change with dynamics"
+ },
+ {
+  "n": "Recorte de pedal",
+  "en": "Pedal Clip",
+  "cat": "Distorsión",
+  "p": {
+   "kind": "hard",
+   "drive": 0.6,
+   "out": -20.8
+  },
+  "d": "Recorte duro a fondo: distorsión de pedal, cuadrada y agresiva",
+  "den": "Hard clip flat out: square, aggressive pedal distortion"
+ },
+ {
+  "n": "Cinta en el máster",
+  "en": "Master Tape",
+  "cat": "Máster",
+  "p": {
+   "kind": "tape",
+   "drive": 0.08,
+   "out": -1
+  },
+  "d": "Un toque de cinta: el máster se redondea sin oírse",
+  "den": "A touch of tape: the master rounds off unnoticed"
+ },
+ {
+  "n": "Pliegue de lead",
+  "en": "Lead Fold",
+  "cat": "Distorsión",
+  "p": {
+   "kind": "fold",
+   "drive": 0.5,
+   "out": -10.5
+  },
+  "d": "Plegado a la mitad: el lead gana armónicos metálicos",
+  "den": "Folding at half: the lead gains metallic harmonics"
+ },
+ {
+  "n": "Calor suave",
+  "en": "Soft Warmth",
+  "cat": "Sintes",
+  "p": {
+   "kind": "soft",
+   "drive": 0.15,
+   "out": -9.8
+  },
+  "d": "Saturación suave y poca: el sinte digital se vuelve más cálido",
+  "den": "A little soft saturation: the digital synth turns warmer"
+ },
+ {
+  "n": "Bombo recortado",
+  "en": "Clipped Kick",
+  "cat": "Baterías",
+  "p": {
+   "kind": "hard",
+   "drive": 0.3,
+   "out": -12.3,
+   "mix": 0.7
+  },
+  "d": "Recorte duro al 70 %: el bombo suena más fuerte sin subir el pico",
+  "den": "Hard clipping at 70 %: the kick sounds louder without a higher peak"
+ },
+ {
+  "n": "Voz rota",
+  "en": "Broken Voice",
+  "cat": "Distorsión",
+  "p": {
+   "kind": "hard",
+   "drive": 0.6,
+   "out": -7.9,
+   "mix": 0.6
+  },
+  "d": "Recorte duro al 60 %: la voz se rompe pero se sigue entendiendo",
+  "den": "Hard clipping at 60 %: the voice breaks up but stays intelligible"
+ },
+ {
+  "n": "Bus con cinta",
+  "en": "Taped Bus",
+  "cat": "Bus",
+  "p": {
+   "kind": "tape",
+   "drive": 0.12,
+   "out": -8.4
+  },
+  "d": "Un poco de cinta en el grupo: los transitorios se redondean",
+  "den": "A little tape on the group: the transients round off"
+ }
+]

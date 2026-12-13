@@ -1,0 +1,1377 @@
+{
+ "reg": "mfx",
+ "n": "TBStep",
+ "fam": "mfx",
+ "p": [
+  {
+   "k": "len",
+   "n": "Pasos",
+   "min": 1,
+   "max": 16,
+   "d": 16,
+   "step": 1,
+   "sec": "SECUENCIA"
+  },
+  {
+   "k": "paso",
+   "n": "Paso",
+   "min": 0,
+   "max": 9,
+   "d": 7,
+   "step": 1,
+   "sec": "SECUENCIA",
+   "sw": [
+    "4 comp.",
+    "2 comp.",
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "dir",
+   "n": "Dirección",
+   "min": 0,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "sec": "SECUENCIA",
+   "sw": [
+    "ADELANTE",
+    "AL REVÉS",
+    "ALTERNA",
+    "AL AZAR"
+   ]
+  },
+  {
+   "k": "root",
+   "n": "Raíz",
+   "min": 12,
+   "max": 84,
+   "d": 36,
+   "step": 1,
+   "sec": "SECUENCIA",
+   "lect": [
+    [
+     12,
+     "C0"
+    ],
+    [
+     30,
+     "F#1"
+    ],
+    [
+     48,
+     "C3"
+    ],
+    [
+     66,
+     "F#4"
+    ],
+    [
+     84,
+     "C6"
+    ]
+   ]
+  },
+  {
+   "k": "oct",
+   "n": "Octava",
+   "min": -2,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sec": "SECUENCIA"
+  },
+  {
+   "k": "scl",
+   "n": "Escala",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "NOTAS",
+   "sw": [
+    "CROMÁTICA",
+    "ESCALA DEL PROYECTO"
+   ]
+  },
+  {
+   "k": "gate",
+   "n": "Gate",
+   "min": 0.05,
+   "max": 1,
+   "d": 0.5,
+   "sec": "NOTAS"
+  },
+  {
+   "k": "vel",
+   "n": "Velocidad",
+   "min": 1,
+   "max": 99,
+   "d": 80,
+   "step": 1,
+   "sec": "NOTAS"
+  },
+  {
+   "k": "velA",
+   "n": "Vel. acento",
+   "min": 100,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "NOTAS"
+  },
+  {
+   "k": "grv",
+   "n": "Groove",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "NOTAS",
+   "sw": [
+    "RECTO",
+    "AL GROOVE"
+   ]
+  },
+  {
+   "k": "n1",
+   "n": "Nota 1",
+   "min": 0,
+   "max": 12,
+   "d": 0,
+   "step": 1,
+   "hidden": false,
+   "sec": "PASOS",
+   "lect": [
+    [
+     0,
+     "C"
+    ],
+    [
+     3,
+     "D#"
+    ],
+    [
+     6,
+     "F#"
+    ],
+    [
+     9,
+     "A"
+    ],
+    [
+     12,
+     "C"
+    ]
+   ]
+  },
+  {
+   "k": "o1",
+   "n": "Octava 1",
+   "min": -2,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": false,
+   "sec": "PASOS"
+  },
+  {
+   "k": "g1",
+   "n": "Estado 1",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": false,
+   "sec": "PASOS",
+   "sw": [
+    "SILENCIO",
+    "NOTA",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a1",
+   "n": "Acento 1",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": false,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s1",
+   "n": "Deslizar 1",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": false,
+   "sec": "PASOS"
+  },
+  {
+   "k": "n2",
+   "n": "Nota 2",
+   "min": 0,
+   "max": 12,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "lect": [
+    [
+     0,
+     "C"
+    ],
+    [
+     3,
+     "D#"
+    ],
+    [
+     6,
+     "F#"
+    ],
+    [
+     9,
+     "A"
+    ],
+    [
+     12,
+     "C"
+    ]
+   ]
+  },
+  {
+   "k": "o2",
+   "n": "Octava 2",
+   "min": -2,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "g2",
+   "n": "Estado 2",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "SILENCIO",
+    "NOTA",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a2",
+   "n": "Acento 2",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s2",
+   "n": "Deslizar 2",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "n3",
+   "n": "Nota 3",
+   "min": 0,
+   "max": 12,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "lect": [
+    [
+     0,
+     "C"
+    ],
+    [
+     3,
+     "D#"
+    ],
+    [
+     6,
+     "F#"
+    ],
+    [
+     9,
+     "A"
+    ],
+    [
+     12,
+     "C"
+    ]
+   ]
+  },
+  {
+   "k": "o3",
+   "n": "Octava 3",
+   "min": -2,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "g3",
+   "n": "Estado 3",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "SILENCIO",
+    "NOTA",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a3",
+   "n": "Acento 3",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s3",
+   "n": "Deslizar 3",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "n4",
+   "n": "Nota 4",
+   "min": 0,
+   "max": 12,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "lect": [
+    [
+     0,
+     "C"
+    ],
+    [
+     3,
+     "D#"
+    ],
+    [
+     6,
+     "F#"
+    ],
+    [
+     9,
+     "A"
+    ],
+    [
+     12,
+     "C"
+    ]
+   ]
+  },
+  {
+   "k": "o4",
+   "n": "Octava 4",
+   "min": -2,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "g4",
+   "n": "Estado 4",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "SILENCIO",
+    "NOTA",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a4",
+   "n": "Acento 4",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s4",
+   "n": "Deslizar 4",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "n5",
+   "n": "Nota 5",
+   "min": 0,
+   "max": 12,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "lect": [
+    [
+     0,
+     "C"
+    ],
+    [
+     3,
+     "D#"
+    ],
+    [
+     6,
+     "F#"
+    ],
+    [
+     9,
+     "A"
+    ],
+    [
+     12,
+     "C"
+    ]
+   ]
+  },
+  {
+   "k": "o5",
+   "n": "Octava 5",
+   "min": -2,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "g5",
+   "n": "Estado 5",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "SILENCIO",
+    "NOTA",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a5",
+   "n": "Acento 5",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s5",
+   "n": "Deslizar 5",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "n6",
+   "n": "Nota 6",
+   "min": 0,
+   "max": 12,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "lect": [
+    [
+     0,
+     "C"
+    ],
+    [
+     3,
+     "D#"
+    ],
+    [
+     6,
+     "F#"
+    ],
+    [
+     9,
+     "A"
+    ],
+    [
+     12,
+     "C"
+    ]
+   ]
+  },
+  {
+   "k": "o6",
+   "n": "Octava 6",
+   "min": -2,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "g6",
+   "n": "Estado 6",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "SILENCIO",
+    "NOTA",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a6",
+   "n": "Acento 6",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s6",
+   "n": "Deslizar 6",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "n7",
+   "n": "Nota 7",
+   "min": 0,
+   "max": 12,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "lect": [
+    [
+     0,
+     "C"
+    ],
+    [
+     3,
+     "D#"
+    ],
+    [
+     6,
+     "F#"
+    ],
+    [
+     9,
+     "A"
+    ],
+    [
+     12,
+     "C"
+    ]
+   ]
+  },
+  {
+   "k": "o7",
+   "n": "Octava 7",
+   "min": -2,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "g7",
+   "n": "Estado 7",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "SILENCIO",
+    "NOTA",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a7",
+   "n": "Acento 7",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s7",
+   "n": "Deslizar 7",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "n8",
+   "n": "Nota 8",
+   "min": 0,
+   "max": 12,
+   "d": 7,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "lect": [
+    [
+     0,
+     "C"
+    ],
+    [
+     3,
+     "D#"
+    ],
+    [
+     6,
+     "F#"
+    ],
+    [
+     9,
+     "A"
+    ],
+    [
+     12,
+     "C"
+    ]
+   ]
+  },
+  {
+   "k": "o8",
+   "n": "Octava 8",
+   "min": -2,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "g8",
+   "n": "Estado 8",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "SILENCIO",
+    "NOTA",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a8",
+   "n": "Acento 8",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s8",
+   "n": "Deslizar 8",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "n9",
+   "n": "Nota 9",
+   "min": 0,
+   "max": 12,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "lect": [
+    [
+     0,
+     "C"
+    ],
+    [
+     3,
+     "D#"
+    ],
+    [
+     6,
+     "F#"
+    ],
+    [
+     9,
+     "A"
+    ],
+    [
+     12,
+     "C"
+    ]
+   ]
+  },
+  {
+   "k": "o9",
+   "n": "Octava 9",
+   "min": -2,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "g9",
+   "n": "Estado 9",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "SILENCIO",
+    "NOTA",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a9",
+   "n": "Acento 9",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s9",
+   "n": "Deslizar 9",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "n10",
+   "n": "Nota 10",
+   "min": 0,
+   "max": 12,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "lect": [
+    [
+     0,
+     "C"
+    ],
+    [
+     3,
+     "D#"
+    ],
+    [
+     6,
+     "F#"
+    ],
+    [
+     9,
+     "A"
+    ],
+    [
+     12,
+     "C"
+    ]
+   ]
+  },
+  {
+   "k": "o10",
+   "n": "Octava 10",
+   "min": -2,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "g10",
+   "n": "Estado 10",
+   "min": 0,
+   "max": 2,
+   "d": 2,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "SILENCIO",
+    "NOTA",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a10",
+   "n": "Acento 10",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s10",
+   "n": "Deslizar 10",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "n11",
+   "n": "Nota 11",
+   "min": 0,
+   "max": 12,
+   "d": 10,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "lect": [
+    [
+     0,
+     "C"
+    ],
+    [
+     3,
+     "D#"
+    ],
+    [
+     6,
+     "F#"
+    ],
+    [
+     9,
+     "A"
+    ],
+    [
+     12,
+     "C"
+    ]
+   ]
+  },
+  {
+   "k": "o11",
+   "n": "Octava 11",
+   "min": -2,
+   "max": 2,
+   "d": -1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "g11",
+   "n": "Estado 11",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "SILENCIO",
+    "NOTA",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a11",
+   "n": "Acento 11",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s11",
+   "n": "Deslizar 11",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "n12",
+   "n": "Nota 12",
+   "min": 0,
+   "max": 12,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "lect": [
+    [
+     0,
+     "C"
+    ],
+    [
+     3,
+     "D#"
+    ],
+    [
+     6,
+     "F#"
+    ],
+    [
+     9,
+     "A"
+    ],
+    [
+     12,
+     "C"
+    ]
+   ]
+  },
+  {
+   "k": "o12",
+   "n": "Octava 12",
+   "min": -2,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "g12",
+   "n": "Estado 12",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "SILENCIO",
+    "NOTA",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a12",
+   "n": "Acento 12",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s12",
+   "n": "Deslizar 12",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "n13",
+   "n": "Nota 13",
+   "min": 0,
+   "max": 12,
+   "d": 5,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "lect": [
+    [
+     0,
+     "C"
+    ],
+    [
+     3,
+     "D#"
+    ],
+    [
+     6,
+     "F#"
+    ],
+    [
+     9,
+     "A"
+    ],
+    [
+     12,
+     "C"
+    ]
+   ]
+  },
+  {
+   "k": "o13",
+   "n": "Octava 13",
+   "min": -2,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "g13",
+   "n": "Estado 13",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "SILENCIO",
+    "NOTA",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a13",
+   "n": "Acento 13",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s13",
+   "n": "Deslizar 13",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "n14",
+   "n": "Nota 14",
+   "min": 0,
+   "max": 12,
+   "d": 7,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "lect": [
+    [
+     0,
+     "C"
+    ],
+    [
+     3,
+     "D#"
+    ],
+    [
+     6,
+     "F#"
+    ],
+    [
+     9,
+     "A"
+    ],
+    [
+     12,
+     "C"
+    ]
+   ]
+  },
+  {
+   "k": "o14",
+   "n": "Octava 14",
+   "min": -2,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "g14",
+   "n": "Estado 14",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "SILENCIO",
+    "NOTA",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a14",
+   "n": "Acento 14",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s14",
+   "n": "Deslizar 14",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "n15",
+   "n": "Nota 15",
+   "min": 0,
+   "max": 12,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "lect": [
+    [
+     0,
+     "C"
+    ],
+    [
+     3,
+     "D#"
+    ],
+    [
+     6,
+     "F#"
+    ],
+    [
+     9,
+     "A"
+    ],
+    [
+     12,
+     "C"
+    ]
+   ]
+  },
+  {
+   "k": "o15",
+   "n": "Octava 15",
+   "min": -2,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "g15",
+   "n": "Estado 15",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "SILENCIO",
+    "NOTA",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a15",
+   "n": "Acento 15",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s15",
+   "n": "Deslizar 15",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "n16",
+   "n": "Nota 16",
+   "min": 0,
+   "max": 12,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "lect": [
+    [
+     0,
+     "C"
+    ],
+    [
+     3,
+     "D#"
+    ],
+    [
+     6,
+     "F#"
+    ],
+    [
+     9,
+     "A"
+    ],
+    [
+     12,
+     "C"
+    ]
+   ]
+  },
+  {
+   "k": "o16",
+   "n": "Octava 16",
+   "min": -2,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "g16",
+   "n": "Estado 16",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "SILENCIO",
+    "NOTA",
+    "LIGADO"
+   ]
+  },
+  {
+   "k": "a16",
+   "n": "Acento 16",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "s16",
+   "n": "Deslizar 16",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS"
+  }
+ ],
+ "guia": "El secuenciador de la TB-303 como dispositivo MIDI: dieciséis pasos con lo que tenía el aparato por paso —nota, octava, silencio, nota o ligado, acento y deslizar—. Es el mismo que lleva 3O3 dentro; aquí toca cualquier instrumento de la pista. No necesita entrada MIDI: se suma a lo que venga del clip o del teclado.\n   Los pasos\n   Cada columna es un paso. De arriba abajo:\n   \n     Nota — el deslizador, de Do a Do; debajo se lee la nota que suena, con la raíz, la octava y la escala ya puestas.\n     Oct. — un clic sube una octava, ⇧ + clic baja; de −2 a +2.\n     Paso — SILENCIO, NOTA o LIGADO. Un paso ligado no ataca: alarga la nota de antes.\n     Acento — la nota sale con la velocidad de acento.\n     Desliz. — la nota dura hasta un poco después de que empiece la siguiente, así que el instrumento desliza en vez de volver a atacar. Sólo si el paso siguiente suena; en un paso ligado vale el deslizar del último.\n   \n   Doble clic devuelve cada casilla a su valor de fábrica. Los pasos fuera de la longitud se atenúan, y al reproducir se ilumina el que suena. El dado sortea los dieciséis pasos —sobre todo raíz, quinta y octava, con algunos silencios, ligados, acentos y deslizar— sin tocar la longitud.\n   Secuencia y notas\n   \n     Paso — cuánto dura cada paso, de 4 compases a 1/32; de fábrica, 1/16, como la 303.\n     Dirección — ADELANTE, AL REVÉS, ALTERNA (va y vuelve sin repetir los extremos) o AL AZAR (un orden sorteado, siempre el mismo).\n     Pasos — la longitud de la vuelta, de 1 a 16.\n     Raíz y Octava — la nota de un paso en Do y el transporte de la secuencia entera.\n     Escala — CROMÁTICA o ESCALA DEL PROYECTO: cada nota cae en el grado más cercano de la escala de la barra superior.\n     Groove — RECTO o AL GROOVE, con el swing del proyecto.\n     Gate — cuánto del paso dura una nota que no desliza; de fábrica, la mitad.\n     Velocidad y Vel. acento — la de las notas normales, de 1 a 99, y la de las acentuadas, de 100 a 127. Así cualquier instrumento oye el acento como más fuerte, y 3O3, como acento.\n   \n   Volcar a clip\n   Convierte la secuencia en un clip MIDI en bucle desde el cabezal: una vuelta, alargada hasta cerrar con el compás (con ALTERNA, la ida y la vuelta), hasta 32 compases. Las notas se escriben rectas; el groove se lo pone el clip al sonar."
+}

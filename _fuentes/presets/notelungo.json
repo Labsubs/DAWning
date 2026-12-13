@@ -1,0 +1,74 @@
+[
+ {
+  "n": "Picado",
+  "en": "Staccato",
+  "cat": "Utilidad",
+  "p": {
+   "gate": 35
+  },
+  "d": "Cada nota dura el 35 % de lo que dura: picado en cualquier pista",
+  "den": "Each note lasts 35 % of its length: staccato on any track"
+ },
+ {
+  "n": "Picado a semicorcheas",
+  "en": "16th Staccato",
+  "cat": "Techno",
+  "p": {
+   "lon": 3,
+   "gate": 60
+  },
+  "d": "Todas las notas a semicorchea al 60 %: un secuenciador de bajo corto y seco",
+  "den": "Every note a 16th at 60 %: a short, dry bass sequencer"
+ },
+ {
+  "n": "Ligado suave",
+  "en": "Soft Legato",
+  "cat": "Utilidad",
+  "p": {
+   "suma": 2
+  },
+  "d": "Alarga cada nota un poco para que roce con la siguiente: un ligado sin pisar",
+  "den": "Lengthens each note slightly so it touches the next: a legato without overlap"
+ },
+ {
+  "n": "Pad solapado",
+  "en": "Overlapping Pad",
+  "cat": "Ambient",
+  "p": {
+   "suma": 8
+  },
+  "d": "Suma un pulso a cada nota: las notas se pisan y el pad no deja huecos",
+  "den": "Adds a beat to every note: notes overlap and the pad leaves no gaps"
+ },
+ {
+  "n": "Stab a corcheas",
+  "en": "Eighth Stab",
+  "cat": "House",
+  "p": {
+   "lon": 5,
+   "gate": 55
+  },
+  "d": "Todas las notas a corchea al 55 %: el stab corto de una línea de acordes",
+  "den": "Every note an eighth at 55 %: the short stab of a chord line"
+ },
+ {
+  "n": "Pizzicato",
+  "en": "Pizzicato",
+  "cat": "Minimal",
+  "p": {
+   "lon": 1
+  },
+  "d": "Todas las notas a un treintaidosavo: el pellizco más corto que da el instrumento",
+  "den": "Every note a thirty-second: the shortest pluck the instrument can give"
+ },
+ {
+  "n": "Redondas",
+  "en": "Whole Notes",
+  "cat": "Ambient",
+  "p": {
+   "lon": 8
+  },
+  "d": "Cada nota dura una redonda, la toques como la toques: acordes largos de fondo",
+  "den": "Each note lasts a whole note however you play it: long chords in the background"
+ }
+]

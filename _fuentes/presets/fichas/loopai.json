@@ -1,0 +1,109 @@
+{
+ "reg": "fx",
+ "n": "Loop Kreaitor",
+ "fam": "gen",
+ "p": [
+  {
+   "k": "desc",
+   "n": "Descripción",
+   "d": ""
+  },
+  {
+   "k": "comp",
+   "n": "Compases",
+   "min": 0,
+   "max": 3,
+   "d": 2,
+   "step": 1,
+   "sw": [
+    "1 COMPÁS",
+    "2 COMPASES",
+    "4 COMPASES",
+    "8 COMPASES"
+   ]
+  },
+  {
+   "k": "conT",
+   "n": "Tempo en el prompt",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "SIN TEMPO",
+    "CON TEMPO"
+   ]
+  },
+  {
+   "k": "conE",
+   "n": "Escala en el prompt",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "SIN ESCALA",
+    "CON ESCALA"
+   ]
+  },
+  {
+   "k": "tono",
+   "n": "Tónica",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "TRANSPORTAR",
+    "TAL CUAL"
+   ]
+  },
+  {
+   "k": "mod",
+   "n": "Modelo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "SMALL",
+    "MEDIUM"
+   ]
+  },
+  {
+   "k": "est",
+   "n": "Estilo",
+   "d": ""
+  },
+  {
+   "k": "fza",
+   "n": "Fuerza",
+   "min": 0,
+   "max": 1.5,
+   "d": 1,
+   "step": 0.01,
+   "lect": [
+    [
+     0,
+     "0 %"
+    ],
+    [
+     0.375,
+     "38 %"
+    ],
+    [
+     0.75,
+     "75 %"
+    ],
+    [
+     1.125,
+     "113 %"
+    ],
+    [
+     1.5,
+     "150 %"
+    ]
+   ]
+  }
+ ]
+}

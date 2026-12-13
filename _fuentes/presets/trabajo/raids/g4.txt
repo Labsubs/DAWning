@@ -1,0 +1,24 @@
+Reese de los 90        vol -7.8 lufs -20.1 pico -15 cen 142
+Ácido 303              vol 6 lufs -20.7 pico -11.7 cen 152
+Bajo Moog              vol -4.8 lufs -20 pico -13.9 cen 148
+Bajo a lo TX81Z        vol -8.5 lufs -20 pico -11.8 cen 179
+Wobble                 vol 3.6 lufs -20.1 pico -10.3 cen 240
+Hoover                 vol -6.8 lufs -20.1 pico -12.3 cen 799
+Sincronía que barre    vol -8.3 lufs -20 pico -18.2 cen 1908
+Supersierra trance     vol -6.4 lufs -20 pico -8.1 cen 1290
+Lead cuadrado          vol -10.8 lufs -20.1 pico -19 cen 600
+Chip de 8 bits         vol -11.1 lufs -20 pico -18 cen 891
+Pad de PWM             vol -12 lufs -19.9 pico -11 cen 364
+Coro de vocales        vol -11 lufs -20.1 pico -10.5 cen 1081
+Tabla que respira      vol -11.1 lufs -20 pico -9.8 cen 500
+Metales CS-80          vol -11 lufs -20 pico -11.6 cen 545
+Metales OB             vol -10.9 lufs -20 pico -7.4 cen 385
+Máquina de cuerdas     vol -14 lufs -20.1 pico -8.6 cen 540
+Cuerdas frotadas       vol -10.8 lufs -20 pico -11.1 cen 839
+Cuerda pulsada         vol 0.5 lufs -20.1 pico -5.7 cen 2686
+Pluck de filtro        vol 0.6 lufs -20 pico -10.6 cen 427
+Campana FM             vol -14.1 lufs -19.9 pico -12.2 cen 3704
+Viento afinado         vol 0.6 lufs -20.2 pico -7.1 cen 664
+Nube granular          vol -9 lufs -20.1 pico -12.9 cen 3754
+Voz de robot           vol -12 lufs -19.8 pico -13.5 cen 2073
+Metal roto             vol 0 lufs -19.9 pico -9.5 cen 2795

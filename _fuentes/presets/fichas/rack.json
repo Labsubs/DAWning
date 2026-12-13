@@ -1,0 +1,127 @@
+{
+ "reg": "fx",
+ "n": "Cadena",
+ "fam": "rack",
+ "p": [
+  {
+   "k": "m1",
+   "n": "Macro 1",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "MACROS"
+  },
+  {
+   "k": "m2",
+   "n": "Macro 2",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "MACROS"
+  },
+  {
+   "k": "m3",
+   "n": "Macro 3",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "MACROS"
+  },
+  {
+   "k": "m4",
+   "n": "Macro 4",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "MACROS"
+  },
+  {
+   "k": "m5",
+   "n": "Macro 5",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "MACROS"
+  },
+  {
+   "k": "m6",
+   "n": "Macro 6",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "MACROS"
+  },
+  {
+   "k": "m7",
+   "n": "Macro 7",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "MACROS"
+  },
+  {
+   "k": "m8",
+   "n": "Macro 8",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "MACROS"
+  },
+  {
+   "k": "m9",
+   "n": "Macro 9",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "MACROS"
+  },
+  {
+   "k": "m10",
+   "n": "Macro 10",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "MACROS"
+  },
+  {
+   "k": "m11",
+   "n": "Macro 11",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "MACROS"
+  },
+  {
+   "k": "m12",
+   "n": "Macro 12",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "MACROS"
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "dawning",
+  "version": "1.2.0",
+  "description": "Maneja DAWning —el DAW del navegador— desde un agente: pistas, instrumentos, mandos, notas, automatización, Lanzador, audio del disco, medir, grabar, exportar y guardar.",
+  "author": {
+    "name": "Lord Labsubs"
+  }
+}

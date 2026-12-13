@@ -1,0 +1,28 @@
+
+surgeon: 24 presets
+Bajo a lo TX81Z | Bajos | -11.3 | -20 | 375 | 1 | 
+Bajo DX pulsado | Bajos | -11.7 | -20 | 387 | 1 | 
+Bajo techno barrido | Bajos | -10.2 | -20 | 228 | 1 | 
+Reese FM | Bajos | -7.9 | -20.1 | 169 | 1 | 
+Bajo ácido FM | Bajos | -11.4 | -19.9 | 159 | 1 | 
+Piano eléctrico DX | Teclas | -10.1 | -20 | 355 | 1 | 
+Wurli FM | Teclas | -10 | -19.9 | 410 | 1 | 
+Clavinet FM | Teclas | -5.8 | -19.9 | 869 | 1 | 
+Órgano FM percusivo | Órganos | -10.8 | -19.9 | 730 | 1 | 
+Metales FM | Metales | -12.8 | -19.8 | 1078 | 1 | 
+Metales sintéticos | Metales | -6.8 | -20 | 504 | 1 | 
+Campanas tubulares | Campanas | -14.3 | -19.9 | 2180 | 1 | 
+Campana de Chowning | Campanas | -15.2 | -19.9 | 4008 | 1 | 
+Glockenspiel | Campanas | -10.3 | -20 | 821 | 1 | 
+Vibráfono | Campanas | -8.4 | -20 | 733 | 1 | 
+Marimba FM | Percusión | -14.7 | -20 | 218 | 1 | 
+Percusión metálica | Percusión | -11.6 | -20 | 1467 | 1 | 
+Pad de cristal | Pads | -9.3 | -20 | 894 | 1 | 
+Pad que respira | Pads | -10.1 | -19.9 | 570 | 1 | 
+Lead FM áspero | Leads | -12.8 | -20 | 1422 | 1 | 
+Lead sincronizado | Leads | -15 | -20 | 2044 | 1 | 
+Pluck FM | Plucks | -14.7 | -20 | 982 | 1 | 
+Chatarra inarmónica | Experimentales | -11.8 | -19.8 | 1251 | 1 | 
+Drone inarmónico | Drones | -10.8 | -19.6 | 260 | 1 | 
+
+Sin avisos.

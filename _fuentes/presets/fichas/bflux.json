@@ -1,0 +1,137 @@
+{
+ "reg": "fx",
+ "n": "BeatFlux",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "div",
+   "n": "División",
+   "min": 0,
+   "max": 7,
+   "d": 5,
+   "step": 1,
+   "sec": "RANURA",
+   "sw": [
+    "1/2",
+    "1/4",
+    "1/4T",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "rep",
+   "n": "Repeticiones",
+   "min": 2,
+   "max": 16,
+   "d": 4,
+   "step": 1,
+   "sec": "RANURA"
+  },
+  {
+   "k": "gate",
+   "n": "Puerta",
+   "min": 5,
+   "max": 100,
+   "d": 100,
+   "u": " %",
+   "sec": "RANURA"
+  },
+  {
+   "k": "desp",
+   "n": "Desplazar",
+   "min": 0,
+   "max": 15,
+   "d": 0,
+   "step": 1,
+   "sec": "RANURA",
+   "lect": [
+    [
+     0,
+     "0"
+    ],
+    [
+     3.75,
+     "4/16"
+    ],
+    [
+     7.5,
+     "8/16"
+    ],
+    [
+     11.25,
+     "11/16"
+    ],
+    [
+     15,
+     "15/16"
+    ]
+   ]
+  },
+  {
+   "k": "grv",
+   "n": "Groove",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "RANURA",
+   "sw": [
+    "RECTO",
+    "AL GROOVE"
+   ]
+  },
+  {
+   "k": "prob",
+   "n": "Probabilidad",
+   "min": 0,
+   "max": 100,
+   "d": 20,
+   "u": " %",
+   "sec": "AZAR"
+  },
+  {
+   "k": "sem",
+   "n": "Semilla",
+   "min": 1,
+   "max": 99,
+   "d": 1,
+   "step": 1,
+   "sec": "AZAR"
+  },
+  {
+   "k": "rev",
+   "n": "Sentido",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "REPETICIÓN",
+   "sw": [
+    "ADELANTE",
+    "AL REVÉS"
+   ]
+  },
+  {
+   "k": "pitch",
+   "n": "Tono",
+   "min": -12,
+   "max": 12,
+   "d": 0,
+   "step": 1,
+   "u": " st",
+   "sec": "REPETICIÓN"
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "sec": "REPETICIÓN"
+  }
+ ]
+}

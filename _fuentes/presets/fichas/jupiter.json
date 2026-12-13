@@ -1,0 +1,586 @@
+{
+ "reg": "fx",
+ "n": "Jupiter",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "c1",
+   "n": "Cruce 1",
+   "min": 30,
+   "max": 2000,
+   "d": 120,
+   "log": 1,
+   "u": " Hz",
+   "sec": "CRUCES"
+  },
+  {
+   "k": "c2",
+   "n": "Cruce 2",
+   "min": 100,
+   "max": 8000,
+   "d": 1000,
+   "log": 1,
+   "u": " Hz",
+   "sec": "CRUCES"
+  },
+  {
+   "k": "c3",
+   "n": "Cruce 3",
+   "min": 500,
+   "max": 18000,
+   "d": 6000,
+   "log": 1,
+   "u": " Hz",
+   "sec": "CRUCES"
+  },
+  {
+   "k": "t1",
+   "n": "Tipo",
+   "min": 0,
+   "max": 22,
+   "d": 4,
+   "step": 1,
+   "sec": "BANDA 1",
+   "sw": [
+    "Saturn · SOFT",
+    "Saturn · TAPE",
+    "Saturn · HARD",
+    "Saturn · FOLD",
+    "RetrAmp · CLASE A",
+    "RetrAmp · DISCRETO",
+    "RetrAmp · VÁLVULA MODERNA",
+    "RetrAmp · VÁLVULA CLÁSICA",
+    "RetrAmp · CONSOLA",
+    "Uranus · SENO",
+    "Uranus · DOBLE SENO",
+    "Uranus · CICLO 2",
+    "Uranus · CICLO 10",
+    "Uranus · RESONANTE",
+    "Uranus · PARÁBOLA",
+    "Uranus · PEINE",
+    "Uranus · ENTEROS",
+    "Uranus · INVERSOR",
+    "Uranus · SÚPER CUADRADA",
+    "Uranus · CURVA SUAVE",
+    "Uranus · WURLY",
+    "MyCrush · REDONDEO",
+    "MyCrush · TRUNCADO"
+   ]
+  },
+  {
+   "k": "a1",
+   "n": "Mando 1",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "sec": "BANDA 1",
+   "lect": [
+    [
+     0,
+     "0 %"
+    ],
+    [
+     25,
+     "25 %"
+    ],
+    [
+     50,
+     "50 %"
+    ],
+    [
+     75,
+     "75 %"
+    ],
+    [
+     100,
+     "100 %"
+    ]
+   ]
+  },
+  {
+   "k": "b1",
+   "n": "Mando 2",
+   "min": 0,
+   "max": 100,
+   "d": 60,
+   "sec": "BANDA 1",
+   "lect": [
+    [
+     0,
+     "0 %"
+    ],
+    [
+     25,
+     "25 %"
+    ],
+    [
+     50,
+     "50 %"
+    ],
+    [
+     75,
+     "75 %"
+    ],
+    [
+     100,
+     "100 %"
+    ]
+   ]
+  },
+  {
+   "k": "n1",
+   "n": "Nivel",
+   "min": -24,
+   "max": 12,
+   "d": -7,
+   "u": " dB",
+   "sec": "BANDA 1"
+  },
+  {
+   "k": "m1",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "sec": "BANDA 1"
+  },
+  {
+   "k": "s1",
+   "n": "Solo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "BANDA 1",
+   "sw": [
+    "SOLO",
+    "SOLO"
+   ]
+  },
+  {
+   "k": "f1",
+   "n": "Familia",
+   "min": 0,
+   "max": 3,
+   "d": 1,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "t2",
+   "n": "Tipo",
+   "min": 0,
+   "max": 22,
+   "d": 1,
+   "step": 1,
+   "sec": "BANDA 2",
+   "sw": [
+    "Saturn · SOFT",
+    "Saturn · TAPE",
+    "Saturn · HARD",
+    "Saturn · FOLD",
+    "RetrAmp · CLASE A",
+    "RetrAmp · DISCRETO",
+    "RetrAmp · VÁLVULA MODERNA",
+    "RetrAmp · VÁLVULA CLÁSICA",
+    "RetrAmp · CONSOLA",
+    "Uranus · SENO",
+    "Uranus · DOBLE SENO",
+    "Uranus · CICLO 2",
+    "Uranus · CICLO 10",
+    "Uranus · RESONANTE",
+    "Uranus · PARÁBOLA",
+    "Uranus · PEINE",
+    "Uranus · ENTEROS",
+    "Uranus · INVERSOR",
+    "Uranus · SÚPER CUADRADA",
+    "Uranus · CURVA SUAVE",
+    "Uranus · WURLY",
+    "MyCrush · REDONDEO",
+    "MyCrush · TRUNCADO"
+   ]
+  },
+  {
+   "k": "a2",
+   "n": "Mando 1",
+   "min": 0,
+   "max": 100,
+   "d": 4,
+   "sec": "BANDA 2",
+   "lect": [
+    [
+     0,
+     "0 %"
+    ],
+    [
+     25,
+     "25 %"
+    ],
+    [
+     50,
+     "50 %"
+    ],
+    [
+     75,
+     "75 %"
+    ],
+    [
+     100,
+     "100 %"
+    ]
+   ]
+  },
+  {
+   "k": "b2",
+   "n": "Mando 2",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "sec": "BANDA 2",
+   "lect": [
+    [
+     0,
+     "0 %"
+    ],
+    [
+     25,
+     "25 %"
+    ],
+    [
+     50,
+     "50 %"
+    ],
+    [
+     75,
+     "75 %"
+    ],
+    [
+     100,
+     "100 %"
+    ]
+   ]
+  },
+  {
+   "k": "n2",
+   "n": "Nivel",
+   "min": -24,
+   "max": 12,
+   "d": -5.5,
+   "u": " dB",
+   "sec": "BANDA 2"
+  },
+  {
+   "k": "m2",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "sec": "BANDA 2"
+  },
+  {
+   "k": "s2",
+   "n": "Solo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "BANDA 2",
+   "sw": [
+    "SOLO",
+    "SOLO"
+   ]
+  },
+  {
+   "k": "f2",
+   "n": "Familia",
+   "min": 0,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "t3",
+   "n": "Tipo",
+   "min": 0,
+   "max": 22,
+   "d": 19,
+   "step": 1,
+   "sec": "BANDA 3",
+   "sw": [
+    "Saturn · SOFT",
+    "Saturn · TAPE",
+    "Saturn · HARD",
+    "Saturn · FOLD",
+    "RetrAmp · CLASE A",
+    "RetrAmp · DISCRETO",
+    "RetrAmp · VÁLVULA MODERNA",
+    "RetrAmp · VÁLVULA CLÁSICA",
+    "RetrAmp · CONSOLA",
+    "Uranus · SENO",
+    "Uranus · DOBLE SENO",
+    "Uranus · CICLO 2",
+    "Uranus · CICLO 10",
+    "Uranus · RESONANTE",
+    "Uranus · PARÁBOLA",
+    "Uranus · PEINE",
+    "Uranus · ENTEROS",
+    "Uranus · INVERSOR",
+    "Uranus · SÚPER CUADRADA",
+    "Uranus · CURVA SUAVE",
+    "Uranus · WURLY",
+    "MyCrush · REDONDEO",
+    "MyCrush · TRUNCADO"
+   ]
+  },
+  {
+   "k": "a3",
+   "n": "Mando 1",
+   "min": 0,
+   "max": 100,
+   "d": 15,
+   "sec": "BANDA 3",
+   "lect": [
+    [
+     0,
+     "0 %"
+    ],
+    [
+     25,
+     "25 %"
+    ],
+    [
+     50,
+     "50 %"
+    ],
+    [
+     75,
+     "75 %"
+    ],
+    [
+     100,
+     "100 %"
+    ]
+   ]
+  },
+  {
+   "k": "b3",
+   "n": "Mando 2",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "sec": "BANDA 3",
+   "lect": [
+    [
+     0,
+     "0 %"
+    ],
+    [
+     25,
+     "25 %"
+    ],
+    [
+     50,
+     "50 %"
+    ],
+    [
+     75,
+     "75 %"
+    ],
+    [
+     100,
+     "100 %"
+    ]
+   ]
+  },
+  {
+   "k": "n3",
+   "n": "Nivel",
+   "min": -24,
+   "max": 12,
+   "d": -3.7,
+   "u": " dB",
+   "sec": "BANDA 3"
+  },
+  {
+   "k": "m3",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "sec": "BANDA 3"
+  },
+  {
+   "k": "s3",
+   "n": "Solo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "BANDA 3",
+   "sw": [
+    "SOLO",
+    "SOLO"
+   ]
+  },
+  {
+   "k": "f3",
+   "n": "Familia",
+   "min": 0,
+   "max": 3,
+   "d": 2,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "t4",
+   "n": "Tipo",
+   "min": 0,
+   "max": 22,
+   "d": 21,
+   "step": 1,
+   "sec": "BANDA 4",
+   "sw": [
+    "Saturn · SOFT",
+    "Saturn · TAPE",
+    "Saturn · HARD",
+    "Saturn · FOLD",
+    "RetrAmp · CLASE A",
+    "RetrAmp · DISCRETO",
+    "RetrAmp · VÁLVULA MODERNA",
+    "RetrAmp · VÁLVULA CLÁSICA",
+    "RetrAmp · CONSOLA",
+    "Uranus · SENO",
+    "Uranus · DOBLE SENO",
+    "Uranus · CICLO 2",
+    "Uranus · CICLO 10",
+    "Uranus · RESONANTE",
+    "Uranus · PARÁBOLA",
+    "Uranus · PEINE",
+    "Uranus · ENTEROS",
+    "Uranus · INVERSOR",
+    "Uranus · SÚPER CUADRADA",
+    "Uranus · CURVA SUAVE",
+    "Uranus · WURLY",
+    "MyCrush · REDONDEO",
+    "MyCrush · TRUNCADO"
+   ]
+  },
+  {
+   "k": "a4",
+   "n": "Mando 1",
+   "min": 0,
+   "max": 100,
+   "d": 73.33333333333333,
+   "sec": "BANDA 4",
+   "lect": [
+    [
+     0,
+     "0 %"
+    ],
+    [
+     25,
+     "25 %"
+    ],
+    [
+     50,
+     "50 %"
+    ],
+    [
+     75,
+     "75 %"
+    ],
+    [
+     100,
+     "100 %"
+    ]
+   ]
+  },
+  {
+   "k": "b4",
+   "n": "Mando 2",
+   "min": 0,
+   "max": 100,
+   "d": 96.00552917643816,
+   "sec": "BANDA 4",
+   "lect": [
+    [
+     0,
+     "0 %"
+    ],
+    [
+     25,
+     "25 %"
+    ],
+    [
+     50,
+     "50 %"
+    ],
+    [
+     75,
+     "75 %"
+    ],
+    [
+     100,
+     "100 %"
+    ]
+   ]
+  },
+  {
+   "k": "n4",
+   "n": "Nivel",
+   "min": -24,
+   "max": 12,
+   "d": 0.5,
+   "u": " dB",
+   "sec": "BANDA 4"
+  },
+  {
+   "k": "m4",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "sec": "BANDA 4"
+  },
+  {
+   "k": "s4",
+   "n": "Solo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "BANDA 4",
+   "sw": [
+    "SOLO",
+    "SOLO"
+   ]
+  },
+  {
+   "k": "f4",
+   "n": "Familia",
+   "min": 0,
+   "max": 3,
+   "d": 3,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "sec": "SALIDA"
+  },
+  {
+   "k": "out",
+   "n": "Salida",
+   "min": -24,
+   "max": 12,
+   "d": 0,
+   "u": " dB",
+   "sec": "SALIDA"
+  }
+ ]
+}

@@ -1,0 +1,3 @@
+[{"n":"lately a.11","p":{"algo":1,"ratA":1,"ratB1":2,"ratB2":1,"fdbk":0.8,"aAtk":0.001,"aDec":0.5,"aEnd":0.45,"aLev":0.11,"bAtk":0.001,"bDec":0.12,"bEnd":0.25,"bLev":0.12,"ampA":0.001,"ampD":1.2,"ampS":0.55,"ampR":0.06},"notas":[[36,0,1,100]]},
+{"n":"lately a.2","p":{"algo":1,"ratA":1,"ratB1":2,"ratB2":1,"fdbk":0.8,"aAtk":0.001,"aDec":0.5,"aEnd":0.45,"aLev":0.2,"bAtk":0.001,"bDec":0.12,"bEnd":0.25,"bLev":0.12,"ampA":0.001,"ampD":1.2,"ampS":0.55,"ampR":0.06},"notas":[[36,0,1,100]]},
+{"n":"lately a.2 b.25","p":{"algo":1,"ratA":1,"ratB1":2,"ratB2":1,"fdbk":0.8,"aAtk":0.001,"aDec":0.5,"aEnd":0.45,"aLev":0.2,"bAtk":0.001,"bDec":0.12,"bEnd":0.25,"bLev":0.25,"ampA":0.001,"ampD":1.2,"ampS":0.55,"ampR":0.06},"notas":[[36,0,1,100]]}]

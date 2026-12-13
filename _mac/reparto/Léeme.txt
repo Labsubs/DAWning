@@ -1,0 +1,97 @@
+DAWning para Mac · qué hay en este disco y cómo abrirlo
+=======================================================
+
+Hay dos maneras de usar DAWning en el Mac. Son el mismo DAWning (la misma
+interfaz, los mismos dispositivos y los mismos proyectos .dawning); cambia
+el motor de audio y dónde corre.
+
+  DAWning (Mac)      La aplicación propia de DAWning, con su motor de audio
+                     nativo. LA RECOMENDADA si tu Mac tiene Apple Silicon.
+  DAWning (Chrome)   Un lanzador que abre DAWning en Google Chrome, como una
+                     ventana de aplicación. Para Macs con Intel, o si DAWning
+                     (Mac) te da problemas.
+
+Puedes instalar una o las dos. No las abras a la vez.
+
+
+INSTALAR
+  Arrastra la que quieras (o las dos) sobre la carpeta «Aplicaciones» de esta
+  ventana. Después ya puedes expulsar el disco «DAWning».
+  Se abren desde Aplicaciones (o Launchpad, o Spotlight) con doble clic.
+
+
+LA PRIMERA VEZ QUE ABRAS CADA UNA
+  No están firmadas con un certificado de desarrollador de Apple, así que
+  macOS no las deja abrir a la primera y dice que «no se puede verificar» o
+  que «Apple no ha podido comprobar que no contiene software malicioso». No
+  están dañadas: es el aviso de toda app que no pasa por Apple. Para
+  permitirla, una sola vez por app:
+
+  1. Abre la app desde Aplicaciones. Sale el aviso: pulsa «OK» o «Hecho»
+     (NO «Trasladar a la papelera»).
+  2. Abre  Ajustes del Sistema ▸ Privacidad y seguridad.
+  3. Baja hasta la sección «Seguridad». Verás que se ha bloqueado «DAWning
+     (Mac)» (o «DAWning (Chrome)»). Pulsa «Abrir igualmente».
+  4. Confirma con tu contraseña o Touch ID, y en el aviso que vuelve a salir
+     pulsa «Abrir igualmente».
+
+  A partir de ahí se abre con doble clic, como cualquier otra.
+
+  En macOS 14 o anteriores también vale: clic derecho (o Control + clic)
+  sobre la app en Aplicaciones ▸ Abrir ▸ Abrir.
+
+  Si el botón «Abrir igualmente» no aparece (sale durante un rato después de
+  intentar abrirla), vuelve a intentar abrir la app y vuelve a mirar en
+  Privacidad y seguridad.
+
+  Si macOS dice que la app «está dañada y no se puede abrir»: suele ser la
+  descarga. Abre Terminal y escribe (una línea por app):
+
+      xattr -dr com.apple.quarantine /Applications/"DAWning (Mac).app"
+      xattr -dr com.apple.quarantine /Applications/"DAWning (Chrome).app"
+
+  y vuelve a abrirla.
+
+
+DAWning (Mac)
+  Requisitos: Mac con Apple Silicon (M1 o posterior) y macOS 13 Ventura o
+  posterior. En un Mac con Intel no abre.
+  Lo que tiene: su propio motor de audio, con buffers pequeños y todos los
+  núcleos; todas las entradas y salidas de tu interfaz; plugins VST3, AU y
+  CLAP; doble clic en un .dawning o .dawnpack lo abre en ella.
+  Limitaciones: es la más nueva, y la menos probada. Para ver todas las
+  entradas de una interfaz multicanal usa el Python 3 del Mac: si macOS pide
+  instalar las «herramientas de línea de comandos», acepta (sin ellas
+  funciona, sin esas entradas). No ve lo que hayas guardado en DAWning
+  (Chrome) —preferencias, recientes, modelos de IA—: empieza limpia.
+
+DAWning (Chrome)
+  Requisitos: Google Chrome instalado (también vale Chromium, Edge o Brave),
+  y macOS 11 o posterior. Vale en Macs con Intel y con Apple Silicon.
+  Lo que tiene: DAWning entero con el motor de audio del navegador.
+  Limitaciones: el audio va por Chrome (más latencia, menos canales: Chrome
+  abre cualquier entrada con dos como mucho; para todas, necesita también
+  el Python 3 del Mac, como arriba); sin plugins VST3, AU ni CLAP. Sin
+  Python 3, se abre como archivo y no puede grabar ni elegir la interfaz,
+  y los modelos de IA se bajan en cada sesión (lo avisa al abrirse).
+  Lo que guarda vive en Chrome.
+
+
+PERMISOS QUE PIDEN
+  · El micrófono: para grabar las entradas de tu interfaz de audio. Si dices
+    que no, DAWning funciona, pero no graba. Se cambia en Ajustes del
+    Sistema ▸ Privacidad y seguridad ▸ Micrófono.
+  · Al empezar, DAWning propone crear su carpeta en Música/DAWning
+    (grabaciones, presets, plantillas).
+
+
+SI ALGO FALLA
+  En DAWning (Mac): Ayuda ▸ Abrir el registro. Los registros de las dos
+  están en ~/Library/Logs/DAWning/: mándalos con lo que estabas haciendo.
+
+
+DESINSTALAR
+  Tira la app de Aplicaciones a la papelera. Lo que guarda DAWning (Mac) está
+  en ~/Library/Application Support/DAWning; tus proyectos, en Música/DAWning.
+
+Gracias por probarlo.

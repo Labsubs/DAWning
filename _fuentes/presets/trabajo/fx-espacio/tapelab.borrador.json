@@ -1,0 +1,163 @@
+[
+ {
+  "n": "Caliente",
+  "cat": "Bus",
+  "p": {
+   "inG": 3,
+   "outG": -5.6,
+   "drive": 60,
+   "sat": 45,
+   "bias": 60,
+   "speed": 15,
+   "fdep": 4,
+   "wdep": 3
+  },
+  "notrim": true
+ },
+ {
+  "n": "30ips",
+  "cat": "Máster",
+  "p": {
+   "drive": 40,
+   "sat": 40,
+   "bias": 70,
+   "speed": 30,
+   "spacing": 0.3,
+   "gap": 1,
+   "outG": 1.7
+  },
+  "notrim": true
+ },
+ {
+  "n": "Bateria",
+  "cat": "Baterías",
+  "p": {
+   "inG": 4,
+   "outG": -8.7,
+   "drive": 70,
+   "sat": 55,
+   "bias": 55,
+   "treble": 3,
+   "camt": 6,
+   "catk": 10,
+   "crel": 120,
+   "speed": 15
+  },
+  "notrim": true
+ },
+ {
+  "n": "Bajo",
+  "cat": "Bajos",
+  "p": {
+   "drive": 65,
+   "sat": 50,
+   "bias": 55,
+   "bass": 4,
+   "tfreq": 300,
+   "speed": 15,
+   "outG": -2.2
+  },
+  "notrim": true
+ },
+ {
+  "n": "Voz",
+  "cat": "Voces",
+  "p": {
+   "drive": 55,
+   "sat": 45,
+   "bias": 65,
+   "treble": 4,
+   "tfreq": 3000,
+   "camt": 4,
+   "speed": 15,
+   "outG": -0.7
+  },
+  "notrim": true
+ },
+ {
+  "n": "Siete",
+  "cat": "Sintes",
+  "p": {
+   "drive": 50,
+   "sat": 50,
+   "bias": 55,
+   "speed": 7.5,
+   "azim": 0.35,
+   "fdep": 8,
+   "wdep": 6,
+   "wrate": 0.4,
+   "outG": 0.6
+  },
+  "notrim": true
+ },
+ {
+  "n": "Casete",
+  "cat": "Lo-fi",
+  "p": {
+   "drive": 55,
+   "sat": 55,
+   "bias": 40,
+   "speed": 1.875,
+   "spacing": 0.5,
+   "thick": 5,
+   "gap": 1.5,
+   "fdep": 25,
+   "frate": 8,
+   "wdep": 35,
+   "wrate": 0.6,
+   "wvar": 40,
+   "wdrift": 30,
+   "ddep": 35,
+   "damt": 35,
+   "denv": 40
+  }
+ },
+ {
+  "n": "VHS",
+  "cat": "Lo-fi",
+  "p": {
+   "drive": 50,
+   "sat": 50,
+   "bias": 45,
+   "speed": 1.3,
+   "spacing": 0.8,
+   "gap": 2,
+   "fdep": 15,
+   "frate": 12,
+   "wdep": 25,
+   "wrate": 0.3,
+   "wvar": 30,
+   "wdrift": 40,
+   "ddep": 30,
+   "damt": 40,
+   "dvar": 30,
+   "cdep": 12,
+   "cfreq": 30,
+   "cvar": 50,
+   "outG": 1.3
+  }
+ },
+ {
+  "n": "Masticada",
+  "cat": "Creativos",
+  "p": {
+   "speed": 7.5,
+   "wdep": 20,
+   "cdep": 60,
+   "cfreq": 60,
+   "cvar": 50,
+   "outG": 0.6
+  }
+ },
+ {
+  "n": "ZonaMuerta",
+  "cat": "Distorsión",
+  "p": {
+   "inG": -6,
+   "outG": 0.6,
+   "drive": 70,
+   "sat": 40,
+   "bias": 8
+  }
+ }
+]

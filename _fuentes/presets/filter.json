@@ -1,0 +1,257 @@
+[
+ {
+  "n": "Autowah funk",
+  "en": "Funk Auto-Wah",
+  "cat": "Guitarras",
+  "p": {
+   "mod": 4,
+   "type": "bandpass",
+   "freq": 350,
+   "q": 17,
+   "env": 9000,
+   "atk": 0.003,
+   "rel": 0.15,
+   "drv": 8
+  },
+  "d": "Paso banda SEM que se abre con cada púa y se cierra al soltar: el «cuac» del Mu-Tron",
+  "den": "SEM band pass that opens on every pick and closes on release: the Mu-Tron quack"
+ },
+ {
+  "n": "Wah a medio pedal",
+  "en": "Cocked Wah",
+  "cat": "Guitarras",
+  "p": {
+   "mod": 4,
+   "type": "bandpass",
+   "freq": 900,
+   "q": 16,
+   "drv": 6
+  },
+  "d": "Wah quieto a medio recorrido: un pico nasal fijo hacia 900 Hz, sin seguidor",
+  "den": "A wah parked halfway: a fixed nasal peak around 900 Hz, no follower"
+ },
+ {
+  "n": "Sobre de bajo",
+  "en": "Bass Envelope",
+  "cat": "Bajos",
+  "p": {
+   "mod": 4,
+   "freq": 180,
+   "q": 16,
+   "env": 7000,
+   "atk": 0.005,
+   "rel": 0.12,
+   "drv": 12
+  },
+  "d": "Filtro de envolvente para bajo funk: paso bajo resonante que muerde en cada nota",
+  "den": "Funk bass envelope filter: a resonant low pass that bites on every note"
+ },
+ {
+  "n": "Batería con wah",
+  "en": "Wah Drums",
+  "cat": "Baterías",
+  "p": {
+   "mod": 4,
+   "type": "bandpass",
+   "freq": 400,
+   "q": 14,
+   "env": 7000,
+   "atk": 0.002,
+   "rel": 0.1,
+   "drv": 17
+  },
+  "d": "Autowah sobre un loop de batería: cada golpe abre el paso banda, a lo breakbeat filtrado",
+  "den": "Auto-wah on a drum loop: every hit opens the band pass, filtered-breakbeat style"
+ },
+ {
+  "n": "Calor Moog",
+  "en": "Moog Warmth",
+  "cat": "Sintes",
+  "p": {
+   "mod": 1,
+   "freq": 7000,
+   "q": 1,
+   "drv": 4
+  },
+  "d": "Escalera Moog abierta a 7 kHz con un pelo de empuje: limaduras fuera, cuerpo intacto",
+  "den": "Moog ladder open at 7 kHz with a touch of drive: filings off, body untouched"
+ },
+ {
+  "n": "Filtro que bombea",
+  "en": "Pumping Filter",
+  "cat": "Ritmo",
+  "p": {
+   "freq": 7000,
+   "q": 3,
+   "env": -9000,
+   "atk": 0.002,
+   "rel": 0.25
+  },
+  "d": "Seguidor en negativo: cada bombo cierra el paso bajo y la mezcla respira. Mejor con disparo externo",
+  "den": "Negative follower: every kick closes the low pass and the mix breathes. Best with external trigger"
+ },
+ {
+  "n": "Teléfono",
+  "en": "Telephone",
+  "cat": "Lo-fi",
+  "p": {
+   "mod": 3,
+   "type": "bandpass",
+   "freq": 1000,
+   "q": 4,
+   "drv": 16
+  },
+  "d": "Paso banda MS-20 centrado en 1 kHz, con algo de suciedad: la voz de auricular",
+  "den": "MS-20 band pass centred on 1 kHz with some grit: the phone-earpiece voice"
+ },
+ {
+  "n": "Filtro french house",
+  "en": "French House Filter",
+  "cat": "Creativos",
+  "p": {
+   "mod": 1,
+   "freq": 450,
+   "q": 7,
+   "drv": 10
+  },
+  "d": "Moog cerrado y algo resonante para un loop de disco: automatiza la frecuencia en 8-16 compases",
+  "den": "Closed, slightly resonant Moog for a disco loop: automate the cutoff over 8-16 bars"
+ },
+ {
+  "n": "Ácido 303",
+  "en": "303 Acid",
+  "cat": "Creativos",
+  "p": {
+   "mod": 2,
+   "freq": 280,
+   "q": 13,
+   "env": 6500,
+   "atk": 0.002,
+   "rel": 0.2,
+   "drv": 0
+  },
+  "d": "Escalera de diodos al borde del silbido y abierta por el seguidor: pierde nivel, súbelo",
+  "den": "Diode ladder on the edge of whistling, opened by the follower: it loses level, make it up"
+ },
+ {
+  "n": "Paso alto de subida",
+  "en": "Build-Up High-Pass",
+  "cat": "Creativos",
+  "p": {
+   "mod": 3,
+   "type": "highpass",
+   "freq": 500,
+   "q": 12,
+   "drv": 10
+  },
+  "d": "Paso alto MS-20 resonante que vacía los graves antes del drop: sube la frecuencia y suéltalo",
+  "den": "Resonant MS-20 high pass that empties the lows before the drop: raise it, then let go"
+ },
+ {
+  "n": "Bajo con sobre",
+  "en": "Envelope Bass",
+  "cat": "Bajos",
+  "p": {
+   "mod": 1,
+   "type": "lowpass",
+   "freq": 300,
+   "q": 6,
+   "env": 2500,
+   "atk": 0.002,
+   "rel": 0.2,
+   "drv": 15
+  },
+  "d": "Paso bajo resonante que se abre con cada nota: el funk del bajo sinte",
+  "den": "A resonant low-pass that opens with each note: synth bass funk"
+ },
+ {
+  "n": "Paso bajo cálido",
+  "en": "Warm Low-Pass",
+  "cat": "Sintes",
+  "p": {
+   "mod": 3,
+   "type": "lowpass",
+   "freq": 3500,
+   "q": 1.2,
+   "drv": 20,
+   "out": -8.6
+  },
+  "d": "Paso bajo a 3,5 kHz con algo de empuje: el sinte se calienta",
+  "den": "Low-pass at 3.5 kHz with some drive: the synth warms up"
+ },
+ {
+  "n": "Paso alto de radio",
+  "en": "Radio High-Pass",
+  "cat": "Lo-fi",
+  "p": {
+   "mod": 2,
+   "type": "bandpass",
+   "freq": 1500,
+   "q": 1.5,
+   "drv": 40,
+   "out": -2.6
+  },
+  "d": "Paso banda a 1,5 kHz con empuje: cualquier cosa por una radio vieja",
+  "den": "Band-pass at 1.5 kHz with drive: anything through an old radio"
+ },
+ {
+  "n": "Muesca que canta",
+  "en": "Singing Notch",
+  "cat": "Creativos",
+  "p": {
+   "mod": 0,
+   "type": "notch",
+   "freq": 800,
+   "q": 4,
+   "env": 4000,
+   "atk": 0.05,
+   "rel": 0.5
+  },
+  "d": "Una muesca que sube con el sobre: el sonido dice «uau» al revés",
+  "den": "A notch that rises with the envelope: the sound says “wow” backwards"
+ },
+ {
+  "n": "Batería oscura",
+  "en": "Dark Drums",
+  "cat": "Baterías",
+  "p": {
+   "mod": 1,
+   "type": "lowpass",
+   "freq": 2500,
+   "q": 0.8,
+   "drv": 10,
+   "out": -4.6
+  },
+  "d": "Paso bajo a 2,5 kHz: la batería de un breakdown, lejana y tapada",
+  "den": "Low-pass at 2.5 kHz: breakdown drums, distant and muffled"
+ },
+ {
+  "n": "Paso bajo que sigue",
+  "en": "Envelope Low-Pass",
+  "cat": "Sintes",
+  "p": {
+   "mod": 0,
+   "type": "lowpass",
+   "freq": 800,
+   "q": 3,
+   "env": 5000,
+   "atk": 0.005,
+   "rel": 0.4
+  },
+  "d": "Paso bajo que se abre con la señal: el sinte responde a cómo se toca",
+  "den": "A low-pass that opens with the signal: the synth responds to how you play"
+ },
+ {
+  "n": "Paso alto suave",
+  "en": "Gentle High-Pass",
+  "cat": "Utilidad",
+  "p": {
+   "mod": 0,
+   "type": "highpass",
+   "freq": 80,
+   "q": 0.7
+  },
+  "d": "Paso alto a 80 Hz sin resonancia: limpia sin que se note",
+  "den": "High-pass at 80 Hz without resonance: cleans up unnoticed"
+ }
+]

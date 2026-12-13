@@ -1,0 +1,2643 @@
+{
+ "reg": "mfx",
+ "n": "ReichStep",
+ "fam": "mfx",
+ "p": [
+  {
+   "k": "len",
+   "n": "Pasos",
+   "min": 2,
+   "max": 16,
+   "d": 12,
+   "step": 1,
+   "sec": "PHASING"
+  },
+  {
+   "k": "rep",
+   "n": "Repeticiones",
+   "min": 1,
+   "max": 16,
+   "d": 12,
+   "step": 1,
+   "sec": "PHASING"
+  },
+  {
+   "k": "paso",
+   "n": "Paso",
+   "min": 0,
+   "max": 9,
+   "d": 5,
+   "step": 1,
+   "sec": "PHASING",
+   "sw": [
+    "4 comp.",
+    "2 comp.",
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "ini",
+   "n": "Inicio",
+   "min": 0,
+   "max": 64,
+   "d": 0,
+   "step": 1,
+   "sec": "PHASING"
+  },
+  {
+   "k": "gate",
+   "n": "Gate",
+   "min": 0.05,
+   "max": 1,
+   "d": 0.5,
+   "sec": "AJUSTES"
+  },
+  {
+   "k": "grv",
+   "n": "Groove",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "AJUSTES",
+   "sw": [
+    "RECTO",
+    "AL GROOVE"
+   ]
+  },
+  {
+   "k": "vm",
+   "n": "Volcar",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sw": [
+    "CICLO",
+    "PIEZA",
+    "SECCIONES"
+   ]
+  },
+  {
+   "k": "vs",
+   "n": "Secciones al volcar",
+   "min": 1,
+   "max": 32,
+   "d": 4,
+   "step": 1,
+   "hidden": 1
+  },
+  {
+   "k": "n1",
+   "n": "Sonido 1",
+   "d": -1,
+   "hidden": 1
+  },
+  {
+   "k": "m1",
+   "n": "Silenciar 1",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": false,
+   "sec": "VOZ 1",
+   "sw": [
+    "NO",
+    "SÍ"
+   ]
+  },
+  {
+   "k": "e1",
+   "n": "Patrón 1",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 1",
+   "sw": [
+    "PROPIO",
+    "DE LA 1"
+   ]
+  },
+  {
+   "k": "x1",
+   "n": "Fijar 1",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 1",
+   "sw": [
+    "NO",
+    "SÍ"
+   ]
+  },
+  {
+   "k": "o1",
+   "n": "Desplazar 1",
+   "min": 0,
+   "max": 15,
+   "d": 0,
+   "step": 1,
+   "hidden": false,
+   "sec": "VOZ 1"
+  },
+  {
+   "k": "av1",
+   "n": "Avance 1",
+   "min": -4,
+   "max": 4,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 1"
+  },
+  {
+   "k": "v1",
+   "n": "Vel. 1",
+   "min": 1,
+   "max": 127,
+   "d": 100,
+   "step": 1,
+   "hidden": false,
+   "sec": "VOZ 1"
+  },
+  {
+   "k": "n2",
+   "n": "Sonido 2",
+   "d": -1,
+   "hidden": 1
+  },
+  {
+   "k": "m2",
+   "n": "Silenciar 2",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "VOZ 2",
+   "sw": [
+    "NO",
+    "SÍ"
+   ]
+  },
+  {
+   "k": "e2",
+   "n": "Patrón 2",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 2",
+   "sw": [
+    "PROPIO",
+    "DE LA 1"
+   ]
+  },
+  {
+   "k": "x2",
+   "n": "Fijar 2",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 2",
+   "sw": [
+    "NO",
+    "SÍ"
+   ]
+  },
+  {
+   "k": "o2",
+   "n": "Desplazar 2",
+   "min": 0,
+   "max": 15,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "VOZ 2"
+  },
+  {
+   "k": "av2",
+   "n": "Avance 2",
+   "min": -4,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 2"
+  },
+  {
+   "k": "v2",
+   "n": "Vel. 2",
+   "min": 1,
+   "max": 127,
+   "d": 100,
+   "step": 1,
+   "hidden": true,
+   "sec": "VOZ 2"
+  },
+  {
+   "k": "n3",
+   "n": "Sonido 3",
+   "d": -1,
+   "hidden": 1
+  },
+  {
+   "k": "m3",
+   "n": "Silenciar 3",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "VOZ 3",
+   "sw": [
+    "NO",
+    "SÍ"
+   ]
+  },
+  {
+   "k": "e3",
+   "n": "Patrón 3",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 3",
+   "sw": [
+    "PROPIO",
+    "DE LA 1"
+   ]
+  },
+  {
+   "k": "x3",
+   "n": "Fijar 3",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 3",
+   "sw": [
+    "NO",
+    "SÍ"
+   ]
+  },
+  {
+   "k": "o3",
+   "n": "Desplazar 3",
+   "min": 0,
+   "max": 15,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "VOZ 3"
+  },
+  {
+   "k": "av3",
+   "n": "Avance 3",
+   "min": -4,
+   "max": 4,
+   "d": 2,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 3"
+  },
+  {
+   "k": "v3",
+   "n": "Vel. 3",
+   "min": 1,
+   "max": 127,
+   "d": 100,
+   "step": 1,
+   "hidden": true,
+   "sec": "VOZ 3"
+  },
+  {
+   "k": "n4",
+   "n": "Sonido 4",
+   "d": -1,
+   "hidden": 1
+  },
+  {
+   "k": "m4",
+   "n": "Silenciar 4",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "VOZ 4",
+   "sw": [
+    "NO",
+    "SÍ"
+   ]
+  },
+  {
+   "k": "e4",
+   "n": "Patrón 4",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 4",
+   "sw": [
+    "PROPIO",
+    "DE LA 1"
+   ]
+  },
+  {
+   "k": "x4",
+   "n": "Fijar 4",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 4",
+   "sw": [
+    "NO",
+    "SÍ"
+   ]
+  },
+  {
+   "k": "o4",
+   "n": "Desplazar 4",
+   "min": 0,
+   "max": 15,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "VOZ 4"
+  },
+  {
+   "k": "av4",
+   "n": "Avance 4",
+   "min": -4,
+   "max": 4,
+   "d": 3,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 4"
+  },
+  {
+   "k": "v4",
+   "n": "Vel. 4",
+   "min": 1,
+   "max": 127,
+   "d": 100,
+   "step": 1,
+   "hidden": true,
+   "sec": "VOZ 4"
+  },
+  {
+   "k": "n5",
+   "n": "Sonido 5",
+   "d": -1,
+   "hidden": 1
+  },
+  {
+   "k": "m5",
+   "n": "Silenciar 5",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "VOZ 5",
+   "sw": [
+    "NO",
+    "SÍ"
+   ]
+  },
+  {
+   "k": "e5",
+   "n": "Patrón 5",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 5",
+   "sw": [
+    "PROPIO",
+    "DE LA 1"
+   ]
+  },
+  {
+   "k": "x5",
+   "n": "Fijar 5",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 5",
+   "sw": [
+    "NO",
+    "SÍ"
+   ]
+  },
+  {
+   "k": "o5",
+   "n": "Desplazar 5",
+   "min": 0,
+   "max": 15,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "VOZ 5"
+  },
+  {
+   "k": "av5",
+   "n": "Avance 5",
+   "min": -4,
+   "max": 4,
+   "d": 4,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 5"
+  },
+  {
+   "k": "v5",
+   "n": "Vel. 5",
+   "min": 1,
+   "max": 127,
+   "d": 100,
+   "step": 1,
+   "hidden": true,
+   "sec": "VOZ 5"
+  },
+  {
+   "k": "n6",
+   "n": "Sonido 6",
+   "d": -1,
+   "hidden": 1
+  },
+  {
+   "k": "m6",
+   "n": "Silenciar 6",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "VOZ 6",
+   "sw": [
+    "NO",
+    "SÍ"
+   ]
+  },
+  {
+   "k": "e6",
+   "n": "Patrón 6",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 6",
+   "sw": [
+    "PROPIO",
+    "DE LA 1"
+   ]
+  },
+  {
+   "k": "x6",
+   "n": "Fijar 6",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 6",
+   "sw": [
+    "NO",
+    "SÍ"
+   ]
+  },
+  {
+   "k": "o6",
+   "n": "Desplazar 6",
+   "min": 0,
+   "max": 15,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "VOZ 6"
+  },
+  {
+   "k": "av6",
+   "n": "Avance 6",
+   "min": -4,
+   "max": 4,
+   "d": -1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 6"
+  },
+  {
+   "k": "v6",
+   "n": "Vel. 6",
+   "min": 1,
+   "max": 127,
+   "d": 100,
+   "step": 1,
+   "hidden": true,
+   "sec": "VOZ 6"
+  },
+  {
+   "k": "n7",
+   "n": "Sonido 7",
+   "d": -1,
+   "hidden": 1
+  },
+  {
+   "k": "m7",
+   "n": "Silenciar 7",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "VOZ 7",
+   "sw": [
+    "NO",
+    "SÍ"
+   ]
+  },
+  {
+   "k": "e7",
+   "n": "Patrón 7",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 7",
+   "sw": [
+    "PROPIO",
+    "DE LA 1"
+   ]
+  },
+  {
+   "k": "x7",
+   "n": "Fijar 7",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 7",
+   "sw": [
+    "NO",
+    "SÍ"
+   ]
+  },
+  {
+   "k": "o7",
+   "n": "Desplazar 7",
+   "min": 0,
+   "max": 15,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "VOZ 7"
+  },
+  {
+   "k": "av7",
+   "n": "Avance 7",
+   "min": -4,
+   "max": 4,
+   "d": -2,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 7"
+  },
+  {
+   "k": "v7",
+   "n": "Vel. 7",
+   "min": 1,
+   "max": 127,
+   "d": 100,
+   "step": 1,
+   "hidden": true,
+   "sec": "VOZ 7"
+  },
+  {
+   "k": "n8",
+   "n": "Sonido 8",
+   "d": -1,
+   "hidden": 1
+  },
+  {
+   "k": "m8",
+   "n": "Silenciar 8",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "VOZ 8",
+   "sw": [
+    "NO",
+    "SÍ"
+   ]
+  },
+  {
+   "k": "e8",
+   "n": "Patrón 8",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 8",
+   "sw": [
+    "PROPIO",
+    "DE LA 1"
+   ]
+  },
+  {
+   "k": "x8",
+   "n": "Fijar 8",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 8",
+   "sw": [
+    "NO",
+    "SÍ"
+   ]
+  },
+  {
+   "k": "o8",
+   "n": "Desplazar 8",
+   "min": 0,
+   "max": 15,
+   "d": 0,
+   "step": 1,
+   "hidden": true,
+   "sec": "VOZ 8"
+  },
+  {
+   "k": "av8",
+   "n": "Avance 8",
+   "min": -4,
+   "max": 4,
+   "d": -3,
+   "step": 1,
+   "hidden": 1,
+   "sec": "VOZ 8"
+  },
+  {
+   "k": "v8",
+   "n": "Vel. 8",
+   "min": 1,
+   "max": 127,
+   "d": 100,
+   "step": 1,
+   "hidden": true,
+   "sec": "VOZ 8"
+  },
+  {
+   "k": "s1_1",
+   "n": "Voz 1 · paso 1",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 1",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s1_2",
+   "n": "Voz 1 · paso 2",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 1",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s1_3",
+   "n": "Voz 1 · paso 3",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 1",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s1_4",
+   "n": "Voz 1 · paso 4",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 1",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s1_5",
+   "n": "Voz 1 · paso 5",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 1",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s1_6",
+   "n": "Voz 1 · paso 6",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 1",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s1_7",
+   "n": "Voz 1 · paso 7",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 1",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s1_8",
+   "n": "Voz 1 · paso 8",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 1",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s1_9",
+   "n": "Voz 1 · paso 9",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 1",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s1_10",
+   "n": "Voz 1 · paso 10",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 1",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s1_11",
+   "n": "Voz 1 · paso 11",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 1",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s1_12",
+   "n": "Voz 1 · paso 12",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 1",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s1_13",
+   "n": "Voz 1 · paso 13",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 1",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s1_14",
+   "n": "Voz 1 · paso 14",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 1",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s1_15",
+   "n": "Voz 1 · paso 15",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 1",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s1_16",
+   "n": "Voz 1 · paso 16",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 1",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s2_1",
+   "n": "Voz 2 · paso 1",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 2",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s2_2",
+   "n": "Voz 2 · paso 2",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 2",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s2_3",
+   "n": "Voz 2 · paso 3",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 2",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s2_4",
+   "n": "Voz 2 · paso 4",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 2",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s2_5",
+   "n": "Voz 2 · paso 5",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 2",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s2_6",
+   "n": "Voz 2 · paso 6",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 2",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s2_7",
+   "n": "Voz 2 · paso 7",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 2",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s2_8",
+   "n": "Voz 2 · paso 8",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 2",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s2_9",
+   "n": "Voz 2 · paso 9",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 2",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s2_10",
+   "n": "Voz 2 · paso 10",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 2",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s2_11",
+   "n": "Voz 2 · paso 11",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 2",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s2_12",
+   "n": "Voz 2 · paso 12",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 2",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s2_13",
+   "n": "Voz 2 · paso 13",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 2",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s2_14",
+   "n": "Voz 2 · paso 14",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 2",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s2_15",
+   "n": "Voz 2 · paso 15",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 2",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s2_16",
+   "n": "Voz 2 · paso 16",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 2",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s3_1",
+   "n": "Voz 3 · paso 1",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 3",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s3_2",
+   "n": "Voz 3 · paso 2",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 3",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s3_3",
+   "n": "Voz 3 · paso 3",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 3",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s3_4",
+   "n": "Voz 3 · paso 4",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 3",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s3_5",
+   "n": "Voz 3 · paso 5",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 3",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s3_6",
+   "n": "Voz 3 · paso 6",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 3",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s3_7",
+   "n": "Voz 3 · paso 7",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 3",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s3_8",
+   "n": "Voz 3 · paso 8",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 3",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s3_9",
+   "n": "Voz 3 · paso 9",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 3",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s3_10",
+   "n": "Voz 3 · paso 10",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 3",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s3_11",
+   "n": "Voz 3 · paso 11",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 3",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s3_12",
+   "n": "Voz 3 · paso 12",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 3",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s3_13",
+   "n": "Voz 3 · paso 13",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 3",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s3_14",
+   "n": "Voz 3 · paso 14",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 3",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s3_15",
+   "n": "Voz 3 · paso 15",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 3",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s3_16",
+   "n": "Voz 3 · paso 16",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 3",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s4_1",
+   "n": "Voz 4 · paso 1",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 4",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s4_2",
+   "n": "Voz 4 · paso 2",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 4",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s4_3",
+   "n": "Voz 4 · paso 3",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 4",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s4_4",
+   "n": "Voz 4 · paso 4",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 4",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s4_5",
+   "n": "Voz 4 · paso 5",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 4",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s4_6",
+   "n": "Voz 4 · paso 6",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 4",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s4_7",
+   "n": "Voz 4 · paso 7",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 4",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s4_8",
+   "n": "Voz 4 · paso 8",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 4",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s4_9",
+   "n": "Voz 4 · paso 9",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 4",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s4_10",
+   "n": "Voz 4 · paso 10",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 4",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s4_11",
+   "n": "Voz 4 · paso 11",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 4",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s4_12",
+   "n": "Voz 4 · paso 12",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 4",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s4_13",
+   "n": "Voz 4 · paso 13",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 4",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s4_14",
+   "n": "Voz 4 · paso 14",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 4",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s4_15",
+   "n": "Voz 4 · paso 15",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 4",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s4_16",
+   "n": "Voz 4 · paso 16",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 4",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s5_1",
+   "n": "Voz 5 · paso 1",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 5",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s5_2",
+   "n": "Voz 5 · paso 2",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 5",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s5_3",
+   "n": "Voz 5 · paso 3",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 5",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s5_4",
+   "n": "Voz 5 · paso 4",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 5",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s5_5",
+   "n": "Voz 5 · paso 5",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 5",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s5_6",
+   "n": "Voz 5 · paso 6",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 5",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s5_7",
+   "n": "Voz 5 · paso 7",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 5",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s5_8",
+   "n": "Voz 5 · paso 8",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 5",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s5_9",
+   "n": "Voz 5 · paso 9",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 5",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s5_10",
+   "n": "Voz 5 · paso 10",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 5",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s5_11",
+   "n": "Voz 5 · paso 11",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 5",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s5_12",
+   "n": "Voz 5 · paso 12",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 5",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s5_13",
+   "n": "Voz 5 · paso 13",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 5",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s5_14",
+   "n": "Voz 5 · paso 14",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 5",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s5_15",
+   "n": "Voz 5 · paso 15",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 5",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s5_16",
+   "n": "Voz 5 · paso 16",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 5",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s6_1",
+   "n": "Voz 6 · paso 1",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 6",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s6_2",
+   "n": "Voz 6 · paso 2",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 6",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s6_3",
+   "n": "Voz 6 · paso 3",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 6",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s6_4",
+   "n": "Voz 6 · paso 4",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 6",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s6_5",
+   "n": "Voz 6 · paso 5",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 6",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s6_6",
+   "n": "Voz 6 · paso 6",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 6",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s6_7",
+   "n": "Voz 6 · paso 7",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 6",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s6_8",
+   "n": "Voz 6 · paso 8",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 6",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s6_9",
+   "n": "Voz 6 · paso 9",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 6",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s6_10",
+   "n": "Voz 6 · paso 10",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 6",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s6_11",
+   "n": "Voz 6 · paso 11",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 6",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s6_12",
+   "n": "Voz 6 · paso 12",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 6",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s6_13",
+   "n": "Voz 6 · paso 13",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 6",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s6_14",
+   "n": "Voz 6 · paso 14",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 6",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s6_15",
+   "n": "Voz 6 · paso 15",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 6",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s6_16",
+   "n": "Voz 6 · paso 16",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 6",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s7_1",
+   "n": "Voz 7 · paso 1",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 7",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s7_2",
+   "n": "Voz 7 · paso 2",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 7",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s7_3",
+   "n": "Voz 7 · paso 3",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 7",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s7_4",
+   "n": "Voz 7 · paso 4",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 7",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s7_5",
+   "n": "Voz 7 · paso 5",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 7",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s7_6",
+   "n": "Voz 7 · paso 6",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 7",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s7_7",
+   "n": "Voz 7 · paso 7",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 7",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s7_8",
+   "n": "Voz 7 · paso 8",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 7",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s7_9",
+   "n": "Voz 7 · paso 9",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 7",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s7_10",
+   "n": "Voz 7 · paso 10",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 7",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s7_11",
+   "n": "Voz 7 · paso 11",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 7",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s7_12",
+   "n": "Voz 7 · paso 12",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 7",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s7_13",
+   "n": "Voz 7 · paso 13",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 7",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s7_14",
+   "n": "Voz 7 · paso 14",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 7",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s7_15",
+   "n": "Voz 7 · paso 15",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 7",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s7_16",
+   "n": "Voz 7 · paso 16",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 7",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s8_1",
+   "n": "Voz 8 · paso 1",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 8",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s8_2",
+   "n": "Voz 8 · paso 2",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 8",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s8_3",
+   "n": "Voz 8 · paso 3",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 8",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s8_4",
+   "n": "Voz 8 · paso 4",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 8",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s8_5",
+   "n": "Voz 8 · paso 5",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 8",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s8_6",
+   "n": "Voz 8 · paso 6",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 8",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s8_7",
+   "n": "Voz 8 · paso 7",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 8",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s8_8",
+   "n": "Voz 8 · paso 8",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 8",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s8_9",
+   "n": "Voz 8 · paso 9",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 8",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s8_10",
+   "n": "Voz 8 · paso 10",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 8",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s8_11",
+   "n": "Voz 8 · paso 11",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 8",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s8_12",
+   "n": "Voz 8 · paso 12",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 8",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s8_13",
+   "n": "Voz 8 · paso 13",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 8",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s8_14",
+   "n": "Voz 8 · paso 14",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 8",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s8_15",
+   "n": "Voz 8 · paso 15",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 8",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  },
+  {
+   "k": "s8_16",
+   "n": "Voz 8 · paso 16",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "hidden": 1,
+   "sec": "PASOS 8",
+   "sw": [
+    "OFF",
+    "ON",
+    "ACENTO"
+   ]
+  }
+ ]
+}

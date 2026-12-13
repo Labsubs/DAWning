@@ -1,0 +1,504 @@
+{
+ "reg": "fx",
+ "n": "EQRes",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "umb",
+   "n": "Umbral",
+   "min": 0,
+   "max": 24,
+   "d": 6,
+   "u": " dB"
+  },
+  {
+   "k": "nit",
+   "n": "Nitidez",
+   "min": 0,
+   "max": 10,
+   "d": 5
+  },
+  {
+   "k": "modo",
+   "n": "Modo",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "SUAVE",
+    "FIRME",
+    "DURO"
+   ]
+  },
+  {
+   "k": "ref",
+   "n": "Referencia",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "LOCAL",
+    "CURVA"
+   ]
+  },
+  {
+   "k": "fmin",
+   "n": "Desde",
+   "min": 20,
+   "max": 20000,
+   "d": 200,
+   "log": 1,
+   "lect": [
+    [
+     20,
+     "20 Hz"
+    ],
+    [
+     5015,
+     "5,0 kHz"
+    ],
+    [
+     10010,
+     "10 kHz"
+    ],
+    [
+     15005,
+     "15 kHz"
+    ],
+    [
+     20000,
+     "20 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "fmax",
+   "n": "Hasta",
+   "min": 20,
+   "max": 20000,
+   "d": 16000,
+   "log": 1,
+   "lect": [
+    [
+     20,
+     "20 Hz"
+    ],
+    [
+     5015,
+     "5,0 kHz"
+    ],
+    [
+     10010,
+     "10 kHz"
+    ],
+    [
+     15005,
+     "15 kHz"
+    ],
+    [
+     20000,
+     "20 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "prof",
+   "n": "Profundidad",
+   "min": 0,
+   "max": 24,
+   "d": 0,
+   "off": 0,
+   "u": " dB"
+  },
+  {
+   "k": "atk",
+   "n": "Ataque",
+   "min": 1,
+   "max": 200,
+   "d": 15,
+   "log": 1,
+   "u": " ms"
+  },
+  {
+   "k": "lib",
+   "n": "Liberación",
+   "min": 10,
+   "max": 1000,
+   "d": 150,
+   "log": 1,
+   "u": " ms"
+  },
+  {
+   "k": "est",
+   "n": "Estéreo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "L/R",
+    "M/S"
+   ]
+  },
+  {
+   "k": "enl",
+   "n": "Enlace",
+   "min": 0,
+   "max": 100,
+   "d": 100,
+   "u": " %"
+  },
+  {
+   "k": "equ",
+   "n": "Equilibrio",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "lect": [
+    [
+     -100,
+     "◀ 100 %"
+    ],
+    [
+     -50,
+     "◀ 50 %"
+    ],
+    [
+     0,
+     "0"
+    ],
+    [
+     50,
+     "50 % ▶"
+    ],
+    [
+     100,
+     "100 % ▶"
+    ]
+   ]
+  },
+  {
+   "k": "kd",
+   "n": "Profundidad de la clave",
+   "min": 0,
+   "max": 24,
+   "d": 0,
+   "off": 0,
+   "corto": "Clave",
+   "u": " dB"
+  },
+  {
+   "k": "kr",
+   "n": "Rango de la clave",
+   "min": 6,
+   "max": 40,
+   "d": 24,
+   "corto": "Rango",
+   "u": " dB"
+  },
+  {
+   "k": "lat0",
+   "n": "Motor",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "ESPECTRAL",
+    "CERO LATENCIA"
+   ]
+  },
+  {
+   "k": "res",
+   "n": "Resolución",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "RÁPIDA",
+    "MEDIA",
+    "FINA"
+   ]
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 100,
+   "d": 100,
+   "u": " %"
+  },
+  {
+   "k": "out",
+   "n": "Salida",
+   "min": -24,
+   "max": 12,
+   "d": 0,
+   "u": " dB"
+  },
+  {
+   "k": "delta",
+   "n": "Escuchar",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "NORMAL",
+    "LO QUITADO"
+   ]
+  },
+  {
+   "k": "s1f",
+   "n": "Nodo 1 · frecuencia",
+   "min": 20,
+   "max": 20000,
+   "d": 80,
+   "log": 1,
+   "hidden": 1,
+   "lect": [
+    [
+     20,
+     "20 Hz"
+    ],
+    [
+     5015,
+     "5,0 kHz"
+    ],
+    [
+     10010,
+     "10 kHz"
+    ],
+    [
+     15005,
+     "15 kHz"
+    ],
+    [
+     20000,
+     "20 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "s1g",
+   "n": "Nodo 1",
+   "min": -12,
+   "max": 12,
+   "d": 0,
+   "hidden": 1,
+   "u": " dB"
+  },
+  {
+   "k": "s2f",
+   "n": "Nodo 2 · frecuencia",
+   "min": 20,
+   "max": 20000,
+   "d": 250,
+   "log": 1,
+   "hidden": 1,
+   "lect": [
+    [
+     20,
+     "20 Hz"
+    ],
+    [
+     5015,
+     "5,0 kHz"
+    ],
+    [
+     10010,
+     "10 kHz"
+    ],
+    [
+     15005,
+     "15 kHz"
+    ],
+    [
+     20000,
+     "20 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "s2g",
+   "n": "Nodo 2",
+   "min": -12,
+   "max": 12,
+   "d": 0,
+   "hidden": 1,
+   "u": " dB"
+  },
+  {
+   "k": "s3f",
+   "n": "Nodo 3 · frecuencia",
+   "min": 20,
+   "max": 20000,
+   "d": 800,
+   "log": 1,
+   "hidden": 1,
+   "lect": [
+    [
+     20,
+     "20 Hz"
+    ],
+    [
+     5015,
+     "5,0 kHz"
+    ],
+    [
+     10010,
+     "10 kHz"
+    ],
+    [
+     15005,
+     "15 kHz"
+    ],
+    [
+     20000,
+     "20 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "s3g",
+   "n": "Nodo 3",
+   "min": -12,
+   "max": 12,
+   "d": 0,
+   "hidden": 1,
+   "u": " dB"
+  },
+  {
+   "k": "s4f",
+   "n": "Nodo 4 · frecuencia",
+   "min": 20,
+   "max": 20000,
+   "d": 2500,
+   "log": 1,
+   "hidden": 1,
+   "lect": [
+    [
+     20,
+     "20 Hz"
+    ],
+    [
+     5015,
+     "5,0 kHz"
+    ],
+    [
+     10010,
+     "10 kHz"
+    ],
+    [
+     15005,
+     "15 kHz"
+    ],
+    [
+     20000,
+     "20 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "s4g",
+   "n": "Nodo 4",
+   "min": -12,
+   "max": 12,
+   "d": 0,
+   "hidden": 1,
+   "u": " dB"
+  },
+  {
+   "k": "s5f",
+   "n": "Nodo 5 · frecuencia",
+   "min": 20,
+   "max": 20000,
+   "d": 6000,
+   "log": 1,
+   "hidden": 1,
+   "lect": [
+    [
+     20,
+     "20 Hz"
+    ],
+    [
+     5015,
+     "5,0 kHz"
+    ],
+    [
+     10010,
+     "10 kHz"
+    ],
+    [
+     15005,
+     "15 kHz"
+    ],
+    [
+     20000,
+     "20 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "s5g",
+   "n": "Nodo 5",
+   "min": -12,
+   "max": 12,
+   "d": 0,
+   "hidden": 1,
+   "u": " dB"
+  },
+  {
+   "k": "s6f",
+   "n": "Nodo 6 · frecuencia",
+   "min": 20,
+   "max": 20000,
+   "d": 12000,
+   "log": 1,
+   "hidden": 1,
+   "lect": [
+    [
+     20,
+     "20 Hz"
+    ],
+    [
+     5015,
+     "5,0 kHz"
+    ],
+    [
+     10010,
+     "10 kHz"
+    ],
+    [
+     15005,
+     "15 kHz"
+    ],
+    [
+     20000,
+     "20 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "s6g",
+   "n": "Nodo 6",
+   "min": -12,
+   "max": 12,
+   "d": 0,
+   "hidden": 1,
+   "u": " dB"
+  },
+  {
+   "k": "solo",
+   "n": "Solo",
+   "min": 0,
+   "max": 6,
+   "d": 0,
+   "step": 1,
+   "hidden": 1
+  }
+ ]
+}

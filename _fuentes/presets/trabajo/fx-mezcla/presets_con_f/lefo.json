@@ -1,0 +1,144 @@
+[
+ {
+  "n": "Seno a 1 compás",
+  "en": "Sine, 1 Bar",
+  "cat": "Lentos",
+  "p": {
+   "forma": 0,
+   "div": 2,
+   "fase": 270
+  },
+  "d": "Seno de un compás que arranca abajo: el filtro que respira. A 120 BPM, un ciclo cada 2 s",
+  "den": "One-bar sine starting at the bottom: the breathing filter. At 120 BPM, one cycle every 2 s"
+ },
+ {
+  "n": "Triángulo a 2 compases",
+  "en": "Triangle, 2 Bars",
+  "cat": "Lentos",
+  "p": {
+   "forma": 1,
+   "div": 1,
+   "fase": 90
+  },
+  "d": "Triángulo que sube un compás y baja otro, desde abajo: barrido de filtro de ida y vuelta",
+  "den": "Triangle rising for one bar and falling the next, from the bottom: a there-and-back filter sweep"
+ },
+ {
+  "n": "Rampa a 4 compases",
+  "en": "Ramp Up, 4 Bars",
+  "cat": "Lentos",
+  "p": {
+   "forma": 2,
+   "div": 0,
+   "suave": 0.2
+  },
+  "d": "Sierra que sube cuatro compases y vuelve abajo sin clic: la subida de filtro de un build-up",
+  "den": "Saw rising over four bars, then back down without a click: the build-up filter rise"
+ },
+ {
+  "n": "Trémolo seno 1/4",
+  "en": "Sine Tremolo 1/4",
+  "cat": "Rítmicos",
+  "p": {
+   "forma": 0,
+   "div": 4
+  },
+  "d": "Seno a negras para volumen o panorama: trémolo lento atado al tempo (2 Hz a 120 BPM)",
+  "den": "Quarter-note sine for volume or pan: a slow tempo-locked tremolo (2 Hz at 120 BPM)"
+ },
+ {
+  "n": "Trémolo cuadrado 1/16",
+  "en": "Square Tremolo 1/16",
+  "cat": "Rítmicos",
+  "p": {
+   "forma": 4,
+   "div": 7,
+   "suave": 0.15
+  },
+  "d": "Cuadrada a semicorcheas con los cantos redondeados: trémolo rápido que corta sin clics",
+  "den": "Sixteenth-note square with rounded edges: a fast choppy tremolo without clicks"
+ },
+ {
+  "n": "Vibrato lento 4,5 Hz",
+  "en": "Slow Vibrato 4.5 Hz",
+  "cat": "Rítmicos",
+  "p": {
+   "sync": 0,
+   "rate": 4.5
+  },
+  "d": "Seno libre a 4,5 Hz, no depende del tempo: vibrato tranquilo para leads y cuerdas",
+  "den": "Free sine at 4.5 Hz, tempo-independent: a relaxed vibrato for leads and strings"
+ },
+ {
+  "n": "Vibrato rápido 7 Hz",
+  "en": "Fast Vibrato 7 Hz",
+  "cat": "Rítmicos",
+  "p": {
+   "sync": 0,
+   "rate": 7
+  },
+  "d": "Seno libre a 7 Hz, en el borde alto del vibrato cantado (5–7 Hz): nervioso, expresivo",
+  "den": "Free sine at 7 Hz, the top edge of sung vibrato (5–7 Hz): nervous and expressive"
+ },
+ {
+  "n": "Wobble seno 1/8",
+  "en": "Sine Wobble 1/8",
+  "cat": "Rítmicos",
+  "p": {
+   "forma": 0,
+   "div": 5,
+   "disp": 1,
+   "fase": 270
+  },
+  "d": "Seno a corcheas, reiniciado en cada compás y desde abajo: el wobble del dubstep al corte",
+  "den": "Eighth-note sine, reset every bar and from the bottom: the dubstep wobble on cutoff"
+ },
+ {
+  "n": "Wobble triángulo 1/16T",
+  "en": "Triangle Wobble 1/16T",
+  "cat": "Rítmicos",
+  "p": {
+   "forma": 1,
+   "div": 8,
+   "disp": 1,
+   "fase": 90
+  },
+  "d": "Triángulo a semicorchea de tresillo, reiniciado por compás: wobble rápido (12 Hz a 120)",
+  "den": "Sixteenth-triplet triangle, reset every bar: a fast wobble (12 Hz at 120 BPM)"
+ },
+ {
+  "n": "S&H a 1/16",
+  "en": "S&H 1/16",
+  "cat": "Aleatorios",
+  "p": {
+   "forma": 6,
+   "div": 7
+  },
+  "d": "Un valor al azar cada semicorchea: el burbujeo de ordenador de ciencia ficción al corte",
+  "den": "A random value every sixteenth: the sci-fi computer bubbling on cutoff"
+ },
+ {
+  "n": "S&H suavizado 1/8",
+  "en": "Smoothed S&H 1/8",
+  "cat": "Aleatorios",
+  "p": {
+   "forma": 6,
+   "div": 5,
+   "suave": 0.3
+  },
+  "d": "Azar a corcheas con los saltos redondeados: el filtro inquieto del funk, sin escalón seco",
+  "den": "Eighth-note random with rounded jumps: the restless funk filter, without hard steps"
+ },
+ {
+  "n": "Sierra rota 1/4",
+  "en": "Broken Saw 1/4",
+  "cat": "Experimentales",
+  "p": {
+   "forma": 3,
+   "div": 4,
+   "gli": 0.55
+  },
+  "d": "Sierra que cae a negras con el Glitch a media altura: se traba, salta y escalona, y se repite",
+  "den": "Falling quarter-note saw with Glitch halfway: it sticks, jumps and steps, repeatably"
+ }
+]

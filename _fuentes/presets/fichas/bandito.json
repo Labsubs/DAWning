@@ -1,0 +1,782 @@
+{
+ "reg": "fx",
+ "n": "Bandito",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "l1",
+   "n": "Paso bajo",
+   "min": -48,
+   "max": 12,
+   "d": 0,
+   "hidden": false,
+   "off": -47.9,
+   "corto": "PB",
+   "u": " dB",
+   "sec": "BANDAS",
+   "lect": [
+    [
+     -48,
+     "OFF"
+    ],
+    [
+     -33,
+     "−33"
+    ],
+    [
+     -18,
+     "−18"
+    ],
+    [
+     -3,
+     "−3"
+    ],
+    [
+     12,
+     "+12"
+    ]
+   ]
+  },
+  {
+   "k": "l2",
+   "n": "Banda de 125 Hz",
+   "min": -48,
+   "max": 12,
+   "d": 0,
+   "hidden": true,
+   "off": -47.9,
+   "corto": "125",
+   "u": " dB",
+   "sec": "BANDAS",
+   "lect": [
+    [
+     -48,
+     "OFF"
+    ],
+    [
+     -33,
+     "−33"
+    ],
+    [
+     -18,
+     "−18"
+    ],
+    [
+     -3,
+     "−3"
+    ],
+    [
+     12,
+     "+12"
+    ]
+   ]
+  },
+  {
+   "k": "l3",
+   "n": "Banda de 175 Hz",
+   "min": -48,
+   "max": 12,
+   "d": 0,
+   "hidden": true,
+   "off": -47.9,
+   "corto": "175",
+   "u": " dB",
+   "sec": "BANDAS",
+   "lect": [
+    [
+     -48,
+     "OFF"
+    ],
+    [
+     -33,
+     "−33"
+    ],
+    [
+     -18,
+     "−18"
+    ],
+    [
+     -3,
+     "−3"
+    ],
+    [
+     12,
+     "+12"
+    ]
+   ]
+  },
+  {
+   "k": "l4",
+   "n": "Banda de 250 Hz",
+   "min": -48,
+   "max": 12,
+   "d": 0,
+   "hidden": true,
+   "off": -47.9,
+   "corto": "250",
+   "u": " dB",
+   "sec": "BANDAS",
+   "lect": [
+    [
+     -48,
+     "OFF"
+    ],
+    [
+     -33,
+     "−33"
+    ],
+    [
+     -18,
+     "−18"
+    ],
+    [
+     -3,
+     "−3"
+    ],
+    [
+     12,
+     "+12"
+    ]
+   ]
+  },
+  {
+   "k": "l5",
+   "n": "Banda de 350 Hz",
+   "min": -48,
+   "max": 12,
+   "d": 0,
+   "hidden": true,
+   "off": -47.9,
+   "corto": "350",
+   "u": " dB",
+   "sec": "BANDAS",
+   "lect": [
+    [
+     -48,
+     "OFF"
+    ],
+    [
+     -33,
+     "−33"
+    ],
+    [
+     -18,
+     "−18"
+    ],
+    [
+     -3,
+     "−3"
+    ],
+    [
+     12,
+     "+12"
+    ]
+   ]
+  },
+  {
+   "k": "l6",
+   "n": "Banda de 500 Hz",
+   "min": -48,
+   "max": 12,
+   "d": 0,
+   "hidden": true,
+   "off": -47.9,
+   "corto": "500",
+   "u": " dB",
+   "sec": "BANDAS",
+   "lect": [
+    [
+     -48,
+     "OFF"
+    ],
+    [
+     -33,
+     "−33"
+    ],
+    [
+     -18,
+     "−18"
+    ],
+    [
+     -3,
+     "−3"
+    ],
+    [
+     12,
+     "+12"
+    ]
+   ]
+  },
+  {
+   "k": "l7",
+   "n": "Banda de 700 Hz",
+   "min": -48,
+   "max": 12,
+   "d": 0,
+   "hidden": true,
+   "off": -47.9,
+   "corto": "700",
+   "u": " dB",
+   "sec": "BANDAS",
+   "lect": [
+    [
+     -48,
+     "OFF"
+    ],
+    [
+     -33,
+     "−33"
+    ],
+    [
+     -18,
+     "−18"
+    ],
+    [
+     -3,
+     "−3"
+    ],
+    [
+     12,
+     "+12"
+    ]
+   ]
+  },
+  {
+   "k": "l8",
+   "n": "Banda de 1K Hz",
+   "min": -48,
+   "max": 12,
+   "d": 0,
+   "hidden": true,
+   "off": -47.9,
+   "corto": "1K",
+   "u": " dB",
+   "sec": "BANDAS",
+   "lect": [
+    [
+     -48,
+     "OFF"
+    ],
+    [
+     -33,
+     "−33"
+    ],
+    [
+     -18,
+     "−18"
+    ],
+    [
+     -3,
+     "−3"
+    ],
+    [
+     12,
+     "+12"
+    ]
+   ]
+  },
+  {
+   "k": "l9",
+   "n": "Banda de 1K4 Hz",
+   "min": -48,
+   "max": 12,
+   "d": 0,
+   "hidden": true,
+   "off": -47.9,
+   "corto": "1K4",
+   "u": " dB",
+   "sec": "BANDAS",
+   "lect": [
+    [
+     -48,
+     "OFF"
+    ],
+    [
+     -33,
+     "−33"
+    ],
+    [
+     -18,
+     "−18"
+    ],
+    [
+     -3,
+     "−3"
+    ],
+    [
+     12,
+     "+12"
+    ]
+   ]
+  },
+  {
+   "k": "l10",
+   "n": "Banda de 2K Hz",
+   "min": -48,
+   "max": 12,
+   "d": 0,
+   "hidden": true,
+   "off": -47.9,
+   "corto": "2K",
+   "u": " dB",
+   "sec": "BANDAS",
+   "lect": [
+    [
+     -48,
+     "OFF"
+    ],
+    [
+     -33,
+     "−33"
+    ],
+    [
+     -18,
+     "−18"
+    ],
+    [
+     -3,
+     "−3"
+    ],
+    [
+     12,
+     "+12"
+    ]
+   ]
+  },
+  {
+   "k": "l11",
+   "n": "Banda de 2K8 Hz",
+   "min": -48,
+   "max": 12,
+   "d": 0,
+   "hidden": true,
+   "off": -47.9,
+   "corto": "2K8",
+   "u": " dB",
+   "sec": "BANDAS",
+   "lect": [
+    [
+     -48,
+     "OFF"
+    ],
+    [
+     -33,
+     "−33"
+    ],
+    [
+     -18,
+     "−18"
+    ],
+    [
+     -3,
+     "−3"
+    ],
+    [
+     12,
+     "+12"
+    ]
+   ]
+  },
+  {
+   "k": "l12",
+   "n": "Banda de 4K Hz",
+   "min": -48,
+   "max": 12,
+   "d": 0,
+   "hidden": true,
+   "off": -47.9,
+   "corto": "4K",
+   "u": " dB",
+   "sec": "BANDAS",
+   "lect": [
+    [
+     -48,
+     "OFF"
+    ],
+    [
+     -33,
+     "−33"
+    ],
+    [
+     -18,
+     "−18"
+    ],
+    [
+     -3,
+     "−3"
+    ],
+    [
+     12,
+     "+12"
+    ]
+   ]
+  },
+  {
+   "k": "l13",
+   "n": "Banda de 5K6 Hz",
+   "min": -48,
+   "max": 12,
+   "d": 0,
+   "hidden": true,
+   "off": -47.9,
+   "corto": "5K6",
+   "u": " dB",
+   "sec": "BANDAS",
+   "lect": [
+    [
+     -48,
+     "OFF"
+    ],
+    [
+     -33,
+     "−33"
+    ],
+    [
+     -18,
+     "−18"
+    ],
+    [
+     -3,
+     "−3"
+    ],
+    [
+     12,
+     "+12"
+    ]
+   ]
+  },
+  {
+   "k": "l14",
+   "n": "Paso alto",
+   "min": -48,
+   "max": 12,
+   "d": 0,
+   "hidden": true,
+   "off": -47.9,
+   "corto": "PA",
+   "u": " dB",
+   "sec": "BANDAS",
+   "lect": [
+    [
+     -48,
+     "OFF"
+    ],
+    [
+     -33,
+     "−33"
+    ],
+    [
+     -18,
+     "−18"
+    ],
+    [
+     -3,
+     "−3"
+    ],
+    [
+     12,
+     "+12"
+    ]
+   ]
+  },
+  {
+   "k": "res",
+   "n": "Resonancia",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "SALIDA"
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "sec": "SALIDA"
+  },
+  {
+   "k": "out",
+   "n": "Salida",
+   "min": -24,
+   "max": 12,
+   "d": 0,
+   "u": " dB",
+   "sec": "SALIDA"
+  },
+  {
+   "k": "drv",
+   "n": "Drive",
+   "min": 0,
+   "max": 30,
+   "d": 0,
+   "off": 0.05,
+   "u": " dB",
+   "sec": "SALIDA"
+  },
+  {
+   "k": "dmod",
+   "n": "Previo",
+   "min": 0,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "sec": "SALIDA",
+   "sw": [
+    "CLASE A",
+    "DISCRETO",
+    "VÁLVULA",
+    "CONSOLA"
+   ]
+  },
+  {
+   "k": "seq",
+   "n": "Secuencia",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "SECUENCIA",
+   "sw": [
+    "SECUENCIA",
+    "SECUENCIA"
+   ]
+  },
+  {
+   "k": "dir",
+   "n": "Dirección",
+   "min": 0,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "sec": "SECUENCIA",
+   "sw": [
+    "ADELANTE",
+    "AL REVÉS",
+    "ALTERNA",
+    "AL AZAR"
+   ]
+  },
+  {
+   "k": "div",
+   "n": "División",
+   "min": 0,
+   "max": 9,
+   "d": 7,
+   "step": 1,
+   "sec": "SECUENCIA",
+   "sw": [
+    "4 comp.",
+    "2 comp.",
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "pasos",
+   "n": "Pasos",
+   "min": 1,
+   "max": 16,
+   "d": 8,
+   "step": 1,
+   "sec": "SECUENCIA"
+  },
+  {
+   "k": "glide",
+   "n": "Glide",
+   "min": 0,
+   "max": 500,
+   "d": 30,
+   "step": 1,
+   "u": " ms",
+   "sec": "SECUENCIA"
+  },
+  {
+   "k": "realce",
+   "n": "Realce",
+   "min": 0,
+   "max": 24,
+   "d": 6,
+   "u": " dB",
+   "sec": "SECUENCIA"
+  },
+  {
+   "k": "foco",
+   "n": "Foco",
+   "min": 0,
+   "max": 100,
+   "d": 80,
+   "step": 1,
+   "u": " %",
+   "sec": "SECUENCIA"
+  },
+  {
+   "k": "s1",
+   "n": "Paso 1",
+   "min": 0,
+   "max": 16383,
+   "d": 4,
+   "step": 1,
+   "hidden": false,
+   "sec": "PATRÓN"
+  },
+  {
+   "k": "s2",
+   "n": "Paso 2",
+   "min": 0,
+   "max": 16383,
+   "d": 16,
+   "step": 1,
+   "hidden": true,
+   "sec": "PATRÓN"
+  },
+  {
+   "k": "s3",
+   "n": "Paso 3",
+   "min": 0,
+   "max": 16383,
+   "d": 64,
+   "step": 1,
+   "hidden": true,
+   "sec": "PATRÓN"
+  },
+  {
+   "k": "s4",
+   "n": "Paso 4",
+   "min": 0,
+   "max": 16383,
+   "d": 256,
+   "step": 1,
+   "hidden": true,
+   "sec": "PATRÓN"
+  },
+  {
+   "k": "s5",
+   "n": "Paso 5",
+   "min": 0,
+   "max": 16383,
+   "d": 1024,
+   "step": 1,
+   "hidden": true,
+   "sec": "PATRÓN"
+  },
+  {
+   "k": "s6",
+   "n": "Paso 6",
+   "min": 0,
+   "max": 16383,
+   "d": 4096,
+   "step": 1,
+   "hidden": true,
+   "sec": "PATRÓN"
+  },
+  {
+   "k": "s7",
+   "n": "Paso 7",
+   "min": 0,
+   "max": 16383,
+   "d": 256,
+   "step": 1,
+   "hidden": true,
+   "sec": "PATRÓN"
+  },
+  {
+   "k": "s8",
+   "n": "Paso 8",
+   "min": 0,
+   "max": 16383,
+   "d": 16,
+   "step": 1,
+   "hidden": true,
+   "sec": "PATRÓN"
+  },
+  {
+   "k": "s9",
+   "n": "Paso 9",
+   "min": 0,
+   "max": 16383,
+   "d": 8,
+   "step": 1,
+   "hidden": true,
+   "sec": "PATRÓN"
+  },
+  {
+   "k": "s10",
+   "n": "Paso 10",
+   "min": 0,
+   "max": 16383,
+   "d": 32,
+   "step": 1,
+   "hidden": true,
+   "sec": "PATRÓN"
+  },
+  {
+   "k": "s11",
+   "n": "Paso 11",
+   "min": 0,
+   "max": 16383,
+   "d": 128,
+   "step": 1,
+   "hidden": true,
+   "sec": "PATRÓN"
+  },
+  {
+   "k": "s12",
+   "n": "Paso 12",
+   "min": 0,
+   "max": 16383,
+   "d": 512,
+   "step": 1,
+   "hidden": true,
+   "sec": "PATRÓN"
+  },
+  {
+   "k": "s13",
+   "n": "Paso 13",
+   "min": 0,
+   "max": 16383,
+   "d": 2048,
+   "step": 1,
+   "hidden": true,
+   "sec": "PATRÓN"
+  },
+  {
+   "k": "s14",
+   "n": "Paso 14",
+   "min": 0,
+   "max": 16383,
+   "d": 512,
+   "step": 1,
+   "hidden": true,
+   "sec": "PATRÓN"
+  },
+  {
+   "k": "s15",
+   "n": "Paso 15",
+   "min": 0,
+   "max": 16383,
+   "d": 128,
+   "step": 1,
+   "hidden": true,
+   "sec": "PATRÓN"
+  },
+  {
+   "k": "s16",
+   "n": "Paso 16",
+   "min": 0,
+   "max": 16383,
+   "d": 32,
+   "step": 1,
+   "hidden": true,
+   "sec": "PATRÓN"
+  }
+ ]
+}

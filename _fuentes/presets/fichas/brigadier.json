@@ -1,0 +1,325 @@
+{
+ "reg": "fx",
+ "n": "Brigadier",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "t",
+   "n": "Tiempo",
+   "min": 50,
+   "max": 500,
+   "d": 300,
+   "u": " ms",
+   "sec": "RETARDO"
+  },
+  {
+   "k": "lng",
+   "n": "Rango",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sec": "RETARDO",
+   "sw": [
+    "CORTO",
+    "LARGO",
+    "PARTIDO"
+   ]
+  },
+  {
+   "k": "sync",
+   "n": "Sincronía",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "RETARDO",
+   "sw": [
+    "LIBRE",
+    "AL TEMPO"
+   ]
+  },
+  {
+   "k": "div",
+   "n": "División",
+   "min": 0,
+   "max": 10,
+   "d": 4,
+   "step": 1,
+   "sec": "RETARDO",
+   "sw": [
+    "1/2",
+    "1/4.",
+    "1/4",
+    "1/4T",
+    "1/8.",
+    "1/8",
+    "1/8T",
+    "1/16.",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "fb",
+   "n": "Realimentación",
+   "min": 0,
+   "max": 10,
+   "d": 3.5,
+   "sec": "RETARDO",
+   "lect": [
+    [
+     0,
+     "0,0"
+    ],
+    [
+     2.5,
+     "2,5"
+    ],
+    [
+     5,
+     "5,0"
+    ],
+    [
+     7.5,
+     "7,5"
+    ],
+    [
+     10,
+     "10,0"
+    ]
+   ]
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 10,
+   "d": 3,
+   "sec": "RETARDO",
+   "lect": [
+    [
+     0,
+     "0,0"
+    ],
+    [
+     2.5,
+     "2,5"
+    ],
+    [
+     5,
+     "5,0"
+    ],
+    [
+     7.5,
+     "7,5"
+    ],
+    [
+     10,
+     "10,0"
+    ]
+   ]
+  },
+  {
+   "k": "prof",
+   "n": "Profundidad",
+   "min": 0,
+   "max": 100,
+   "d": 100,
+   "u": " %",
+   "sec": "RETARDO"
+  },
+  {
+   "k": "lazo",
+   "n": "Lazo",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sec": "LAZO",
+   "sw": [
+    "INTERNO",
+    "ANILLO",
+    "FILTRO"
+   ]
+  },
+  {
+   "k": "rf",
+   "n": "Frecuencia",
+   "min": 0.6,
+   "max": 4000,
+   "d": 240,
+   "log": 1,
+   "u": " Hz",
+   "sec": "LAZO"
+  },
+  {
+   "k": "rm",
+   "n": "Cantidad",
+   "min": 0,
+   "max": 10,
+   "d": 10,
+   "sec": "LAZO",
+   "lect": [
+    [
+     0,
+     "0,0"
+    ],
+    [
+     2.5,
+     "2,5"
+    ],
+    [
+     5,
+     "5,0"
+    ],
+    [
+     7.5,
+     "7,5"
+    ],
+    [
+     10,
+     "10,0"
+    ]
+   ]
+  },
+  {
+   "k": "fc",
+   "n": "Corte",
+   "min": 20,
+   "max": 12000,
+   "d": 1200,
+   "log": 1,
+   "u": " Hz",
+   "sec": "LAZO"
+  },
+  {
+   "k": "fq",
+   "n": "Resonancia",
+   "min": 0,
+   "max": 10,
+   "d": 0,
+   "sec": "LAZO",
+   "lect": [
+    [
+     0,
+     "0,0"
+    ],
+    [
+     2.5,
+     "2,5"
+    ],
+    [
+     5,
+     "5,0"
+    ],
+    [
+     7.5,
+     "7,5"
+    ],
+    [
+     10,
+     "10,0"
+    ]
+   ]
+  },
+  {
+   "k": "lg",
+   "n": "Ganancia de lazo",
+   "min": -24,
+   "max": 24,
+   "d": 0,
+   "u": " dB",
+   "sec": "LAZO"
+  },
+  {
+   "k": "l1s",
+   "n": "Forma",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "sec": "LFO",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA ↑",
+    "SIERRA ↓",
+    "CUADRADA",
+    "ALEATORIO"
+   ]
+  },
+  {
+   "k": "l1sy",
+   "n": "Sincronía",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "LFO",
+   "sw": [
+    "LIBRE",
+    "SINC"
+   ]
+  },
+  {
+   "k": "l1dv",
+   "n": "División",
+   "min": 0,
+   "max": 9,
+   "d": 4,
+   "step": 1,
+   "sec": "LFO",
+   "sw": [
+    "4 comp.",
+    "2 comp.",
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "l1r",
+   "n": "Frecuencia",
+   "min": 0.05,
+   "max": 50,
+   "d": 0.5,
+   "log": 1,
+   "u": " Hz",
+   "sec": "LFO"
+  },
+  {
+   "k": "lam",
+   "n": "Cantidad",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %",
+   "sec": "LFO"
+  },
+  {
+   "k": "drv",
+   "n": "Drive",
+   "min": -12,
+   "max": 24,
+   "d": 0,
+   "u": " dB",
+   "sec": "NIVELES"
+  },
+  {
+   "k": "out",
+   "n": "Salida",
+   "min": -24,
+   "max": 12,
+   "d": 0,
+   "u": " dB",
+   "sec": "NIVELES"
+  }
+ ]
+}

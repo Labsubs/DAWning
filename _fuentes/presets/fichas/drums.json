@@ -1,0 +1,50 @@
+{
+ "reg": "inst",
+ "n": "BasicBeat",
+ "fam": "drum",
+ "p": [
+  {
+   "k": "kit",
+   "n": "Kit",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "BASIC",
+    "TR-808",
+    "TR-909"
+   ]
+  },
+  {
+   "k": "tune",
+   "n": "Afinación",
+   "min": -12,
+   "max": 12,
+   "d": 0,
+   "u": "st"
+  },
+  {
+   "k": "decay",
+   "n": "Caída",
+   "min": 0.2,
+   "max": 3,
+   "d": 1
+  },
+  {
+   "k": "snap",
+   "n": "Chasquido",
+   "min": 0,
+   "max": 1,
+   "d": 0.5
+  },
+  {
+   "k": "vol",
+   "n": "Volumen",
+   "min": -36,
+   "max": 6,
+   "d": -6,
+   "u": "dB"
+  }
+ ]
+}

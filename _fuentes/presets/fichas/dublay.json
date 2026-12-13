@@ -1,0 +1,139 @@
+{
+ "reg": "fx",
+ "n": "Dublay",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "modo",
+   "n": "Cabezales",
+   "min": 0,
+   "max": 6,
+   "d": 4,
+   "step": 1,
+   "sec": "CINTA",
+   "sw": [
+    "1",
+    "2",
+    "3",
+    "1+2",
+    "1+3",
+    "2+3",
+    "1+2+3"
+   ]
+  },
+  {
+   "k": "sync",
+   "n": "Sincronía",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "CINTA",
+   "sw": [
+    "LIBRE",
+    "AL TEMPO"
+   ]
+  },
+  {
+   "k": "div",
+   "n": "División",
+   "min": 0,
+   "max": 7,
+   "d": 3,
+   "step": 1,
+   "sec": "CINTA",
+   "sw": [
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "ms",
+   "n": "Tiempo",
+   "min": 20,
+   "max": 1200,
+   "d": 300,
+   "log": 1,
+   "u": " ms",
+   "sec": "CINTA"
+  },
+  {
+   "k": "fb",
+   "n": "Intensidad",
+   "min": 0,
+   "max": 100,
+   "d": 35,
+   "u": " %",
+   "sec": "CINTA"
+  },
+  {
+   "k": "wow",
+   "n": "Wow",
+   "min": 0,
+   "max": 100,
+   "d": 30,
+   "u": " %",
+   "sec": "CINTA"
+  },
+  {
+   "k": "grave",
+   "n": "Graves",
+   "min": -12,
+   "max": 12,
+   "d": 0,
+   "u": " dB",
+   "sec": "COLOR"
+  },
+  {
+   "k": "agudo",
+   "n": "Agudos",
+   "min": -12,
+   "max": 12,
+   "d": 0,
+   "u": " dB",
+   "sec": "COLOR"
+  },
+  {
+   "k": "sat",
+   "n": "Cinta",
+   "min": 0,
+   "max": 100,
+   "d": 30,
+   "u": " %",
+   "sec": "COLOR"
+  },
+  {
+   "k": "rev",
+   "n": "Muelle",
+   "min": 0,
+   "max": 100,
+   "d": 25,
+   "u": " %",
+   "sec": "COLOR"
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 100,
+   "d": 30,
+   "u": " %",
+   "sec": "SALIDA"
+  },
+  {
+   "k": "out",
+   "n": "Nivel",
+   "min": -24,
+   "max": 12,
+   "d": 0,
+   "u": " dB",
+   "sec": "SALIDA"
+  }
+ ]
+}

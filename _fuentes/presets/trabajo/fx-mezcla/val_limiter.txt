@@ -1,0 +1,8 @@
+
+limiter: 4 presets
+Red de seguridad | Máster | -6 | 0 | {"sub":0,"grave":0,"medgrave":0,"medio":0,"presencia":0,"brillo":0,"aire":0} | 0.98 | 
+Máster con pegada | Máster | -1 | 5.9 | {"sub":5.9,"grave":5.9,"medgrave":6,"medio":6,"presencia":6,"brillo":5.9,"aire":5.9} | 0.98 | 
+Pared de ladrillo | Máster | -0.3 | 9 | {"sub":9.5,"grave":8.4,"medgrave":9.7,"medio":9.7,"presencia":9.2,"brillo":8.3,"aire":8.2} | 0.98 | 
+Aplastado | Creativos | -8 | 5.8 | {"sub":5.7,"grave":4.1,"medgrave":8,"medio":8.3,"presencia":6.4,"brillo":3.6,"aire":3.6} | 0.96 | 
+
+Sin avisos.

@@ -1,0 +1,406 @@
+[
+ {
+  "n": "Voz FET clásica",
+  "en": "Classic FET Vocal",
+  "cat": "Voces",
+  "p": {
+   "model": 1,
+   "fRat": 0,
+   "fAtk": 450,
+   "fRel": 250,
+   "fIn": 4,
+   "fOut": 1.5
+  },
+  "d": "A la 1176 en 4:1, ataque medio y release rápido: unos 5 dB, la voz al frente",
+  "den": "1176-style at 4:1, medium attack, fast release: about 5 dB, vocal up front"
+ },
+ {
+  "n": "Voz óptica suave",
+  "en": "Smooth Opto Vocal",
+  "cat": "Voces",
+  "p": {
+   "model": 2,
+   "oRed": 42,
+   "oGan": 4
+  },
+  "d": "A la LA-2A: la célula nivela 4–5 dB con su ataque lento y su vuelta en dos tiempos",
+  "den": "LA-2A-style: the cell levels 4–5 dB with its slow attack and two-stage release"
+ },
+ {
+  "n": "Voz rap al frente",
+  "en": "Upfront Rap Vocal",
+  "cat": "Voces",
+  "p": {
+   "model": 1,
+   "fRat": 1,
+   "fAtk": 150,
+   "fRel": 120,
+   "fIn": 8,
+   "fOut": 0
+  },
+  "d": "FET a 8:1, ataque y release rápidos, unos 8 dB: voz pegada y agresiva",
+  "den": "FET at 8:1, fast attack and release, about 8 dB: tight, aggressive vocal"
+ },
+ {
+  "n": "Nivelador de voz",
+  "en": "Vocal Leveler",
+  "cat": "Voces",
+  "p": {
+   "th": -22,
+   "ratio": 2,
+   "atk": 0.03,
+   "rel": 0.3,
+   "knee": 12,
+   "det": 1,
+   "mk": 2.5
+  },
+  "d": "2:1 con rodilla ancha, RMS, 30 ms y 300 ms: 2–3 dB que igualan sin oírse",
+  "den": "2:1 soft knee, RMS, 30 ms and 300 ms: 2–3 dB of transparent levelling"
+ },
+ {
+  "n": "Bombo con pegada",
+  "en": "Punchy Kick",
+  "cat": "Baterías",
+  "p": {
+   "model": 1,
+   "fRat": 0,
+   "fAtk": 800,
+   "fRel": 80,
+   "fIn": 6,
+   "fOut": -0.3
+  },
+  "d": "FET con el ataque más lento y release corto: el golpe pasa y el cuerpo se aprieta",
+  "den": "FET with slowest attack and short release: the hit passes, the body tightens"
+ },
+ {
+  "n": "Caja que restalla",
+  "en": "Snappy Snare",
+  "cat": "Baterías",
+  "p": {
+   "th": -24,
+   "ratio": 5,
+   "atk": 0.015,
+   "rel": 0.08,
+   "knee": 3,
+   "mk": 4.5
+  },
+  "d": "5:1 con 15 ms de ataque y 80 ms de vuelta: el chasquido sale por delante",
+  "den": "5:1, 15 ms attack, 80 ms release: the crack jumps out in front"
+ },
+ {
+  "n": "Bus de batería",
+  "en": "Drum Bus Glue",
+  "cat": "Baterías",
+  "p": {
+   "th": -24,
+   "ratio": 4,
+   "atk": 0.03,
+   "rel": 0.15,
+   "knee": 6,
+   "mk": 3.5
+  },
+  "d": "4:1, ataque 30 ms y release corto, unos 3–4 dB: el kit suena como uno",
+  "den": "4:1, 30 ms attack, short release, about 3–4 dB: the kit plays as one"
+ },
+ {
+  "n": "Batería paralela NY",
+  "en": "NY Parallel Drums",
+  "cat": "Baterías",
+  "p": {
+   "model": 1,
+   "fRat": 4,
+   "fAtk": 800,
+   "fRel": 50,
+   "fIn": 12,
+   "fOut": -7.5,
+   "mix": 0.35
+  },
+  "d": "FET con TODOS los botones a la mezcla del 35 %: compresión de Nueva York",
+  "den": "All-buttons FET at 35% mix: New York compression"
+ },
+ {
+  "n": "Bajo óptico",
+  "en": "Opto Bass",
+  "cat": "Bajos",
+  "p": {
+   "model": 2,
+   "oRed": 35,
+   "oGan": 4
+  },
+  "d": "A la LA-2A con unos 4 dB: notas parejas sin matar la pulsación",
+  "den": "LA-2A-style with about 4 dB: even notes without killing the pluck"
+ },
+ {
+  "n": "Bajo FET firme",
+  "en": "Tight FET Bass",
+  "cat": "Bajos",
+  "p": {
+   "model": 1,
+   "fRat": 0,
+   "fAtk": 300,
+   "fRel": 150,
+   "fIn": -3,
+   "fOut": 7.3
+  },
+  "d": "FET a 4:1 con ataque medio: unos 4 dB que sujetan el bajo",
+  "den": "4:1 FET with medium attack: about 4 dB holding the bass in place"
+ },
+ {
+  "n": "Bajo a raya",
+  "en": "Locked Bass",
+  "cat": "Bajos",
+  "p": {
+   "th": -16,
+   "ratio": 8,
+   "atk": 0.003,
+   "rel": 0.05,
+   "knee": 6,
+   "mk": 5.5
+  },
+  "d": "8:1, 3 ms de ataque y 50 ms de vuelta: cada nota al mismo nivel",
+  "den": "8:1, 3 ms attack, 50 ms release: every note at the same level"
+ },
+ {
+  "n": "Guitarra con chasquido",
+  "en": "Snappy Guitar",
+  "cat": "Guitarras",
+  "p": {
+   "model": 1,
+   "fRat": 0,
+   "fAtk": 800,
+   "fRel": 50,
+   "fIn": 10,
+   "fOut": -5
+  },
+  "d": "FET a 4:1 con el ataque más lento y el release más rápido: 3–6 dB y chasquido",
+  "den": "4:1 FET, slowest attack, fastest release: 3–6 dB and snap"
+ },
+ {
+  "n": "Acústica pareja",
+  "en": "Even Acoustic",
+  "cat": "Guitarras",
+  "p": {
+   "model": 2,
+   "oRed": 48,
+   "oGan": 3
+  },
+  "d": "Óptico con unos 3 dB: rasgueos parejos que conservan el ataque",
+  "den": "Opto doing about 3 dB: even strums that keep their attack"
+ },
+ {
+  "n": "Pad nivelado",
+  "en": "Leveled Pad",
+  "cat": "Sintes",
+  "p": {
+   "th": -22,
+   "ratio": 2,
+   "atk": 0.05,
+   "rel": 0.4,
+   "knee": 12,
+   "det": 1,
+   "mk": 2
+  },
+  "d": "2:1 RMS lento, 1–2 dB: el pad no sube ni baja cuando cambian los acordes",
+  "den": "Slow 2:1 RMS, 1–2 dB: the pad holds steady across chord changes"
+ },
+ {
+  "n": "Piano óptico",
+  "en": "Opto Piano",
+  "cat": "Teclas",
+  "p": {
+   "model": 2,
+   "oRed": 48,
+   "oGan": 3
+  },
+  "d": "Óptico con unos 3 dB: iguala los acordes sin tocar el ataque de los macillos",
+  "den": "Opto doing about 3 dB: evens chords without dulling the hammers"
+ },
+ {
+  "n": "Pegamento de bus",
+  "en": "Bus Glue",
+  "cat": "Bus",
+  "p": {
+   "th": -24,
+   "ratio": 2,
+   "atk": 0.03,
+   "rel": 0.3,
+   "knee": 6,
+   "det": 1,
+   "mk": 3
+  },
+  "d": "2:1, 30 ms de ataque, RMS y 2–3 dB: el pegamento de bus de toda la vida",
+  "den": "2:1, 30 ms attack, RMS, 2–3 dB: the classic bus glue"
+ },
+ {
+  "n": "Máster suave",
+  "en": "Gentle Master",
+  "cat": "Máster",
+  "p": {
+   "th": -25,
+   "ratio": 1.5,
+   "atk": 0.03,
+   "rel": 0.6,
+   "knee": 10,
+   "det": 1,
+   "scHp": 90,
+   "mk": 1.9
+  },
+  "d": "1,5:1 con rodilla ancha y disparo filtrado a 90 Hz: 1–2 dB sin que el bombo bombee",
+  "den": "1.5:1 soft knee, 90 Hz sidechain filter: 1–2 dB without kick pumping"
+ },
+ {
+  "n": "Sala aplastada",
+  "en": "Smashed Room",
+  "cat": "Creativos",
+  "p": {
+   "model": 1,
+   "fRat": 4,
+   "fAtk": 20,
+   "fRel": 50,
+   "fIn": 20,
+   "fOut": -11
+  },
+  "d": "FET con TODOS, ataque y release al mínimo: la sala bombea y respira",
+  "den": "All-buttons FET, fastest attack and release: the room pumps and breathes"
+ },
+ {
+  "n": "Voz FET agresiva",
+  "en": "Aggressive FET Vocal",
+  "cat": "Voces",
+  "p": {
+   "model": 1,
+   "fRat": 2,
+   "fAtk": 300,
+   "fRel": 150,
+   "fIn": 8,
+   "fOut": -2
+  },
+  "d": "FET a ratio 8 con ataque rápido: la voz se pega al frente con mordida",
+  "den": "FET at ratio 8 with a fast attack: the voice sticks to the front with bite"
+ },
+ {
+  "n": "Bombo con cola",
+  "en": "Kick With Tail",
+  "cat": "Baterías",
+  "p": {
+   "model": 0,
+   "th": -20,
+   "ratio": 4,
+   "atk": 0.03,
+   "rel": 0.15,
+   "knee": 3,
+   "mk": 3
+  },
+  "d": "Ataque lento de 30 ms: el golpe pasa entero y la cola sube",
+  "den": "Slow 30 ms attack: the hit passes intact and the tail comes up"
+ },
+ {
+  "n": "Óptico de guitarra",
+  "en": "Optical Guitar",
+  "cat": "Guitarras",
+  "p": {
+   "model": 2,
+   "oRed": 40,
+   "oGan": 1.4
+  },
+  "d": "Compresión óptica suave: la guitarra rítmica se iguala sin perder vida",
+  "den": "Gentle optical compression: the rhythm guitar evens out without losing life"
+ },
+ {
+  "n": "Hats pegados",
+  "en": "Glued Hats",
+  "cat": "Baterías",
+  "p": {
+   "model": 0,
+   "th": -24,
+   "ratio": 3,
+   "atk": 0.002,
+   "rel": 0.06,
+   "knee": 6,
+   "mk": 3,
+   "scHp": 300
+  },
+  "d": "Ataque y release muy rápidos, disparo sin graves: los hats suenan parejos",
+  "den": "Very fast attack and release, sidechain without lows: the hats sound even"
+ },
+ {
+  "n": "Pad que respira",
+  "en": "Breathing Pad",
+  "cat": "Sintes",
+  "p": {
+   "model": 0,
+   "th": -26,
+   "ratio": 6,
+   "atk": 0.08,
+   "rel": 0.6,
+   "knee": 10,
+   "mk": 7.5
+  },
+  "d": "Release largo de 600 ms: el pad se mueve con lo que toca, sin cortes",
+  "den": "Long 600 ms release: the pad moves with the playing, without cuts"
+ },
+ {
+  "n": "Bus de mezcla 2:1",
+  "en": "2:1 Mix Bus",
+  "cat": "Bus",
+  "p": {
+   "model": 0,
+   "th": -14,
+   "ratio": 2,
+   "atk": 0.03,
+   "rel": 0.3,
+   "knee": 12,
+   "mk": 0.3,
+   "scHp": 90
+  },
+  "d": "Ratio 2, ataque de 30 ms y el disparo sin graves: un pegamento discreto",
+  "den": "Ratio 2, 30 ms attack and no lows in the sidechain: a discreet glue"
+ },
+ {
+  "n": "Paralelo de voces",
+  "en": "Vocal Parallel",
+  "cat": "Voces",
+  "p": {
+   "model": 1,
+   "fRat": 4,
+   "fAtk": 200,
+   "fRel": 300,
+   "fIn": 12,
+   "fOut": -8,
+   "mix": 0.35
+  },
+  "d": "FET a tope mezclado al 35 %: la voz gana cuerpo y detalle sin aplastarse",
+  "den": "FET slammed and blended at 35 %: the voice gains body and detail without squashing"
+ },
+ {
+  "n": "Bajo con bombeo",
+  "en": "Pumping Bass",
+  "cat": "Bajos",
+  "p": {
+   "model": 0,
+   "th": -28,
+   "ratio": 8,
+   "atk": 0.001,
+   "rel": 0.18,
+   "knee": 2,
+   "mk": 17.9
+  },
+  "d": "Ataque instantáneo y release a corchea: el bajo late con la batería",
+  "den": "Instant attack and an 8th-note release: the bass pulses with the drums"
+ },
+ {
+  "n": "Piano FET",
+  "en": "FET Piano",
+  "cat": "Teclas",
+  "p": {
+   "model": 1,
+   "fRat": 0,
+   "fAtk": 500,
+   "fRel": 400,
+   "fIn": 5,
+   "fOut": 0.5
+  },
+  "d": "FET a ratio 4 con ataque lento: el piano de pop gana presencia",
+  "den": "FET at ratio 4 with a slow attack: the pop piano gains presence"
+ }
+]

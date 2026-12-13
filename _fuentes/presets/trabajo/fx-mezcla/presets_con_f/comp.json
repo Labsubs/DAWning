@@ -1,0 +1,267 @@
+[
+ {
+  "n": "Voz FET clásica",
+  "en": "Classic FET Vocal",
+  "cat": "Voces",
+  "p": {
+   "model": 1,
+   "fRat": 0,
+   "fAtk": 450,
+   "fRel": 250,
+   "fIn": 4,
+   "fOut": 1.5
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Voz óptica suave",
+  "en": "Smooth Opto Vocal",
+  "cat": "Voces",
+  "p": {
+   "model": 2,
+   "oRed": 42,
+   "oGan": 4
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Voz rap al frente",
+  "en": "Upfront Rap Vocal",
+  "cat": "Voces",
+  "p": {
+   "model": 1,
+   "fRat": 1,
+   "fAtk": 150,
+   "fRel": 120,
+   "fIn": 8,
+   "fOut": 0
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Nivelador de voz",
+  "en": "Vocal Leveler",
+  "cat": "Voces",
+  "p": {
+   "th": -22,
+   "ratio": 2,
+   "atk": 0.03,
+   "rel": 0.3,
+   "knee": 12,
+   "det": 1,
+   "mk": 2.5
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Bombo con pegada",
+  "en": "Punchy Kick",
+  "cat": "Baterías",
+  "p": {
+   "model": 1,
+   "fRat": 0,
+   "fAtk": 800,
+   "fRel": 80,
+   "fIn": 6,
+   "fOut": -0.3
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Caja que restalla",
+  "en": "Snappy Snare",
+  "cat": "Baterías",
+  "p": {
+   "th": -24,
+   "ratio": 5,
+   "atk": 0.015,
+   "rel": 0.08,
+   "knee": 3,
+   "mk": 4.5
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Bus de batería",
+  "en": "Drum Bus Glue",
+  "cat": "Baterías",
+  "p": {
+   "th": -24,
+   "ratio": 4,
+   "atk": 0.03,
+   "rel": 0.15,
+   "knee": 6,
+   "mk": 3.5
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Batería paralela NY",
+  "en": "NY Parallel Drums",
+  "cat": "Baterías",
+  "p": {
+   "model": 1,
+   "fRat": 4,
+   "fAtk": 800,
+   "fRel": 50,
+   "fIn": 12,
+   "fOut": -7.5,
+   "mix": 0.35
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Bajo óptico",
+  "en": "Opto Bass",
+  "cat": "Bajos",
+  "p": {
+   "model": 2,
+   "oRed": 35,
+   "oGan": 4
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Bajo FET firme",
+  "en": "Tight FET Bass",
+  "cat": "Bajos",
+  "p": {
+   "model": 1,
+   "fRat": 0,
+   "fAtk": 300,
+   "fRel": 150,
+   "fIn": -3,
+   "fOut": 7.3
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Bajo a raya",
+  "en": "Locked Bass",
+  "cat": "Bajos",
+  "p": {
+   "th": -16,
+   "ratio": 8,
+   "atk": 0.003,
+   "rel": 0.05,
+   "knee": 6,
+   "mk": 5.5
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Guitarra con chasquido",
+  "en": "Snappy Guitar",
+  "cat": "Guitarras",
+  "p": {
+   "model": 1,
+   "fRat": 0,
+   "fAtk": 800,
+   "fRel": 50,
+   "fIn": 10,
+   "fOut": -5
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Acústica pareja",
+  "en": "Even Acoustic",
+  "cat": "Guitarras",
+  "p": {
+   "model": 2,
+   "oRed": 48,
+   "oGan": 3
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Pad nivelado",
+  "en": "Leveled Pad",
+  "cat": "Sintes",
+  "p": {
+   "th": -22,
+   "ratio": 2,
+   "atk": 0.05,
+   "rel": 0.4,
+   "knee": 12,
+   "det": 1,
+   "mk": 2
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Piano óptico",
+  "en": "Opto Piano",
+  "cat": "Teclas",
+  "p": {
+   "model": 2,
+   "oRed": 48,
+   "oGan": 3
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Pegamento de bus",
+  "en": "Bus Glue",
+  "cat": "Bus",
+  "p": {
+   "th": -24,
+   "ratio": 2,
+   "atk": 0.03,
+   "rel": 0.3,
+   "knee": 6,
+   "det": 1,
+   "mk": 3
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Máster suave",
+  "en": "Gentle Master",
+  "cat": "Máster",
+  "p": {
+   "th": -25,
+   "ratio": 1.5,
+   "atk": 0.03,
+   "rel": 0.6,
+   "knee": 10,
+   "det": 1,
+   "scHp": 90,
+   "mk": 1.9
+  },
+  "d": "",
+  "den": ""
+ },
+ {
+  "n": "Sala aplastada",
+  "en": "Smashed Room",
+  "cat": "Creativos",
+  "p": {
+   "model": 1,
+   "fRat": 4,
+   "fAtk": 20,
+   "fRel": 50,
+   "fIn": 20,
+   "fOut": -11
+  },
+  "_f": "bateria",
+  "d": "",
+  "den": ""
+ }
+]

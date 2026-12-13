@@ -1,0 +1,93 @@
+{
+ "reg": "fx",
+ "n": "Mars",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "alg",
+   "n": "Algoritmo",
+   "min": 0,
+   "max": 1,
+   "d": 0.35
+  },
+  {
+   "k": "tim",
+   "n": "Timbre",
+   "min": 0,
+   "max": 1,
+   "d": 0.5
+  },
+  {
+   "k": "lvl1",
+   "n": "Nivel entrada",
+   "min": 0,
+   "max": 1,
+   "d": 0.6
+  },
+  {
+   "k": "lvl2",
+   "n": "Nivel portad.",
+   "min": 0,
+   "max": 1,
+   "d": 0.6
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 1,
+   "d": 1
+  },
+  {
+   "k": "shape",
+   "n": "Forma",
+   "min": 0,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "DIENTE",
+    "CUADRADA"
+   ]
+  },
+  {
+   "k": "follow",
+   "n": "Seguimiento",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "FIJA",
+    "SIGUE AL TONO"
+   ]
+  },
+  {
+   "k": "freq",
+   "n": "Frecuencia",
+   "min": 0.01,
+   "max": 8000,
+   "d": 220,
+   "log": 1,
+   "u": " Hz"
+  },
+  {
+   "k": "fine",
+   "n": "Fino",
+   "min": -1200,
+   "max": 1200,
+   "d": 0,
+   "u": " ct"
+  },
+  {
+   "k": "out",
+   "n": "Salida",
+   "min": -24,
+   "max": 12,
+   "d": 0,
+   "u": " dB"
+  }
+ ]
+}

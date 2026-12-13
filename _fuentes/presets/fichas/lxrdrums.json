@@ -1,0 +1,3648 @@
+{
+ "reg": "inst",
+ "n": "LXRDrums",
+ "fam": "drum",
+ "p": [
+  {
+   "k": "pads",
+   "n": "Pads",
+   "d": {
+    "36": {
+     "nom": "Bombo",
+     "euc": {
+      "on": 0,
+      "len": 16,
+      "p1": 4,
+      "p2": 0,
+      "rot": 0,
+      "mode": 0,
+      "res": 0.25,
+      "vel": 100,
+      "acc": 127
+     }
+    },
+    "38": {
+     "nom": "Caja",
+     "euc": {
+      "on": 0,
+      "len": 16,
+      "p1": 4,
+      "p2": 0,
+      "rot": 0,
+      "mode": 0,
+      "res": 0.25,
+      "vel": 100,
+      "acc": 127
+     }
+    },
+    "42": {
+     "nom": "Charles cerrado",
+     "euc": {
+      "on": 0,
+      "len": 16,
+      "p1": 4,
+      "p2": 0,
+      "rot": 0,
+      "mode": 0,
+      "res": 0.25,
+      "vel": 100,
+      "acc": 127
+     }
+    },
+    "45": {
+     "nom": "Tom grave",
+     "euc": {
+      "on": 0,
+      "len": 16,
+      "p1": 4,
+      "p2": 0,
+      "rot": 0,
+      "mode": 0,
+      "res": 0.25,
+      "vel": 100,
+      "acc": 127
+     }
+    },
+    "46": {
+     "nom": "Charles abierto",
+     "euc": {
+      "on": 0,
+      "len": 16,
+      "p1": 4,
+      "p2": 0,
+      "rot": 0,
+      "mode": 0,
+      "res": 0.25,
+      "vel": 100,
+      "acc": 127
+     }
+    },
+    "49": {
+     "nom": "Platillo",
+     "euc": {
+      "on": 0,
+      "len": 16,
+      "p1": 4,
+      "p2": 0,
+      "rot": 0,
+      "mode": 0,
+      "res": 0.25,
+      "vel": 100,
+      "acc": 127
+     }
+    },
+    "50": {
+     "nom": "Tom agudo",
+     "euc": {
+      "on": 0,
+      "len": 16,
+      "p1": 4,
+      "p2": 0,
+      "rot": 0,
+      "mode": 0,
+      "res": 0.25,
+      "vel": 100,
+      "acc": 127
+     }
+    }
+   },
+   "hidden": 1
+  },
+  {
+   "k": "coarse1",
+   "n": "Afinación",
+   "min": 0,
+   "max": 127,
+   "d": 31,
+   "step": 1,
+   "sec": "Bombo",
+   "lect": [
+    [
+     0,
+     "8.2 Hz"
+    ],
+    [
+     31.75,
+     "51.9 Hz"
+    ],
+    [
+     63.5,
+     "330 Hz"
+    ],
+    [
+     95.25,
+     "1.98 kHz"
+    ],
+    [
+     127,
+     "12.54 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "fine1",
+   "n": "Afinación fina",
+   "min": 0,
+   "max": 127,
+   "d": 63,
+   "step": 1,
+   "sec": "Bombo",
+   "lect": [
+    [
+     0,
+     "-52 ct"
+    ],
+    [
+     31.75,
+     "-26 ct"
+    ],
+    [
+     63.5,
+     "0 ct"
+    ],
+    [
+     95.25,
+     "+25 ct"
+    ],
+    [
+     127,
+     "+51 ct"
+    ]
+   ]
+  },
+  {
+   "k": "osc_wave_drum1",
+   "n": "Forma",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA",
+    "CUADRADA",
+    "RUIDO",
+    "PULSO"
+   ]
+  },
+  {
+   "k": "pwm_1",
+   "n": "Ancho de pulso",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo"
+  },
+  {
+   "k": "veloa1",
+   "n": "Ataque",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo"
+  },
+  {
+   "k": "velod1",
+   "n": "Caída",
+   "min": 0,
+   "max": 127,
+   "d": 21,
+   "step": 1,
+   "sec": "Bombo"
+  },
+  {
+   "k": "vol_slope1",
+   "n": "Curva",
+   "min": 0,
+   "max": 127,
+   "d": 46,
+   "step": 1,
+   "sec": "Bombo"
+  },
+  {
+   "k": "mod_eg1",
+   "n": "Caída del tono",
+   "min": 0,
+   "max": 127,
+   "d": 26,
+   "step": 1,
+   "sec": "Bombo"
+  },
+  {
+   "k": "pitch_slope1",
+   "n": "Curva del tono",
+   "min": 0,
+   "max": 127,
+   "d": 22,
+   "step": 1,
+   "sec": "Bombo"
+  },
+  {
+   "k": "modamnt1",
+   "n": "Barrido del tono",
+   "min": 0,
+   "max": 127,
+   "d": 44,
+   "step": 1,
+   "sec": "Bombo"
+  },
+  {
+   "k": "fmamnt1",
+   "n": "Cantidad FM",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo"
+  },
+  {
+   "k": "fm_freq1",
+   "n": "Frecuencia FM",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo",
+   "lect": [
+    [
+     0,
+     "8.2 Hz"
+    ],
+    [
+     31.75,
+     "51.9 Hz"
+    ],
+    [
+     63.5,
+     "330 Hz"
+    ],
+    [
+     95.25,
+     "1.98 kHz"
+    ],
+    [
+     127,
+     "12.54 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "mod_wave_drum1",
+   "n": "Forma FM",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA",
+    "CUADRADA",
+    "RUIDO",
+    "PULSO"
+   ]
+  },
+  {
+   "k": "mix_mod_1",
+   "n": "Modo FM",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo",
+   "sw": [
+    "FM",
+    "MEZCLA"
+   ]
+  },
+  {
+   "k": "vel_dest_1",
+   "n": "Destino de la velocidad",
+   "min": 0,
+   "max": 228,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo",
+   "lect": [
+    [
+     0,
+     "—"
+    ],
+    [
+     57,
+     "Transitorio"
+    ],
+    [
+     114,
+     "Mando 3"
+    ],
+    [
+     171,
+     "Nivel del transitorio"
+    ],
+    [
+     228,
+     "Mando 4"
+    ]
+   ]
+  },
+  {
+   "k": "velo_mod_amt_1",
+   "n": "Cantidad de velocidad",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo"
+  },
+  {
+   "k": "volume_mod_on_off1",
+   "n": "Velocidad al volumen",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo",
+   "sw": [
+    "VOL. FIJO",
+    "VOL. POR VEL."
+   ]
+  },
+  {
+   "k": "trans1_wave",
+   "n": "Transitorio",
+   "min": 0,
+   "max": 13,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo",
+   "sw": [
+    "Chasquido",
+    "Desvío",
+    "Clic",
+    "Clic 2",
+    "Tic",
+    "Bombo",
+    "Aro",
+    "Gota",
+    "Charles",
+    "Palmas",
+    "Bombo 2",
+    "Caja",
+    "Tom",
+    "Chasquido 2"
+   ]
+  },
+  {
+   "k": "trans1_vol",
+   "n": "Nivel del transitorio",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo"
+  },
+  {
+   "k": "trans1_freq",
+   "n": "Afinación del transitorio",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo"
+  },
+  {
+   "k": "filter_freq_1",
+   "n": "Corte",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Bombo"
+  },
+  {
+   "k": "reso_1",
+   "n": "Resonancia",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo"
+  },
+  {
+   "k": "filter_type_1",
+   "n": "Tipo de filtro",
+   "min": 0,
+   "max": 7,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo",
+   "sw": [
+    "PASO BAJO",
+    "PASO ALTO",
+    "PASO BANDA",
+    "BANDA PLANA",
+    "MUESCA",
+    "PICO",
+    "PASO BAJO 2",
+    "SIN FILTRO"
+   ]
+  },
+  {
+   "k": "filter_drive_1",
+   "n": "Saturación del filtro",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo"
+  },
+  {
+   "k": "freq_lfo1",
+   "n": "Frecuencia del LFO",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo"
+  },
+  {
+   "k": "sync_lfo1",
+   "n": "Sincronía del LFO",
+   "min": 0,
+   "max": 11,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo",
+   "sw": [
+    "LIBRE",
+    "4/1",
+    "2/1",
+    "1/1",
+    "1/2",
+    "1/3",
+    "1/4",
+    "1/6",
+    "1/8",
+    "1/12",
+    "1/16",
+    "1/32"
+   ]
+  },
+  {
+   "k": "amount_lfo1",
+   "n": "Cantidad del LFO",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo"
+  },
+  {
+   "k": "wave_lfo1",
+   "n": "Forma del LFO",
+   "min": 0,
+   "max": 7,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA ↑",
+    "SIERRA ↓",
+    "CUADRADA",
+    "AZAR",
+    "EXP. ↑",
+    "EXP. ↓"
+   ]
+  },
+  {
+   "k": "retrigger_lfo1",
+   "n": "Redisparo del LFO",
+   "min": 0,
+   "max": 6,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo",
+   "sw": [
+    "SIN REDISPARO",
+    "↺ BOMBO",
+    "↺ TOM GRAVE",
+    "↺ TOM AGUDO",
+    "↺ CAJA",
+    "↺ PLATILLO",
+    "↺ CHARLES"
+   ]
+  },
+  {
+   "k": "offset_lfo1",
+   "n": "Fase del LFO",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo"
+  },
+  {
+   "k": "voice_lfo1",
+   "n": "Voz del LFO",
+   "min": 1,
+   "max": 6,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "Bombo"
+  },
+  {
+   "k": "target_lfo1",
+   "n": "Destino del LFO",
+   "min": 0,
+   "max": 228,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo",
+   "lect": [
+    [
+     0,
+     "—"
+    ],
+    [
+     57,
+     "Transitorio"
+    ],
+    [
+     114,
+     "Mando 3"
+    ],
+    [
+     171,
+     "Nivel del transitorio"
+    ],
+    [
+     228,
+     "Mando 4"
+    ]
+   ]
+  },
+  {
+   "k": "vol1",
+   "n": "Volumen",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Bombo"
+  },
+  {
+   "k": "pan1",
+   "n": "Panorama",
+   "min": 0,
+   "max": 127,
+   "d": 63,
+   "step": 1,
+   "sec": "Bombo",
+   "lect": [
+    [
+     0,
+     "-63"
+    ],
+    [
+     31.75,
+     "-31"
+    ],
+    [
+     63.5,
+     "+1"
+    ],
+    [
+     95.25,
+     "+32"
+    ],
+    [
+     127,
+     "+64"
+    ]
+   ]
+  },
+  {
+   "k": "voice_decimation1",
+   "n": "Muestreo",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Bombo"
+  },
+  {
+   "k": "drive1",
+   "n": "Saturación",
+   "min": 0,
+   "max": 127,
+   "d": 63,
+   "step": 1,
+   "sec": "Bombo"
+  },
+  {
+   "k": "audio_out1",
+   "n": "Salida",
+   "min": 0,
+   "max": 6,
+   "d": 0,
+   "step": 1,
+   "sec": "Bombo",
+   "sw": [
+    "ESTÉREO 1",
+    "ESTÉREO 2",
+    "IZQUIERDA 1",
+    "DERECHA 1",
+    "IZQUIERDA 2",
+    "DERECHA 2",
+    "AL EFECTO"
+   ]
+  },
+  {
+   "k": "coarse2",
+   "n": "Afinación",
+   "min": 0,
+   "max": 127,
+   "d": 41,
+   "step": 1,
+   "sec": "Tom grave",
+   "lect": [
+    [
+     0,
+     "8.2 Hz"
+    ],
+    [
+     31.75,
+     "51.9 Hz"
+    ],
+    [
+     63.5,
+     "330 Hz"
+    ],
+    [
+     95.25,
+     "1.98 kHz"
+    ],
+    [
+     127,
+     "12.54 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "fine2",
+   "n": "Afinación fina",
+   "min": 0,
+   "max": 127,
+   "d": 63,
+   "step": 1,
+   "sec": "Tom grave",
+   "lect": [
+    [
+     0,
+     "-52 ct"
+    ],
+    [
+     31.75,
+     "-26 ct"
+    ],
+    [
+     63.5,
+     "0 ct"
+    ],
+    [
+     95.25,
+     "+25 ct"
+    ],
+    [
+     127,
+     "+51 ct"
+    ]
+   ]
+  },
+  {
+   "k": "osc_wave_drum2",
+   "n": "Forma",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA",
+    "CUADRADA",
+    "RUIDO",
+    "PULSO"
+   ]
+  },
+  {
+   "k": "pwm_2",
+   "n": "Ancho de pulso",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave"
+  },
+  {
+   "k": "veloa2",
+   "n": "Ataque",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave"
+  },
+  {
+   "k": "velod2",
+   "n": "Caída",
+   "min": 0,
+   "max": 127,
+   "d": 13,
+   "step": 1,
+   "sec": "Tom grave"
+  },
+  {
+   "k": "vol_slope2",
+   "n": "Curva",
+   "min": 0,
+   "max": 127,
+   "d": 11,
+   "step": 1,
+   "sec": "Tom grave"
+  },
+  {
+   "k": "mod_eg2",
+   "n": "Caída del tono",
+   "min": 0,
+   "max": 127,
+   "d": 93,
+   "step": 1,
+   "sec": "Tom grave"
+  },
+  {
+   "k": "pitch_slope2",
+   "n": "Curva del tono",
+   "min": 0,
+   "max": 127,
+   "d": 10,
+   "step": 1,
+   "sec": "Tom grave"
+  },
+  {
+   "k": "modamnt2",
+   "n": "Barrido del tono",
+   "min": 0,
+   "max": 127,
+   "d": 14,
+   "step": 1,
+   "sec": "Tom grave"
+  },
+  {
+   "k": "fmamnt2",
+   "n": "Cantidad FM",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave"
+  },
+  {
+   "k": "fm_freq2",
+   "n": "Frecuencia FM",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave",
+   "lect": [
+    [
+     0,
+     "8.2 Hz"
+    ],
+    [
+     31.75,
+     "51.9 Hz"
+    ],
+    [
+     63.5,
+     "330 Hz"
+    ],
+    [
+     95.25,
+     "1.98 kHz"
+    ],
+    [
+     127,
+     "12.54 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "mod_wave_drum2",
+   "n": "Forma FM",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA",
+    "CUADRADA",
+    "RUIDO",
+    "PULSO"
+   ]
+  },
+  {
+   "k": "mix_mod_2",
+   "n": "Modo FM",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave",
+   "sw": [
+    "FM",
+    "MEZCLA"
+   ]
+  },
+  {
+   "k": "vel_dest_2",
+   "n": "Destino de la velocidad",
+   "min": 0,
+   "max": 228,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave",
+   "lect": [
+    [
+     0,
+     "—"
+    ],
+    [
+     57,
+     "Transitorio"
+    ],
+    [
+     114,
+     "Mando 3"
+    ],
+    [
+     171,
+     "Nivel del transitorio"
+    ],
+    [
+     228,
+     "Mando 4"
+    ]
+   ]
+  },
+  {
+   "k": "velo_mod_amt_2",
+   "n": "Cantidad de velocidad",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave"
+  },
+  {
+   "k": "volume_mod_on_off2",
+   "n": "Velocidad al volumen",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave",
+   "sw": [
+    "VOL. FIJO",
+    "VOL. POR VEL."
+   ]
+  },
+  {
+   "k": "trans2_wave",
+   "n": "Transitorio",
+   "min": 0,
+   "max": 13,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave",
+   "sw": [
+    "Chasquido",
+    "Desvío",
+    "Clic",
+    "Clic 2",
+    "Tic",
+    "Bombo",
+    "Aro",
+    "Gota",
+    "Charles",
+    "Palmas",
+    "Bombo 2",
+    "Caja",
+    "Tom",
+    "Chasquido 2"
+   ]
+  },
+  {
+   "k": "trans2_vol",
+   "n": "Nivel del transitorio",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave"
+  },
+  {
+   "k": "trans2_freq",
+   "n": "Afinación del transitorio",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave"
+  },
+  {
+   "k": "filter_freq_2",
+   "n": "Corte",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Tom grave"
+  },
+  {
+   "k": "reso_2",
+   "n": "Resonancia",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave"
+  },
+  {
+   "k": "filter_type_2",
+   "n": "Tipo de filtro",
+   "min": 0,
+   "max": 7,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave",
+   "sw": [
+    "PASO BAJO",
+    "PASO ALTO",
+    "PASO BANDA",
+    "BANDA PLANA",
+    "MUESCA",
+    "PICO",
+    "PASO BAJO 2",
+    "SIN FILTRO"
+   ]
+  },
+  {
+   "k": "filter_drive_2",
+   "n": "Saturación del filtro",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave"
+  },
+  {
+   "k": "freq_lfo2",
+   "n": "Frecuencia del LFO",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave"
+  },
+  {
+   "k": "sync_lfo2",
+   "n": "Sincronía del LFO",
+   "min": 0,
+   "max": 11,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave",
+   "sw": [
+    "LIBRE",
+    "4/1",
+    "2/1",
+    "1/1",
+    "1/2",
+    "1/3",
+    "1/4",
+    "1/6",
+    "1/8",
+    "1/12",
+    "1/16",
+    "1/32"
+   ]
+  },
+  {
+   "k": "amount_lfo2",
+   "n": "Cantidad del LFO",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave"
+  },
+  {
+   "k": "wave_lfo2",
+   "n": "Forma del LFO",
+   "min": 0,
+   "max": 7,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA ↑",
+    "SIERRA ↓",
+    "CUADRADA",
+    "AZAR",
+    "EXP. ↑",
+    "EXP. ↓"
+   ]
+  },
+  {
+   "k": "retrigger_lfo2",
+   "n": "Redisparo del LFO",
+   "min": 0,
+   "max": 6,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave",
+   "sw": [
+    "SIN REDISPARO",
+    "↺ BOMBO",
+    "↺ TOM GRAVE",
+    "↺ TOM AGUDO",
+    "↺ CAJA",
+    "↺ PLATILLO",
+    "↺ CHARLES"
+   ]
+  },
+  {
+   "k": "offset_lfo2",
+   "n": "Fase del LFO",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave"
+  },
+  {
+   "k": "voice_lfo2",
+   "n": "Voz del LFO",
+   "min": 1,
+   "max": 6,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "Tom grave"
+  },
+  {
+   "k": "target_lfo2",
+   "n": "Destino del LFO",
+   "min": 0,
+   "max": 228,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave",
+   "lect": [
+    [
+     0,
+     "—"
+    ],
+    [
+     57,
+     "Transitorio"
+    ],
+    [
+     114,
+     "Mando 3"
+    ],
+    [
+     171,
+     "Nivel del transitorio"
+    ],
+    [
+     228,
+     "Mando 4"
+    ]
+   ]
+  },
+  {
+   "k": "vol2",
+   "n": "Volumen",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Tom grave"
+  },
+  {
+   "k": "pan2",
+   "n": "Panorama",
+   "min": 0,
+   "max": 127,
+   "d": 63,
+   "step": 1,
+   "sec": "Tom grave",
+   "lect": [
+    [
+     0,
+     "-63"
+    ],
+    [
+     31.75,
+     "-31"
+    ],
+    [
+     63.5,
+     "+1"
+    ],
+    [
+     95.25,
+     "+32"
+    ],
+    [
+     127,
+     "+64"
+    ]
+   ]
+  },
+  {
+   "k": "voice_decimation2",
+   "n": "Muestreo",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Tom grave"
+  },
+  {
+   "k": "drive2",
+   "n": "Saturación",
+   "min": 0,
+   "max": 127,
+   "d": 63,
+   "step": 1,
+   "sec": "Tom grave"
+  },
+  {
+   "k": "audio_out2",
+   "n": "Salida",
+   "min": 0,
+   "max": 6,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom grave",
+   "sw": [
+    "ESTÉREO 1",
+    "ESTÉREO 2",
+    "IZQUIERDA 1",
+    "DERECHA 1",
+    "IZQUIERDA 2",
+    "DERECHA 2",
+    "AL EFECTO"
+   ]
+  },
+  {
+   "k": "coarse3",
+   "n": "Afinación",
+   "min": 0,
+   "max": 127,
+   "d": 58,
+   "step": 1,
+   "sec": "Tom agudo",
+   "lect": [
+    [
+     0,
+     "8.2 Hz"
+    ],
+    [
+     31.75,
+     "51.9 Hz"
+    ],
+    [
+     63.5,
+     "330 Hz"
+    ],
+    [
+     95.25,
+     "1.98 kHz"
+    ],
+    [
+     127,
+     "12.54 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "fine3",
+   "n": "Afinación fina",
+   "min": 0,
+   "max": 127,
+   "d": 63,
+   "step": 1,
+   "sec": "Tom agudo",
+   "lect": [
+    [
+     0,
+     "-52 ct"
+    ],
+    [
+     31.75,
+     "-26 ct"
+    ],
+    [
+     63.5,
+     "0 ct"
+    ],
+    [
+     95.25,
+     "+25 ct"
+    ],
+    [
+     127,
+     "+51 ct"
+    ]
+   ]
+  },
+  {
+   "k": "osc_wave_drum3",
+   "n": "Forma",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA",
+    "CUADRADA",
+    "RUIDO",
+    "PULSO"
+   ]
+  },
+  {
+   "k": "pwm_3",
+   "n": "Ancho de pulso",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo"
+  },
+  {
+   "k": "veloa3",
+   "n": "Ataque",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo"
+  },
+  {
+   "k": "velod3",
+   "n": "Caída",
+   "min": 0,
+   "max": 127,
+   "d": 3,
+   "step": 1,
+   "sec": "Tom agudo"
+  },
+  {
+   "k": "vol_slope3",
+   "n": "Curva",
+   "min": 0,
+   "max": 127,
+   "d": 4,
+   "step": 1,
+   "sec": "Tom agudo"
+  },
+  {
+   "k": "mod_eg3",
+   "n": "Caída del tono",
+   "min": 0,
+   "max": 127,
+   "d": 7,
+   "step": 1,
+   "sec": "Tom agudo"
+  },
+  {
+   "k": "pitch_slope3",
+   "n": "Curva del tono",
+   "min": 0,
+   "max": 127,
+   "d": 14,
+   "step": 1,
+   "sec": "Tom agudo"
+  },
+  {
+   "k": "modamnt3",
+   "n": "Barrido del tono",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Tom agudo"
+  },
+  {
+   "k": "fmamnt3",
+   "n": "Cantidad FM",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo"
+  },
+  {
+   "k": "fm_freq3",
+   "n": "Frecuencia FM",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo",
+   "lect": [
+    [
+     0,
+     "8.2 Hz"
+    ],
+    [
+     31.75,
+     "51.9 Hz"
+    ],
+    [
+     63.5,
+     "330 Hz"
+    ],
+    [
+     95.25,
+     "1.98 kHz"
+    ],
+    [
+     127,
+     "12.54 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "mod_wave_drum3",
+   "n": "Forma FM",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA",
+    "CUADRADA",
+    "RUIDO",
+    "PULSO"
+   ]
+  },
+  {
+   "k": "mix_mod_3",
+   "n": "Modo FM",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo",
+   "sw": [
+    "FM",
+    "MEZCLA"
+   ]
+  },
+  {
+   "k": "vel_dest_3",
+   "n": "Destino de la velocidad",
+   "min": 0,
+   "max": 228,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo",
+   "lect": [
+    [
+     0,
+     "—"
+    ],
+    [
+     57,
+     "Transitorio"
+    ],
+    [
+     114,
+     "Mando 3"
+    ],
+    [
+     171,
+     "Nivel del transitorio"
+    ],
+    [
+     228,
+     "Mando 4"
+    ]
+   ]
+  },
+  {
+   "k": "velo_mod_amt_3",
+   "n": "Cantidad de velocidad",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo"
+  },
+  {
+   "k": "volume_mod_on_off3",
+   "n": "Velocidad al volumen",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo",
+   "sw": [
+    "VOL. FIJO",
+    "VOL. POR VEL."
+   ]
+  },
+  {
+   "k": "trans3_wave",
+   "n": "Transitorio",
+   "min": 0,
+   "max": 13,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo",
+   "sw": [
+    "Chasquido",
+    "Desvío",
+    "Clic",
+    "Clic 2",
+    "Tic",
+    "Bombo",
+    "Aro",
+    "Gota",
+    "Charles",
+    "Palmas",
+    "Bombo 2",
+    "Caja",
+    "Tom",
+    "Chasquido 2"
+   ]
+  },
+  {
+   "k": "trans3_vol",
+   "n": "Nivel del transitorio",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo"
+  },
+  {
+   "k": "trans3_freq",
+   "n": "Afinación del transitorio",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo"
+  },
+  {
+   "k": "filter_freq_3",
+   "n": "Corte",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Tom agudo"
+  },
+  {
+   "k": "reso_3",
+   "n": "Resonancia",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo"
+  },
+  {
+   "k": "filter_type_3",
+   "n": "Tipo de filtro",
+   "min": 0,
+   "max": 7,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo",
+   "sw": [
+    "PASO BAJO",
+    "PASO ALTO",
+    "PASO BANDA",
+    "BANDA PLANA",
+    "MUESCA",
+    "PICO",
+    "PASO BAJO 2",
+    "SIN FILTRO"
+   ]
+  },
+  {
+   "k": "filter_drive_3",
+   "n": "Saturación del filtro",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo"
+  },
+  {
+   "k": "freq_lfo3",
+   "n": "Frecuencia del LFO",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo"
+  },
+  {
+   "k": "sync_lfo3",
+   "n": "Sincronía del LFO",
+   "min": 0,
+   "max": 11,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo",
+   "sw": [
+    "LIBRE",
+    "4/1",
+    "2/1",
+    "1/1",
+    "1/2",
+    "1/3",
+    "1/4",
+    "1/6",
+    "1/8",
+    "1/12",
+    "1/16",
+    "1/32"
+   ]
+  },
+  {
+   "k": "amount_lfo3",
+   "n": "Cantidad del LFO",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo"
+  },
+  {
+   "k": "wave_lfo3",
+   "n": "Forma del LFO",
+   "min": 0,
+   "max": 7,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA ↑",
+    "SIERRA ↓",
+    "CUADRADA",
+    "AZAR",
+    "EXP. ↑",
+    "EXP. ↓"
+   ]
+  },
+  {
+   "k": "retrigger_lfo3",
+   "n": "Redisparo del LFO",
+   "min": 0,
+   "max": 6,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo",
+   "sw": [
+    "SIN REDISPARO",
+    "↺ BOMBO",
+    "↺ TOM GRAVE",
+    "↺ TOM AGUDO",
+    "↺ CAJA",
+    "↺ PLATILLO",
+    "↺ CHARLES"
+   ]
+  },
+  {
+   "k": "offset_lfo3",
+   "n": "Fase del LFO",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo"
+  },
+  {
+   "k": "voice_lfo3",
+   "n": "Voz del LFO",
+   "min": 1,
+   "max": 6,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "Tom agudo"
+  },
+  {
+   "k": "target_lfo3",
+   "n": "Destino del LFO",
+   "min": 0,
+   "max": 228,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo",
+   "lect": [
+    [
+     0,
+     "—"
+    ],
+    [
+     57,
+     "Transitorio"
+    ],
+    [
+     114,
+     "Mando 3"
+    ],
+    [
+     171,
+     "Nivel del transitorio"
+    ],
+    [
+     228,
+     "Mando 4"
+    ]
+   ]
+  },
+  {
+   "k": "vol3",
+   "n": "Volumen",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Tom agudo"
+  },
+  {
+   "k": "pan3",
+   "n": "Panorama",
+   "min": 0,
+   "max": 127,
+   "d": 63,
+   "step": 1,
+   "sec": "Tom agudo",
+   "lect": [
+    [
+     0,
+     "-63"
+    ],
+    [
+     31.75,
+     "-31"
+    ],
+    [
+     63.5,
+     "+1"
+    ],
+    [
+     95.25,
+     "+32"
+    ],
+    [
+     127,
+     "+64"
+    ]
+   ]
+  },
+  {
+   "k": "voice_decimation3",
+   "n": "Muestreo",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Tom agudo"
+  },
+  {
+   "k": "drive3",
+   "n": "Saturación",
+   "min": 0,
+   "max": 127,
+   "d": 63,
+   "step": 1,
+   "sec": "Tom agudo"
+  },
+  {
+   "k": "audio_out3",
+   "n": "Salida",
+   "min": 0,
+   "max": 6,
+   "d": 0,
+   "step": 1,
+   "sec": "Tom agudo",
+   "sw": [
+    "ESTÉREO 1",
+    "ESTÉREO 2",
+    "IZQUIERDA 1",
+    "DERECHA 1",
+    "IZQUIERDA 2",
+    "DERECHA 2",
+    "AL EFECTO"
+   ]
+  },
+  {
+   "k": "coarse4",
+   "n": "Afinación",
+   "min": 0,
+   "max": 127,
+   "d": 45,
+   "step": 1,
+   "sec": "Caja",
+   "lect": [
+    [
+     0,
+     "8.2 Hz"
+    ],
+    [
+     31.75,
+     "51.9 Hz"
+    ],
+    [
+     63.5,
+     "330 Hz"
+    ],
+    [
+     95.25,
+     "1.98 kHz"
+    ],
+    [
+     127,
+     "12.54 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "fine4",
+   "n": "Afinación fina",
+   "min": 0,
+   "max": 127,
+   "d": 64,
+   "step": 1,
+   "sec": "Caja",
+   "lect": [
+    [
+     0,
+     "-52 ct"
+    ],
+    [
+     31.75,
+     "-26 ct"
+    ],
+    [
+     63.5,
+     "0 ct"
+    ],
+    [
+     95.25,
+     "+25 ct"
+    ],
+    [
+     127,
+     "+51 ct"
+    ]
+   ]
+  },
+  {
+   "k": "osc_wave_snare",
+   "n": "Forma",
+   "min": 0,
+   "max": 5,
+   "d": 1,
+   "step": 1,
+   "sec": "Caja",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA",
+    "CUADRADA",
+    "RUIDO",
+    "PULSO"
+   ]
+  },
+  {
+   "k": "pwm_4",
+   "n": "Ancho de pulso",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "noise_freq1",
+   "n": "Frecuencia del ruido",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "mix1",
+   "n": "Mezcla de ruido",
+   "min": 0,
+   "max": 127,
+   "d": 61,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "veloa4",
+   "n": "Ataque",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "velod4",
+   "n": "Caída",
+   "min": 0,
+   "max": 127,
+   "d": 10,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "vol_slope4",
+   "n": "Curva",
+   "min": 0,
+   "max": 127,
+   "d": 10,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "repeat4",
+   "n": "Repeticiones",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "mod_eg4",
+   "n": "Caída del tono",
+   "min": 0,
+   "max": 127,
+   "d": 14,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "pitch_slope4",
+   "n": "Curva del tono",
+   "min": 0,
+   "max": 127,
+   "d": 15,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "modamnt4",
+   "n": "Barrido del tono",
+   "min": 0,
+   "max": 127,
+   "d": 81,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "vel_dest_4",
+   "n": "Destino de la velocidad",
+   "min": 0,
+   "max": 228,
+   "d": 0,
+   "step": 1,
+   "sec": "Caja",
+   "lect": [
+    [
+     0,
+     "—"
+    ],
+    [
+     57,
+     "Transitorio"
+    ],
+    [
+     114,
+     "Mando 3"
+    ],
+    [
+     171,
+     "Nivel del transitorio"
+    ],
+    [
+     228,
+     "Mando 4"
+    ]
+   ]
+  },
+  {
+   "k": "velo_mod_amt_4",
+   "n": "Cantidad de velocidad",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "volume_mod_on_off4",
+   "n": "Velocidad al volumen",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "Caja",
+   "sw": [
+    "VOL. FIJO",
+    "VOL. POR VEL."
+   ]
+  },
+  {
+   "k": "trans4_wave",
+   "n": "Transitorio",
+   "min": 0,
+   "max": 13,
+   "d": 0,
+   "step": 1,
+   "sec": "Caja",
+   "sw": [
+    "Chasquido",
+    "Desvío",
+    "Clic",
+    "Clic 2",
+    "Tic",
+    "Bombo",
+    "Aro",
+    "Gota",
+    "Charles",
+    "Palmas",
+    "Bombo 2",
+    "Caja",
+    "Tom",
+    "Chasquido 2"
+   ]
+  },
+  {
+   "k": "trans4_vol",
+   "n": "Nivel del transitorio",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "trans4_freq",
+   "n": "Afinación del transitorio",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "filter_freq_4",
+   "n": "Corte",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "reso_4",
+   "n": "Resonancia",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "filter_type_4",
+   "n": "Tipo de filtro",
+   "min": 0,
+   "max": 7,
+   "d": 0,
+   "step": 1,
+   "sec": "Caja",
+   "sw": [
+    "PASO BAJO",
+    "PASO ALTO",
+    "PASO BANDA",
+    "BANDA PLANA",
+    "MUESCA",
+    "PICO",
+    "PASO BAJO 2",
+    "SIN FILTRO"
+   ]
+  },
+  {
+   "k": "filter_drive_4",
+   "n": "Saturación del filtro",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "freq_lfo4",
+   "n": "Frecuencia del LFO",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "sync_lfo4",
+   "n": "Sincronía del LFO",
+   "min": 0,
+   "max": 11,
+   "d": 0,
+   "step": 1,
+   "sec": "Caja",
+   "sw": [
+    "LIBRE",
+    "4/1",
+    "2/1",
+    "1/1",
+    "1/2",
+    "1/3",
+    "1/4",
+    "1/6",
+    "1/8",
+    "1/12",
+    "1/16",
+    "1/32"
+   ]
+  },
+  {
+   "k": "amount_lfo4",
+   "n": "Cantidad del LFO",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "wave_lfo4",
+   "n": "Forma del LFO",
+   "min": 0,
+   "max": 7,
+   "d": 0,
+   "step": 1,
+   "sec": "Caja",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA ↑",
+    "SIERRA ↓",
+    "CUADRADA",
+    "AZAR",
+    "EXP. ↑",
+    "EXP. ↓"
+   ]
+  },
+  {
+   "k": "retrigger_lfo4",
+   "n": "Redisparo del LFO",
+   "min": 0,
+   "max": 6,
+   "d": 0,
+   "step": 1,
+   "sec": "Caja",
+   "sw": [
+    "SIN REDISPARO",
+    "↺ BOMBO",
+    "↺ TOM GRAVE",
+    "↺ TOM AGUDO",
+    "↺ CAJA",
+    "↺ PLATILLO",
+    "↺ CHARLES"
+   ]
+  },
+  {
+   "k": "offset_lfo4",
+   "n": "Fase del LFO",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "voice_lfo4",
+   "n": "Voz del LFO",
+   "min": 1,
+   "max": 6,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "target_lfo4",
+   "n": "Destino del LFO",
+   "min": 0,
+   "max": 228,
+   "d": 0,
+   "step": 1,
+   "sec": "Caja",
+   "lect": [
+    [
+     0,
+     "—"
+    ],
+    [
+     57,
+     "Transitorio"
+    ],
+    [
+     114,
+     "Mando 3"
+    ],
+    [
+     171,
+     "Nivel del transitorio"
+    ],
+    [
+     228,
+     "Mando 4"
+    ]
+   ]
+  },
+  {
+   "k": "vol4",
+   "n": "Volumen",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "pan4",
+   "n": "Panorama",
+   "min": 0,
+   "max": 127,
+   "d": 63,
+   "step": 1,
+   "sec": "Caja",
+   "lect": [
+    [
+     0,
+     "-63"
+    ],
+    [
+     31.75,
+     "-31"
+    ],
+    [
+     63.5,
+     "+1"
+    ],
+    [
+     95.25,
+     "+32"
+    ],
+    [
+     127,
+     "+64"
+    ]
+   ]
+  },
+  {
+   "k": "voice_decimation4",
+   "n": "Muestreo",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "snare_distortion",
+   "n": "Saturación",
+   "min": 0,
+   "max": 127,
+   "d": 63,
+   "step": 1,
+   "sec": "Caja"
+  },
+  {
+   "k": "audio_out4",
+   "n": "Salida",
+   "min": 0,
+   "max": 6,
+   "d": 0,
+   "step": 1,
+   "sec": "Caja",
+   "sw": [
+    "ESTÉREO 1",
+    "ESTÉREO 2",
+    "IZQUIERDA 1",
+    "DERECHA 1",
+    "IZQUIERDA 2",
+    "DERECHA 2",
+    "AL EFECTO"
+   ]
+  },
+  {
+   "k": "coarse5",
+   "n": "Afinación",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Platillo",
+   "lect": [
+    [
+     0,
+     "8.2 Hz"
+    ],
+    [
+     31.75,
+     "51.9 Hz"
+    ],
+    [
+     63.5,
+     "330 Hz"
+    ],
+    [
+     95.25,
+     "1.98 kHz"
+    ],
+    [
+     127,
+     "12.54 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "fine5",
+   "n": "Afinación fina",
+   "min": 0,
+   "max": 127,
+   "d": 63,
+   "step": 1,
+   "sec": "Platillo",
+   "lect": [
+    [
+     0,
+     "-52 ct"
+    ],
+    [
+     31.75,
+     "-26 ct"
+    ],
+    [
+     63.5,
+     "0 ct"
+    ],
+    [
+     95.25,
+     "+25 ct"
+    ],
+    [
+     127,
+     "+51 ct"
+    ]
+   ]
+  },
+  {
+   "k": "wave1_cym",
+   "n": "Forma",
+   "min": 0,
+   "max": 5,
+   "d": 4,
+   "step": 1,
+   "sec": "Platillo",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA",
+    "CUADRADA",
+    "RUIDO",
+    "PULSO"
+   ]
+  },
+  {
+   "k": "pwm_5",
+   "n": "Ancho de pulso",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo"
+  },
+  {
+   "k": "veloa5",
+   "n": "Ataque",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo"
+  },
+  {
+   "k": "velod5",
+   "n": "Caída",
+   "min": 0,
+   "max": 127,
+   "d": 107,
+   "step": 1,
+   "sec": "Platillo"
+  },
+  {
+   "k": "vol_slope5",
+   "n": "Curva",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo"
+  },
+  {
+   "k": "repeat5",
+   "n": "Repeticiones",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo"
+  },
+  {
+   "k": "mod_osc_f1_cym",
+   "n": "Frecuencia 2",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo",
+   "lect": [
+    [
+     0,
+     "8.2 Hz"
+    ],
+    [
+     31.75,
+     "51.9 Hz"
+    ],
+    [
+     63.5,
+     "330 Hz"
+    ],
+    [
+     95.25,
+     "1.98 kHz"
+    ],
+    [
+     127,
+     "12.54 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "mod_osc_f2_cym",
+   "n": "Frecuencia 3",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo",
+   "lect": [
+    [
+     0,
+     "8.2 Hz"
+    ],
+    [
+     31.75,
+     "51.9 Hz"
+    ],
+    [
+     63.5,
+     "330 Hz"
+    ],
+    [
+     95.25,
+     "1.98 kHz"
+    ],
+    [
+     127,
+     "12.54 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "mod_osc_gain1_cym",
+   "n": "Nivel 2",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo"
+  },
+  {
+   "k": "mod_osc_gain2_cym",
+   "n": "Nivel 3",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo"
+  },
+  {
+   "k": "wave2_cym",
+   "n": "Forma 2",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA",
+    "CUADRADA",
+    "RUIDO",
+    "PULSO"
+   ]
+  },
+  {
+   "k": "wave3_cym",
+   "n": "Forma 3",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA",
+    "CUADRADA",
+    "RUIDO",
+    "PULSO"
+   ]
+  },
+  {
+   "k": "vel_dest_5",
+   "n": "Destino de la velocidad",
+   "min": 0,
+   "max": 228,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo",
+   "lect": [
+    [
+     0,
+     "—"
+    ],
+    [
+     57,
+     "Transitorio"
+    ],
+    [
+     114,
+     "Mando 3"
+    ],
+    [
+     171,
+     "Nivel del transitorio"
+    ],
+    [
+     228,
+     "Mando 4"
+    ]
+   ]
+  },
+  {
+   "k": "velo_mod_amt_5",
+   "n": "Cantidad de velocidad",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo"
+  },
+  {
+   "k": "volume_mod_on_off5",
+   "n": "Velocidad al volumen",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo",
+   "sw": [
+    "VOL. FIJO",
+    "VOL. POR VEL."
+   ]
+  },
+  {
+   "k": "trans5_wave",
+   "n": "Transitorio",
+   "min": 0,
+   "max": 13,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo",
+   "sw": [
+    "Chasquido",
+    "Desvío",
+    "Clic",
+    "Clic 2",
+    "Tic",
+    "Bombo",
+    "Aro",
+    "Gota",
+    "Charles",
+    "Palmas",
+    "Bombo 2",
+    "Caja",
+    "Tom",
+    "Chasquido 2"
+   ]
+  },
+  {
+   "k": "trans5_vol",
+   "n": "Nivel del transitorio",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo"
+  },
+  {
+   "k": "trans5_freq",
+   "n": "Afinación del transitorio",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo"
+  },
+  {
+   "k": "filter_freq_5",
+   "n": "Corte",
+   "min": 0,
+   "max": 127,
+   "d": 68,
+   "step": 1,
+   "sec": "Platillo"
+  },
+  {
+   "k": "reso_5",
+   "n": "Resonancia",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo"
+  },
+  {
+   "k": "filter_type_5",
+   "n": "Tipo de filtro",
+   "min": 0,
+   "max": 7,
+   "d": 1,
+   "step": 1,
+   "sec": "Platillo",
+   "sw": [
+    "PASO BAJO",
+    "PASO ALTO",
+    "PASO BANDA",
+    "BANDA PLANA",
+    "MUESCA",
+    "PICO",
+    "PASO BAJO 2",
+    "SIN FILTRO"
+   ]
+  },
+  {
+   "k": "filter_drive_5",
+   "n": "Saturación del filtro",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo"
+  },
+  {
+   "k": "freq_lfo5",
+   "n": "Frecuencia del LFO",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo"
+  },
+  {
+   "k": "sync_lfo5",
+   "n": "Sincronía del LFO",
+   "min": 0,
+   "max": 11,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo",
+   "sw": [
+    "LIBRE",
+    "4/1",
+    "2/1",
+    "1/1",
+    "1/2",
+    "1/3",
+    "1/4",
+    "1/6",
+    "1/8",
+    "1/12",
+    "1/16",
+    "1/32"
+   ]
+  },
+  {
+   "k": "amount_lfo5",
+   "n": "Cantidad del LFO",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo"
+  },
+  {
+   "k": "wave_lfo5",
+   "n": "Forma del LFO",
+   "min": 0,
+   "max": 7,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA ↑",
+    "SIERRA ↓",
+    "CUADRADA",
+    "AZAR",
+    "EXP. ↑",
+    "EXP. ↓"
+   ]
+  },
+  {
+   "k": "retrigger_lfo5",
+   "n": "Redisparo del LFO",
+   "min": 0,
+   "max": 6,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo",
+   "sw": [
+    "SIN REDISPARO",
+    "↺ BOMBO",
+    "↺ TOM GRAVE",
+    "↺ TOM AGUDO",
+    "↺ CAJA",
+    "↺ PLATILLO",
+    "↺ CHARLES"
+   ]
+  },
+  {
+   "k": "offset_lfo5",
+   "n": "Fase del LFO",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo"
+  },
+  {
+   "k": "voice_lfo5",
+   "n": "Voz del LFO",
+   "min": 1,
+   "max": 6,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "Platillo"
+  },
+  {
+   "k": "target_lfo5",
+   "n": "Destino del LFO",
+   "min": 0,
+   "max": 228,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo",
+   "lect": [
+    [
+     0,
+     "—"
+    ],
+    [
+     57,
+     "Transitorio"
+    ],
+    [
+     114,
+     "Mando 3"
+    ],
+    [
+     171,
+     "Nivel del transitorio"
+    ],
+    [
+     228,
+     "Mando 4"
+    ]
+   ]
+  },
+  {
+   "k": "vol5",
+   "n": "Volumen",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Platillo"
+  },
+  {
+   "k": "pan5",
+   "n": "Panorama",
+   "min": 0,
+   "max": 127,
+   "d": 63,
+   "step": 1,
+   "sec": "Platillo",
+   "lect": [
+    [
+     0,
+     "-63"
+    ],
+    [
+     31.75,
+     "-31"
+    ],
+    [
+     63.5,
+     "+1"
+    ],
+    [
+     95.25,
+     "+32"
+    ],
+    [
+     127,
+     "+64"
+    ]
+   ]
+  },
+  {
+   "k": "voice_decimation5",
+   "n": "Muestreo",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Platillo"
+  },
+  {
+   "k": "cymbal_distortion",
+   "n": "Saturación",
+   "min": 0,
+   "max": 127,
+   "d": 63,
+   "step": 1,
+   "sec": "Platillo"
+  },
+  {
+   "k": "audio_out5",
+   "n": "Salida",
+   "min": 0,
+   "max": 6,
+   "d": 0,
+   "step": 1,
+   "sec": "Platillo",
+   "sw": [
+    "ESTÉREO 1",
+    "ESTÉREO 2",
+    "IZQUIERDA 1",
+    "DERECHA 1",
+    "IZQUIERDA 2",
+    "DERECHA 2",
+    "AL EFECTO"
+   ]
+  },
+  {
+   "k": "coarse6",
+   "n": "Afinación",
+   "min": 0,
+   "max": 127,
+   "d": 50,
+   "step": 1,
+   "sec": "Charles",
+   "lect": [
+    [
+     0,
+     "8.2 Hz"
+    ],
+    [
+     31.75,
+     "51.9 Hz"
+    ],
+    [
+     63.5,
+     "330 Hz"
+    ],
+    [
+     95.25,
+     "1.98 kHz"
+    ],
+    [
+     127,
+     "12.54 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "fine6",
+   "n": "Afinación fina",
+   "min": 0,
+   "max": 127,
+   "d": 63,
+   "step": 1,
+   "sec": "Charles",
+   "lect": [
+    [
+     0,
+     "-52 ct"
+    ],
+    [
+     31.75,
+     "-26 ct"
+    ],
+    [
+     63.5,
+     "0 ct"
+    ],
+    [
+     95.25,
+     "+25 ct"
+    ],
+    [
+     127,
+     "+51 ct"
+    ]
+   ]
+  },
+  {
+   "k": "wave1_hh",
+   "n": "Forma",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "sec": "Charles",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA",
+    "CUADRADA",
+    "RUIDO",
+    "PULSO"
+   ]
+  },
+  {
+   "k": "pwm_6",
+   "n": "Ancho de pulso",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Charles"
+  },
+  {
+   "k": "veloa6",
+   "n": "Ataque",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Charles"
+  },
+  {
+   "k": "velod6_closed",
+   "n": "Caída cerrado",
+   "min": 0,
+   "max": 127,
+   "d": 5,
+   "step": 1,
+   "sec": "Charles"
+  },
+  {
+   "k": "velod6_open",
+   "n": "Caída abierto",
+   "min": 0,
+   "max": 127,
+   "d": 17,
+   "step": 1,
+   "sec": "Charles"
+  },
+  {
+   "k": "vol_slope6",
+   "n": "Curva",
+   "min": 0,
+   "max": 127,
+   "d": 6,
+   "step": 1,
+   "sec": "Charles"
+  },
+  {
+   "k": "mod_osc_f1",
+   "n": "Frecuencia 2",
+   "min": 0,
+   "max": 127,
+   "d": 56,
+   "step": 1,
+   "sec": "Charles",
+   "lect": [
+    [
+     0,
+     "8.2 Hz"
+    ],
+    [
+     31.75,
+     "51.9 Hz"
+    ],
+    [
+     63.5,
+     "330 Hz"
+    ],
+    [
+     95.25,
+     "1.98 kHz"
+    ],
+    [
+     127,
+     "12.54 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "mod_osc_f2",
+   "n": "Frecuencia 3",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Charles",
+   "lect": [
+    [
+     0,
+     "8.2 Hz"
+    ],
+    [
+     31.75,
+     "51.9 Hz"
+    ],
+    [
+     63.5,
+     "330 Hz"
+    ],
+    [
+     95.25,
+     "1.98 kHz"
+    ],
+    [
+     127,
+     "12.54 kHz"
+    ]
+   ]
+  },
+  {
+   "k": "mod_osc_gain1",
+   "n": "Nivel 2",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Charles"
+  },
+  {
+   "k": "mod_osc_gain2",
+   "n": "Nivel 3",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Charles"
+  },
+  {
+   "k": "wave2_hh",
+   "n": "Forma 2",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "sec": "Charles",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA",
+    "CUADRADA",
+    "RUIDO",
+    "PULSO"
+   ]
+  },
+  {
+   "k": "wave3_hh",
+   "n": "Forma 3",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "sec": "Charles",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA",
+    "CUADRADA",
+    "RUIDO",
+    "PULSO"
+   ]
+  },
+  {
+   "k": "vel_dest_6",
+   "n": "Destino de la velocidad",
+   "min": 0,
+   "max": 228,
+   "d": 0,
+   "step": 1,
+   "sec": "Charles",
+   "lect": [
+    [
+     0,
+     "—"
+    ],
+    [
+     57,
+     "Transitorio"
+    ],
+    [
+     114,
+     "Mando 3"
+    ],
+    [
+     171,
+     "Nivel del transitorio"
+    ],
+    [
+     228,
+     "Mando 4"
+    ]
+   ]
+  },
+  {
+   "k": "velo_mod_amt_6",
+   "n": "Cantidad de velocidad",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Charles"
+  },
+  {
+   "k": "volume_mod_on_off6",
+   "n": "Velocidad al volumen",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "Charles",
+   "sw": [
+    "VOL. FIJO",
+    "VOL. POR VEL."
+   ]
+  },
+  {
+   "k": "trans6_wave",
+   "n": "Transitorio",
+   "min": 0,
+   "max": 13,
+   "d": 0,
+   "step": 1,
+   "sec": "Charles",
+   "sw": [
+    "Chasquido",
+    "Desvío",
+    "Clic",
+    "Clic 2",
+    "Tic",
+    "Bombo",
+    "Aro",
+    "Gota",
+    "Charles",
+    "Palmas",
+    "Bombo 2",
+    "Caja",
+    "Tom",
+    "Chasquido 2"
+   ]
+  },
+  {
+   "k": "trans6_vol",
+   "n": "Nivel del transitorio",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Charles"
+  },
+  {
+   "k": "trans6_freq",
+   "n": "Afinación del transitorio",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Charles"
+  },
+  {
+   "k": "filter_freq_6",
+   "n": "Corte",
+   "min": 0,
+   "max": 127,
+   "d": 104,
+   "step": 1,
+   "sec": "Charles"
+  },
+  {
+   "k": "reso_6",
+   "n": "Resonancia",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Charles"
+  },
+  {
+   "k": "filter_type_6",
+   "n": "Tipo de filtro",
+   "min": 0,
+   "max": 7,
+   "d": 1,
+   "step": 1,
+   "sec": "Charles",
+   "sw": [
+    "PASO BAJO",
+    "PASO ALTO",
+    "PASO BANDA",
+    "BANDA PLANA",
+    "MUESCA",
+    "PICO",
+    "PASO BAJO 2",
+    "SIN FILTRO"
+   ]
+  },
+  {
+   "k": "filter_drive_6",
+   "n": "Saturación del filtro",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Charles"
+  },
+  {
+   "k": "freq_lfo6",
+   "n": "Frecuencia del LFO",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Charles"
+  },
+  {
+   "k": "sync_lfo6",
+   "n": "Sincronía del LFO",
+   "min": 0,
+   "max": 11,
+   "d": 0,
+   "step": 1,
+   "sec": "Charles",
+   "sw": [
+    "LIBRE",
+    "4/1",
+    "2/1",
+    "1/1",
+    "1/2",
+    "1/3",
+    "1/4",
+    "1/6",
+    "1/8",
+    "1/12",
+    "1/16",
+    "1/32"
+   ]
+  },
+  {
+   "k": "amount_lfo6",
+   "n": "Cantidad del LFO",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Charles"
+  },
+  {
+   "k": "wave_lfo6",
+   "n": "Forma del LFO",
+   "min": 0,
+   "max": 7,
+   "d": 0,
+   "step": 1,
+   "sec": "Charles",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA ↑",
+    "SIERRA ↓",
+    "CUADRADA",
+    "AZAR",
+    "EXP. ↑",
+    "EXP. ↓"
+   ]
+  },
+  {
+   "k": "retrigger_lfo6",
+   "n": "Redisparo del LFO",
+   "min": 0,
+   "max": 6,
+   "d": 0,
+   "step": 1,
+   "sec": "Charles",
+   "sw": [
+    "SIN REDISPARO",
+    "↺ BOMBO",
+    "↺ TOM GRAVE",
+    "↺ TOM AGUDO",
+    "↺ CAJA",
+    "↺ PLATILLO",
+    "↺ CHARLES"
+   ]
+  },
+  {
+   "k": "offset_lfo6",
+   "n": "Fase del LFO",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Charles"
+  },
+  {
+   "k": "voice_lfo6",
+   "n": "Voz del LFO",
+   "min": 1,
+   "max": 6,
+   "d": 1,
+   "step": 1,
+   "hidden": 1,
+   "sec": "Charles"
+  },
+  {
+   "k": "target_lfo6",
+   "n": "Destino del LFO",
+   "min": 0,
+   "max": 228,
+   "d": 0,
+   "step": 1,
+   "sec": "Charles",
+   "lect": [
+    [
+     0,
+     "—"
+    ],
+    [
+     57,
+     "Transitorio"
+    ],
+    [
+     114,
+     "Mando 3"
+    ],
+    [
+     171,
+     "Nivel del transitorio"
+    ],
+    [
+     228,
+     "Mando 4"
+    ]
+   ]
+  },
+  {
+   "k": "vol6",
+   "n": "Volumen",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Charles"
+  },
+  {
+   "k": "pan6",
+   "n": "Panorama",
+   "min": 0,
+   "max": 127,
+   "d": 63,
+   "step": 1,
+   "sec": "Charles",
+   "lect": [
+    [
+     0,
+     "-63"
+    ],
+    [
+     31.75,
+     "-31"
+    ],
+    [
+     63.5,
+     "+1"
+    ],
+    [
+     95.25,
+     "+32"
+    ],
+    [
+     127,
+     "+64"
+    ]
+   ]
+  },
+  {
+   "k": "voice_decimation6",
+   "n": "Muestreo",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Charles"
+  },
+  {
+   "k": "hat_distortion",
+   "n": "Saturación",
+   "min": 0,
+   "max": 127,
+   "d": 63,
+   "step": 1,
+   "sec": "Charles"
+  },
+  {
+   "k": "audio_out6",
+   "n": "Salida",
+   "min": 0,
+   "max": 6,
+   "d": 0,
+   "step": 1,
+   "sec": "Charles",
+   "sw": [
+    "ESTÉREO 1",
+    "ESTÉREO 2",
+    "IZQUIERDA 1",
+    "DERECHA 1",
+    "IZQUIERDA 2",
+    "DERECHA 2",
+    "AL EFECTO"
+   ]
+  },
+  {
+   "k": "fx_type",
+   "n": "Tipo de efecto",
+   "min": 0,
+   "max": 4,
+   "d": 0,
+   "step": 1,
+   "sec": "Efecto",
+   "sw": [
+    "SIN EFECTO",
+    "DISTORSIÓN",
+    "ANILLO",
+    "COMPRESOR",
+    "RETARDO"
+   ]
+  },
+  {
+   "k": "fx_routing",
+   "n": "Salida del efecto",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "sec": "Efecto",
+   "sw": [
+    "ESTÉREO 1",
+    "ESTÉREO 2",
+    "IZQUIERDA 1",
+    "DERECHA 1",
+    "IZQUIERDA 2",
+    "DERECHA 2"
+   ]
+  },
+  {
+   "k": "fx_dry_wet",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "sec": "Efecto",
+   "lect": [
+    [
+     0,
+     "0 %"
+    ],
+    [
+     25,
+     "25 %"
+    ],
+    [
+     50,
+     "50 %"
+    ],
+    [
+     75,
+     "75 %"
+    ],
+    [
+     100,
+     "100 %"
+    ]
+   ]
+  },
+  {
+   "k": "fx_dist_type",
+   "n": "Tipo de distorsión",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sec": "Efecto",
+   "sw": [
+    "VÁLVULA",
+    "PLIEGUE",
+    "RECORTE"
+   ]
+  },
+  {
+   "k": "fx_p1",
+   "n": "Mando 1",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Efecto"
+  },
+  {
+   "k": "fx_p2",
+   "n": "Mando 2",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Efecto"
+  },
+  {
+   "k": "fx_p3",
+   "n": "Mando 3",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Efecto"
+  },
+  {
+   "k": "fx_p4",
+   "n": "Mando 4",
+   "min": 0,
+   "max": 127,
+   "d": 0,
+   "step": 1,
+   "sec": "Efecto"
+  },
+  {
+   "k": "fx_ratio",
+   "n": "Relación",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "sec": "Efecto",
+   "sw": [
+    "1:1",
+    "2:1",
+    "3:1",
+    "4:1",
+    "6:1",
+    "8:1"
+   ]
+  },
+  {
+   "k": "fx_wave",
+   "n": "Forma del anillo",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "sec": "Efecto",
+   "sw": [
+    "SENO",
+    "TRIÁNGULO",
+    "SIERRA",
+    "CUADRADA",
+    "RUIDO",
+    "PULSO"
+   ]
+  },
+  {
+   "k": "fx_delay_type",
+   "n": "Modo del retardo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "Efecto",
+   "sw": [
+    "NORMAL",
+    "VAIVÉN"
+   ]
+  },
+  {
+   "k": "voice_decimation_all",
+   "n": "Muestreo general",
+   "min": 0,
+   "max": 127,
+   "d": 127,
+   "step": 1,
+   "sec": "Global"
+  },
+  {
+   "k": "vol",
+   "n": "Volumen",
+   "min": -36,
+   "max": 12,
+   "d": 0,
+   "u": " dB",
+   "sec": "Global"
+  }
+ ]
+}

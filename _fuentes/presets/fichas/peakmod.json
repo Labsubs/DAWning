@@ -1,0 +1,513 @@
+{
+ "reg": "fx",
+ "n": "PeakMod",
+ "fam": "mod",
+ "p": [
+  {
+   "k": "tipo",
+   "n": "Modulador",
+   "min": 0,
+   "max": 18,
+   "d": 0,
+   "step": 1,
+   "sec": "MODULADOR",
+   "sw": [
+    "Looping Envelope",
+    "Bouncing Ball",
+    "FM LFO · seno",
+    "FM LFO · aleatorio",
+    "Wave-shape LFO · seno",
+    "Wave-shape LFO · aleatorio",
+    "PLO · lazo de fase",
+    "Mini Sequencer",
+    "Mod Sequencer",
+    "Pulse Shaper",
+    "Bytebeats",
+    "Envelope ADSR",
+    "Dual Attack",
+    "Repeating Attack",
+    "Randomised AD",
+    "LFO",
+    "Tap LFO",
+    "Turing Machine",
+    "Pulse Randomizer"
+   ]
+  },
+  {
+   "k": "m1",
+   "n": "Mando 1",
+   "min": 0,
+   "max": 65535,
+   "d": 22000,
+   "step": 1,
+   "sec": "MODULADOR",
+   "lect": [
+    [
+     0,
+     "0 %"
+    ],
+    [
+     16383.75,
+     "25 %"
+    ],
+    [
+     32767.5,
+     "50 %"
+    ],
+    [
+     49151.25,
+     "75 %"
+    ],
+    [
+     65535,
+     "100 %"
+    ]
+   ]
+  },
+  {
+   "k": "m2",
+   "n": "Mando 2",
+   "min": 0,
+   "max": 65535,
+   "d": 26000,
+   "step": 1,
+   "sec": "MODULADOR",
+   "lect": [
+    [
+     0,
+     "0 %"
+    ],
+    [
+     16383.75,
+     "25 %"
+    ],
+    [
+     32767.5,
+     "50 %"
+    ],
+    [
+     49151.25,
+     "75 %"
+    ],
+    [
+     65535,
+     "100 %"
+    ]
+   ]
+  },
+  {
+   "k": "m3",
+   "n": "Mando 3",
+   "min": 0,
+   "max": 65535,
+   "d": 34000,
+   "step": 1,
+   "sec": "MODULADOR",
+   "lect": [
+    [
+     0,
+     "0 %"
+    ],
+    [
+     16383.75,
+     "25 %"
+    ],
+    [
+     32767.5,
+     "50 %"
+    ],
+    [
+     49151.25,
+     "75 %"
+    ],
+    [
+     65535,
+     "100 %"
+    ]
+   ]
+  },
+  {
+   "k": "m4",
+   "n": "Mando 4",
+   "min": 0,
+   "max": 65535,
+   "d": 28000,
+   "step": 1,
+   "sec": "MODULADOR",
+   "lect": [
+    [
+     0,
+     "0 %"
+    ],
+    [
+     16383.75,
+     "25 %"
+    ],
+    [
+     32767.5,
+     "50 %"
+    ],
+    [
+     49151.25,
+     "75 %"
+    ],
+    [
+     65535,
+     "100 %"
+    ]
+   ]
+  },
+  {
+   "k": "reloj",
+   "n": "Reloj",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "RELOJ",
+   "sw": [
+    "LIBRE",
+    "AL TEMPO"
+   ]
+  },
+  {
+   "k": "div",
+   "n": "División",
+   "min": 0,
+   "max": 9,
+   "d": 2,
+   "step": 1,
+   "sec": "RELOJ",
+   "sw": [
+    "4 comp.",
+    "2 comp.",
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "puerta",
+   "n": "Puerta",
+   "min": 0.02,
+   "max": 0.98,
+   "d": 0.5,
+   "sec": "RELOJ",
+   "lect": [
+    [
+     0.02,
+     "2 %"
+    ],
+    [
+     0.26,
+     "26 %"
+    ],
+    [
+     0.5,
+     "50 %"
+    ],
+    [
+     0.74,
+     "74 %"
+    ],
+    [
+     0.98,
+     "98 %"
+    ]
+   ]
+  },
+  {
+   "k": "suave",
+   "n": "Suavizado",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "sec": "RELOJ"
+  },
+  {
+   "k": "r1d",
+   "n": "Destino 1",
+   "d": "",
+   "hidden": false,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r1a",
+   "n": "Cantidad 1",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": false,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r1x",
+   "n": "Multiplicador 1",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": false,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "r2d",
+   "n": "Destino 2",
+   "d": "",
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r2a",
+   "n": "Cantidad 2",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r2x",
+   "n": "Multiplicador 2",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "r3d",
+   "n": "Destino 3",
+   "d": "",
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r3a",
+   "n": "Cantidad 3",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r3x",
+   "n": "Multiplicador 3",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "r4d",
+   "n": "Destino 4",
+   "d": "",
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r4a",
+   "n": "Cantidad 4",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r4x",
+   "n": "Multiplicador 4",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "r5d",
+   "n": "Destino 5",
+   "d": "",
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r5a",
+   "n": "Cantidad 5",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r5x",
+   "n": "Multiplicador 5",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "r6d",
+   "n": "Destino 6",
+   "d": "",
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r6a",
+   "n": "Cantidad 6",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r6x",
+   "n": "Multiplicador 6",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "r7d",
+   "n": "Destino 7",
+   "d": "",
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r7a",
+   "n": "Cantidad 7",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r7x",
+   "n": "Multiplicador 7",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "r8d",
+   "n": "Destino 8",
+   "d": "",
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r8a",
+   "n": "Cantidad 8",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r8x",
+   "n": "Multiplicador 8",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  }
+ ]
+}

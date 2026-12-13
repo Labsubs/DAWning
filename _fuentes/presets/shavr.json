@@ -1,0 +1,149 @@
+[
+ {
+  "n": "Graves fuera",
+  "en": "Lows Out",
+  "cat": "Utilidad",
+  "p": {
+   "f": 22,
+   "res": 0,
+   "pend": 1
+  },
+  "d": "Paso alto de 24 dB hacia 75 Hz: limpia el subgrave sin tocar lo demás",
+  "den": "24 dB high pass around 75 Hz: cleans the sub without touching the rest"
+ },
+ {
+  "n": "Bombo fuera",
+  "en": "Kick Out",
+  "cat": "Ritmo",
+  "p": {
+   "f": 40,
+   "res": 30,
+   "pend": 1,
+   "out": 2
+  },
+  "d": "Paso alto hacia 240 Hz: el bombo y el bajo se van, para el corte antes de la vuelta",
+  "den": "High pass around 240 Hz: kick and bass go, for the cut before the drop"
+ },
+ {
+  "n": "Al fondo de la sala",
+  "en": "Back of the Room",
+  "cat": "Espacio",
+  "p": {
+   "f": -38,
+   "res": 15,
+   "pend": 1
+  },
+  "d": "Paso bajo hacia 1,8 kHz: suena desde fuera de la pista de baile",
+  "den": "Low pass around 1.8 kHz: it sounds from outside the dance floor"
+ },
+ {
+  "n": "Bajo del vecino",
+  "en": "Neighbour's Bass",
+  "cat": "Creativos",
+  "p": {
+   "f": -62,
+   "res": 20,
+   "pend": 1
+  },
+  "d": "Paso bajo hacia 370 Hz: lo que llega a través de la pared",
+  "den": "Low pass around 370 Hz: what comes through the wall"
+ },
+ {
+  "n": "Silbido de club",
+  "en": "Club Whistle",
+  "cat": "Creativos",
+  "p": {
+   "f": -50,
+   "res": 75,
+   "pend": 1
+  },
+  "d": "Paso bajo hacia 830 Hz con mucha resonancia: el barrido que silba",
+  "den": "Low pass around 830 Hz with plenty of resonance: the whistling sweep"
+ },
+ {
+  "n": "Pico de paso alto",
+  "en": "High-Pass Peak",
+  "cat": "Creativos",
+  "p": {
+   "f": 55,
+   "res": 70,
+   "pend": 1,
+   "out": 3
+  },
+  "d": "Paso alto hacia 600 Hz con su pico: la subida fina antes del golpe",
+  "den": "High pass around 600 Hz with its peak: the thin build before the hit"
+ },
+ {
+  "n": "Paso bajo suave",
+  "en": "Gentle Low Pass",
+  "cat": "Sintes",
+  "p": {
+   "f": -28,
+   "res": 10,
+   "pend": 0
+  },
+  "d": "12 dB hacia 3,6 kHz: un sinte menos áspero sin perder el ataque",
+  "den": "12 dB around 3.6 kHz: a less harsh synth without losing the attack"
+ },
+ {
+  "n": "Sólo los agudos",
+  "en": "Highs Only",
+  "cat": "Creativos",
+  "p": {
+   "f": 75,
+   "res": 25,
+   "pend": 1,
+   "out": 6
+  },
+  "d": "Paso alto hacia 2,2 kHz: queda el aire y el charles",
+  "den": "High pass around 2.2 kHz: the air and the hats are left"
+ },
+ {
+  "n": "Paso alto de bus",
+  "en": "Bus High-Pass",
+  "cat": "Utilidad",
+  "p": {
+   "f": 10,
+   "res": 0,
+   "pend": 1
+  },
+  "d": "Paso alto suave: limpia los graves que no hacen falta en un grupo",
+  "den": "A gentle high-pass: cleans unneeded lows from a group"
+ },
+ {
+  "n": "Cierre resonante",
+  "en": "Resonant Close",
+  "cat": "Creativos",
+  "p": {
+   "f": -60,
+   "res": 70,
+   "pend": 1
+  },
+  "d": "Paso bajo cerrado y resonante: listo para abrirlo con una macro",
+  "den": "A closed, resonant low-pass: ready to open with a macro"
+ },
+ {
+  "n": "Paso bajo de fondo",
+  "en": "Background Low-Pass",
+  "cat": "Sintes",
+  "p": {
+   "f": -35,
+   "res": 10,
+   "pend": 1
+  },
+  "d": "Paso bajo suave a media altura: el sinte se va al fondo de la mezcla",
+  "den": "A gentle low-pass halfway: the synth moves to the back of the mix"
+ },
+ {
+  "n": "Paso alto de breakdown",
+  "en": "Breakdown High-Pass",
+  "cat": "Creativos",
+  "p": {
+   "f": 45,
+   "res": 40,
+   "pend": 1
+  },
+  "d": "Paso alto resonante: lo que suena se queda sin graves, como antes del drop",
+  "den": "A resonant high-pass: everything loses its lows, like before the drop"
+ }
+]

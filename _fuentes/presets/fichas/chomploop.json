@@ -1,0 +1,141 @@
+{
+ "reg": "fx",
+ "n": "Chomploop",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "lz",
+   "n": "Estado",
+   "min": 0,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "sec": "LOOPER",
+   "sw": [
+    "PARAR",
+    "TOCAR",
+    "DOBLAR",
+    "GRABAR"
+   ]
+  },
+  {
+   "k": "lcomp",
+   "n": "Largo",
+   "min": 0,
+   "max": 3,
+   "d": 1,
+   "step": 1,
+   "sec": "LOOPER",
+   "sw": [
+    "1 COMPÁS",
+    "2 COMPASES",
+    "4 COMPASES",
+    "8 COMPASES"
+   ]
+  },
+  {
+   "k": "lvel",
+   "n": "Varispeed",
+   "min": 0,
+   "max": 1,
+   "d": 0.75,
+   "sec": "LOOPER",
+   "lect": [
+    [
+     0,
+     "↺ ×2,00"
+    ],
+    [
+     0.25,
+     "↺ ×1,00"
+    ],
+    [
+     0.5,
+     "×0"
+    ],
+    [
+     0.75,
+     "×1,00"
+    ],
+    [
+     1,
+     "×2,00"
+    ]
+   ]
+  },
+  {
+   "k": "ldub",
+   "n": "Doblaje",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "sec": "LOOPER",
+   "lect": [
+    [
+     0,
+     "0%"
+    ],
+    [
+     0.25,
+     "25%"
+    ],
+    [
+     0.5,
+     "50%"
+    ],
+    [
+     0.75,
+     "75%"
+    ],
+    [
+     1,
+     "100%"
+    ]
+   ]
+  },
+  {
+   "k": "lniv",
+   "n": "Nivel",
+   "min": -40,
+   "max": 6,
+   "d": 0,
+   "u": " dB",
+   "sec": "SALIDA",
+   "lect": [
+    [
+     -40,
+     "-40,0 dB"
+    ],
+    [
+     -28.5,
+     "-28,5 dB"
+    ],
+    [
+     -17,
+     "-17,0 dB"
+    ],
+    [
+     -5.5,
+     "-5,5 dB"
+    ],
+    [
+     6,
+     "+6,0 dB"
+    ]
+   ]
+  },
+  {
+   "k": "paso",
+   "n": "Directo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "SALIDA",
+   "sw": [
+    "CON DIRECTO",
+    "SÓLO BUCLE"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "reg": "fx",
+ "n": "LoudIX",
+ "fam": "ana",
+ "p": [
+  {
+   "k": "obj",
+   "n": "Objetivo",
+   "min": 0,
+   "max": 4,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "STREAMING −14",
+    "APPLE −16",
+    "EBU R128 −23",
+    "ATSC A/85 −24",
+    "CLUB −8"
+   ]
+  }
+ ]
+}

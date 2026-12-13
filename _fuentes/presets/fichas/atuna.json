@@ -1,0 +1,166 @@
+{
+ "reg": "fx",
+ "n": "aTuna",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "modo",
+   "n": "Modo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "NOTA",
+   "sw": [
+    "ESCALA",
+    "MIDI"
+   ]
+  },
+  {
+   "k": "mtr",
+   "n": "Pista MIDI",
+   "d": "",
+   "sec": "NOTA"
+  },
+  {
+   "k": "esc",
+   "n": "Escala de",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "ESCALA",
+   "sw": [
+    "PROYECTO",
+    "PROPIA"
+   ]
+  },
+  {
+   "k": "ton",
+   "n": "Tónica",
+   "min": 0,
+   "max": 11,
+   "d": 0,
+   "step": 1,
+   "sec": "ESCALA",
+   "lect": [
+    [
+     0,
+     "C"
+    ],
+    [
+     2.75,
+     "D#"
+    ],
+    [
+     5.5,
+     "F#"
+    ],
+    [
+     8.25,
+     "G#"
+    ],
+    [
+     11,
+     "B"
+    ]
+   ]
+  },
+  {
+   "k": "escl",
+   "n": "Escala",
+   "min": 0,
+   "max": 11,
+   "d": 0,
+   "step": 1,
+   "sec": "ESCALA",
+   "lect": [
+    [
+     0,
+     "Mayor"
+    ],
+    [
+     2.75,
+     "Dórico"
+    ],
+    [
+     5.5,
+     "Lidio"
+    ],
+    [
+     8.25,
+     "Locrio"
+    ],
+    [
+     11,
+     "Cromática"
+    ]
+   ]
+  },
+  {
+   "k": "tsp",
+   "n": "Seguir la transposición",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "ESCALA",
+   "sw": [
+    "LIBRE",
+    "TRANSPOSICIÓN"
+   ]
+  },
+  {
+   "k": "vel",
+   "n": "Rapidez",
+   "min": 0,
+   "max": 400,
+   "d": 20,
+   "step": 1,
+   "u": " ms",
+   "sec": "CORRECCIÓN"
+  },
+  {
+   "k": "hum",
+   "n": "Humanizar",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "step": 1,
+   "u": " %",
+   "sec": "CORRECCIÓN"
+  },
+  {
+   "k": "tr",
+   "n": "Transponer",
+   "min": -12,
+   "max": 12,
+   "d": 0,
+   "step": 1,
+   "u": " st",
+   "sec": "CORRECCIÓN"
+  },
+  {
+   "k": "rango",
+   "n": "Voz",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "CORRECCIÓN",
+   "sw": [
+    "GRAVE",
+    "AGUDA"
+   ]
+  },
+  {
+   "k": "out",
+   "n": "Salida",
+   "min": -24,
+   "max": 12,
+   "d": 0,
+   "u": " dB",
+   "sec": "CORRECCIÓN"
+  }
+ ]
+}

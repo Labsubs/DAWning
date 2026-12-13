@@ -1,0 +1,33 @@
+[
+ {
+  "n": "Octava abajo",
+  "en": "Octave Down",
+  "cat": "Utilidad",
+  "p": {
+   "st": -12
+  },
+  "d": "Doce semitonos abajo: el teclado suena una octava más grave",
+  "den": "Twelve semitones down: the keyboard plays an octave lower"
+ },
+ {
+  "n": "Octava arriba",
+  "en": "Octave Up",
+  "cat": "Utilidad",
+  "p": {
+   "st": 12
+  },
+  "d": "Doce semitonos arriba: el teclado suena una octava más aguda",
+  "den": "Twelve semitones up: the keyboard plays an octave higher"
+ },
+ {
+  "n": "Al sótano",
+  "en": "Down to the Sub",
+  "cat": "Utilidad",
+  "p": {
+   "st": -24,
+   "fold": 1
+  },
+  "d": "Dos octavas abajo, plegando al rango lo que se salga: para llevar una línea al sub",
+  "den": "Two octaves down, folding back anything out of range: to drop a line into the sub"
+ }
+]

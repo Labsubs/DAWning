@@ -1,0 +1,274 @@
+[
+ {
+  "n": "Voz sin aspereza",
+  "en": "Vocal Harshness",
+  "cat": "Voces",
+  "p": {
+   "prof": 6,
+   "umb": 6,
+   "nit": 6,
+   "fmin": 1500,
+   "fmax": 8000,
+   "atk": 10,
+   "lib": 120
+  },
+  "d": "Busca los picos de 1,5 a 8 kHz y los baja hasta 6 dB sólo mientras suenan",
+  "den": "Finds the peaks from 1.5 to 8 kHz and lowers them up to 6 dB only while they ring"
+ },
+ {
+  "n": "Sibilancia",
+  "en": "Sibilance",
+  "cat": "Voces",
+  "p": {
+   "prof": 8,
+   "umb": 4,
+   "nit": 4,
+   "modo": 2,
+   "fmin": 4500,
+   "fmax": 12000,
+   "atk": 5,
+   "lib": 60
+  },
+  "d": "Las eses, de 4,5 a 12 kHz: modo DURO, ataque corto y hasta 8 dB",
+  "den": "The esses, 4.5 to 12 kHz: HARD mode, short attack and up to 8 dB"
+ },
+ {
+  "n": "Voz pulida",
+  "en": "Polished Vocal",
+  "cat": "Voces",
+  "p": {
+   "prof": 4,
+   "modo": 0,
+   "fmin": 400,
+   "fmax": 12000,
+   "lib": 200
+  },
+  "d": "SUAVE de 400 Hz arriba: alisa los picos sin cambiar el carácter",
+  "den": "SOFT over the whole vocal range: smooths the peaks without changing the character"
+ },
+ {
+  "n": "Voz en directo",
+  "en": "Live Vocal",
+  "cat": "Voces",
+  "p": {
+   "prof": 6,
+   "lat0": 1,
+   "nit": 6,
+   "fmin": 1500,
+   "fmax": 8000,
+   "atk": 5,
+   "lib": 120
+  },
+  "d": "La aspereza de la voz en CERO LATENCIA, para cantar y grabar a través de él",
+  "den": "Vocal harshness in ZERO LATENCY, for singing and recording through it"
+ },
+ {
+  "n": "Caja sin anillo",
+  "en": "Snare Ring",
+  "cat": "Baterías",
+  "p": {
+   "prof": 9,
+   "umb": 5,
+   "nit": 8,
+   "modo": 2,
+   "fmin": 150,
+   "fmax": 1200,
+   "atk": 5,
+   "lib": 220
+  },
+  "d": "El «ring» de la caja y los toms, de 150 Hz a 1,2 kHz: estrecho y hasta 9 dB",
+  "den": "The ring of snare and toms, 150 Hz to 1.2 kHz: narrow and up to 9 dB"
+ },
+ {
+  "n": "Acústica sin boom ni dureza",
+  "en": "Acoustic Guitar",
+  "cat": "Guitarras",
+  "p": {
+   "prof": 5,
+   "umb": 5,
+   "nit": 6,
+   "fmin": 100,
+   "fmax": 6000,
+   "lib": 180
+  },
+  "d": "Las notas de la caja que retumban y los picos del rasgueo, hasta 5 dB",
+  "den": "Body notes that boom and strumming peaks, up to 5 dB"
+ },
+ {
+  "n": "Bajo parejo",
+  "en": "Even Bass",
+  "cat": "Bajos",
+  "p": {
+   "prof": 6,
+   "res": 2,
+   "nit": 6,
+   "fmin": 40,
+   "fmax": 400,
+   "atk": 25,
+   "lib": 250,
+   "out": 1
+  },
+  "d": "Resolución FINA para las notas graves que sobresalen, de 40 a 400 Hz",
+  "den": "FINE resolution for the low notes that stick out, 40 to 400 Hz"
+ },
+ {
+  "n": "Sinte chillón",
+  "en": "Screamy Synth",
+  "cat": "Sintes",
+  "p": {
+   "prof": 8,
+   "fmin": 800,
+   "fmax": 10000,
+   "atk": 10,
+   "lib": 100
+  },
+  "d": "Los picos de un lead o de una sierra con mucha resonancia, hasta 8 dB",
+  "den": "The peaks of a lead or a saw with lots of resonance, up to 8 dB"
+ },
+ {
+  "n": "Pad: lados limpios",
+  "en": "Clean Pad Sides",
+  "cat": "Sintes",
+  "p": {
+   "prof": 6,
+   "est": 1,
+   "enl": 0,
+   "equ": 60,
+   "fmin": 2000,
+   "fmax": 14000,
+   "lib": 200
+  },
+  "d": "M/S sin enlazar y con el trabajo hacia los lados: quita silbidos del ancho",
+  "den": "Unlinked M/S with the work towards the sides: takes the whistles out of the width"
+ },
+ {
+  "n": "Piano sin dureza",
+  "en": "Piano Harshness",
+  "cat": "Teclas",
+  "p": {
+   "prof": 4,
+   "umb": 6,
+   "nit": 6,
+   "fmin": 1000,
+   "fmax": 6000,
+   "lib": 180
+  },
+  "d": "Los picos duros del ataque del piano, de 1 a 6 kHz, hasta 4 dB",
+  "den": "The hard peaks of the piano attack, 1 to 6 kHz, up to 4 dB"
+ },
+ {
+  "n": "Bus suave",
+  "en": "Gentle Bus",
+  "cat": "Bus",
+  "p": {
+   "prof": 3,
+   "umb": 8,
+   "nit": 4,
+   "modo": 0,
+   "fmin": 200,
+   "fmax": 16000,
+   "lib": 250
+  },
+  "d": "Para un bus o una mezcla: sólo lo que sobresale mucho, y como mucho 3 dB",
+  "den": "For a bus or a mix: only what sticks out a lot, and 3 dB at most"
+ },
+ {
+  "n": "Hacia el rosa",
+  "en": "Towards Pink",
+  "cat": "Bus",
+  "p": {
+   "prof": 4,
+   "ref": 1,
+   "umb": 3,
+   "modo": 0,
+   "nit": 0,
+   "fmin": 100,
+   "fmax": 12000,
+   "atk": 40,
+   "lib": 400,
+   "out": 2.5
+  },
+  "d": "Referencia CURVA: baja lo que pasa de la recta del ruido rosa, ancho o estrecho",
+  "den": "CURVE reference: lowers whatever rises above the pink-noise line, wide or narrow"
+ },
+ {
+  "n": "Máster transparente",
+  "en": "Transparent Master",
+  "cat": "Máster",
+  "p": {
+   "prof": 2,
+   "umb": 9,
+   "modo": 0,
+   "fmin": 1000,
+   "fmax": 12000,
+   "lib": 300
+  },
+  "d": "En el máster, sólo las resonancias evidentes y como mucho 2 dB",
+  "den": "On the master, only the obvious resonances and 2 dB at most"
+ },
+ {
+  "n": "Hats sin silbido",
+  "en": "Hats Without Hiss",
+  "cat": "Baterías",
+  "p": {
+   "prof": 6,
+   "umb": 5,
+   "nit": 7,
+   "fmin": 5000,
+   "fmax": 14000,
+   "atk": 5,
+   "lib": 80
+  },
+  "d": "Sólo de 5 a 14 kHz y rápido: los hats pierden la parte que pita",
+  "den": "Only 5 to 14 kHz and fast: the hats lose the whistling part"
+ },
+ {
+  "n": "Guitarra sin retumbe",
+  "en": "Guitar Resonances",
+  "cat": "Guitarras",
+  "p": {
+   "prof": 7,
+   "umb": 6,
+   "nit": 7,
+   "fmin": 150,
+   "fmax": 4000,
+   "atk": 20,
+   "lib": 200
+  },
+  "d": "Busca y baja las notas que retumban en la caja: la acústica queda pareja",
+  "den": "Finds and lowers the notes that boom in the body: the acoustic evens out"
+ },
+ {
+  "n": "Lead sin pitido",
+  "en": "Lead Without Whistle",
+  "cat": "Sintes",
+  "p": {
+   "prof": 8,
+   "umb": 5,
+   "nit": 8,
+   "fmin": 1500,
+   "fmax": 10000,
+   "atk": 8,
+   "lib": 120
+  },
+  "d": "Resonancias finas entre 1,5 y 10 kHz: el lead sigue brillando sin pitar",
+  "den": "Narrow resonances between 1.5 and 10 kHz: the lead stays bright without whistling"
+ },
+ {
+  "n": "Bus de voces",
+  "en": "Vocal Bus",
+  "cat": "Voces",
+  "p": {
+   "prof": 4,
+   "umb": 7,
+   "nit": 5,
+   "fmin": 300,
+   "fmax": 9000,
+   "atk": 15,
+   "lib": 150,
+   "out": 3.5
+  },
+  "d": "Poco y ancho: el grupo de voces se suaviza donde se acumulan",
+  "den": "Little and broad: the vocal group smooths out where they pile up"
+ }
+]

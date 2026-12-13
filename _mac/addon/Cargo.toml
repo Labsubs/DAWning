@@ -1,0 +1,25 @@
+# DAWning para Mac (fase 3d): el addon de la fase 0 con todas las entradas y salidas.
+# Fase 0 (a) del motor nativo de DAWning (`claude/electron-motor.md`):
+# un addon de Node (N-API) que abre un aparato de Core Audio con un IOProc
+# propio —entradas y salidas en la MISMA llamada, todos los canales—, al
+# tamaño de buffer que se pida, y mueve con su reloj a los hilos de
+# JavaScript que corren los procesadores de DAWning.
+[package]
+name = "motor1"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+napi = { version = "=2.16.17", default-features = false, features = ["napi6"] }
+napi-derive = "=2.16.13"
+libc = "0.2"
+
+[build-dependencies]
+napi-build = "=2.7.0"
+
+[profile.release]
+opt-level = 3

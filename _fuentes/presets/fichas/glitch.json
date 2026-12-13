@@ -1,0 +1,290 @@
+{
+ "reg": "fx",
+ "n": "Glitcheler",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "div",
+   "n": "Tiempo",
+   "min": 0,
+   "max": 11,
+   "d": 4,
+   "step": 1,
+   "sec": "TIEMPO",
+   "lect": [
+    [
+     0,
+     "4/1"
+    ],
+    [
+     2.75,
+     "1/2"
+    ],
+    [
+     5.5,
+     "1/8"
+    ],
+    [
+     8.25,
+     "1/16"
+    ],
+    [
+     11,
+     "1/64"
+    ]
+   ]
+  },
+  {
+   "k": "rep",
+   "n": "Repeticiones",
+   "min": 1,
+   "max": 16,
+   "d": 1,
+   "step": 1,
+   "sec": "TIEMPO"
+  },
+  {
+   "k": "cuant",
+   "n": "Cuantizar",
+   "min": 0,
+   "max": 100,
+   "d": 100,
+   "u": " %",
+   "sec": "TIEMPO"
+  },
+  {
+   "k": "win",
+   "n": "Ventana",
+   "min": 0,
+   "max": 50,
+   "d": 2,
+   "u": " %",
+   "sec": "TIEMPO"
+  },
+  {
+   "k": "frz",
+   "n": "Congelar",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "TIEMPO",
+   "sw": [
+    "GRABA",
+    "CONGELADO"
+   ]
+  },
+  {
+   "k": "prob",
+   "n": "Probabilidad",
+   "min": 0,
+   "max": 100,
+   "d": 100,
+   "u": " %",
+   "sec": "AZAR"
+  },
+  {
+   "k": "sem",
+   "n": "Semilla",
+   "min": 1,
+   "max": 99,
+   "d": 1,
+   "step": 1,
+   "sec": "AZAR"
+  },
+  {
+   "k": "dv",
+   "n": "Déjà vu",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %",
+   "sec": "AZAR"
+  },
+  {
+   "k": "dvl",
+   "n": "Bucle",
+   "min": 1,
+   "max": 16,
+   "d": 8,
+   "step": 1,
+   "sec": "AZAR"
+  },
+  {
+   "k": "modo",
+   "n": "Modo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "MACRO",
+   "sw": [
+    "MACRO",
+    "MICRO"
+   ]
+  },
+  {
+   "k": "bend",
+   "n": "Torcer",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %",
+   "sec": "MACRO"
+  },
+  {
+   "k": "brk",
+   "n": "Romper",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %",
+   "sec": "MACRO"
+  },
+  {
+   "k": "vari",
+   "n": "Varispeed",
+   "min": -36,
+   "max": 36,
+   "d": 0,
+   "step": 1,
+   "u": " st",
+   "sec": "MICRO"
+  },
+  {
+   "k": "trav",
+   "n": "Trozo",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %",
+   "sec": "MICRO"
+  },
+  {
+   "k": "sil",
+   "n": "Silencio",
+   "min": 0,
+   "max": 90,
+   "d": 0,
+   "u": " %",
+   "sec": "MICRO"
+  },
+  {
+   "k": "rev",
+   "n": "Sentido",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "MICRO",
+   "sw": [
+    "ADELANTE",
+    "AL REVÉS"
+   ]
+  },
+  {
+   "k": "rat",
+   "n": "Golpes",
+   "min": 1,
+   "max": 4,
+   "d": 1,
+   "step": 1,
+   "sec": "MACRO"
+  },
+  {
+   "k": "tono",
+   "n": "Tono",
+   "min": -12,
+   "max": 12,
+   "d": 0,
+   "step": 1,
+   "u": " st",
+   "sec": "MACRO"
+  },
+  {
+   "k": "cor",
+   "n": "Corromper",
+   "min": 0,
+   "max": 4,
+   "d": 0,
+   "step": 1,
+   "sec": "CORROMPER",
+   "sw": [
+    "DECIMAR",
+    "CORTES",
+    "DESTRUIR",
+    "FILTRO DJ",
+    "VINILO"
+   ]
+  },
+  {
+   "k": "corA",
+   "n": "Cantidad",
+   "min": -100,
+   "max": 100,
+   "d": 0,
+   "sec": "CORROMPER",
+   "lect": [
+    [
+     -100,
+     "-100 %"
+    ],
+    [
+     -50,
+     "-50 %"
+    ],
+    [
+     0,
+     "0 %"
+    ],
+    [
+     50,
+     "+50 %"
+    ],
+    [
+     100,
+     "+100 %"
+    ]
+   ]
+  },
+  {
+   "k": "disp",
+   "n": "Dispersión",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %",
+   "sec": "CORROMPER"
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "sec": "SALIDA"
+  },
+  {
+   "k": "anch",
+   "n": "Anchura",
+   "min": 0,
+   "max": 200,
+   "d": 100,
+   "u": " %",
+   "sec": "SALIDA"
+  },
+  {
+   "k": "estm",
+   "n": "Estéreo",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sec": "SALIDA",
+   "sw": [
+    "COMPARTIDO",
+    "ÚNICO"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+[
+ {
+  "n": "Phaser de los 70",
+  "en": "70s phaser",
+  "cat": "Guitarras",
+  "p": {
+   "stages": 0,
+   "sweep": 0.45,
+   "res": 0.3,
+   "rate": 0.4,
+   "amt": 0.5,
+   "out": 0.8
+  },
+  "d": "Seis etapas, poca resonancia y 0,4 Hz: lo más cerca del pedal de 4 etapas de los solos de los 70",
+  "den": "Six stages, low resonance, 0.4 Hz: the closest to the four-stage pedal of 70s guitar solos"
+ },
+ {
+  "n": "Barrido profundo",
+  "en": "Deep sweep",
+  "cat": "Sintes",
+  "p": {
+   "stages": 1,
+   "sweep": 0.5,
+   "res": 0.85,
+   "rate": 0.12,
+   "amt": 0.65,
+   "out": 0.4
+  },
+  "d": "Doce etapas, resonancia alta y ocho segundos por vuelta: el «Deep Phaser» del manual del MF-103",
+  "den": "Twelve stages, high resonance, eight seconds per cycle: the MF-103 manual's Deep Phaser"
+ },
+ {
+  "n": "Rotativo",
+  "en": "Rotary swirl",
+  "cat": "Teclas",
+  "p": {
+   "stages": 0,
+   "sweep": 0.4,
+   "res": 0.7,
+   "rate": 6,
+   "amt": 0.3,
+   "out": 0.6
+  },
+  "d": "Seis etapas a 6 Hz con poca cantidad: remolino de altavoz giratorio para órganos y pianos eléctricos",
+  "den": "Six stages at 6 Hz with little depth: rotary-speaker swirl for organs and electric pianos"
+ },
+ {
+  "n": "Hats a la blanca",
+  "en": "Half-note hats",
+  "cat": "Baterías",
+  "p": {
+   "stages": 1,
+   "sweep": 0.6,
+   "res": 0.6,
+   "sync": 1,
+   "div": 1,
+   "amt": 0.5,
+   "out": 3.4
+  },
+  "d": "Barrido al tempo, una vuelta cada dos tiempos: los charles se mueven sin cambiar el patrón",
+  "den": "Tempo-synced sweep, one cycle per two beats: techno hi-hats move without changing the pattern"
+ },
+ {
+  "n": "Phase-wah fijo",
+  "en": "Fixed phase-wah",
+  "cat": "Creativos",
+  "p": {
+   "stages": 1,
+   "sweep": 0.55,
+   "res": 0.8,
+   "amt": 0,
+   "out": 0.6
+  },
+  "d": "Sin LFO y con resonancia: las muescas quietas son un filtro de formantes; mueve el Barrido a mano",
+  "den": "No LFO, with resonance: the frozen notches are a formant filter; move the Sweep by hand"
+ },
+ {
+  "n": "Anillo a 250 Hz",
+  "en": "250 Hz ring",
+  "cat": "Creativos",
+  "p": {
+   "stages": 0,
+   "sweep": 0.5,
+   "res": 0.8,
+   "rate": 250,
+   "amt": 0.4,
+   "out": 3.6
+  },
+  "d": "El LFO a 250 Hz deja de barrer y modula: suena a modulador en anillo, sobre todo en baterías",
+  "den": "The LFO at 250 Hz stops sweeping and modulates: sounds like a ring modulator, great on drum loops"
+ }
+]

@@ -1,0 +1,297 @@
+{
+ "reg": "fx",
+ "n": "TapeLab",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "inG",
+   "n": "Entrada",
+   "min": -24,
+   "max": 24,
+   "d": 0,
+   "u": " dB",
+   "sec": "ENTRADA"
+  },
+  {
+   "k": "outG",
+   "n": "Salida",
+   "min": -24,
+   "max": 24,
+   "d": 0,
+   "u": " dB",
+   "sec": "ENTRADA"
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 100,
+   "d": 100,
+   "u": " %",
+   "sec": "ENTRADA"
+  },
+  {
+   "k": "drive",
+   "n": "Drive",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "u": " %",
+   "sec": "CINTA"
+  },
+  {
+   "k": "sat",
+   "n": "Saturación",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "u": " %",
+   "sec": "CINTA"
+  },
+  {
+   "k": "bias",
+   "n": "Bias",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "u": " %",
+   "sec": "CINTA"
+  },
+  {
+   "k": "bass",
+   "n": "Graves",
+   "min": -12,
+   "max": 12,
+   "d": 0,
+   "u": " dB",
+   "sec": "ÉNFASIS"
+  },
+  {
+   "k": "treble",
+   "n": "Agudos",
+   "min": -12,
+   "max": 12,
+   "d": 0,
+   "u": " dB",
+   "sec": "ÉNFASIS"
+  },
+  {
+   "k": "tfreq",
+   "n": "Frecuencia del tono",
+   "min": 50,
+   "max": 8000,
+   "d": 500,
+   "log": 1,
+   "u": " Hz",
+   "sec": "ÉNFASIS"
+  },
+  {
+   "k": "camt",
+   "n": "Compresión",
+   "min": 0,
+   "max": 9,
+   "d": 0,
+   "u": " dB",
+   "sec": "COMPRESIÓN"
+  },
+  {
+   "k": "catk",
+   "n": "Ataque",
+   "min": 0.1,
+   "max": 50,
+   "d": 5,
+   "log": 1,
+   "u": " ms",
+   "sec": "COMPRESIÓN"
+  },
+  {
+   "k": "crel",
+   "n": "Liberación",
+   "min": 10,
+   "max": 1000,
+   "d": 100,
+   "log": 1,
+   "u": " ms",
+   "sec": "COMPRESIÓN"
+  },
+  {
+   "k": "lOn",
+   "n": "Pérdidas",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "sec": "PÉRDIDAS",
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "speed",
+   "n": "Velocidad de cinta",
+   "min": 1,
+   "max": 30,
+   "d": 15,
+   "log": 1,
+   "u": " ips",
+   "sec": "PÉRDIDAS"
+  },
+  {
+   "k": "spacing",
+   "n": "Separación",
+   "min": 0,
+   "max": 20,
+   "d": 0.5,
+   "u": " µm",
+   "sec": "PÉRDIDAS"
+  },
+  {
+   "k": "thick",
+   "n": "Espesor",
+   "min": 0,
+   "max": 50,
+   "d": 5,
+   "u": " µm",
+   "sec": "PÉRDIDAS"
+  },
+  {
+   "k": "gap",
+   "n": "Entrehierro",
+   "min": 0.5,
+   "max": 20,
+   "d": 2,
+   "log": 1,
+   "u": " µm",
+   "sec": "PÉRDIDAS"
+  },
+  {
+   "k": "azim",
+   "n": "Azimut",
+   "min": -5,
+   "max": 5,
+   "d": 0,
+   "u": "°",
+   "sec": "PÉRDIDAS"
+  },
+  {
+   "k": "fdep",
+   "n": "Flutter",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %",
+   "sec": "WOW Y FLUTTER"
+  },
+  {
+   "k": "frate",
+   "n": "Vel. flutter",
+   "min": 0.5,
+   "max": 20,
+   "d": 5,
+   "log": 1,
+   "u": " Hz",
+   "sec": "WOW Y FLUTTER"
+  },
+  {
+   "k": "wdep",
+   "n": "Wow",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %",
+   "sec": "WOW Y FLUTTER"
+  },
+  {
+   "k": "wrate",
+   "n": "Vel. wow",
+   "min": 0.05,
+   "max": 2,
+   "d": 0.5,
+   "log": 1,
+   "u": " Hz",
+   "sec": "WOW Y FLUTTER"
+  },
+  {
+   "k": "wvar",
+   "n": "Variación del wow",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %",
+   "sec": "WOW Y FLUTTER"
+  },
+  {
+   "k": "wdrift",
+   "n": "Deriva",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %",
+   "sec": "WOW Y FLUTTER"
+  },
+  {
+   "k": "ddep",
+   "n": "Degradación",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %",
+   "sec": "DEGRADACIÓN"
+  },
+  {
+   "k": "damt",
+   "n": "Desgaste",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %",
+   "sec": "DEGRADACIÓN"
+  },
+  {
+   "k": "dvar",
+   "n": "Variación del desgaste",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %",
+   "sec": "DEGRADACIÓN"
+  },
+  {
+   "k": "denv",
+   "n": "Envolvente",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %",
+   "sec": "DEGRADACIÓN"
+  },
+  {
+   "k": "cdep",
+   "n": "Chew",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %",
+   "sec": "CHEW"
+  },
+  {
+   "k": "cfreq",
+   "n": "Frecuencia del chew",
+   "min": 0,
+   "max": 100,
+   "d": 50,
+   "u": " %",
+   "sec": "CHEW"
+  },
+  {
+   "k": "cvar",
+   "n": "Variación del chew",
+   "min": 0,
+   "max": 100,
+   "d": 0,
+   "u": " %",
+   "sec": "CHEW"
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+
+retramp: 8 presets
+Voz por válvula | Voces | -7.2 | -0.1 | {"sub":-12.1,"grave":-0.2,"medgrave":-0.1,"medio":-0.1,"presencia":-0.1,"brillo":-0.1,"aire":-0.3} | 1 | 
+Bajo en hierro | Bajos | -7.1 | -0.4 | {"sub":-0.6,"grave":0,"medgrave":-1,"medio":-0.7,"presencia":0.2,"brillo":-0.2,"aire":-1.8} | 1 | 
+Batería discreta | Baterías | -6.4 | 0 | {"sub":-0.1,"grave":0,"medgrave":0,"medio":-0.1,"presencia":-0.1,"brillo":-0.2,"aire":-0.7} | 1 | 
+Acústica por 1073 | Guitarras | -6 | -0.1 | {"sub":-11.7,"grave":-0.3,"medgrave":0,"medio":0,"presencia":0,"brillo":0,"aire":-0.1} | 1 | 
+Sinte por consola | Sintes | -7.6 | 0 | {"sub":0.1,"grave":-0.1,"medgrave":0,"medio":0,"presencia":0,"brillo":0,"aire":0.1} | 0.81 | 
+Rhodes clásico | Teclas | -7.1 | 0 | {"sub":-0.3,"grave":-0.1,"medgrave":0,"medio":-0.1,"presencia":-0.2,"brillo":-1,"aire":-3} | 1 | 
+Bus con hierro | Bus | -5.6 | -0.1 | {"sub":-0.1,"grave":-0.1,"medgrave":0,"medio":0,"presencia":0,"brillo":0,"aire":-0.1} | 0.98 | 
+Válvula al rojo | Distorsión | -19.4 | -4.3 | {"sub":-5.1,"grave":-6.1,"medgrave":-2.4,"medio":-1.9,"presencia":-2.6,"brillo":-4.5,"aire":-5.4} | 0.95 | 
+
+Sin avisos.

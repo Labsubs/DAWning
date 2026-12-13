@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>TouchDAWn</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="description" content="TouchDAWn by Labsubs: superficie de control táctil para DAWning.">
+<meta name="theme-color" content="#1B1E22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TouchDAWn">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =============================================================================
+   TouchDAWn by Labsubs
+   La superficie de control táctil de DAWning, para el iPad y el iPhone.
+   El aspecto es el de DAWning: los mismos tokens del tema Noche, y en cuanto se
+   conecta, los del tema que tenga puesto DAWning (los manda él).
+   ============================================================================= */
+:root{
+  --n0:#0C0E10; --n1:#141719; --n2:#1B1E22; --n3:#24282E; --n4:#2E343B;
+  --n5:#3D454F; --n6:#464D56; --n7:#727A85; --n8:#9AA3AD; --n9:#EDF1F6;
+  --bisel:#2E343B; --line:var(--n4); --line-soft:var(--n1);
+  --panel:var(--n2); --panel-hi:var(--n3); --panel-lo:var(--n1);
+  --ink:var(--n9); --ink-med:#C7D0DA; --ink-dim:#B4BDC7; --ink-faint:#99A2AC;
+  --amber:#E86A33; --amber-hi:#F08552; --amber-lo:#903C19; --amber-tx:#E86A33;
+  --aviso:#E86A33;
+  --cyan:#47B4C9; --cyan-hi:#6FD0E3; --cyan-lo:#215966;
+  --red:#D9432F; --red-hi:#F0644F; --red-lo:#6B1D12;
+  --verde:#2FBF6B; --acid:#B9C743;
+  --fam-fx:#D9432F; --fam-inst:#E86A33; --fam-midi:#EFBE2E;
+  --sobre-acento:#0C0E10;
+  --glow-amber:rgba(232,106,51,.5); --glow-red:rgba(217,67,47,.7);
+  --tinte-amber:rgba(232,106,51,.14);
+  --sombra-2:rgba(0,0,0,.32);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --sans:Archivo,"Archivo Narrow","Helvetica Neue",system-ui,sans-serif;
+  --seg-t:env(safe-area-inset-top,0px); --seg-b:env(safe-area-inset-bottom,0px);
+  --seg-l:env(safe-area-inset-left,0px); --seg-r:env(safe-area-inset-right,0px);
+  --tira:92px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--n0);color:var(--ink);font:400 13px/1.35 var(--sans);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;overflow:hidden}
+body{display:flex;flex-direction:column;height:100dvh}
+button{font:inherit;color:inherit}
+input{font:inherit}
+
+/* ---------- la barra de arriba, como la de DAWning ---------- */
+#top{display:flex;align-items:stretch;flex:none;min-height:52px;
+  padding:var(--seg-t) var(--seg-r) 0 var(--seg-l);
+  background:linear-gradient(180deg,var(--n3),var(--n1));border-bottom:1px solid var(--bisel);
+  box-shadow:0 1px 0 var(--n4) inset;overflow:hidden}
+.sec{display:flex;align-items:center;gap:8px;padding:0 12px;border-right:1px solid var(--line-soft);flex:none;min-height:52px}
+.marca{gap:9px}
+.marca svg{width:24px;height:24px}
+.marca b{font:600 15px/1 var(--sans);letter-spacing:.01em}
+.marca b i{font-style:normal;color:var(--amber-tx)}
+.tbtn{width:44px;height:36px;border:1px solid var(--line);border-radius:4px;
+  background:linear-gradient(180deg,var(--n4),var(--n2));display:grid;place-items:center;color:var(--ink-dim);
+  box-shadow:0 1px 2px var(--sombra-2);padding:0;touch-action:manipulation}
+.tbtn:active{transform:translateY(1px)}
+.tbtn svg{width:15px;height:15px;fill:currentColor}
+.tbtn.on{color:var(--sobre-acento);background:linear-gradient(180deg,var(--amber-hi),var(--amber));border-color:var(--amber-lo);box-shadow:0 0 12px var(--glow-amber)}
+.tbtn.rec.on{background:linear-gradient(180deg,var(--red-hi),var(--red));border-color:var(--red-lo);box-shadow:0 0 12px var(--glow-red)}
+#pos{font:600 21px/1 var(--mono);letter-spacing:.06em;color:var(--amber-tx);text-shadow:0 0 9px var(--glow-amber);
+  background:var(--panel-lo);border:1px solid var(--bisel);border-radius:3px;padding:7px 10px;min-width:118px;text-align:center}
+#bpm{font:600 15px/1 var(--mono);color:var(--ink);background:var(--panel-lo);border:1px solid var(--bisel);
+  border-radius:3px;padding:8px 8px;min-width:76px;text-align:center}
+.rot{font:400 8.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+.hueco{flex:1;border-right:none}
+#estado{gap:8px;border-right:none;cursor:pointer}
+#estado .luz{width:9px;height:9px;border-radius:50%;background:var(--n6);box-shadow:none}
+#estado.ok .luz{background:var(--verde);box-shadow:0 0 8px var(--verde)}
+#estado.busca .luz{background:var(--amber);animation:late 1s infinite}
+@keyframes late{50%{opacity:.25}}
+#estado span{font:500 11px/1.2 var(--sans);color:var(--ink-dim);max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- las pestañas ---------- */
+#tabs{display:flex;gap:6px;padding:8px calc(10px + var(--seg-r)) 8px calc(10px + var(--seg-l));flex:none;
+  background:var(--n1);border-bottom:1px solid var(--bisel);overflow-x:auto;scrollbar-width:none}
+#tabs::-webkit-scrollbar{height:0}
+.pill{font:500 12px/1 var(--sans);padding:9px 14px;border:1px solid var(--line);border-radius:4px;
+  background:linear-gradient(180deg,var(--n4),var(--n2));color:var(--ink-dim);flex:none;touch-action:manipulation}
+.pill.on{background:linear-gradient(180deg,var(--amber-hi),var(--amber));color:var(--sobre-acento);border-color:var(--amber-lo)}
+.pill:disabled{opacity:.4}
+#tabs .pill{min-width:84px}
+
+main{flex:1;min-height:0;position:relative}
+.vista{position:absolute;inset:0;display:none;padding:0 var(--seg-r) 0 var(--seg-l)}
+.vista.on{display:flex}
+
+/* ---------- MEZCLADOR ---------- */
+#vMez{flex-direction:column}
+.mezbarra{display:flex;align-items:center;gap:8px;padding:6px 10px;flex:none;background:var(--n1);border-bottom:1px solid var(--line-soft)}
+.mezbarra .rot{margin-right:auto}
+#tiras{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.tira{width:var(--tira);flex:none;display:flex;flex-direction:column;background:var(--panel);border-right:1px solid var(--bisel);min-height:0}
+.tira.ret{background:var(--n2)}
+.tira.vca{background:var(--n2)}
+.tira.mst{background:var(--n3);border-left:2px solid var(--amber-lo)}
+.tira.sel{background:var(--n4)}
+.tira .col{height:4px;flex:none}
+.tira .nm{height:30px;flex:none;display:flex;align-items:center;justify-content:center;padding:0 6px;
+  font:600 11px/1 var(--sans);color:var(--n9);border-bottom:1px solid var(--line-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tira.sel .nm{box-shadow:inset 0 -2px 0 var(--amber)}
+.tira.mst .nm{color:var(--amber);letter-spacing:.08em}
+.tira .panz{flex:none;display:flex;flex-direction:column;align-items:center;padding:6px 0 2px}
+.tira .val{font:500 10px/1 var(--mono);color:var(--ink-faint);height:12px;margin-top:2px;white-space:nowrap}
+.tira .bots{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 6px}
+.mb{height:30px;border:1px solid var(--line);border-radius:4px;background:linear-gradient(180deg,var(--n4),var(--n2));
+  color:var(--ink-dim);font:700 11px/1 var(--sans);padding:0;touch-action:manipulation}
+.mb.m.on{background:var(--amber);color:var(--sobre-acento);border-color:var(--amber-lo)}
+.mb.s.on{background:var(--cyan);color:var(--sobre-acento);border-color:var(--cyan-lo)}
+.mb.a.on{background:var(--red);color:#fff;border-color:var(--red-lo)}
+.mb.vacio{visibility:hidden}
+.tira .fadz{flex:1;min-height:120px;display:flex;justify-content:center;gap:6px;padding:8px 6px 4px;position:relative}
+.fader{position:relative;width:40px;touch-action:none}
+.fader .riel{position:absolute;left:50%;top:10px;bottom:10px;width:4px;margin-left:-2px;border-radius:2px;background:var(--n0);box-shadow:0 0 0 1px var(--n3)}
+.fader .marca{position:absolute;left:0;right:0;height:1px;background:var(--n5)}
+.fader .marca b{position:absolute;right:calc(100% + 3px);top:-5px;font:400 8px/1 var(--mono);color:var(--ink-faint)}
+.fader .pomo{position:absolute;left:2px;right:2px;height:22px;margin-top:-11px;border-radius:3px;
+  background:linear-gradient(180deg,var(--n7),var(--n5) 45%,var(--n6));border:1px solid var(--n4);
+  box-shadow:0 2px 4px var(--sombra-2);will-change:transform}
+.fader .pomo::after{content:"";position:absolute;left:4px;right:4px;top:50%;height:2px;margin-top:-1px;background:var(--n9);opacity:.85}
+.fader.toca .pomo{border-color:var(--amber)}
+.medidor{width:8px;position:relative;border-radius:2px;background:var(--n0);overflow:hidden;margin:10px 0}
+.medidor i{position:absolute;inset:0;background:linear-gradient(0deg,var(--verde) 0 62%,var(--acid) 72%,var(--aviso) 88%,var(--red) 97%)}
+.medidor u{position:absolute;left:0;right:0;top:0;height:100%;background:var(--n0);transform-origin:top;will-change:transform}
+.tira .vol{flex:none;text-align:center;font:600 11px/1 var(--mono);color:var(--ink-dim);padding:2px 0 8px}
+.vacia{margin:auto;max-width:440px;text-align:center;color:var(--ink-dim);padding:24px}
+.vacia h2{font:600 18px/1.2 var(--sans);color:var(--ink);margin:0 0 8px}
+.vacia p{margin:6px 0}
+
+/* el mando: un anillo, como el estilo Anillo de DAWning */
+.mando{width:44px;height:44px;touch-action:none;display:block}
+.mando .fondo{fill:none;stroke:var(--n5);stroke-width:4.4;stroke-linecap:round}
+.mando .arco{fill:none;stroke:var(--amber);stroke-width:4.4;stroke-linecap:round}
+.mando .aguja{stroke:var(--n9);stroke-width:2;stroke-linecap:round}
+.mando.toca .arco{stroke:var(--amber-hi)}
+
+/* ---------- LANZADOR ---------- */
+#vLanz{flex-direction:column}
+#lzRej{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.lz{display:grid;gap:3px;padding:8px;min-width:min-content}
+.lz .cab{font:600 11px/1 var(--sans);color:var(--n9);padding:8px 6px;background:var(--n2);border-radius:4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:3px solid var(--n5);position:sticky;top:0;z-index:2}
+.lz .hueco{height:46px;border-radius:4px;background:var(--n1);border:1px solid var(--line-soft);position:relative;overflow:hidden;
+  display:flex;align-items:center;gap:6px;padding:0 8px;font:500 11px/1.1 var(--sans);color:var(--sobre-acento);touch-action:manipulation}
+.lz .hueco.clip{border-color:transparent}
+.lz .hueco .tri{width:0;height:0;border-left:8px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent;flex:none;opacity:.8}
+.lz .hueco span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lz .hueco.suena{box-shadow:0 0 0 2px var(--verde)}
+.lz .hueco.suena .tri{border-left-color:var(--verde);opacity:1;filter:drop-shadow(0 0 2px #000)}
+.lz .hueco.cola{animation:late .5s infinite}
+.lz .hueco .avance{position:absolute;left:0;bottom:0;height:3px;background:var(--verde)}
+.lz .hueco.vacio::after{content:"";width:10px;height:10px;margin:auto;border-radius:2px;background:var(--n3)}
+.lz .esc{height:46px;border-radius:4px;background:linear-gradient(180deg,var(--n4),var(--n2));border:1px solid var(--line);
+  display:flex;align-items:center;gap:8px;padding:0 10px;font:500 11px/1 var(--sans);color:var(--ink-med);position:sticky;right:0;touch-action:manipulation}
+.lz .esc .tri{border-left-color:var(--amber)}
+.lz .parar{height:36px;border-radius:4px;background:var(--n2);border:1px solid var(--line);display:grid;place-items:center;touch-action:manipulation}
+.lz .parar::after{content:"";width:10px;height:10px;background:var(--ink-faint);border-radius:1px}
+.lzbarra{display:flex;gap:8px;padding:8px 10px;background:var(--n1);border-top:1px solid var(--line-soft);flex:none}
+
+/* ---------- DISPOSITIVO ---------- */
+#vDev{flex-direction:column}
+.devcab{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--n1);border-bottom:1px solid var(--line-soft);flex:none;overflow-x:auto;scrollbar-width:none}
+.devcab .canal{font:600 13px/1 var(--sans);color:var(--n9);padding-right:6px;flex:none}
+.chip{flex:none;padding:9px 12px;border-radius:4px;border:1px solid var(--line);background:var(--n2);font:500 12px/1 var(--sans);color:var(--ink-dim);
+  border-left:3px solid var(--kc,var(--fam-fx));touch-action:manipulation}
+.chip.on{background:var(--n4);color:var(--n9);box-shadow:inset 0 -2px 0 var(--kc,var(--fam-fx))}
+.chip.apagado{opacity:.5}
+#mandos{flex:1;min-height:0;overflow:auto;padding:10px;-webkit-overflow-scrolling:touch}
+.secdev{margin-bottom:12px}
+.secdev h3{margin:0 0 6px;font:400 9px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--kc,var(--fam-fx))}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.celda{background:var(--panel);border:1px solid var(--line-soft);border-radius:5px;display:flex;flex-direction:column;align-items:center;padding:8px 4px 6px;min-width:0}
+.celda .n{font:500 10.5px/1.15 var(--sans);color:var(--ink-med);text-align:center;height:24px;overflow:hidden;width:100%;padding:0 2px}
+.celda .mando{width:52px;height:52px;margin:4px 0}
+.celda .mando .arco{stroke:var(--kc,var(--fam-fx))}
+.celda .v{font:500 10px/1 var(--mono);color:var(--ink-faint);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- TOCAR ---------- */
+#vTocar{flex-direction:column}
+.tocbarra{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--n1);border-bottom:1px solid var(--line-soft);flex:none;flex-wrap:wrap}
+.tocbarra .destino{font:500 12px/1 var(--sans);color:var(--ink-dim);margin-left:auto}
+.tocbarra .destino b{color:var(--cyan)}
+.oct{font:600 13px/1 var(--mono);color:var(--n9);min-width:40px;text-align:center}
+#teclado{flex:1;min-height:0;position:relative;margin:10px;touch-action:none}
+.tecla{position:absolute;top:0;border:1px solid var(--n1);border-radius:0 0 6px 6px}
+.tecla.bl{bottom:0;background:linear-gradient(180deg,#D6DAE0,#F4F6F9 60%,#E4E7EC);z-index:1}
+.tecla.ng{height:60%;background:linear-gradient(180deg,var(--n4),var(--n1));z-index:2;border-color:var(--n0)}
+.tecla.on.bl{background:linear-gradient(180deg,var(--amber-hi),var(--amber))}
+.tecla.on.ng{background:linear-gradient(180deg,var(--amber),var(--amber-lo))}
+.tecla em{position:absolute;bottom:8px;left:0;right:0;text-align:center;font:500 10px/1 var(--sans);font-style:normal;color:#6B7280}
+#pads{flex:1;min-height:0;display:none;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:8px;margin:10px;touch-action:none}
+.pad{border-radius:6px;background:linear-gradient(180deg,var(--n3),var(--n2));border:1px solid var(--line);position:relative;
+  display:flex;align-items:flex-end;padding:8px;font:500 10px/1 var(--sans);color:var(--ink-faint)}
+.pad.on{background:linear-gradient(180deg,var(--fam-midi),var(--amber));color:var(--sobre-acento);box-shadow:0 0 14px var(--glow-amber)}
+#vTocar.conpads #teclado{display:none}
+#vTocar.conpads #pads{display:grid}
+
+/* ---------- AJUSTES ---------- */
+#vAjustes{overflow:auto;-webkit-overflow-scrolling:touch}
+.ajustes{max-width:760px;margin:0 auto;padding:14px 14px 40px;width:100%}
+.caja{background:var(--panel);border:1px solid var(--line-soft);border-radius:6px;margin-bottom:12px;overflow:hidden}
+.caja > button.cab{display:flex;width:100%;align-items:center;gap:10px;padding:14px;border:none;background:none;text-align:left;
+  font:600 14px/1 var(--sans);color:var(--n9);touch-action:manipulation}
+.caja > button.cab::after{content:"";margin-left:auto;width:7px;height:7px;border-right:2px solid var(--ink-faint);border-bottom:2px solid var(--ink-faint);transform:rotate(45deg)}
+.caja.on > button.cab::after{transform:rotate(-135deg)}
+.caja .cue{display:none;padding:0 14px 14px;color:var(--ink-med)}
+.caja.on .cue{display:block}
+.cue p{margin:8px 0}
+.fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.campo{background:var(--panel-lo);border:1px solid var(--line);border-radius:4px;color:var(--n9);padding:10px 12px;font:600 22px/1 var(--mono);
+  letter-spacing:.3em;width:190px;text-transform:uppercase;-webkit-user-select:text;user-select:text}
+select.campo{font:500 13px/1.2 var(--sans);letter-spacing:0;width:auto;min-width:220px;text-transform:none}
+.nota{font-size:12px;color:var(--ink-faint)}
+.cue ol{padding-left:20px;margin:8px 0}
+.cue li{margin:5px 0}
+.cue a{color:var(--amber-tx)}
+kbd{font:500 11px/1 var(--mono);background:var(--n3);border:1px solid var(--line);border-radius:3px;padding:2px 5px}
+
+#aviso{position:fixed;left:50%;bottom:calc(16px + var(--seg-b));transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
+  background:var(--n3);color:var(--n9);border:1px solid var(--line);border-radius:5px;padding:10px 14px;font:500 12px/1.2 var(--sans);
+  transition:opacity .2s,transform .2s;z-index:50;max-width:90vw;text-align:center}
+#aviso.on{opacity:1;transform:translateX(-50%)}
+
+/* ---------- el iPhone ---------- */
+@media (max-width:760px){
+  :root{--tira:74px}
+  .marca b,.solo-ancho{display:none}
+  #pos{font-size:16px;min-width:0;padding:6px 7px}
+  .tbtn{width:38px;height:34px}
+  .sec{padding:0 7px;gap:5px}
+  #bpmSec{display:none}
+  body{flex-direction:column}
+  #tabs{order:3;border-top:1px solid var(--bisel);border-bottom:none;padding-bottom:calc(8px + var(--seg-b));justify-content:space-between}
+  #tabs .pill{min-width:0;flex:1;padding:10px 4px;font-size:11px}
+  main{order:2}
+  .mando{width:38px;height:38px}
+  .celda .mando{width:46px;height:46px}
+}
+@media (max-width:760px) and (orientation:landscape){
+  #top{min-height:44px} .sec{min-height:44px}
+}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="sec marca">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="17" cy="17.5" r="11" fill="#E86A33"/><circle cx="11.5" cy="13" r="10.2" fill="var(--n2)"/><circle cx="21.6" cy="22.1" r="1.7" fill="#EDF1F6"/></svg>
+    <b>Touch<i>DAWn</i></b>
+  </div>
+  <div class="sec">
+    <button class="tbtn" data-a="stop" aria-label="Parar"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/></svg></button>
+    <button class="tbtn" data-a="play" id="bPlay" aria-label="Reproducir"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg></button>
+    <button class="tbtn rec" data-a="rec" id="bRec" aria-label="Grabar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg></button>
+    <button class="tbtn solo-ancho" data-a="loop" id="bLoop" aria-label="Bucle"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
+    <button class="tbtn solo-ancho" data-a="metro" id="bMet" aria-label="Metrónomo"><svg viewBox="0 0 24 24"><path d="M12 2l5 18H7zM4 21h16v2H4z"/></svg></button>
+  </div>
+  <div class="sec"><div id="pos">1.1.1</div></div>
+  <div class="sec" id="bpmSec"><span class="rot">BPM</span><div id="bpm">—</div></div>
+  <div class="sec hueco"></div>
+  <div class="sec" id="estado" role="button" tabindex="0"><span class="luz"></span><span id="estadoTxt">Sin conectar</span></div>
+</header>
+
+<nav id="tabs" role="tablist">
+  <button class="pill on" data-v="vMez" data-i="Mezclador">Mezclador</button>
+  <button class="pill" data-v="vLanz" data-i="Lanzador">Lanzador</button>
+  <button class="pill" data-v="vDev" data-i="Dispositivo">Dispositivo</button>
+  <button class="pill" data-v="vTocar" data-i="Tocar">Tocar</button>
+  <button class="pill" data-v="vAjustes" data-i="Conexión">Conexión</button>
+</nav>
+
+<main>
+  <section class="vista on" id="vMez">
+    <div class="mezbarra">
+      <span class="rot" id="mezRot">Mezclador</span>
+      <button class="pill" id="bancoI" hidden>◀︎ <span data-i="Banco">Banco</span></button>
+      <button class="pill" id="bancoD" hidden><span data-i="Banco">Banco</span> ▶︎</button>
+    </div>
+    <div id="tiras"></div>
+  </section>
+
+  <section class="vista" id="vLanz">
+    <div id="lzRej"></div>
+    <div class="lzbarra">
+      <button class="pill" data-lz="todo" data-i="Parar todos los clips">Parar todos los clips</button>
+      <button class="pill" data-lz="volver" data-i="Volver al arreglo">Volver al arreglo</button>
+    </div>
+  </section>
+
+  <section class="vista" id="vDev">
+    <div class="devcab" id="devCab"></div>
+    <div id="mandos"></div>
+  </section>
+
+  <section class="vista" id="vTocar">
+    <div class="tocbarra">
+      <button class="pill on" id="bTeclado" data-i="Teclado">Teclado</button>
+      <button class="pill" id="bPads" data-i="Pads">Pads</button>
+      <button class="pill" id="octMenos">− <span data-i="Oct.">Oct.</span></button>
+      <span class="oct" id="octTxt">C3</span>
+      <button class="pill" id="octMas"><span data-i="Oct.">Oct.</span> +</button>
+      <span class="destino" id="destino"></span>
+    </div>
+    <div id="teclado"></div>
+    <div id="pads"></div>
+  </section>
+
+  <section class="vista" id="vAjustes"><div class="ajustes" id="ajustes"></div></section>
+</main>
+<div id="aviso" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* =============================================================================
+   TouchDAWn · el programa
+   Tres capas:
+     1. EL ESTADO (S): lo que se ve —canales, transporte, Lanzador, dispositivo—.
+        Lo llena quien esté conectado: DAWning por wifi, o una superficie Mackie
+        por MIDI.
+     2. LAS CONEXIONES: WIFI (WebRTC, directo por la red de casa; la señal de
+        arranque pasa por /api/senal) y MIDI (Web MIDI, hablando Mackie Control,
+        que DAWning ya entiende).
+     3. LAS VISTAS: Mezclador, Lanzador, Dispositivo, Tocar y Conexión.
+   Lo que se toca va por `enviar(orden)`, que traduce a lo que hable la conexión.
+   ============================================================================= */
+
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const ns = 'http://www.w3.org/2000/svg';
+
+/* ---------- los idiomas: los de DAWning ---------- */
+const DIC = {
+  en: { 'Mezclador': 'Mixer', 'Lanzador': 'Launcher', 'Dispositivo': 'Device', 'Tocar': 'Play', 'Conexión': 'Connection',
+    'Sin conectar': 'Not connected', 'Conectado': 'Connected', 'Buscando a DAWning…': 'Looking for DAWning…', 'Conectando…': 'Connecting…',
+    'Banco': 'Bank', 'Parar todos los clips': 'Stop all clips', 'Volver al arreglo': 'Back to arrangement', 'Teclado': 'Keys', 'Pads': 'Pads', 'Oct.': 'Oct.',
+    'Toca en': 'Playing', 'ninguna pista MIDI': 'no MIDI track', 'Máster': 'Master',
+    'Conecta TouchDAWn con DAWning': 'Connect TouchDAWn to DAWning', 'Ve a Conexión y escribe el código que enseña DAWning.': 'Go to Connection and type the code DAWning shows.',
+    'Ir a Conexión': 'Go to Connection', 'El Lanzador está vacío': 'The Launcher is empty', 'Sin dispositivos en este canal': 'No devices on this channel',
+    'Elige una pista en el Mezclador.': 'Pick a track in the Mixer.', 'Sólo por wifi': 'Wi-Fi only',
+    'Por MIDI, TouchDAWn es una superficie Mackie: mezcla y transporte. El Lanzador y los dispositivos, por wifi.': 'Over MIDI, TouchDAWn is a Mackie surface: mixing and transport. The Launcher and devices need Wi-Fi.',
+    'Por wifi': 'Over Wi-Fi', 'Por MIDI (USB, Bluetooth o red)': 'Over MIDI (USB, Bluetooth or network)', 'Instalar en el iPad o el iPhone': 'Install on the iPad or iPhone',
+    'Código de DAWning': 'DAWning code', 'Conectar': 'Connect', 'Desconectar': 'Disconnect',
+    'En DAWning: MIDI ▸ Superficie de Control ▸ TouchDAWn. Escribe aquí el código de seis letras que enseña.': 'In DAWning: MIDI ▸ Control Surface ▸ TouchDAWn. Type here the six-letter code it shows.',
+    'El Mac y el iPad tienen que estar en la misma red. Lo que se toca va directo de uno a otro; por internet sólo pasa el saludo.': 'The Mac and the iPad must be on the same network. What you touch goes straight from one to the other; only the handshake goes over the internet.',
+    'Salida MIDI': 'MIDI output', 'Entrada MIDI': 'MIDI input', 'ninguna': 'none',
+    'Este navegador no tiene Web MIDI. Safari, en el iPad y el iPhone, no lo tiene: para conectar por MIDI hace falta abrir TouchDAWn en un navegador con Web MIDI (por ejemplo, Web MIDI Browser). Por wifi funciona en Safari.': 'This browser has no Web MIDI. Safari on iPad and iPhone doesn\'t have it: to connect over MIDI, open TouchDAWn in a browser with Web MIDI (for instance, Web MIDI Browser). Wi-Fi works in Safari.',
+    'En DAWning, en MIDI ▸ Superficie de Control, elige como entrada y salida el puerto por el que llega TouchDAWn.': 'In DAWning, under MIDI ▸ Control Surface, choose the port TouchDAWn arrives on as input and output.',
+    'Ver las instrucciones completas': 'See the full instructions', 'Mantener la pantalla encendida': 'Keep the screen on',
+    'Conexión perdida: reconectando…': 'Connection lost: reconnecting…', 'DAWning no contesta. ¿Está activado TouchDAWn y el código es el mismo?': 'DAWning isn\'t answering. Is TouchDAWn on and is the code the same?',
+    'Reintentar': 'Retry', 'Código no válido': 'Invalid code', 'Conectado por MIDI': 'Connected over MIDI', 'Conectado a DAWning': 'Connected to DAWning',
+    'Sólo con wifi': 'Wi-Fi only', 'Las tres son la misma: el Mezclador, el Lanzador, los dispositivos y el teclado de la pista elegida, con lo que pasa en DAWning a la vista.': 'They are all the same: the Mixer, the Launcher, the devices and the keyboard of the selected track, showing what happens in DAWning.',
+    'Panorama': 'Pan', 'Esperando': 'Waiting', 'Buscando': 'Searching' },
+  ca: { 'Mezclador': 'Mesclador', 'Lanzador': 'Llançador', 'Dispositivo': 'Dispositiu', 'Tocar': 'Tocar', 'Conexión': 'Connexió',
+    'Sin conectar': 'Sense connectar', 'Conectado': 'Connectat', 'Buscando a DAWning…': 'Buscant DAWning…', 'Conectando…': 'Connectant…',
+    'Banco': 'Banc', 'Parar todos los clips': 'Aturar tots els clips', 'Volver al arreglo': 'Tornar a l\'arranjament', 'Teclado': 'Teclat', 'Pads': 'Pads', 'Oct.': 'Oct.',
+    'Toca en': 'Toca a', 'ninguna pista MIDI': 'cap pista MIDI', 'Máster': 'Màster',
+    'Conecta TouchDAWn con DAWning': 'Connecta TouchDAWn amb DAWning', 'Ve a Conexión y escribe el código que enseña DAWning.': 'Ves a Connexió i escriu el codi que mostra DAWning.',
+    'Ir a Conexión': 'Anar a Connexió', 'El Lanzador está vacío': 'El Llançador és buit', 'Sin dispositivos en este canal': 'Sense dispositius en aquest canal',
+    'Elige una pista en el Mezclador.': 'Tria una pista al Mesclador.', 'Sólo por wifi': 'Només per wifi',
+    'Por MIDI, TouchDAWn es una superficie Mackie: mezcla y transporte. El Lanzador y los dispositivos, por wifi.': 'Per MIDI, TouchDAWn és una superfície Mackie: mescla i transport. El Llançador i els dispositius, per wifi.',
+    'Por wifi': 'Per wifi', 'Por MIDI (USB, Bluetooth o red)': 'Per MIDI (USB, Bluetooth o xarxa)', 'Instalar en el iPad o el iPhone': 'Instal·lar a l\'iPad o l\'iPhone',
+    'Código de DAWning': 'Codi de DAWning', 'Conectar': 'Connectar', 'Desconectar': 'Desconnectar',
+    'En DAWning: MIDI ▸ Superficie de Control ▸ TouchDAWn. Escribe aquí el código de seis letras que enseña.': 'A DAWning: MIDI ▸ Superfície de Control ▸ TouchDAWn. Escriu aquí el codi de sis lletres que mostra.',
+    'El Mac y el iPad tienen que estar en la misma red. Lo que se toca va directo de uno a otro; por internet sólo pasa el saludo.': 'El Mac i l\'iPad han d\'estar a la mateixa xarxa. El que es toca va directe de l\'un a l\'altre; per internet només passa la salutació.',
+    'Salida MIDI': 'Sortida MIDI', 'Entrada MIDI': 'Entrada MIDI', 'ninguna': 'cap',
+    'Este navegador no tiene Web MIDI. Safari, en el iPad y el iPhone, no lo tiene: para conectar por MIDI hace falta abrir TouchDAWn en un navegador con Web MIDI (por ejemplo, Web MIDI Browser). Por wifi funciona en Safari.': 'Aquest navegador no té Web MIDI. Safari, a l\'iPad i l\'iPhone, no en té: per connectar per MIDI cal obrir TouchDAWn en un navegador amb Web MIDI (per exemple, Web MIDI Browser). Per wifi funciona a Safari.',
+    'En DAWning, en MIDI ▸ Superficie de Control, elige como entrada y salida el puerto por el que llega TouchDAWn.': 'A DAWning, a MIDI ▸ Superfície de Control, tria com a entrada i sortida el port per on arriba TouchDAWn.',
+    'Ver las instrucciones completas': 'Veure les instruccions completes', 'Mantener la pantalla encendida': 'Mantenir la pantalla encesa',
+    'Conexión perdida: reconectando…': 'Connexió perduda: reconnectant…', 'DAWning no contesta. ¿Está activado TouchDAWn y el código es el mismo?': 'DAWning no contesta. Està activat TouchDAWn i el codi és el mateix?',
+    'Reintentar': 'Tornar-ho a provar', 'Código no válido': 'Codi no vàlid', 'Conectado por MIDI': 'Connectat per MIDI', 'Conectado a DAWning': 'Connectat a DAWning',
+    'Panorama': 'Panorama', 'Esperando': 'Esperant', 'Buscando': 'Buscant' }
+};
+let IDIOMA = (() => {
+  try { const g = localStorage.getItem('touchdawn.idioma'); if (g) return g; } catch (e) { }
+  const n = (navigator.language || 'es').slice(0, 2);
+  return n === 'ca' ? 'ca' : n === 'en' ? 'en' : 'es';
+})();
+const T = s => (DIC[IDIOMA] && DIC[IDIOMA][s]) || s;
+function aplicarIdioma(i) {
+  if (i && i !== IDIOMA) { IDIOMA = i; try { localStorage.setItem('touchdawn.idioma', i); } catch (e) { } }
+  document.documentElement.lang = IDIOMA;
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = T(e.dataset.i); });
+  pintarAjustes(); pintarTodo();
+}
+
+function aviso(txt) {
+  const a = $('#aviso'); a.textContent = txt; a.classList.add('on');
+  clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove('on'), 2600);
+}
+
+/* ============================== 1. EL ESTADO ============================== */
+const S = {
+  modo: 'nada',          // 'nada' | 'wifi' | 'midi'
+  estado: 'nada',        // 'nada' | 'busca' | 'ok'
+  canales: [],           // {id, n, col, tipo, vol, volTxt, pan, panTxt, m, s, a, sel}
+  marcas: [],            // las rayas de dB del fader: {db, y}
+  niv: {},               // id → {n (0-1), pk}
+  transp: { play: 0, rec: 0, loop: 0, met: 0, pos: '1.1.1', bpm: '' },
+  lanz: null,            // {escenas: [n], pistas: [{id, n, col, slots: [{n, col, e, f} | null]}]}
+  dev: null,             // {canal, lista: [{id, n, on, fam}], sel, mandos: [{k, n, sec, v, txt, bip}]}
+  tocar: ''              // la pista que toca el teclado
+};
+const TOCANDO = new Set();      // lo que tiene un dedo encima: no se pinta lo que llega
+
+function estado(e, txt) {
+  S.estado = e;
+  const x = $('#estado');
+  x.classList.toggle('ok', e === 'ok'); x.classList.toggle('busca', e === 'busca');
+  $('#estadoTxt').textContent = txt || (e === 'ok' ? T('Conectado') : e === 'busca' ? T('Buscando a DAWning…') : T('Sin conectar'));
+  pintarAjustes(); pintarTodo();
+  luzPantalla();
+}
+
+/* La orden de lo que se toca. */
+function enviar(o) {
+  if (S.modo === 'wifi') return wifiEnviar(o);
+  if (S.modo === 'midi') return midiEnviar(o);
+}
+
+/* ============================== 2a. WIFI ==============================
+   DAWning deja su OFERTA en /api/senal con el código de la sala; aquí se lee,
+   se contesta, y en cuanto el canal de datos se abre todo va directo. */
+const SENAL = (() => {
+  const q = new URLSearchParams(location.search).get('senal');
+  return q || (location.origin + '/api/senal');
+})();
+const W = { pc: null, dc: null, sala: '', n: 0, ultima: 0, sondeo: 0, vivo: 0, intentos: 0, pausa: false, casa: false };
+
+const salaValida = s => /^[A-Z2-9]{6}$/.test(s);
+/* EMPAREJAR (22-nov-2026; ver el banner TOUCHDAWN · EMPAREJAR de DAWning). El
+   código de DAWning sirve una vez: con él se pide entrar (con el nombre de
+   este aparato) y, si DAWning deja, manda por el canal ya cifrado una llave y
+   su «casa». Desde entonces se contesta la oferta de la casa y se FIRMA la
+   respuesta con la llave (HMAC-SHA256 sobre «touchdawn1», oferta y
+   respuesta). La función de Netlify sólo guarda `sdp` y `n`: lo de más va
+   dentro del `sdp`, como JSON. */
+function pareja() {
+  try { const p = JSON.parse(localStorage.getItem('touchdawn.pareja') || 'null'); return p && salaValida(p.casa) && p.id && p.llave ? p : null; }
+  catch (e) { return null; }
+}
+function nombreAparato() {
+  const u = navigator.userAgent || '';
+  if (/iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return 'iPad';
+  if (/iPhone/.test(u)) return 'iPhone';
+  if (/Android/.test(u)) return 'Android';
+  return T('Navegador');
+}
+function deB64u(s) { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); s += '='.repeat((4 - s.length % 4) % 4); return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+async function firmar(llave, oferta, respuesta) {
+  const k = await crypto.subtle.importKey('raw', deB64u(llave), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const f = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('touchdawn1\n' + oferta + '\n' + respuesta));
+  return Array.from(new Uint8Array(f), x => x.toString(16).padStart(2, '0')).join('');
+}
+function olvidarPareja() {
+  try { localStorage.removeItem('touchdawn.pareja'); } catch (e) { }
+  if (W.casa) desconectar();
+  W.casa = false;
+  pintarAjustes();
+}
+Object.assign(DIC.en, {
+  'Navegador': 'Browser',
+  'DAWning no contesta. Si te ha olvidado, empareja otra vez con el código.': "DAWning isn't answering. If it has forgotten this device, pair again with the code.",
+  'Esperando a que DAWning te deje entrar…': 'Waiting for DAWning to let you in…',
+  'Emparejado con DAWning: la próxima vez se conecta solo.': 'Paired with DAWning: next time it connects by itself.',
+  'Este aparato está emparejado con DAWning: se conecta solo, sin código.': 'This device is paired with DAWning: it connects by itself, without a code.',
+  'Olvidar este DAWning': 'Forget this DAWning',
+  'Para emparejarlo con otro DAWning, escribe aquí su código:': 'To pair it with another DAWning, type its code here:',
+  'En DAWning: MIDI ▸ Superficies de Control ▸ TouchDAWn. Escribe aquí el código de seis letras que enseña; DAWning te preguntará si te deja entrar.': 'In DAWning: MIDI ▸ Control Surfaces ▸ TouchDAWn. Type here the six-letter code it shows; DAWning will ask whether to let you in.'
+});
+Object.assign(DIC.ca, {
+  'Navegador': 'Navegador',
+  'DAWning no contesta. Si te ha olvidado, empareja otra vez con el código.': "DAWning no contesta. Si t'ha oblidat, aparella't un altre cop amb el codi.",
+  'Esperando a que DAWning te deje entrar…': 'Esperant que DAWning et deixi entrar…',
+  'Emparejado con DAWning: la próxima vez se conecta solo.': 'Aparellat amb DAWning: la propera vegada es connecta sol.',
+  'Este aparato está emparejado con DAWning: se conecta solo, sin código.': 'Aquest aparell està aparellat amb DAWning: es connecta sol, sense codi.',
+  'Olvidar este DAWning': 'Oblidar aquest DAWning',
+  'Para emparejarlo con otro DAWning, escribe aquí su código:': "Per aparellar-lo amb un altre DAWning, escriu-hi el seu codi:",
+  'En DAWning: MIDI ▸ Superficies de Control ▸ TouchDAWn. Escribe aquí el código de seis letras que enseña; DAWning te preguntará si te deja entrar.': "A DAWning: MIDI ▸ Superfícies de Control ▸ TouchDAWn. Escriu aquí el codi de sis lletres que mostra; DAWning et preguntarà si et deixa entrar."
+});
+async function senal(metodo, q, cuerpo) {
+  const r = await fetch(SENAL + (q ? '?' + q : ''), {
+    method: metodo, cache: 'no-store',
+    headers: cuerpo ? { 'Content-Type': 'text/plain' } : undefined,
+    body: cuerpo ? JSON.stringify(cuerpo) : undefined
+  });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('senal ' + r.status);
+  return r.json();
+}
+function recogerCandidatos(pc) {
+  if (pc.iceGatheringState === 'complete') return Promise.resolve();
+  return new Promise(res => {
+    const t = setTimeout(res, 2500);
+    pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } });
+  });
+}
+function wifiCerrar() {
+  clearTimeout(W.sondeo); W.sondeo = 0;
+  if (W.dc) { try { W.dc.onclose = null; W.dc.close(); } catch (e) { } }
+  if (W.pc) { try { W.pc.onconnectionstatechange = null; W.pc.close(); } catch (e) { } }
+  W.dc = W.pc = null;
+}
+function wifiConectar(sala) {
+  sala = String(sala || '').toUpperCase().trim();
+  if (!salaValida(sala)) { aviso(T('Código no válido')); return; }
+  midiCerrar(); wifiCerrar();
+  W.sala = sala; W.casa = false; W.intentos = 0; W.pausa = false; W.n = 0;   // empezar de cero: contestar también la oferta que haya
+  try { localStorage.setItem('touchdawn.modo', 'wifi'); } catch (e) { }
+  S.modo = 'wifi';
+  estado('busca');
+  wifiBuscar();
+}
+/* Con la llave de la casa: sin código. */
+function wifiConectarCasa() {
+  const p = pareja(); if (!p) return;
+  midiCerrar(); wifiCerrar();
+  W.sala = p.casa; W.casa = true; W.intentos = 0; W.pausa = false; W.n = 0;
+  try { localStorage.setItem('touchdawn.modo', 'wifi'); } catch (e) { }
+  S.modo = 'wifi';
+  estado('busca');
+  wifiBuscar();
+}
+/* Se busca la oferta cada dos segundos durante cinco minutos; luego, en pausa
+   hasta que se pida otra vez (o se vuelva a la aplicación). */
+async function wifiBuscar() {
+  if (S.modo !== 'wifi' || W.dc) return;
+  clearTimeout(W.sondeo);
+  W.intentos++;
+  if (W.intentos > 150) {
+    W.pausa = true;
+    estado('nada', W.casa ? T('DAWning no contesta. Si te ha olvidado, empareja otra vez con el código.') : T('DAWning no contesta. ¿Está activado TouchDAWn y el código es el mismo?'));
+    return;
+  }
+  let of = null;
+  try { of = await senal('GET', 'sala=' + W.sala + '&tipo=oferta'); } catch (e) { }
+  if (S.modo !== 'wifi' || W.dc) return;
+  /* Una oferta ya contestada sin éxito no se vuelve a contestar: DAWning hará otra. */
+  if (!of || !of.sdp || (of.n === W.n && Date.now() - W.ultima < 30000)) {
+    W.sondeo = setTimeout(wifiBuscar, 2000); return;
+  }
+  estado('busca', T('Conectando…'));
+  try { await wifiContestar(of); }
+  catch (e) { W.sondeo = setTimeout(wifiBuscar, 2000); }
+}
+async function wifiContestar(of) {
+  wifiCerrar();
+  const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+  W.pc = pc; W.n = of.n; W.ultima = Date.now();
+  pc.ondatachannel = e => wifiCanal(e.channel);
+  pc.onconnectionstatechange = () => {
+    if (pc !== W.pc) return;
+    if (pc.connectionState === 'failed' || pc.connectionState === 'closed') wifiPerdida();
+  };
+  await pc.setRemoteDescription({ type: 'offer', sdp: of.sdp });
+  await pc.setLocalDescription(await pc.createAnswer());
+  await recogerCandidatos(pc);
+  /* Lo que se contesta va dentro del `sdp`, como JSON: con el código, el
+     nombre de este aparato; en la casa, su id y su firma. */
+  const r = { v: 2, sdp: pc.localDescription.sdp };
+  if (W.casa) {
+    const p = pareja(); if (!p) throw new Error('sin pareja');
+    r.id = p.id; r.firma = await firmar(p.llave, of.sdp, r.sdp);
+  } else r.nombre = nombreAparato();
+  await senal('POST', '', { sala: W.sala, tipo: 'respuesta', sdp: JSON.stringify(r), n: of.n });
+  /* Si el canal no se abre, a buscar otra oferta: en veinte segundos, o en
+     dos minutos con el código, que DAWning pregunta antes de dejar entrar. */
+  if (!W.casa) estado('busca', T('Esperando a que DAWning te deje entrar…'));
+  W.sondeo = setTimeout(() => { if (!W.dc || W.dc.readyState !== 'open') { wifiCerrar(); wifiBuscar(); } }, W.casa ? 20000 : 120000);
+}
+function wifiCanal(dc) {
+  dc.onopen = () => {
+    clearTimeout(W.sondeo);
+    W.dc = dc; W.vivo = performance.now();
+    estado('ok', T('Conectado a DAWning'));
+    dc.send(JSON.stringify({ t: 'hola', app: 'TouchDAWn', v: 1, ancho: innerWidth, alto: innerHeight }));
+  };
+  dc.onmessage = e => { W.vivo = performance.now(); try { recibir(JSON.parse(e.data)); } catch (er) { } };
+  dc.onclose = () => { if (W.dc === dc) wifiPerdida(); };
+}
+function wifiPerdida() {
+  if (S.modo !== 'wifi') return;
+  wifiCerrar();
+  W.intentos = 0;
+  estado('busca', T('Conexión perdida: reconectando…'));
+  W.sondeo = setTimeout(wifiBuscar, 1500);
+}
+function wifiEnviar(o) {
+  if (!W.dc || W.dc.readyState !== 'open') return;
+  try { W.dc.send(JSON.stringify(o)); } catch (e) { }
+}
+/* DAWning manda algo al menos cinco veces por segundo: si calla tres segundos,
+   la conexión se ha ido aunque nadie lo haya dicho (el iPad dormido, la wifi). */
+setInterval(() => {
+  if (S.modo === 'wifi' && W.dc && performance.now() - W.vivo > 4000) wifiPerdida();
+}, 1000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  luzPantalla();
+  if (S.modo === 'wifi' && (!W.dc || W.dc.readyState !== 'open')) { W.intentos = 0; W.pausa = false; wifiPerdida(); }
+});
+
+/* Lo que manda DAWning. */
+function recibir(m) {
+  switch (m.t) {
+    case 'hola':
+      if (m.idioma && DIC[m.idioma] !== undefined || m.idioma === 'es') aplicarIdioma(m.idioma);
+      if (m.marcas) S.marcas = m.marcas;
+      break;
+    case 'tema':
+      Object.entries(m.vars || {}).forEach(([k, v]) => { if (/^--[a-z0-9-]+$/.test(k)) document.documentElement.style.setProperty(k, String(v)); });
+      break;
+    case 'mezcla':
+      S.canales = m.canales || []; S.transp = m.transp || S.transp; S.tocar = m.tocar || '';
+      if (m.marcas) S.marcas = m.marcas;
+      pintarTransporte(); pintarMezcla(); pintarDestino();
+      break;
+    case 'niv':
+      (m.d || []).forEach(([id, n, pk]) => { S.niv[id] = { n, pk }; });
+      if (m.pos != null) { S.transp.pos = m.pos; S.transp.bpm = m.bpm; pintarReloj(); }
+      pintarNiveles();
+      break;
+    case 'lanz':
+      S.lanz = m; pintarLanzador(); break;
+    case 'dev':
+      S.dev = m; pintarDispositivo(); break;
+    case 'aviso':
+      aviso(m.txt || ''); break;
+    case 'pareja':
+      if (salaValida(m.casa) && typeof m.id === 'string' && typeof m.llave === 'string') {
+        try { localStorage.setItem('touchdawn.pareja', JSON.stringify({ casa: m.casa, id: m.id, llave: m.llave })); localStorage.removeItem('touchdawn.sala'); } catch (e) { }
+        W.sala = m.casa; W.casa = true;
+        aviso(T('Emparejado con DAWning: la próxima vez se conecta solo.'));
+        pintarAjustes();
+      }
+      break;
+  }
+}
+
+/* ============================== 2b. MIDI (Mackie Control) ==============================
+   Por MIDI, TouchDAWn hace de superficie Mackie Control —la que DAWning ya
+   entiende en MIDI ▸ Superficie de Control—: ocho tiras y el máster, transporte
+   y bancos, con los nombres de la pantalla, los motores y las luces de vuelta.
+   El teclado va por el canal 2: DAWning lo pasa a la pista armada o elegida. */
+const M = { acc: null, out: null, inp: null, lcd: Array(112).fill(' '), fad: Array(9).fill(0), luz: {}, aro: Array(8).fill(6), med: Array(8).fill(0), pan: Array(8).fill(.5) };
+const MCU = { rec: 0x00, solo: 0x08, mute: 0x10, sel: 0x18, bancoI: 0x2E, bancoD: 0x2F, cycle: 0x56, click: 0x59, stop: 0x5D, play: 0x5E, record: 0x5F, toque: 0x68 };
+
+async function midiAcceso() {
+  if (M.acc) return M.acc;
+  if (!navigator.requestMIDIAccess) return null;
+  try { M.acc = await navigator.requestMIDIAccess({ sysex: true }); }
+  catch (e) { try { M.acc = await navigator.requestMIDIAccess(); } catch (e2) { return null; } }
+  M.acc.onstatechange = () => pintarAjustes();
+  return M.acc;
+}
+function midiCerrar() {
+  if (M.inp) M.inp.onmidimessage = null;
+  M.inp = M.out = null;
+  if (S.modo === 'midi') S.modo = 'nada';
+}
+async function midiConectar(idSal, idEnt) {
+  const a = await midiAcceso(); if (!a) return;
+  wifiCerrar(); midiCerrar();
+  M.out = a.outputs.get(idSal) || null;
+  M.inp = idEnt ? a.inputs.get(idEnt) || null : null;
+  if (!M.out) { aviso(T('Salida MIDI') + ': ' + T('ninguna')); return; }
+  try { localStorage.setItem('touchdawn.modo', 'midi'); localStorage.setItem('touchdawn.midi', JSON.stringify([M.out.name, M.inp ? M.inp.name : ''])); } catch (e) { }
+  if (M.inp) M.inp.onmidimessage = e => midiLlega(e.data);
+  S.modo = 'midi';
+  S.lanz = null; S.dev = null; S.tocar = '';
+  midiCanales();
+  estado('ok', T('Conectado por MIDI'));
+}
+function midiManda(b) { if (M.out) { try { M.out.send(b); } catch (e) { } } }
+function midiBoton(nota) { midiManda([0x90, nota, 127]); setTimeout(() => midiManda([0x90, nota, 0]), 40); }
+/* Lo que llega de DAWning: los motores, las luces, los aros, la pantalla y los medidores. */
+function midiLlega(d) {
+  const st = d[0], cmd = st & 0xF0;
+  if (cmd === 0xE0) { const i = st & 15; if (i <= 8) { M.fad[i] = ((d[2] << 7) | d[1]) / 16383; midiCanales(); } return; }
+  if (cmd === 0x90) { M.luz[d[1]] = d[2] > 0; midiCanales(); midiTransporte(); return; }
+  if (cmd === 0xB0) {
+    if (d[1] >= 0x30 && d[1] < 0x38) { const p = d[2] & 0x0F; if (p) { M.aro[d[1] - 0x30] = p; M.pan[d[1] - 0x30] = (p - 1) / 10; midiCanales(); } }
+    return;
+  }
+  if (cmd === 0xD0) { const i = (d[1] >> 4) & 7, l = d[1] & 15; M.med[i] = l > 12 ? 1 : l / 12; midiNiveles(); return; }
+  if (st === 0xF0 && d[1] === 0 && d[2] === 0 && d[3] === 0x66 && (d[4] === 0x14 || d[4] === 0x10) && d[5] === 0x12) {
+    const off = d[6];
+    for (let k = 7; k < d.length - 1; k++) if (off + k - 7 < 112) M.lcd[off + k - 7] = String.fromCharCode(d[k]);
+    midiCanales();
+  }
+}
+function midiCanales() {
+  const cs = [];
+  for (let i = 0; i < 8; i++) {
+    const n = M.lcd.slice(i * 7, i * 7 + 7).join('').trim();
+    cs.push({ id: 'm' + i, n: n || ('· ' + (i + 1) + ' ·'), col: null, tipo: 'trk', vol: M.fad[i], volTxt: '', pan: M.pan[i], panTxt: '',
+      m: !!M.luz[MCU.mute + i], s: !!M.luz[MCU.solo + i], a: !!M.luz[MCU.rec + i], sel: !!M.luz[MCU.sel + i] });
+  }
+  cs.push({ id: 'mst', n: T('Máster'), tipo: 'mst', vol: M.fad[8], volTxt: '', pan: null, m: null, s: null, a: null });
+  S.canales = cs;
+  if (!pintarMezcla.prog) { pintarMezcla.prog = requestAnimationFrame(() => { pintarMezcla.prog = 0; pintarMezcla(); }); }
+}
+function midiTransporte() {
+  S.transp.play = !!M.luz[MCU.play]; S.transp.rec = !!M.luz[MCU.record]; S.transp.loop = !!M.luz[MCU.cycle]; S.transp.met = !!M.luz[MCU.click];
+  pintarTransporte();
+}
+function midiNiveles() { for (let i = 0; i < 8; i++) S.niv['m' + i] = { n: M.med[i], pk: M.med[i] }; pintarNiveles(); }
+function midiEnviar(o) {
+  const i = o.canal === 'mst' ? 8 : o.canal ? +String(o.canal).slice(1) : -1;
+  if (o.t === 'p' && o.k === 'vol') {
+    if (!M.toq) M.toq = new Set();
+    if (!M.toq.has(i)) { M.toq.add(i); midiManda([0x90, MCU.toque + i, 127]); }
+    const v = Math.round(clamp(o.v, 0, 1) * 16383);
+    midiManda([0xE0 | i, v & 127, v >> 7]); M.fad[i] = o.v; return;
+  }
+  if (o.t === 'p' && o.k === 'pan' && i < 8) {
+    const n = clamp(Math.round((o.v - M.pan[i]) * 100), -63, 63);
+    if (n) { midiManda([0xB0, 0x10 + i, n > 0 ? n : 0x40 | -n]); M.pan[i] = clamp(M.pan[i] + n / 100, 0, 1); }
+    return;
+  }
+  if (o.t === 'fin') { if (M.toq) { M.toq.forEach(k => midiManda([0x90, MCU.toque + k, 0])); M.toq.clear(); } return; }
+  if (o.t === 'b' && i >= 0 && i < 8) { midiBoton((o.que === 'mute' ? MCU.mute : o.que === 'solo' ? MCU.solo : MCU.rec) + i); return; }
+  if (o.t === 'sel' && i >= 0 && i < 8) { midiBoton(MCU.sel + i); return; }
+  if (o.t === 'a') { const n = { play: MCU.play, stop: MCU.stop, rec: MCU.record, loop: MCU.cycle, metro: MCU.click }[o.que]; if (n != null) midiBoton(n); return; }
+  if (o.t === 'banco') { midiBoton(o.d < 0 ? MCU.bancoI : MCU.bancoD); return; }
+  if (o.t === 'n') { const d = o.d.slice(); d[0] = (d[0] & 0xF0) | 1; midiManda(d); }
+}
+
+/* ============================== 3. LAS VISTAS ============================== */
+
+/* ---------- el transporte ---------- */
+document.querySelectorAll('#top [data-a]').forEach(b => {
+  b.addEventListener('pointerdown', e => { e.preventDefault(); enviar({ t: 'a', que: b.dataset.a }); });
+});
+function pintarTransporte() {
+  const t = S.transp;
+  $('#bPlay').classList.toggle('on', !!t.play); $('#bRec').classList.toggle('on', !!t.rec);
+  $('#bLoop').classList.toggle('on', !!t.loop); $('#bMet').classList.toggle('on', !!t.met);
+  pintarReloj();
+}
+function pintarReloj() {
+  const p = $('#pos'), b = $('#bpm');
+  const tp = S.modo === 'midi' ? '—' : (S.transp.pos || '1.1.1');
+  if (p.textContent !== tp) p.textContent = tp;
+  const tb = S.transp.bpm ? String(S.transp.bpm) : '—';
+  if (b.textContent !== tb) b.textContent = tb;
+}
+
+/* ---------- las pestañas ---------- */
+let VISTA = 'vMez';
+document.querySelectorAll('#tabs .pill').forEach(b => b.addEventListener('click', () => irA(b.dataset.v)));
+function irA(v) {
+  VISTA = v;
+  document.querySelectorAll('#tabs .pill').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  document.querySelectorAll('.vista').forEach(x => x.classList.toggle('on', x.id === v));
+  try { localStorage.setItem('touchdawn.vista', v); } catch (e) { }
+  if (v === 'vTocar') pintarTeclado();
+  pintarTodo();
+}
+$('#estado').addEventListener('click', () => irA('vAjustes'));
+
+/* ---------- el gesto de arrastrar: relativo, como los mandos de DAWning ----------
+   El dedo no salta el valor a donde cae: lo mueve desde donde estaba. `alto`
+   son los píxeles de todo el recorrido; con dos dedos encima, diez veces más fino. */
+function arrastrar(elem, o) {
+  const dedos = new Map();
+  elem.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    try { elem.setPointerCapture(e.pointerId); } catch (er) { }
+    dedos.set(e.pointerId, e.clientY);
+    if (dedos.size === 1) { o.empieza && o.empieza(); }
+  });
+  elem.addEventListener('pointermove', e => {
+    if (!dedos.has(e.pointerId)) return;
+    const y0 = dedos.get(e.pointerId); dedos.set(e.pointerId, e.clientY);
+    if ([...dedos.keys()][0] !== e.pointerId) return;          // manda el primer dedo
+    const fino = dedos.size > 1 ? 0.1 : 1;
+    o.mueve((y0 - e.clientY) / o.alto() * fino);
+  });
+  const fin = e => {
+    if (!dedos.has(e.pointerId)) return;
+    dedos.delete(e.pointerId);
+    if (!dedos.size) o.acaba && o.acaba();
+  };
+  elem.addEventListener('pointerup', fin); elem.addEventListener('pointercancel', fin);
+}
+/* Mandar como mucho una vez por fotograma lo que se mueve. */
+const PEND = new Map();
+function mandarSuave(clave, orden) {
+  const ya = PEND.has(clave); PEND.set(clave, orden);
+  if (ya) return;
+  requestAnimationFrame(() => { const o = PEND.get(clave); PEND.delete(clave); enviar(o); });
+}
+
+/* ---------- el mando ---------- */
+const A0 = -135, BARRIDO = 270;
+function arcoD(cx, cy, r, a1, a2) {
+  const p = a => [cx + r * Math.sin(a * Math.PI / 180), cy - r * Math.cos(a * Math.PI / 180)];
+  const [x1, y1] = p(a1), [x2, y2] = p(a2);
+  return `M${x1.toFixed(2)} ${y1.toFixed(2)} A${r} ${r} 0 ${Math.abs(a2 - a1) > 180 ? 1 : 0} ${a2 > a1 ? 1 : 0} ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+}
+function mando(bip) {
+  const s = document.createElementNS(ns, 'svg'); s.setAttribute('viewBox', '0 0 44 44'); s.setAttribute('class', 'mando');
+  const f = document.createElementNS(ns, 'path'); f.setAttribute('class', 'fondo'); f.setAttribute('d', arcoD(22, 22, 17, A0, A0 + BARRIDO));
+  const a = document.createElementNS(ns, 'path'); a.setAttribute('class', 'arco');
+  const g = document.createElementNS(ns, 'line'); g.setAttribute('class', 'aguja');
+  s.append(f, a, g);
+  s._v = -1;
+  s.poner = v => {
+    if (Math.abs(v - s._v) < 1e-4) return; s._v = v;
+    const ang = A0 + BARRIDO * clamp(v, 0, 1), base = bip ? 0 : A0;
+    a.setAttribute('d', Math.abs(ang - base) < 0.5 ? '' : arcoD(22, 22, 17, Math.min(base, ang), Math.max(base, ang)));
+    const r = ang * Math.PI / 180;
+    g.setAttribute('x1', (22 + 6 * Math.sin(r)).toFixed(2)); g.setAttribute('y1', (22 - 6 * Math.cos(r)).toFixed(2));
+    g.setAttribute('x2', (22 + 13 * Math.sin(r)).toFixed(2)); g.setAttribute('y2', (22 - 13 * Math.cos(r)).toFixed(2));
+  };
+  return s;
+}
+
+/* ---------- MEZCLADOR ---------- */
+const TIRAS = new Map();      // id → {el, ...}
+let FIRMA_TIRAS = '';
+function pintarMezcla() {
+  const caja = $('#tiras');
+  $('#bancoI').hidden = $('#bancoD').hidden = S.modo !== 'midi';
+  if (!S.canales.length) {
+    if (!caja.querySelector('.vacia')) { caja.innerHTML = ''; TIRAS.clear(); FIRMA_TIRAS = ''; caja.append(vacia()); }
+    return;
+  }
+  const firma = S.canales.map(c => c.id + ':' + c.tipo + ':' + (c.a != null) + ':' + (c.m != null) + ':' + (c.pan != null)).join('|');
+  if (firma !== FIRMA_TIRAS) {
+    FIRMA_TIRAS = firma; caja.innerHTML = ''; TIRAS.clear();
+    S.canales.forEach(c => { const t = tira(c); TIRAS.set(c.id, t); caja.append(t.el); });
+  }
+  S.canales.forEach(c => { const t = TIRAS.get(c.id); if (t) t.poner(c); });
+}
+function vacia() {
+  const v = el('div', 'vacia');
+  v.append(el('h2', '', T('Conecta TouchDAWn con DAWning')), el('p', '', T('Ve a Conexión y escribe el código que enseña DAWning.')));
+  const b = el('button', 'pill on', T('Ir a Conexión')); b.onclick = () => irA('vAjustes');
+  v.append(b); return v;
+}
+/* La posición de un valor de 0 a 1 en el riel: el riel deja 10 px arriba y abajo. */
+function tira(c0) {
+  const id = c0.id;
+  const e = el('div', 'tira' + (c0.tipo !== 'trk' ? ' ' + c0.tipo : ''));
+  const col = el('div', 'col'), nm = el('div', 'nm');
+  nm.addEventListener('click', () => enviar({ t: 'sel', canal: id }));
+  const panz = el('div', 'panz');
+  let kn = null, panv = null;
+  if (c0.pan != null) {
+    kn = mando(true); panv = el('div', 'val');
+    panz.append(kn, panv);
+    let v0 = 0;
+    arrastrar(kn, {
+      alto: () => 220,
+      empieza: () => { TOCANDO.add(id + '|pan'); kn.classList.add('toca'); v0 = kn._v; },
+      mueve: d => { v0 = clamp(v0 + d, 0, 1); kn.poner(v0); mandarSuave(id + '|pan', { t: 'p', canal: id, k: 'pan', v: v0 }); },
+      acaba: () => { TOCANDO.delete(id + '|pan'); kn.classList.remove('toca'); enviar({ t: 'fin' }); }
+    });
+    /* Doble toque: al centro. */
+    let ult = 0;
+    kn.addEventListener('pointerup', () => { const a = performance.now(); if (a - ult < 320) { kn.poner(.5); enviar({ t: 'p', canal: id, k: 'pan', v: .5 }); enviar({ t: 'fin' }); } ult = a; });
+  } else panz.append(el('div', '', '')), panz.style.height = '64px';
+  const bots = el('div', 'bots');
+  const boton = (cls, txt, que) => {
+    const b = el('button', 'mb ' + cls, txt);
+    if (que == null) b.classList.add('vacio');
+    else b.addEventListener('pointerdown', ev => { ev.preventDefault(); enviar({ t: 'b', canal: id, que }); });
+    bots.append(b); return b;
+  };
+  const bM = boton('m', 'M', c0.m != null ? 'mute' : null);
+  const bS = boton('s', 'S', c0.s != null ? 'solo' : null);
+  const bA = boton('a', '●', c0.a != null ? 'arm' : null);
+  const fadz = el('div', 'fadz');
+  const fad = el('div', 'fader'), riel = el('div', 'riel'), pomo = el('div', 'pomo');
+  fad.append(riel);
+  (S.marcas || []).forEach(m => {
+    const r = el('div', 'marca'); r.style.top = 'calc(10px + (100% - 20px) * ' + (1 - m.y) + ')';
+    const b = el('b', '', m.db); r.append(b); fad.append(r);
+  });
+  fad.append(pomo);
+  const med = el('div', 'medidor'), medi = el('i'), medu = el('u');
+  med.append(medi, medu);
+  fadz.append(fad, med);
+  const vol = el('div', 'vol');
+  e.append(col, nm, panz, bots, fadz, vol);
+  let vv = 0;
+  const colocar = v => { pomo.style.transform = 'translateY(' + ((1 - v) * (fad.clientHeight - 20) + 10) + 'px)'; };
+  arrastrar(fad, {
+    alto: () => Math.max(120, fad.clientHeight - 20),
+    empieza: () => { TOCANDO.add(id + '|vol'); fad.classList.add('toca'); vv = t.vol; },
+    mueve: d => { vv = clamp(vv + d, 0, 1); t.vol = vv; colocar(vv); mandarSuave(id + '|vol', { t: 'p', canal: id, k: 'vol', v: vv }); },
+    acaba: () => { TOCANDO.delete(id + '|vol'); fad.classList.remove('toca'); enviar({ t: 'fin' }); }
+  });
+  const t = {
+    el: e, vol: c0.vol || 0, med: medu,
+    poner(c) {
+      if (c.col && col.style.background !== c.col) col.style.background = c.col;
+      if (!c.col) col.style.background = c.tipo === 'mst' ? 'var(--amber)' : 'var(--n4)';
+      if (nm.textContent !== c.n) nm.textContent = c.n;
+      e.classList.toggle('sel', !!c.sel);
+      if (kn && !TOCANDO.has(id + '|pan')) kn.poner(c.pan);
+      if (panv) { const s = c.panTxt || ''; if (panv.textContent !== s) panv.textContent = s; }
+      bM.classList.toggle('on', !!c.m); bS.classList.toggle('on', !!c.s); bA.classList.toggle('on', !!c.a);
+      if (!TOCANDO.has(id + '|vol')) { t.vol = c.vol || 0; colocar(t.vol); }
+      const s = c.volTxt || ''; if (vol.textContent !== s) vol.textContent = s;
+    }
+  };
+  new ResizeObserver(() => colocar(t.vol)).observe(fad);
+  return t;
+}
+function pintarNiveles() {
+  if (VISTA !== 'vMez') return;
+  TIRAS.forEach((t, id) => {
+    const n = S.niv[id] ? clamp(S.niv[id].n, 0, 1) : 0;
+    const tr = 'scaleY(' + (1 - n).toFixed(3) + ')';
+    if (t.med.style.transform !== tr) t.med.style.transform = tr;
+  });
+}
+$('#bancoI').addEventListener('click', () => enviar({ t: 'banco', d: -1 }));
+$('#bancoD').addEventListener('click', () => enviar({ t: 'banco', d: 1 }));
+
+/* ---------- LANZADOR ---------- */
+let FIRMA_LZ = '';
+function pintarLanzador() {
+  const caja = $('#lzRej');
+  if (S.modo === 'midi') { caja.innerHTML = ''; FIRMA_LZ = ''; caja.append(soloWifi()); return; }
+  if (!S.lanz) { if (!caja.querySelector('.vacia')) { caja.innerHTML = ''; FIRMA_LZ = ''; caja.append(vacia()); } return; }
+  const L = S.lanz, ps = L.pistas || [], es = L.escenas || [];
+  if (!ps.length) { caja.innerHTML = ''; FIRMA_LZ = ''; const v = el('div', 'vacia'); v.append(el('h2', '', T('El Lanzador está vacío'))); caja.append(v); return; }
+  const firma = ps.map(p => p.id + p.n + p.col + p.slots.map(s => s ? s.n + s.col : '-').join()).join('|') + '#' + es.join('|');
+  if (firma !== FIRMA_LZ) {
+    FIRMA_LZ = firma; caja.innerHTML = '';
+    const g = el('div', 'lz');
+    g.style.gridTemplateColumns = 'repeat(' + ps.length + ', minmax(110px, 170px)) 120px';
+    ps.forEach(p => { const c = el('div', 'cab', p.n); c.style.borderTopColor = p.col || 'var(--n5)'; g.append(c); });
+    g.append(el('div', 'cab', ''));
+    es.forEach((en, s) => {
+      ps.forEach((p, ti) => {
+        const sl = p.slots[s];
+        const h = el('div', 'hueco' + (sl ? ' clip' : ' vacio'));
+        h.dataset.k = ti + ':' + s;
+        if (sl) {
+          h.style.background = sl.col || 'var(--n5)';
+          h.append(el('i', 'tri'), el('span', '', sl.n || ''), el('div', 'avance'));
+        }
+        h.addEventListener('pointerdown', e => { e.preventDefault(); enviar({ t: 'lz', pista: ti, s }); });
+        g.append(h);
+      });
+      const b = el('div', 'esc'); b.append(el('i', 'tri'), el('span', '', en || String(s + 1)));
+      b.addEventListener('pointerdown', e => { e.preventDefault(); enviar({ t: 'esc', i: s }); });
+      g.append(b);
+    });
+    ps.forEach((p, ti) => { const b = el('div', 'parar'); b.addEventListener('pointerdown', e => { e.preventDefault(); enviar({ t: 'lzp', pista: ti }); }); g.append(b); });
+    caja.append(g);
+  }
+  ps.forEach((p, ti) => p.slots.forEach((sl, s) => {
+    if (!sl) return;
+    const h = caja.querySelector('[data-k="' + ti + ':' + s + '"]'); if (!h) return;
+    h.classList.toggle('suena', sl.e === 'suena'); h.classList.toggle('cola', sl.e === 'cola');
+    const a = h.querySelector('.avance'); if (a) a.style.width = (sl.e === 'suena' ? (sl.f || 0) * 100 : 0) + '%';
+  }));
+}
+document.querySelectorAll('[data-lz]').forEach(b => b.addEventListener('click', () => enviar({ t: b.dataset.lz === 'todo' ? 'lzt' : 'lzv' })));
+function soloWifi() {
+  const v = el('div', 'vacia');
+  v.append(el('h2', '', T('Sólo por wifi')), el('p', '', T('Por MIDI, TouchDAWn es una superficie Mackie: mezcla y transporte. El Lanzador y los dispositivos, por wifi.')));
+  return v;
+}
+
+/* ---------- DISPOSITIVO ---------- */
+const FAM = { fx: 'var(--fam-fx)', inst: 'var(--fam-inst)', mfx: 'var(--fam-midi)', drum: 'var(--verde)', mod: '#C97BD1', ana: '#4C8FD9', gen: '#47B4C9' };
+let FIRMA_DEV = '';
+const MANDOS = new Map();
+function pintarDispositivo() {
+  const cab = $('#devCab'), caja = $('#mandos');
+  if (S.modo === 'midi') { cab.innerHTML = ''; caja.innerHTML = ''; FIRMA_DEV = ''; caja.append(soloWifi()); return; }
+  const D = S.dev;
+  if (!D) { cab.innerHTML = ''; if (!caja.querySelector('.vacia')) { caja.innerHTML = ''; FIRMA_DEV = ''; caja.append(vacia()); } return; }
+  const firma = D.canal + '#' + (D.lista || []).map(x => x.id + x.n + x.on).join() + '#' + D.sel + '#' + (D.mandos || []).map(x => x.k + x.n + x.bip).join();
+  if (firma !== FIRMA_DEV) {
+    FIRMA_DEV = firma; cab.innerHTML = ''; caja.innerHTML = ''; MANDOS.clear();
+    cab.append(el('span', 'canal', D.canal || ''));
+    (D.lista || []).forEach(x => {
+      const c = el('button', 'chip' + (x.id === D.sel ? ' on' : '') + (x.on === false ? ' apagado' : ''), x.n);
+      c.style.setProperty('--kc', FAM[x.fam] || FAM.fx);
+      c.addEventListener('click', () => enviar({ t: 'dev', id: x.id }));
+      cab.append(c);
+    });
+    if (!(D.lista || []).length) { const v = el('div', 'vacia'); v.append(el('h2', '', T('Sin dispositivos en este canal')), el('p', '', T('Elige una pista en el Mezclador.'))); caja.append(v); return; }
+    const sel = (D.lista || []).find(x => x.id === D.sel);
+    caja.style.setProperty('--kc', sel ? FAM[sel.fam] || FAM.fx : FAM.fx);
+    let sec = null, rej = null;
+    (D.mandos || []).forEach(m => {
+      if (!rej || m.sec !== sec) {
+        sec = m.sec; const s = el('div', 'secdev'); if (sec) s.append(el('h3', '', sec));
+        rej = el('div', 'rejilla'); s.append(rej); caja.append(s);
+      }
+      const c = el('div', 'celda'), k = mando(!!m.bip), v = el('div', 'v');
+      c.append(el('div', 'n', m.n), k, v);
+      let v0 = 0;
+      arrastrar(k, {
+        alto: () => m.esc ? 140 : 260,
+        empieza: () => { TOCANDO.add('d|' + m.k); k.classList.add('toca'); v0 = k._v; },
+        mueve: d => { v0 = clamp(v0 + d, 0, 1); k.poner(v0); mandarSuave('d|' + m.k, { t: 'p', canal: D.ref, k: m.k, v: v0 }); },
+        acaba: () => { TOCANDO.delete('d|' + m.k); k.classList.remove('toca'); enviar({ t: 'fin' }); }
+      });
+      MANDOS.set(m.k, { k, v });
+      rej.append(c);
+    });
+  }
+  (D.mandos || []).forEach(m => {
+    const x = MANDOS.get(m.k); if (!x) return;
+    if (!TOCANDO.has('d|' + m.k)) x.k.poner(m.v);
+    if (x.v.textContent !== (m.txt || '')) x.v.textContent = m.txt || '';
+  });
+}
+
+/* ---------- TOCAR ---------- */
+let OCT = 3;                   // la octava de la tecla de la izquierda: C3 = 48
+try { OCT = +localStorage.getItem('touchdawn.oct') || 3; } catch (e) { }
+const NOMBRES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const VIVAS = new Map();       // pointerId → nota
+function nota(on, n, v) {
+  if (n < 0 || n > 127) return;
+  enviar({ t: 'n', d: on ? [0x90, n, clamp(Math.round(v), 1, 127)] : [0x80, n, 0] });
+}
+function velDe(e, caja, invertir) {
+  const r = caja.getBoundingClientRect();
+  const y = clamp((e.clientY - r.top) / r.height, 0, 1);
+  return 30 + 97 * (invertir ? 1 - y : y);
+}
+function pintarTeclado() {
+  const caja = $('#teclado');
+  const ancho = caja.clientWidth || innerWidth;
+  const blancas = ancho < 500 ? 10 : ancho < 900 ? 15 : 22;
+  caja.innerHTML = '';
+  const base = OCT * 12 + 12;
+  $('#octTxt').textContent = 'C' + (OCT);
+  let w = 0;
+  const wB = 100 / blancas;
+  for (let n = base; w < blancas; n++) {
+    const pc = n % 12, negra = [1, 3, 6, 8, 10].includes(pc);
+    const k = el('div', 'tecla ' + (negra ? 'ng' : 'bl'));
+    k.dataset.n = n;
+    if (negra) { k.style.left = (w * wB - wB * 0.32) + '%'; k.style.width = (wB * 0.64) + '%'; }
+    else { k.style.left = (w * wB) + '%'; k.style.width = wB + '%'; if (pc === 0) k.append(el('em', '', 'C' + (Math.floor(n / 12) - 1))); w++; }
+    caja.append(k);
+  }
+}
+function teclaEn(x, y) {
+  const e = document.elementFromPoint(x, y);
+  const k = e && e.closest && e.closest('.tecla, .pad');
+  return k && k.dataset.n != null ? k : null;
+}
+function tocarCaja(caja) {
+  caja.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const k = teclaEn(e.clientX, e.clientY); if (!k) return;
+    const n = +k.dataset.n;
+    VIVAS.set(e.pointerId, { n, k }); k.classList.add('on');
+    nota(true, n, velDe(e, k, k.classList.contains('pad')));
+  });
+  caja.addEventListener('pointermove', e => {
+    const a = VIVAS.get(e.pointerId); if (!a || a.k.classList.contains('pad')) return;
+    const k = teclaEn(e.clientX, e.clientY); if (!k || k === a.k) return;
+    nota(false, a.n); a.k.classList.remove('on');
+    const n = +k.dataset.n; VIVAS.set(e.pointerId, { n, k }); k.classList.add('on');
+    nota(true, n, velDe(e, k));
+  });
+  const fin = e => { const a = VIVAS.get(e.pointerId); if (!a) return; VIVAS.delete(e.pointerId); nota(false, a.n); a.k.classList.remove('on'); };
+  caja.addEventListener('pointerup', fin); caja.addEventListener('pointercancel', fin); caja.addEventListener('pointerleave', fin);
+}
+tocarCaja($('#teclado')); tocarCaja($('#pads'));
+(() => {
+  const p = $('#pads');
+  const GM = ['Bombo', 'Aro', 'Caja', 'Palmas', 'Caja 2', 'Tom grave', 'Charles', 'Tom', 'Charles pedal', 'Tom medio', 'Charles abierto', 'Tom medio 2', 'Tom agudo', 'Crash', 'Tom agudo 2', 'Ride'];
+  for (let f = 3; f >= 0; f--) for (let c = 0; c < 4; c++) {
+    const n = 36 + f * 4 + c, d = el('div', 'pad', String(n));
+    d.dataset.n = n; d.title = GM[n - 36]; p.append(d);
+  }
+})();
+$('#bTeclado').onclick = () => { $('#vTocar').classList.remove('conpads'); $('#bTeclado').classList.add('on'); $('#bPads').classList.remove('on'); pintarTeclado(); };
+$('#bPads').onclick = () => { $('#vTocar').classList.add('conpads'); $('#bPads').classList.add('on'); $('#bTeclado').classList.remove('on'); };
+$('#octMenos').onclick = () => { OCT = clamp(OCT - 1, -1, 8); try { localStorage.setItem('touchdawn.oct', OCT); } catch (e) { } pintarTeclado(); };
+$('#octMas').onclick = () => { OCT = clamp(OCT + 1, -1, 8); try { localStorage.setItem('touchdawn.oct', OCT); } catch (e) { } pintarTeclado(); };
+addEventListener('resize', () => { if (VISTA === 'vTocar') pintarTeclado(); });
+function pintarDestino() {
+  const d = $('#destino'); d.innerHTML = '';
+  if (S.modo === 'midi') return;
+  d.append(document.createTextNode(T('Toca en') + ': '), el('b', '', S.tocar || T('ninguna pista MIDI')));
+}
+
+/* ---------- CONEXIÓN ---------- */
+let AJ_ABIERTA = 'wifi';
+function pintarAjustes() {
+  const caja = $('#ajustes'); if (!caja) return;
+  const foco = document.activeElement && document.activeElement.id;
+  const sala = W.casa ? '' : W.sala;
+  caja.innerHTML = '';
+  const seccion = (k, titulo, hacer) => {
+    const c = el('div', 'caja' + (AJ_ABIERTA === k ? ' on' : ''));
+    const b = el('button', 'cab', titulo);
+    b.onclick = () => { AJ_ABIERTA = AJ_ABIERTA === k ? '' : k; pintarAjustes(); };
+    const cue = el('div', 'cue'); hacer(cue);
+    c.append(b, cue); caja.append(c);
+  };
+  seccion('wifi', T('Por wifi'), cue => {
+    const pj = pareja();
+    if (pj) {
+      cue.append(el('p', '', T('Este aparato está emparejado con DAWning: se conecta solo, sin código.')));
+      const f0 = el('div', 'fila');
+      const conC = S.modo === 'wifi' && W.casa && S.estado !== 'nada';
+      const b0 = el('button', 'pill on', conC ? T('Desconectar') : W.pausa && W.casa ? T('Reintentar') : T('Conectar'));
+      b0.onclick = () => { if (conC) desconectar(); else wifiConectarCasa(); };
+      const b1 = el('button', 'pill', T('Olvidar este DAWning'));
+      b1.onclick = olvidarPareja;
+      f0.append(b0, b1); cue.append(f0);
+      cue.append(el('p', '', T('Para emparejarlo con otro DAWning, escribe aquí su código:')));
+    } else cue.append(el('p', '', T('En DAWning: MIDI ▸ Superficies de Control ▸ TouchDAWn. Escribe aquí el código de seis letras que enseña; DAWning te preguntará si te deja entrar.')));
+    const f = el('div', 'fila');
+    const inp = el('input', 'campo'); inp.id = 'sala'; inp.maxLength = 6; inp.value = sala; inp.autocapitalize = 'characters'; inp.autocomplete = 'off'; inp.spellcheck = false;
+    inp.setAttribute('aria-label', T('Código de DAWning'));
+    inp.addEventListener('input', () => { inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') wifiConectar(inp.value); });
+    const conectado = S.modo === 'wifi' && !W.casa && S.estado !== 'nada';
+    const b = el('button', 'pill on', conectado ? T('Desconectar') : W.pausa ? T('Reintentar') : T('Conectar'));
+    b.onclick = () => { if (conectado) desconectar(); else wifiConectar(inp.value); };
+    f.append(inp, b); cue.append(f);
+    cue.append(el('p', 'nota', T('El Mac y el iPad tienen que estar en la misma red. Lo que se toca va directo de uno a otro; por internet sólo pasa el saludo.')));
+  });
+  seccion('midi', T('Por MIDI (USB, Bluetooth o red)'), cue => {
+    if (!navigator.requestMIDIAccess) {
+      cue.append(el('p', '', T('Este navegador no tiene Web MIDI. Safari, en el iPad y el iPhone, no lo tiene: para conectar por MIDI hace falta abrir TouchDAWn en un navegador con Web MIDI (por ejemplo, Web MIDI Browser). Por wifi funciona en Safari.')));
+      return;
+    }
+    cue.append(el('p', '', T('Por MIDI, TouchDAWn es una superficie Mackie: mezcla y transporte. El Lanzador y los dispositivos, por wifi.')));
+    const f1 = el('div', 'fila'), f2 = el('div', 'fila');
+    const sSal = el('select', 'campo'), sEnt = el('select', 'campo');
+    const llenar = () => {
+      sSal.innerHTML = ''; sEnt.innerHTML = '';
+      sEnt.append(new Option(T('ninguna'), ''));
+      if (!M.acc) { sSal.append(new Option('…', '')); return; }
+      M.acc.outputs.forEach(p => sSal.append(new Option(p.name, p.id, false, M.out === p)));
+      M.acc.inputs.forEach(p => sEnt.append(new Option(p.name, p.id, false, M.inp === p)));
+    };
+    f1.append(el('span', 'rot', T('Salida MIDI')), sSal); f2.append(el('span', 'rot', T('Entrada MIDI')), sEnt);
+    const b = el('button', 'pill on', S.modo === 'midi' ? T('Desconectar') : T('Conectar'));
+    b.onclick = async () => { if (S.modo === 'midi') { desconectar(); return; } await midiConectar(sSal.value, sEnt.value); };
+    cue.append(f1, f2, b, el('p', 'nota', T('En DAWning, en MIDI ▸ Superficie de Control, elige como entrada y salida el puerto por el que llega TouchDAWn.')));
+    midiAcceso().then(llenar); llenar();
+  });
+  seccion('instalar', T('Instalar en el iPad o el iPhone'), cue => {
+    const a = el('a', '', T('Ver las instrucciones completas')); a.href = 'instrucciones.html' + (IDIOMA !== 'es' ? '#' + IDIOMA : '');
+    const p = el('p'); p.append(a); cue.append(p);
+    if ('wakeLock' in navigator) {
+      const f = el('label', 'fila'); const c = el('input'); c.type = 'checkbox'; c.checked = LUZ.quiere;
+      c.onchange = () => { LUZ.quiere = c.checked; try { localStorage.setItem('touchdawn.luz', c.checked ? '1' : ''); } catch (e) { } luzPantalla(); };
+      f.append(c, document.createTextNode(T('Mantener la pantalla encendida'))); cue.append(f);
+    }
+  });
+  if (foco) { const x = document.getElementById(foco); if (x) x.focus(); }
+}
+function desconectar() {
+  if (S.modo === 'wifi') { wifiCerrar(); W.pausa = false; }
+  midiCerrar();
+  S.modo = 'nada'; S.canales = []; S.lanz = null; S.dev = null; S.tocar = '';
+  try { localStorage.setItem('touchdawn.modo', ''); } catch (e) { }
+  estado('nada');
+}
+
+/* La pantalla encendida mientras se toca (Wake Lock: iOS 16.4 en adelante). */
+const LUZ = { quiere: (() => { try { return localStorage.getItem('touchdawn.luz') !== ''; } catch (e) { return true; } })(), lock: null };
+async function luzPantalla() {
+  if (!('wakeLock' in navigator)) return;
+  const quiere = LUZ.quiere && S.estado === 'ok' && document.visibilityState === 'visible';
+  if (quiere && !LUZ.lock) { try { LUZ.lock = await navigator.wakeLock.request('screen'); LUZ.lock.addEventListener('release', () => { LUZ.lock = null; }); } catch (e) { } }
+  if (!quiere && LUZ.lock) { try { await LUZ.lock.release(); } catch (e) { } LUZ.lock = null; }
+}
+
+function pintarTodo() {
+  pintarTransporte(); pintarMezcla(); pintarLanzador(); pintarDispositivo(); pintarDestino();
+}
+
+/* ---------- el arranque ---------- */
+(function arrancar() {
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+  /* ?sala=XXXXXX: lo que abre el botón «Abrir TouchDAWn» de DAWning. */
+  const q = new URLSearchParams(location.search);
+  const qs = (q.get('sala') || '').toUpperCase();
+  let v = 'vMez'; try { v = localStorage.getItem('touchdawn.vista') || v; } catch (e) { }
+  if (!document.getElementById(v)) v = 'vMez';
+  aplicarIdioma();
+  irA(v);
+  if (salaValida(qs)) { wifiConectar(qs); history.replaceState(null, '', location.pathname); return; }
+  let modo = '', sala = '';
+  try { modo = localStorage.getItem('touchdawn.modo') || ''; sala = localStorage.getItem('touchdawn.sala') || ''; } catch (e) { }
+  if (modo === 'wifi' && pareja()) wifiConectarCasa();
+  else if (modo === 'wifi' && salaValida(sala)) wifiConectar(sala);
+  else if (modo === 'midi' && navigator.requestMIDIAccess) {
+    midiAcceso().then(a => {
+      if (!a) return;
+      let g = []; try { g = JSON.parse(localStorage.getItem('touchdawn.midi') || '[]'); } catch (e) { }
+      const o = [...a.outputs.values()].find(p => p.name === g[0]), i = [...a.inputs.values()].find(p => p.name === g[1]);
+      if (o) midiConectar(o.id, i ? i.id : '');
+    });
+  } else irA(S.canales.length ? v : 'vAjustes');
+})();
+</script>
+</body>
+</html>

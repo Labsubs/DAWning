@@ -1,0 +1,21 @@
+{
+ "reg": "fx",
+ "n": "Randomer",
+ "fam": "mod",
+ "p": [
+  {
+   "k": "dest",
+   "n": "Dispositivo",
+   "d": ""
+  },
+  {
+   "k": "cant",
+   "n": "Cantidad",
+   "min": 0,
+   "max": 100,
+   "d": 25,
+   "step": 1,
+   "u": " %"
+  }
+ ]
+}

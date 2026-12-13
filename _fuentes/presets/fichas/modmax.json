@@ -1,0 +1,708 @@
+{
+ "reg": "fx",
+ "n": "ModMax",
+ "fam": "mod",
+ "p": [
+  {
+   "k": "div",
+   "n": "División",
+   "min": 0,
+   "max": 9,
+   "d": 5,
+   "step": 1,
+   "sec": "SECUENCIA",
+   "sw": [
+    "4 comp.",
+    "2 comp.",
+    "1 comp.",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/8T",
+    "1/16",
+    "1/16T",
+    "1/32"
+   ]
+  },
+  {
+   "k": "pasos",
+   "n": "Pasos",
+   "min": 2,
+   "max": 16,
+   "d": 8,
+   "step": 1,
+   "sec": "SECUENCIA"
+  },
+  {
+   "k": "glide",
+   "n": "Glide",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "sec": "SECUENCIA"
+  },
+  {
+   "k": "dir",
+   "n": "Dirección",
+   "min": 0,
+   "max": 3,
+   "d": 0,
+   "step": 1,
+   "sec": "SECUENCIA",
+   "sw": [
+    "ADELANTE",
+    "AL REVÉS",
+    "ALTERNA",
+    "AL AZAR"
+   ]
+  },
+  {
+   "k": "p1",
+   "n": "Paso 1",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": false,
+   "sec": "PASOS"
+  },
+  {
+   "k": "on1",
+   "n": "Paso 1 encendido",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": false,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "p2",
+   "n": "Paso 2",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "on2",
+   "n": "Paso 2 encendido",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "p3",
+   "n": "Paso 3",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "on3",
+   "n": "Paso 3 encendido",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "p4",
+   "n": "Paso 4",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "on4",
+   "n": "Paso 4 encendido",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "p5",
+   "n": "Paso 5",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "on5",
+   "n": "Paso 5 encendido",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "p6",
+   "n": "Paso 6",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "on6",
+   "n": "Paso 6 encendido",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "p7",
+   "n": "Paso 7",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "on7",
+   "n": "Paso 7 encendido",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "p8",
+   "n": "Paso 8",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "on8",
+   "n": "Paso 8 encendido",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "p9",
+   "n": "Paso 9",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "on9",
+   "n": "Paso 9 encendido",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "p10",
+   "n": "Paso 10",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "on10",
+   "n": "Paso 10 encendido",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "p11",
+   "n": "Paso 11",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "on11",
+   "n": "Paso 11 encendido",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "p12",
+   "n": "Paso 12",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "on12",
+   "n": "Paso 12 encendido",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "p13",
+   "n": "Paso 13",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "on13",
+   "n": "Paso 13 encendido",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "p14",
+   "n": "Paso 14",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "on14",
+   "n": "Paso 14 encendido",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "p15",
+   "n": "Paso 15",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "on15",
+   "n": "Paso 15 encendido",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "p16",
+   "n": "Paso 16",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "PASOS"
+  },
+  {
+   "k": "on16",
+   "n": "Paso 16 encendido",
+   "min": 0,
+   "max": 1,
+   "d": 1,
+   "step": 1,
+   "hidden": true,
+   "sec": "PASOS",
+   "sw": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "k": "r1d",
+   "n": "Destino 1",
+   "d": "",
+   "hidden": false,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r1a",
+   "n": "Cantidad 1",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": false,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r1x",
+   "n": "Multiplicador 1",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": false,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "r2d",
+   "n": "Destino 2",
+   "d": "",
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r2a",
+   "n": "Cantidad 2",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r2x",
+   "n": "Multiplicador 2",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "r3d",
+   "n": "Destino 3",
+   "d": "",
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r3a",
+   "n": "Cantidad 3",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r3x",
+   "n": "Multiplicador 3",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "r4d",
+   "n": "Destino 4",
+   "d": "",
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r4a",
+   "n": "Cantidad 4",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r4x",
+   "n": "Multiplicador 4",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "r5d",
+   "n": "Destino 5",
+   "d": "",
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r5a",
+   "n": "Cantidad 5",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r5x",
+   "n": "Multiplicador 5",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "r6d",
+   "n": "Destino 6",
+   "d": "",
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r6a",
+   "n": "Cantidad 6",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r6x",
+   "n": "Multiplicador 6",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "r7d",
+   "n": "Destino 7",
+   "d": "",
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r7a",
+   "n": "Cantidad 7",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r7x",
+   "n": "Multiplicador 7",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  },
+  {
+   "k": "r8d",
+   "n": "Destino 8",
+   "d": "",
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r8a",
+   "n": "Cantidad 8",
+   "min": -1,
+   "max": 1,
+   "d": 0,
+   "hidden": true,
+   "sec": "DESTINOS"
+  },
+  {
+   "k": "r8x",
+   "n": "Multiplicador 8",
+   "min": 0,
+   "max": 6,
+   "d": 3,
+   "step": 1,
+   "hidden": true,
+   "sec": "DESTINOS",
+   "sw": [
+    "÷8",
+    "÷4",
+    "÷2",
+    "×1",
+    "×2",
+    "×4",
+    "×8"
+   ]
+  }
+ ]
+}

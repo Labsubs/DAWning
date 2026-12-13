@@ -1,0 +1,574 @@
+[
+ {
+  "n": "Voz pop brillante",
+  "en": "Bright Pop Vocal",
+  "cat": "Voces",
+  "p": {
+   "hp": 90,
+   "lmG": -3,
+   "lmF": 280,
+   "lmQ": 1.2,
+   "hmG": 2,
+   "hmF": 5000,
+   "hmQ": 0.8,
+   "hiG": 3,
+   "hiF": 12000,
+   "model": 0,
+   "fRat": 0,
+   "fAtk": 450,
+   "fRel": 250,
+   "fIn": 4,
+   "fOut": 1.5
+  },
+  "d": "Paso alto a 90, −3 dB a 280 Hz, presencia a 5k y aire a 12k; FET a 4:1 con unos 5 dB",
+  "den": "HP at 90, −3 dB at 280 Hz, 5k presence, 12k air; 4:1 FET doing about 5 dB"
+ },
+ {
+  "n": "Voz rap al frente",
+  "en": "Upfront Rap Vocal",
+  "cat": "Voces",
+  "p": {
+   "pre": 2,
+   "hp": 110,
+   "lowBell": 1,
+   "lowG": 2,
+   "lowF": 200,
+   "lmG": -2.5,
+   "lmF": 400,
+   "hmG": 3,
+   "hmF": 4500,
+   "hmQ": 1,
+   "model": 0,
+   "fRat": 1,
+   "fAtk": 150,
+   "fRel": 120,
+   "fIn": 10,
+   "fOut": -1,
+   "drive": 12,
+   "dchar": 40,
+   "out": -8.7
+  },
+  "d": "Previo DISCRETO, pecho a 200 Hz y mordida a 4,5k; FET a 8:1 que aplasta y algo de drive",
+  "den": "DISCRETE preamp, 200 Hz chest, 4.5k bite; 8:1 FET squeezing hard plus a touch of drive"
+ },
+ {
+  "n": "Voz cálida de válvula",
+  "en": "Warm Tube Vocal",
+  "cat": "Voces",
+  "p": {
+   "pre": 3,
+   "gain": 8,
+   "hp": 80,
+   "lowG": 1.5,
+   "lowF": 120,
+   "hmG": -1.5,
+   "hmF": 3500,
+   "hiG": 2,
+   "hiF": 10000,
+   "model": 1,
+   "oRed": 30,
+   "oGan": 0,
+   "out": -2.5
+  },
+  "d": "Previo de VÁLVULA empujado, graves suaves y aire; óptico a la LA-2A que nivela sin oírse",
+  "den": "Pushed TUBE preamp, soft lows and air; LA-2A-style opto levelling unobtrusively"
+ },
+ {
+  "n": "Voz íntima",
+  "en": "Intimate Vocal",
+  "cat": "Voces",
+  "p": {
+   "hp": 70,
+   "lmG": -2,
+   "lmF": 350,
+   "hiG": 3,
+   "hiF": 14000,
+   "model": 1,
+   "oRed": 35,
+   "oGan": 3.5
+  },
+  "d": "Poco proceso: barro fuera a 350 Hz, aire a 14k y un óptico ligero. Para voz susurrada",
+  "den": "Light touch: mud out at 350 Hz, 14k air and gentle opto. For whispered vocals"
+ },
+ {
+  "n": "Coros de fondo",
+  "en": "Backing Vocals",
+  "cat": "Voces",
+  "p": {
+   "hp": 160,
+   "lp": 11000,
+   "lmG": -2.5,
+   "lmF": 300,
+   "hmG": -2,
+   "hmF": 3000,
+   "hiG": -1.5,
+   "model": 1,
+   "oRed": 50,
+   "oGan": 7.5
+  },
+  "d": "Más filtrados, más oscuros y más comprimidos que la voz principal: detrás de ella",
+  "den": "Filtered, darker and more compressed than the lead, so they sit behind it"
+ },
+ {
+  "n": "Bombo techno",
+  "en": "Techno Kick",
+  "cat": "Baterías",
+  "p": {
+   "hp": 28,
+   "lowBell": 1,
+   "lowG": 3,
+   "lowF": 55,
+   "lmG": -5,
+   "lmF": 350,
+   "lmQ": 2,
+   "hmG": 3,
+   "hmF": 4000,
+   "hmQ": 1.4,
+   "punch": 30,
+   "model": 0,
+   "fAtk": 800,
+   "fRel": 80,
+   "fIn": 4,
+   "fOut": -2,
+   "drive": 15,
+   "dchar": 30,
+   "out": -8
+  },
+  "d": "Campana a 55 Hz, −5 dB a 350 Hz, clic a 4k, punch y FET lento que deja pasar el golpe",
+  "den": "55 Hz bell, −5 dB at 350 Hz, 4k click, punch and a slow FET that lets the hit through"
+ },
+ {
+  "n": "Caja con chasquido",
+  "en": "Cracking Snare",
+  "cat": "Baterías",
+  "p": {
+   "hp": 70,
+   "lowBell": 1,
+   "lowG": 2,
+   "lowF": 200,
+   "lmG": -3,
+   "lmF": 450,
+   "lmQ": 2,
+   "hmG": 3,
+   "hmF": 5000,
+   "punch": 15,
+   "sustain": -10,
+   "thr": -20,
+   "ratio": 4,
+   "atk": 15,
+   "rel": 80,
+   "makeup": 3
+  },
+  "d": "Cuerpo a 200 Hz, fuera la caja de cartón a 450, crack a 5k; más ataque y menos cola",
+  "den": "Body at 200 Hz, cardboard out at 450, 5k crack; more attack, shorter tail"
+ },
+ {
+  "n": "Bus de batería",
+  "en": "Drum Bus",
+  "cat": "Baterías",
+  "p": {
+   "lowG": 1.5,
+   "lowF": 60,
+   "hiG": 1.5,
+   "hiF": 10000,
+   "thr": -24,
+   "ratio": 4,
+   "atk": 30,
+   "rel": 150,
+   "makeup": 2,
+   "drive": 10,
+   "dchar": 20,
+   "out": -5.6
+  },
+  "d": "Pegamento a 4:1 con ataque de 30 ms, estantes de graves y agudos y un punto de drive",
+  "den": "4:1 glue with 30 ms attack, low and high shelves and a touch of drive"
+ },
+ {
+  "n": "Batería paralela",
+  "en": "Parallel Drums",
+  "cat": "Baterías",
+  "p": {
+   "punch": 20,
+   "model": 0,
+   "fRat": 4,
+   "fAtk": 800,
+   "fRel": 50,
+   "fIn": 12,
+   "fOut": -5,
+   "par": 60
+  },
+  "d": "FET con TODOS los botones mezclado al 40 %: densidad sin perder los golpes",
+  "den": "All-buttons FET blended at 40%: density without losing the hits"
+ },
+ {
+  "n": "Batería seca",
+  "en": "Dry Drums",
+  "cat": "Baterías",
+  "p": {
+   "hp": 35,
+   "gate": -45,
+   "punch": 15,
+   "sustain": -40,
+   "thr": -20,
+   "ratio": 3,
+   "atk": 20,
+   "rel": 120,
+   "makeup": 1.5
+  },
+  "d": "Puerta y Sustain en negativo: quita sala y colas, deja el golpe seco y cerca",
+  "den": "Gate and negative Sustain strip room and tails, leaving dry, close hits"
+ },
+ {
+  "n": "Bajo óptico redondo",
+  "en": "Round Opto Bass",
+  "cat": "Bajos",
+  "p": {
+   "lowG": 1,
+   "lowF": 80,
+   "lmG": -3,
+   "lmF": 300,
+   "hmG": 1.5,
+   "hmF": 800,
+   "model": 1,
+   "oRed": 35,
+   "oGan": 4
+  },
+  "d": "Óptico a la LA-2A con unos 4 dB, −3 dB a 300 Hz y presencia a 800 Hz",
+  "den": "LA-2A-style opto doing about 4 dB, −3 dB at 300 Hz, presence at 800 Hz"
+ },
+ {
+  "n": "Bajo sinte con mordida",
+  "en": "Biting Synth Bass",
+  "cat": "Bajos",
+  "p": {
+   "hp": 24,
+   "lmG": -2,
+   "lmF": 250,
+   "hmG": 3,
+   "hmF": 1200,
+   "model": 0,
+   "fIn": -3,
+   "fOut": 4,
+   "drive": 25,
+   "dchar": 50,
+   "out": -4
+  },
+  "d": "Drive a medio camino entre válvula y transistor y realce a 1,2k: se oye en altavoz pequeño",
+  "den": "Drive between tube and transistor plus a 1.2k lift: it reads on small speakers"
+ },
+ {
+  "n": "Acústica clara",
+  "en": "Clear Acoustic",
+  "cat": "Guitarras",
+  "p": {
+   "hp": 100,
+   "lmG": -3,
+   "lmF": 250,
+   "lmQ": 1.2,
+   "hmG": 2,
+   "hmF": 5000,
+   "hiG": 2,
+   "hiF": 12000,
+   "model": 1,
+   "oRed": 45,
+   "oGan": 2.5
+  },
+  "d": "Paso alto a 100, −3 dB a 250 Hz, brillo a 5k y aire a 12k; óptico que la empareja",
+  "den": "HP at 100, −3 dB at 250 Hz, 5k sparkle and 12k air; opto evening it out"
+ },
+ {
+  "n": "Eléctrica en su sitio",
+  "en": "Seated Electric",
+  "cat": "Guitarras",
+  "p": {
+   "hp": 90,
+   "lp": 9000,
+   "lmG": -2,
+   "lmF": 300,
+   "hmG": 2,
+   "hmF": 1500,
+   "hmQ": 0.8,
+   "model": 0,
+   "fAtk": 800,
+   "fRel": 50,
+   "fIn": 8,
+   "fOut": -5
+  },
+  "d": "Filtros a 90 Hz y 9 kHz, presencia a 1,5k y FET lento y rápido de soltar: chasquido",
+  "den": "90 Hz and 9 kHz filters, 1.5k presence, slow-attack fast-release FET: snap"
+ },
+ {
+  "n": "Pad que deja sitio",
+  "en": "Pad Making Room",
+  "cat": "Sintes",
+  "p": {
+   "hp": 160,
+   "lmG": -2,
+   "lmF": 400,
+   "hiG": 1.5,
+   "hiF": 9000,
+   "thr": -20,
+   "ratio": 2,
+   "atk": 50,
+   "rel": 400,
+   "det": 1,
+   "makeup": 2
+  },
+  "d": "Paso alto a 160 Hz y −2 dB a 400: el pad cede graves y medios a bajo y voz",
+  "den": "HP at 160 Hz and −2 dB at 400: the pad hands lows and mids to bass and vocal"
+ },
+ {
+  "n": "Lead que corta",
+  "en": "Cutting Lead",
+  "cat": "Sintes",
+  "p": {
+   "hp": 120,
+   "lmG": -2,
+   "lmF": 350,
+   "hmG": 3,
+   "hmF": 2800,
+   "model": 0,
+   "fIn": 4,
+   "fOut": -1,
+   "drive": 15,
+   "dchar": 40,
+   "out": -6.5
+  },
+  "d": "Fuera barro, +3 dB a 2,8k, drive y FET: el lead pasa por encima de la mezcla",
+  "den": "Mud out, +3 dB at 2.8k, drive and FET: the lead cuts over the mix"
+ },
+ {
+  "n": "Piano de pop",
+  "en": "Pop Piano",
+  "cat": "Teclas",
+  "p": {
+   "hp": 50,
+   "lmG": -2.5,
+   "lmF": 280,
+   "hmG": 2,
+   "hmF": 3500,
+   "hiG": 2,
+   "hiF": 10000,
+   "model": 1,
+   "oRed": 40,
+   "oGan": 2
+  },
+  "d": "−2,5 dB a 280 Hz, ataque a 3,5k y brillo arriba; óptico suave para igualar",
+  "den": "−2.5 dB at 280 Hz, 3.5k attack and top sparkle; gentle opto to even it"
+ },
+ {
+  "n": "Rhodes con válvula",
+  "en": "Tube Electric Piano",
+  "cat": "Teclas",
+  "p": {
+   "pre": 3,
+   "gain": 10,
+   "lmG": 1.5,
+   "lmF": 250,
+   "lmQ": 0.8,
+   "hiG": -2,
+   "hiF": 8000,
+   "model": 1,
+   "oRed": 40,
+   "out": -4.5
+  },
+  "d": "Previo de VÁLVULA empujado, cuerpo a 250 Hz y agudos templados: piano eléctrico cálido",
+  "den": "Pushed TUBE preamp, 250 Hz body and tamed top: a warm electric piano"
+ },
+ {
+  "n": "Grupo con pegamento",
+  "en": "Glued Group",
+  "cat": "Bus",
+  "p": {
+   "pre": 4,
+   "gain": 6,
+   "thr": -16,
+   "ratio": 2,
+   "atk": 30,
+   "rel": 300,
+   "det": 1,
+   "out": -4
+  },
+  "d": "Previo de CONSOLA y compresor de bus a 2:1, ataque 30 ms, unos 2 dB: un grupo que suena junto",
+  "den": "CONSOLE preamp and 2:1 bus comp, 30 ms attack, about 2 dB: a group that sounds as one"
+ },
+ {
+  "n": "Voz de radio",
+  "en": "Radio Voice",
+  "cat": "Creativos",
+  "p": {
+   "pre": 4,
+   "gain": 12,
+   "hp": 450,
+   "lp": 3800,
+   "hmG": 4,
+   "hmF": 1800,
+   "hmQ": 1,
+   "thr": -20,
+   "ratio": 6,
+   "atk": 5,
+   "rel": 100,
+   "drive": 30,
+   "dchar": 60,
+   "out": -10
+  },
+  "d": "Banda de 450 Hz a 3,8 kHz, consola empujada y drive: altavoz de radio de bolsillo",
+  "den": "450 Hz to 3.8 kHz band, driven console and drive: a pocket radio speaker"
+ },
+ {
+  "n": "Voz de podcast",
+  "en": "Podcast Voice",
+  "cat": "Voces",
+  "p": {
+   "hp": 80,
+   "gate": -55,
+   "lmG": -2,
+   "lmF": 300,
+   "hmG": 2,
+   "hmF": 4000,
+   "model": 2,
+   "oRed": 50,
+   "oGan": 4,
+   "out": 1.5
+  },
+  "d": "Puerta suave, cuerpo limpio y óptico: voz hablada clara y pareja",
+  "den": "A gentle gate, clean body and optical: clear, even speech"
+ },
+ {
+  "n": "Tom con cuerpo",
+  "en": "Full Tom",
+  "cat": "Baterías",
+  "p": {
+   "hp": 50,
+   "gate": -40,
+   "punch": 40,
+   "lowG": 3,
+   "lowF": 100,
+   "lowBell": 1,
+   "lmG": -3,
+   "lmF": 400,
+   "model": 0,
+   "thr": -15,
+   "ratio": 3,
+   "atk": 15,
+   "out": 5.2
+  },
+  "d": "Puerta, golpe y campana en 100 Hz: los toms suenan grandes y secos",
+  "den": "Gate, punch and a bell at 100 Hz: the toms sound big and dry"
+ },
+ {
+  "n": "Bajo DI",
+  "en": "DI Bass",
+  "cat": "Bajos",
+  "p": {
+   "hp": 30,
+   "lowG": 2,
+   "lowF": 80,
+   "lmG": -2,
+   "lmF": 250,
+   "hmG": 2,
+   "hmF": 900,
+   "model": 2,
+   "oRed": 45,
+   "oGan": 3,
+   "drive": 20,
+   "out": -6
+  },
+  "d": "Óptico, un poco de drive y medios de 900 Hz: el bajo de línea en su sitio",
+  "den": "Optical, a little drive and 900 Hz mids: the DI bass sits right"
+ },
+ {
+  "n": "Sinte sin transitorio",
+  "en": "Softened Synth",
+  "cat": "Sintes",
+  "p": {
+   "punch": -40,
+   "sustain": 20,
+   "hiG": -2,
+   "compOn": 0,
+   "out": 0.5
+  },
+  "d": "Menos ataque y más sostenido: el pluck se vuelve un pad corto",
+  "den": "Less attack, more sustain: the pluck turns into a short pad"
+ },
+ {
+  "n": "Wurli con válvula",
+  "en": "Valve Wurli",
+  "cat": "Teclas",
+  "p": {
+   "pre": 1,
+   "gain": 4,
+   "lmG": -2,
+   "lmF": 350,
+   "hmG": 2,
+   "hmF": 2500,
+   "model": 1,
+   "fRat": 0,
+   "fIn": 3,
+   "fOut": 0,
+   "drive": 25,
+   "out": -11.4
+  },
+  "d": "Previo de válvula, FET suave y drive: el piano eléctrico ruge un poco",
+  "den": "Valve preamp, gentle FET and drive: the electric piano growls a little"
+ },
+ {
+  "n": "Bus de teclados",
+  "en": "Keys Bus",
+  "cat": "Bus",
+  "p": {
+   "hp": 60,
+   "lmG": -1.5,
+   "lmF": 400,
+   "hiG": 1,
+   "model": 0,
+   "thr": -20,
+   "ratio": 2,
+   "atk": 30,
+   "rel": 300,
+   "out": 4.7
+  },
+  "d": "Paso alto, menos barro y compresión 2:1: los teclados juntos y en su sitio",
+  "den": "High-pass, less mud and 2:1 compression: the keyboards together and in place"
+ },
+ {
+  "n": "Caja de rock",
+  "en": "Rock Snare",
+  "cat": "Baterías",
+  "p": {
+   "hp": 70,
+   "gate": -45,
+   "punch": 30,
+   "lmG": 2,
+   "lmF": 220,
+   "hmG": 2,
+   "hmF": 4500,
+   "model": 1,
+   "fRat": 1,
+   "fIn": 4,
+   "fOut": -1,
+   "drive": 20,
+   "out": -4
+  },
+  "d": "Puerta, golpe, cuerpo y FET con drive: la caja grande y sucia del rock",
+  "den": "Gate, punch, body and FET with drive: the big, dirty rock snare"
+ },
+ {
+  "n": "Voz susurrada",
+  "en": "Whispered Vocal",
+  "cat": "Voces",
+  "p": {
+   "hp": 120,
+   "lmG": -2,
+   "lmF": 300,
+   "hiG": 3,
+   "hiF": 12000,
+   "model": 2,
+   "oRed": 55,
+   "oGan": 6,
+   "out": 1.6
+  },
+  "d": "Paso alto, aire y mucho óptico: la voz susurrada se pone en primer plano",
+  "den": "High-pass, air and plenty of optical: the whispered voice comes up front"
+ }
+]

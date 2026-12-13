@@ -1,0 +1,8 @@
+[
+ {"n":"Negras","cat":"Modulación","p":{"modo":0,"lfo":1,"forma":0,"div":2,"depth":0.7}},
+ {"n":"CorcheasCuadr","cat":"Ritmo","p":{"modo":0,"lfo":1,"forma":2,"div":3,"depth":0.6},"mat":["bateria"]},
+ {"n":"Tresillo","cat":"Ritmo","p":{"modo":0,"lfo":1,"forma":1,"div":4,"depth":0.8}},
+ {"n":"Vaiven","cat":"Sintes","p":{"modo":1,"lfo":1,"forma":0,"div":0,"depth":0.5}},
+ {"n":"Deriva","cat":"Teclas","p":{"modo":1,"lfo":1,"forma":0,"sync":0,"rate":0.07,"depth":0.35}},
+ {"n":"Opuesto","cat":"Modulación","p":{"modo":0,"lfo":1,"forma":0,"div":2,"depth":0.7,"fase":180}}
+]

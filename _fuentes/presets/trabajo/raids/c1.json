@@ -1,0 +1,7 @@
+[
+{"n":"Reese","cat":"Bajos","p":{"mA":2,"timA":0,"finA":-12,"mB":2,"timB":0,"finB":12,"lvlB":-2,"fMod":1,"fCut":650,"fRes":2.5,"fEnv":0.1,"fD":0.6,"fS":0.4,"aA":0.005,"aS":1,"aR":0.12,"l2s":0,"l2r":0.25,"m1s":6,"m1d":3,"m1a":0.003,"m2s":1,"m2d":10,"m2a":0.08,"mono":1,"glide":0.04,"vol":-6}},
+{"n":"Acido","cat":"Bajos","p":{"mA":2,"timA":0,"fMod":2,"fCut":450,"fRes":8.5,"fEnv":0.55,"fA":0.003,"fD":0.22,"fS":0,"fR":0.1,"aA":0.002,"aD":1,"aS":0.8,"aR":0.02,"m1s":4,"m1d":10,"m1a":0.12,"m2s":4,"m2d":17,"m2a":-0.3,"mono":1,"vol":4}},
+{"n":"Moog","cat":"Bajos","p":{"mA":2,"timA":0,"mB":2,"timB":1,"colB":0,"octB":1,"finB":8,"lvlB":-3,"fMod":1,"fCut":200,"fRes":3.5,"fEnv":0.55,"fA":0.002,"fD":0.25,"fS":0.15,"fKey":0.3,"aS":1,"aR":0.08,"mono":1,"glide":0.03,"vol":-3}},
+{"n":"FM","cat":"Bajos","p":{"mA":20,"timA":0.15,"colA":0.0667,"mB":19,"timB":0,"lvlB":-6,"fType":3,"fA":0.001,"fD":0.18,"fS":0,"m1s":2,"m1d":4,"m1a":0.5,"aA":0.001,"aD":0.6,"aS":0.5,"aR":0.08,"mono":1,"vol":-15}},
+{"n":"Wobble","cat":"Bajos","p":{"mA":2,"timA":0,"mB":5,"timB":0.6,"octB":1,"lvlB":-3,"fMod":3,"fCut":150,"fRes":7,"fEnv":0,"aS":1,"aR":0.08,"l1s":0,"l1sy":1,"l1dv":5,"m1s":0,"m1d":10,"m1a":0.55,"mono":1,"vol":0}}
+]

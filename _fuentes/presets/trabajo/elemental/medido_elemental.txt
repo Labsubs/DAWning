@@ -1,0 +1,22 @@
+
+elemental: 18 presets
+Marimba de madera | Percusión | -7.6 | -20 | 1782 | 0.97 | 
+Kalimba | Plucks | -6.3 | -20 | 6568 | 0.93 | 
+Campana de vidrio | Campanas | -13.7 | -20 | 6688 | 0.5 | 
+Gong de placa | Campanas | -13.3 | -20 | 4768 | 0.66 | 
+Tambor afinado | Percusión | -1.1 | -22.7 | 198 | 1 | 
+Cuerda pulsada | Plucks | -1.1 | -22.4 | 712 | 0.83 | 
+Bajo de cuerda | Bajos | -2.1 | -20.1 | 614 | 1 | 
+Arpa de acordes | Plucks | -1.8 | -20 | 894 | 0.72 | 
+Stab de cuerdas | Stabs | -1.1 | -20.8 | 1754 | 0.76 | 
+Violonchelo de arco | Cuerdas | -11.7 | -20 | 303 | 1 | 
+Flauta soplada | Leads | -12.9 | -20 | 1542 | 0.9 | 
+Tubo de órgano | Órganos | -16.4 | -20 | 1274 | 0.78 | 
+Piano preparado | Teclas | -2.4 | -20 | 2587 | 0.97 | 
+Pad de arco y aire | Pads | -16.3 | -20 | 2023 | 0.53 | 
+Dron que respira | Drones | -14.3 | -20 | 1904 | 0.5 | 
+Lluvia de partículas | Texturas | -1.3 | -20 | 3518 | 0.69 | 
+Ominoso | Drones | -7 | -21.4 | 628 | 0.7 | 
+Ominoso que gira | Experimentales | -12.2 | -20 | 1027 | 0.71 | 
+
+Sin avisos.

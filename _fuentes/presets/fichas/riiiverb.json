@@ -1,0 +1,90 @@
+{
+ "reg": "fx",
+ "n": "Revival",
+ "fam": "fx",
+ "p": [
+  {
+   "k": "alg",
+   "n": "Algoritmo",
+   "min": 0,
+   "max": 5,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "PLATE",
+    "HALL",
+    "ROOM S",
+    "ROOM M",
+    "ROOM L",
+    "FDN 8"
+   ]
+  },
+  {
+   "k": "size",
+   "n": "Tamaño",
+   "min": 0.25,
+   "max": 2,
+   "d": 1,
+   "u": "×"
+  },
+  {
+   "k": "decay",
+   "n": "Caída",
+   "min": 0.2,
+   "max": 12,
+   "d": 2.5,
+   "log": 1,
+   "u": "s"
+  },
+  {
+   "k": "damp",
+   "n": "Amortiguación",
+   "min": 0,
+   "max": 1,
+   "d": 0.35
+  },
+  {
+   "k": "bw",
+   "n": "Ancho de banda",
+   "min": 0.1,
+   "max": 1,
+   "d": 0.8
+  },
+  {
+   "k": "diff",
+   "n": "Difusión",
+   "min": 0,
+   "max": 0.8,
+   "d": 0.7
+  },
+  {
+   "k": "mod",
+   "n": "Modulación",
+   "min": 0,
+   "max": 1,
+   "d": 0.3
+  },
+  {
+   "k": "refl",
+   "n": "Reflexiones",
+   "min": 0,
+   "max": 1,
+   "d": 0.5
+  },
+  {
+   "k": "pre",
+   "n": "Pre-delay",
+   "min": 0,
+   "max": 0.2,
+   "d": 0.02,
+   "u": "s"
+  },
+  {
+   "k": "mix",
+   "n": "Mezcla",
+   "min": 0,
+   "max": 1,
+   "d": 0.3
+  }
+ ]
+}

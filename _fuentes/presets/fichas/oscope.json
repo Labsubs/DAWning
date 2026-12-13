@@ -1,0 +1,77 @@
+{
+ "reg": "fx",
+ "n": "OSCope",
+ "fam": "ana",
+ "p": [
+  {
+   "k": "time",
+   "n": "Tiempo",
+   "min": 0.05,
+   "max": 60,
+   "d": 5,
+   "log": 1,
+   "u": " ms"
+  },
+  {
+   "k": "gain",
+   "n": "Amplitud",
+   "min": 0.1,
+   "max": 16,
+   "d": 1,
+   "log": 1,
+   "u": "×"
+  },
+  {
+   "k": "trig",
+   "n": "Disparo",
+   "min": 0,
+   "max": 2,
+   "d": 1,
+   "step": 1,
+   "sw": [
+    "LIBRE",
+    "SUBIDA",
+    "BAJADA"
+   ]
+  },
+  {
+   "k": "level",
+   "n": "Nivel",
+   "min": -1,
+   "max": 1,
+   "d": 0
+  },
+  {
+   "k": "mode",
+   "n": "Modo",
+   "min": 0,
+   "max": 2,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "MONO",
+    "L + R",
+    "X / Y"
+   ]
+  },
+  {
+   "k": "persist",
+   "n": "Persistencia",
+   "min": 0,
+   "max": 0.95,
+   "d": 0.35
+  },
+  {
+   "k": "freeze",
+   "n": "Congelar",
+   "min": 0,
+   "max": 1,
+   "d": 0,
+   "step": 1,
+   "sw": [
+    "EN VIVO",
+    "CONGELADO"
+   ]
+  }
+ ]
+}
