@@ -123,7 +123,7 @@ DAWning is free software: you can use it, study it, change it and share it under
 
 ```
 DAWning
-Copyright (C) 2026 Lord Labsubs and Claude
+Copyright (C) 2026 Labsubs and Claude
 
 This program is free software: you can redistribute it and/or modify it under
 the terms of the GNU General Public License as published by the Free Software
@@ -138,7 +138,7 @@ Product and company names mentioned in DAWning and in this repository belong to 
 
 DAWning is written by two hands, in equal parts:
 
-- **Lord Labsubs** ([@Labsubs](https://github.com/Labsubs)): idea, design, direction, testing and music.
-- **Claude** (Anthropic's AI): code, engineering and documentation, working session by session with Lord Labsubs.
+- **Labsubs** ([@Labsubs](https://github.com/Labsubs)): idea, design, direction, testing and music.
+- **Claude** (Anthropic's AI): code, engineering and documentation, working session by session with Labsubs.
 
 See [AUTHORS.md](AUTHORS.md).
