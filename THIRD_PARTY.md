@@ -44,7 +44,7 @@ DAWning as a whole is distributed under the **GNU GPL, version 3** ([LICENSE](LI
 | HTDemucs, DrumSep, ONNX Runtime Web, Stable Audio 3, tokenizers.js | various (see below) | **downloaded when used**, not inside |
 | DawVert, Ableton Link, aalink, Underfit, MLX, uv | various (see below) | installed by optional helpers, not inside |
 
-Factory content that comes from other people (the Erica Synths LXR-02 kits, the Casio CZ factory tones as collected by Melodee, the Dexed and SynprezFM banks, the setBfree registrations) is listed below with its source.
+Factory content that comes from other people (the Erica Synths LXR-02 kits, the Casio CZ factory tones as collected by Melodee, the Dexed and SynprezFM banks, the setBfree registrations) is listed below with its source; what each source says about its licence is in [Factory banks and their licences](#factory-banks-and-their-licences).
 
 ---
 
@@ -422,202 +422,18 @@ Where each thing lives, to read it in its own place. They open in another tab.
 
 - **DecentSampler** — the format guide: [decentsampler-developers-guide.readthedocs.io](https://decentsampler-developers-guide.readthedocs.io/en/latest/)
 
-`
-},
-
-'mfx-que-son': { t: 'What a MIDI device is', busca: 'midi device midi effect notes chain before instrument transform generate clip record what is',
-h: `
-
-A **MIDI device** does not touch the sound: it touches the **notes**, before they reach the instrument. It transposes, arpeggiates, builds chords, pulls sequences out of nothing. What comes out of it is another list of notes, and that is the one that sounds.
-
-## The eighteen
-
-In the browser they come in two groups: **Utilities**, which change the notes they receive, and **Sequencers**, which put notes in time —they arpeggiate, program or generate rhythms and melodies—.
-
-## Utilities
-
-- **Chordie** — adds up to eight more voices to each note and turns it into a chord.
-
-- **Entropy** — changes the pitch of notes at random, or drops some.
-
-- **MIDI Scout** — changes nothing: it shows what passes through it, for diagnosis.
-
-- **NoteLungo** — changes the length: fixes it to a note value, shortens or lengthens it.
-
-- **Notecho** — repeats every note in tempo-synced echoes that fade and can climb or fall through the scale.
-
-- **PdMIDI** — a Pure Data patch that does with the notes whatever the patch says.
-
-- **Pitchie** — transposes.
-
-- **Scaler** — fits the notes into a scale and moves them by its degrees.
-
-- **Velour** — controls the velocity: fixes it, bends it, compresses it or draws it at random.
-
-## Sequencers
-
-- **ARPeg** — arpeggiator: turns chords into single notes in time.
-
-- **AuralBeats** — a four-voice rhythm sequencer whose voices come out of a ratio; with an irrational one, the pattern never repeats.
-
-- **AuralStep** — a four-voice melody sequencer: one ratio says when each voice plays and another which note, in the project’s key.
-
-- **EuclidBeats** — an eight-part euclidean sequencer, each part with its own drum machine pad, shown as concentric rings.
-
-- **GridBeats** — an eight-row step sequencer, for programming rhythms.
-
-- **SQStep** — a melodic step sequencer, one note per step, in the manner of the Korg SQ1.
-
-- **ReichStep** — an eight-voice phasing sequencer: the same pattern out of phase, as in *Clapping Music*.
-
-- **TBStep** — a step sequencer in the manner of the TB-303, with accent and slide.
-
-- **TuringStep** — a generative sequencer: a sequence that repeats or keeps mutating.
-
-## Its own chain, and only on MIDI tracks
-
-It is the only class of device with a chain **separate** from the audio one, and the only one that exists **only on MIDI tracks**: on an audio track there are no notes to transform, and on a return or the master there are none either. On the **Devices** tab they sit furthest left, ahead of the instrument, which is the order in which they work.
-
-They chain: each one takes the previous one's list of notes and gives back another. An **ARPeg** after a **Chordie** arpeggiates the chord Chordie has just built; the other way round, Chordie would build a chord on every note of the arpeggio. That is two different pieces of music out of the same two devices, which is why they can be reordered like the audio ones. The **switch** in its header skips one without removing it, and `⌫` with it selected deletes it along with its lanes.
-
-## They have no node
-
-A MIDI device **never goes through the audio thread**. The engine hands it a copy of its parameters on every segment it schedules and it answers with notes, and two things follow from that: its controls **automate** like any other device's, and a MIDI device **cannot be a modulator** —with no node there is nowhere to write to another device from—, which is why modulators live in the audio chain and not here.
-
-## The clip is untouched
-
-What they transform is what **sounds**, not what is written: the clip keeps its notes and the MIDI editor shows them as they are. Remove the device and the track is back to what it was. And **recording** from the keyboard writes down what **you** play, not what the device made of it — otherwise recording with an arpeggiator on would leave the arpeggio written into the clip and arpeggiated again on playback.
-
-## What you play, too
-
-The notes that reach the track from a **MIDI keyboard** —or from the Push pads— go through the same chain: an **ARPeg** arpeggiates what you hold down, a **Chordie** builds the chord on every key and a **Pitchie** transposes it. With the transport running, the arpeggio falls on the project grid and follows the groove; stopped, it runs at the project tempo and its first step sounds as soon as you press —a few milliseconds later, just enough to gather the notes of the chord—. The ones that generate and the **MIDI Scout** do not act on what you play: what they generate already plays with the transport, and the Monitor already shows what arrives from the keyboard.
-
-What you play and what the clips play go through the chain separately: with a clip playing and the keyboard at the same time, an arpeggiator makes two arpeggios. When you release a key, the arpeggio may still play the step that fell in the next hundredths of a second, which was already scheduled. **Stop** releases what **Hold** is holding, and starting or stopping the transport with keys held plays the chord again from that moment.
-
-**Velour**, **NoteLungo**, **Entropy** and **Scaler** also act on what you play. With a Length set, **NoteLungo** makes each key sound for that note value even if you keep it held; without one, the note lasts as long as the key does. With a **Notecho**, the echoes of a key keep sounding after you let go of it.
-
-## The ones that generate
-
-Eight need nothing coming in: **AuralBeats**, **AuralStep**, **EuclidBeats**, **SQStep**, **ReichStep**, **TBStep**, **TuringStep** and **GridBeats** **generate** notes on their own and **add** them to whatever comes in, so a track without a single clip sounds. If the project has no clips, **exporting** renders eight bars, so that what they generate can be heard. All eight have **Dump to clip**, which turns what they are playing into an editable MIDI clip.
-
-## And they go out over MIDI too
-
-They sit ahead of the instrument, whichever it is. If the track has no instrument and plays an **external device**, what reaches the cable is the notes **already transformed**: the arpeggio, the chord and the sequence go out just as they would sound inside. It is described under **External MIDI instruments**.` },
-
-'mfx-monitor': { t: 'MIDI Scout', busca: 'midi monitor monitor midi events note on off velocity aftertouch pressure control cc pitch bend diagnostics',
-h: `
-
-It modifies nothing: it shows what passes through it. It is the MIDI chain's diagnostic tool — to find out whether the keyboard really sends what you think, on which channel, and with what values.
-
-## What it logs
-
-- **Note on** and **note off**, with the note by name and number and its velocity.
-
-- **Pressure**: channel aftertouch and polyphonic aftertouch, which are two different messages and are told apart here.
-
-- **Control** (CC), with the controller's name when it is one of the well-known ones —modulation, sustain, expression, brightness…—.
-
-- **Pitch bend**, with its 14-bit value centred on zero, from −8192 to +8191.
-
-- **Others**: program change and the rest of the channel and system messages. It ships off. The **MIDI clock** —clock, start, stop, continue and song position— does not arrive here: DAWning's clock picks it up, as described in **The MIDI menu**.
-
-## Where each event comes from
-
-Each line carries its number, the position, the message type, the channel, the note or controller and the value. The last column says the source: **ext** is the external MIDI port, **clip** is the arrangement's notes as they come out of whatever MIDI devices sit *earlier* in the chain, and **key** is the MIDI editor's keyboard. Putting one monitor before and another after an arpeggiator shows exactly what goes in and what comes out.
-
-What arrives through the external port goes to the first **armed** MIDI track or, if none is armed, to the selected one: the monitor has to be on that track to see it. And a message you have **mapped** to a control is kept by that control, so it reaches neither the track nor the monitor.
-
-The arrangement's events are logged with their position in **bar.beat.division**; the ones arriving live, with the playhead's position at that moment. The arrangement's notes are scheduled ahead of time, so the list runs slightly ahead of what you hear.
-
-## The filters are on input
-
-What you switch off is not stored, not merely hidden: switching Control off while you move the modulation wheel leaves the list clean instead of filling it with lines you would then have to search through. The last 300 lines are kept: the counter on the header says how many there are and **CLEAR** empties the list. The **Channel** control lets a single channel through, or all of them on ALL, and **PAUSE** freezes the list: while it is PAUSED nothing is logged.
-
-The MIDI input plays **notes** and understands *all notes off* and *all sound off*, which are the panic key on many controllers. Channel pressure, the pitch wheel and CCs 1 and 11 are used live only by the **Mixtronium**; the other controls move a control only if you map them, as **The MIDI menu** describes. The monitor sees them, and serves to check that your controller is sending them.
-
-Every note sounding live is noted by **input, channel and pitch**: the same key on two channels, or two keyboards playing the same note at once, do not tread on each other, and a second *note on* over a voice that is still alive closes it before opening the new one. None is left sounding until you press Stop.
-`,
-notas: {
-notas: 'Logs note on and note off.',
-cc: 'Logs control changes (CC).',
-at: 'Logs pressure, both channel and polyphonic.',
-bend: 'Logs the pitch wheel.',
-otros: 'Logs program change and the rest of the channel and system messages. Off by default. The MIDI clock does not arrive here.',
-canal: 'Filters by MIDI channel. On ALL it does not filter.',
-pausa: 'Freezes the list without clearing it, so you can read it at leisure. What arrives while PAUSED is not logged.'
-} },
-
-'mfx-velour': { t: 'Velour', busca: 'velour velocity dynamics curve compress expand range fixed chance humanize keyboard notes',
-h: `
-
-It touches only the **velocity** of the notes —how hard or soft they are played— before they reach the instrument: it fixes it, bends it, compresses or expands it, fits it into a range or adds a little chance. It does not touch when a note starts, how long it lasts or its pitch. With everything in place, the notes pass through as they are.
-
-## What each thing does, in this order
-
-- **Fixed** — above 0, every note comes out at that velocity, however it arrives. At OFF, each note keeps its own.
-
-- **Drive** — a curve. With positive values the middle velocities rise towards the loud end; with negative ones they sink towards the soft end. 1 and 127 stay where they are.
-
-- **Dynamics** — positive compresses: it brings all velocities towards the middle, and at the extreme makes them almost equal. Negative expands: it pushes soft ones away from loud ones.
-
-- **Min** and **Max** — the output range. They do not clip: they rescale the whole input range to fit between the two, so two different velocities stay different. The order does not matter: the lower of the two is the floor.
-
-- **Chance** — how far each note moves up or down, at random; at 100 %, up to about 63 velocity points. The **Seed** decides it together with the note's position, so the same stretch sounds the same every time you play it and what you export is what you hear.
-
-It also acts on what you play on a keyboard. A key's velocity is decided when you press it, so what Velour does is heard from the first note.`,
-notas: {
-fija: 'A fixed velocity for every note. At OFF each note keeps its own.',
-drive: 'The velocity curve: positive raises it towards the loud end, negative towards the soft end. 1 and 127 do not move.',
-din: 'Positive compresses velocities towards the middle; negative expands them, pushing soft away from loud.',
-piso: 'The softest velocity that can come out. It rescales the whole range, it does not clip it.',
-techo: 'The loudest velocity that can come out.',
-azar: 'How much each note varies, at random, up or down. At 100 %, up to about 63 points.',
-seed: 'Seed of the chance: the same seed always gives the same result.'
-} },
-
-'mfx-notelungo': { t: 'NoteLungo', busca: 'notelungo length duration note length gate staccato legato overlap figure long short notes',
-h: `
-
-It touches only the **length** of the notes: it fixes it to a note value, shortens or lengthens it in proportion, or adds or takes away time. It does not touch when a note starts, its pitch or its velocity. With everything in place, the notes pass through as they are.
-
-## The three controls, in this order
-
-- **Length** — ORIGINAL leaves the length of each note. With a note value —from 1/32 to a whole note, 1/1— every note lasts that, however it arrives.
-
-- **Gate** — multiplies the above, from 5 to 400 %. At 50 %, each note lasts half as long: staccato.
-
-- **Add** — adds or takes away thirty-seconds of a beat, from −16 to +16 (up to two beats). Positive makes notes overlap the next one, which is how you get a legato; negative shortens them by the same amount whatever their length. It never goes below an audible minimum.
-
-With a keyboard, without a Length the key sounds as long as you hold it down: Gate and Add do not touch it, because nobody knows how long it will last. With a Length set, the key sounds for that note value, whether you let go before or after.`,
-notas: {
-lon: 'A fixed length for every note, from 1/32 to a whole note. ORIGINAL leaves each one as it is.',
-gate: 'Multiplies the length, from 5 to 400 %.',
-suma: 'Adds or takes away thirty-seconds of a beat from the length. Positive makes notes overlap.'
-} },
-
-'mfx-notecho': { t: 'Notecho', busca: 'notecho note echo repeat repeats delay midi feedback degrees scale dub bounce',
-h: `
-
-It repeats every note it receives at a note value of the tempo, like a delay that repeats the **note** instead of the sound: the instrument plays each echo again, with its attack, which is why it can sound at another pitch or go through the next device in the chain.
-
-## The controls
-
-- **Time** — how often an echo sounds, as a note value: from 1/32 to a whole note, with triplets (T) and dotted values (.). It follows the project tempo.
-
-- **Echoes** — how many times the note repeats, from 1 to 16.
-
-- **Feedback** — how much velocity each echo keeps from the one before. At 60 %, a note at 100 gives echoes at 60, 36 and 22; at 100 % they are all equally loud. An echo that drops below 1 no longer sounds, and neither do the ones after it.
-
-- **Degrees** — how many degrees of the **project scale** each echo rises (or falls, when negative) from the one before. With the Chromatic scale a degree is a semitone; with a seven-note scale, 7 is an octave. A note outside the scale keeps its accidental. An echo that would go off the MIDI keyboard does not sound.
-
-- **Original** — ON plays the incoming note and its echoes; OFF, only the echoes, so everything that passes through shifts by one note value.
-
-## How long an echo lasts
-
-As long as the note, up to 95 % of the note value: that way an echo never steps on the next one. With **Degrees** at 0 the echoes land on the same key, and the original note gets that limit too: a whole note with eighth echoes sounds like a long eighth followed by its echoes. The same goes for a keyboard: the key sounds for that note value even if you keep it held. With Degrees other than 0 each echo lands on another key and the original lasts as long as it lasts.
-
-## With the clip, the loop and the keyboard
-
-The echo comes from each note, not from what played before, so what you hear is what gets exported. The echoes of a clip's last notes sound after the clip ends. With a keyboard, the echoes go on after you let go of the key; **Stop** cuts them.
-
-Before an **ARPeg**, the arpeggiator sees the echoes as incoming notes; after it, it repeats each step of the arpeggio. Before **Chordie**, each echo becomes a chord.
+## Factory banks and their licences
+
+Some factory presets are other people's sounds. The code licences above do not automatically cover them, so here is, bank by bank, what the source says. Where a source states no licence, that is written plainly: DAWning ships the bank as its source distributes it, credits it, and **will remove it if the rights holder asks** (open an issue or a private report, see [SECURITY.md](SECURITY.md)).
+
+| Bank | Used in | Where it comes from | Licence stated by the source |
+|---|---|---|---|
+| Dexed's own banks | Bishop | The cartridges shipped inside Dexed ([asb2m10/dexed](https://github.com/asb2m10/dexed)) | None for the sounds; Dexed itself is GPL-3.0. Its README credits the DX7 programs to their authors (Dave Benson, Frank Carvalho, Tim Conrardy, Jack Deckard and others) |
+| The 32 SynprezFM banks | Bishop | The same Dexed cartridges; compilation by Jean-Marc Desprez, author of SynprezFM | None for the sounds; Dexed's README credits the compilation to him |
+| Casio CZ-1 factory tones (64) | CZ-Top | As gathered in Melodee (Kerem Kilic, GPL-3.0) | The factory tones are Casio's (1986); no separate licence |
+| Casio CZ-230S tones | CZ-Top | [alphacharlie/CZ-Presets](https://github.com/alphacharlie/CZ-Presets), exported to .syx | None: the repository has no licence file |
+| Eight CZ-101 tones | CZ-Top | [and-kal/Casio_CZ101-SysExes](https://github.com/and-kal/Casio_CZ101-SysExes) | Public domain (the Unlicense) |
+| Erica Synths LXR-02 kits | LXRDrums | The kits Erica Synths gives out on its LXR-02 page: the factory card and Sound Packs 1 and 2, by HRTL | No separate licence for the kits; the firmware is GPL-3.0 (version 3 only) |
+| The 37 setBfree registrations | Borg | setBfree's program file | GPL-2.0-or-later, as part of setBfree |
+
+Everything else in the factory presets was made for DAWning and is GPL-3.0 with the rest of the file.
