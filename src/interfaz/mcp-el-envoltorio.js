@@ -262,8 +262,10 @@ async function mcpPedirPermiso() {
   const r = await mcpPreguntar(T('Control desde un agente'),
     '<p><b translate="no">' + mcpEsc(quien) + '</b> ' + T('quiere controlar DAWning: podrá leer y cambiar el proyecto abierto.') + '</p>'
     + '<p class="mcpnota">' + T('Todo lo que haga se puede deshacer con ⌘Z, y antes de borrar algo te preguntará. Puedes cortar la conexión cuando quieras desde Archivo ▸ Control desde un agente…') + '</p>',
-    [[T('No permitir'), 'no'], [T('Permitir siempre en este ordenador'), 'siempre'], [T('Permitir esta vez'), 'si', true]]);
-  if (r === 'siempre') { MCP.aj.siempre = true; mcpGuardarAjustes(); MCP.permiso = 'si'; }
+    /* «Siempre» lo guarda el servidor (1.5.0 y después; ver «PERMITIR SIEMPRE» en
+       mcp/servidor.mjs), no esta página: uno de antes no lo ofrece. */
+    [[T('No permitir'), 'no']].concat(MCP.srv && 'siempre' in MCP.srv ? [[T('Permitir siempre en este ordenador'), 'siempre']] : [], [[T('Permitir esta vez'), 'si', true]]));
+  if (r === 'siempre') { MCP.srv.siempre = true; mcpEnviar({ t: 'siempre', on: true }); MCP.permiso = 'si'; }
   else if (r === 'si') MCP.permiso = 'si';
   else if (r === 'ocupado') { MCP.permiso = null; setTimeout(() => { if (MCP.conectado && MCP.permiso == null) mcpPedirPermiso(); }, 2000); return; }
   else MCP.permiso = 'no';
@@ -356,7 +358,7 @@ function mcpMensaje(txt) {
   if (m.t === 'falta_clave') { MCP.faltaClave = true; return; }   // el servidor cierra detrás: ver mcpPedirClave
   if (m.t === 'hola') {
     MCP.conectado = true; MCP.srv = m;
-    if (MCP.aj.siempre) { MCP.permiso = 'si'; toast(T('El agente está conectado')); }
+    if (m.siempre === true) { MCP.permiso = 'si'; toast(T('El agente está conectado')); }
     else { MCP.permiso = null; mcpPedirPermiso(); }
     mcpPintar(); return;
   }

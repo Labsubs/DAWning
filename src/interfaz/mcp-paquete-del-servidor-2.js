@@ -149,7 +149,7 @@ function mcpCuerpo() {
       <p class="mcpest" aria-live="polite">${mcpEstadoTxt()}</p>
       <div class="mcpfila"><button class="pill${MCP.aj.activo ? ' on' : ''}" data-mcp-act>${T(MCP.aj.activo ? 'Encendido' : 'Apagado')}</button>
         <label>${T('Puerto')} <input class="num" data-mcp-puerto value="${MCP.aj.puerto}" size="6"></label></div>
-      ${MCP.aj.siempre ? `<p class="mcpnota">${T('Este ordenador permite siempre la conexión.')} <button class="pill" data-mcp-revocar>${T('Volver a preguntar')}</button></p>` : ''}
+      ${MCP.conectado && MCP.srv && MCP.srv.siempre ? `<p class="mcpnota">${T('Este ordenador permite siempre la conexión.')} <button class="pill" data-mcp-revocar>${T('Volver a preguntar')}</button></p>` : ''}
       ${MCP.sinPreguntar ? `<p class="mcpnota">${T('Mientras dure esta conexión, no se pregunta antes de borrar.')} <button class="pill" data-mcp-preguntar>${T('Volver a preguntar')}</button></p>` : ''}
       ${MCP.sinPreguntarDisco ? `<p class="mcpnota">${T('Mientras dure esta conexión, no se pregunta antes de escribir en el disco.')} <button class="pill" data-mcp-preguntar-disco>${T('Volver a preguntar')}</button></p>` : ''}
       ${MCP.aj.activo && !MCP.conectado ? `<p class="mcpnota">${T('¿No conecta? Falta instalar el servidor.')} <button class="pill" data-mcp-ir-inst>${T('Cómo instalarlo')}</button></p>` : ''}
@@ -180,7 +180,7 @@ function mcpPintar() {
     MCP.aj.puerto = v; mcpGuardarAjustes();
     if (MCP.ws) try { MCP.ws.close(); } catch (er) { globalThis.calla?.(er) } else if (MCP.aj.activo) mcpConectar();
   });
-  q('[data-mcp-revocar]') && (q('[data-mcp-revocar]').onclick = () => { MCP.aj.siempre = false; mcpGuardarAjustes(); mcpPintar(); });
+  q('[data-mcp-revocar]') && (q('[data-mcp-revocar]').onclick = () => { if (MCP.srv) MCP.srv.siempre = false; mcpEnviar({ t: 'siempre', on: false }); mcpPintar(); });
   q('[data-mcp-preguntar]') && (q('[data-mcp-preguntar]').onclick = () => { MCP.sinPreguntar = false; mcpPintar(); });
   q('[data-mcp-preguntar-disco]') && (q('[data-mcp-preguntar-disco]').onclick = () => { MCP.sinPreguntarDisco = false; mcpPintar(); });
   q('[data-mcp-cortar]') && (q('[data-mcp-cortar]').onclick = () => mcpActivar(false));

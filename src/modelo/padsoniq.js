@@ -335,7 +335,7 @@ function padsTablasLuego(p0, sr, cb) {
     try {
       const src = [padsAnchoCt, padsPerfil, padsNhr, padsArmonicos, padsEspectro, padsGiros, padsFft, padsIfftReal, padsAzar, padsCalcular].map(f => f.toString()).join('\n')
         + '\nconst PADS_BWS = ' + JSON.stringify(PADS_BWS) + ';\nonmessage = e => { const o = padsCalcular(e.data.p, e.data.sr); postMessage({ id: e.data.id, o }, o.t.map(t => t.buffer)); };';
-      PADS_W = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+      PADS_W = obreroDeTexto(src);
       if (typeof PADS_W.postMessage !== 'function') throw new Error('sin Worker');
       PADS_W.onmessage = e => { const f = PADS_WCB.get(e.data.id); PADS_WCB.delete(e.data.id); if (f) f(e.data.o); };
     } catch (e) { PADS_W = false; }

@@ -61,7 +61,7 @@ try {
     "clearInterval(a);clearInterval(b);a=b=null;" +
     "if(d.t==='go'){a=setInterval(()=>postMessage(0),d.ms||25);" +
     "b=setInterval(()=>postMessage(1),d.auto||5);}};";
-  relojWorker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+  relojWorker = obreroDeTexto(src);
   relojWorker.onmessage = e => (e.data ? pulsoAuto() : pulso());
   relojWorker.onerror = e => relojFallbackOn((e && e.message) || 'error en el Worker');
 } catch (e) {

@@ -362,9 +362,8 @@ function rmpLectorDisco() {
     + [ArchivoRemoto, RmpError, rmpPcm, rmpNcwBloques, rmpLectorMotor].map(f => f.toString()).join('\n')
     + '\nconst MOTOR = rmpLectorMotor();\nonmessage = e => MOTOR.control(e.data);';
   let w = null;
-  for (const url of [() => URL.createObjectURL(new Blob([cuerpo], { type: 'text/javascript' })),
-    () => 'data:text/javascript;charset=utf-8,' + encodeURIComponent(cuerpo)]) {
-    try { w = new Worker(url()); break; } catch (e) { w = null; }
+  for (const url of [null, () => 'data:text/javascript;charset=utf-8,' + encodeURIComponent(cuerpo)]) {
+    try { w = url ? new Worker(url()) : obreroDeTexto(cuerpo); break; } catch (e) { w = null; }
   }
   if (!w) {
     /* Sin Worker: el mismo motor, en este hilo. Lee igual; lo único que se

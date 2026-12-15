@@ -53,7 +53,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const PUERTO = +(process.env.DAWNING_MCP_PUERTO || 9911);
 /* Lo que se espera a DAWning. Una orden que borra espera a que el usuario
    conteste en DAWning, y ese diálogo da un minuto antes de tomarlo por un no:
@@ -216,6 +216,29 @@ const CLAVE = (() => {
   catch (e) { try { const o = fs.readFileSync(CLAVE_ARCHIVO, 'utf8').trim(); if (/^[A-Z2-9]{10}$/.test(o)) return o; } catch (e2) { globalThis.calla?.(e2) } }
   return c;
 })();
+/* «PERMITIR SIEMPRE EN ESTE ORDENADOR» (15-dic-2026, auditoría): lo guarda el
+   servidor, no la página. En el localStorage de DAWning lo podía poner
+   cualquier página del mismo origen —con file://, cualquier archivo .html
+   abierto con doble clic—, y valía para cualquier cliente. Ahora es una lista
+   de clientes (el nombre que da al presentarse: «claude-ai», «claude-code»…)
+   en ~/.dawning/mcp-siempre.json (0600), y sólo la cambia la página que ya
+   está conectada (con su código si no tiene origen). */
+const SIEMPRE_ARCHIVO = process.env.DAWNING_MCP_SIEMPRE || path.join(path.dirname(CLAVE_ARCHIVO), 'mcp-siempre.json');
+function siempreLista() {
+  try { const l = JSON.parse(fs.readFileSync(SIEMPRE_ARCHIVO, 'utf8')).clientes; return Array.isArray(l) ? l.filter(x => typeof x === 'string').slice(0, 50) : []; } catch (e) { return []; }
+}
+const nombreCliente = () => String(CLIENTE.nombre || 'un cliente MCP').slice(0, 100);
+function siemprePoner(on) {
+  const n = nombreCliente(), l = siempreLista().filter(x => x !== n);
+  if (on) l.push(n);
+  try {
+    fs.mkdirSync(path.dirname(SIEMPRE_ARCHIVO), { recursive: true });
+    const tmp = SIEMPRE_ARCHIVO + '.' + process.pid;
+    fs.writeFileSync(tmp, JSON.stringify({ clientes: l }, null, 1) + '\n', { mode: 0o600 });
+    fs.renameSync(tmp, SIEMPRE_ARCHIVO);
+  } catch (e) { log('no se ha podido guardar el permiso: ' + (e && e.message)); }
+  log((on ? 'se permite siempre a ' : 'se vuelve a preguntar a ') + n);
+}
 const sinOrigen = o => o === 'null' || o === 'file://';
 function claveBuena(req) {
   let k = '';
@@ -414,13 +437,14 @@ function dePagina(txt) {
   let m; try { m = JSON.parse(txt); } catch (e) { log('mensaje ilegible de DAWning'); return; }
   if (m.t === 'hola') {
     hola = m; recordar(m.ordenes); log('DAWning ' + (m.ver || '?') + ' · ' + (m.ordenes || []).length + ' órdenes');
-    enviar(pagina, { t: 'hola', srv: 'dawning-mcp', ver: VERSION, cliente: CLIENTE.nombre || 'un cliente MCP' });
+    enviar(pagina, { t: 'hola', srv: 'dawning-mcp', ver: VERSION, cliente: CLIENTE.nombre || 'un cliente MCP', siempre: siempreLista().includes(nombreCliente()) });
     relevos.forEach(r => enviar(r, { t: 'hola', hola }));
     avisarListaCambiada();
     esperandoPagina.splice(0).forEach(f => f());
     return;
   }
   if (m.t === 'cambio') return;                 // el usuario tocó algo; nada que hacer aquí
+  if (m.t === 'siempre') { siemprePoner(!!m.on); return; }   // lo ha elegido el usuario en DAWning
   if (m.t === 'fs') { pideArchivos(m); return; }
   if (m.id != null && pendientes.has(m.id)) {
     const x = pendientes.get(m.id); pendientes.delete(m.id); clearTimeout(x.tm); x.ok(m);

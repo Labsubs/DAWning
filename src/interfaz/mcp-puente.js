@@ -28,9 +28,11 @@
    ============================================================================ */
 const MCP_PUENTE_VER = 3;   // versión del puente: el servidor la enseña en estado_conexion
 let MCP_VER = 0;   // sube en cada cambio del proyecto (marcarModificado): el `si_version` de las órdenes
-const MCP_DEF = { activo: false, siempre: false, puerto: 9911 };
+const MCP_DEF = { activo: false, puerto: 9911 };
 const MCP = {
-  aj: (() => { try { return Object.assign({}, MCP_DEF, JSON.parse(localStorage.getItem('dawning.mcp') || '{}')); } catch (e) { return Object.assign({}, MCP_DEF); } })(),
+  /* (15-dic-2026) `siempre` ya no se lee de aquí: lo guarda el servidor. El de
+     antes se tira al guardar los ajustes la próxima vez. */
+  aj: (() => { try { const o = Object.assign({}, MCP_DEF, JSON.parse(localStorage.getItem('dawning.mcp') || '{}')); delete o.siempre; return o; } catch (e) { return Object.assign({}, MCP_DEF); } })(),
   ws: null, conectado: false, srv: null, permiso: null,   // permiso: null (sin preguntar), 'si', 'no'
   cola: [], ocupado: false, registro: [], tm: null, espera: 1000,
   sinPreguntar: false,          // «No volver a preguntar en esta sesión»: se olvida al desconectar

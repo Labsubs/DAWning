@@ -44,7 +44,7 @@ onmessage = async e => {
     postMessage({ t: 'fin', id: m.id, ok: false, err: String((err && err.message) || err) });
   }
 };`;
-    const w = new Worker(URL.createObjectURL(new Blob([cuerpo], { type: 'text/javascript' })));
+    const w = obreroDeTexto(cuerpo);
     w.onmessage = e => {
       const m = e.data, p = TRABAJO.pend.get(m.id);
       if (!p) return;

@@ -347,6 +347,48 @@ function plTempo(host) {
   const Pp = (host && host.P) || (typeof P !== 'undefined' ? P : null);
   return Pp && +Pp.bpm > 0 ? +Pp.bpm : 120;
 }
+/* RELANZAR UN PROCESO DE PLUGINS QUE SE CAE (15-dic-2026, auditoría). Si el
+   ayudante sale con un código distinto de 0 o lo tira una señal, se vuelve a
+   cargar solo, como haría VOLVER A CARGAR: se olvida su estado y se rehace el
+   grafo. Un cierre a propósito (quitar el plugin, cerrar DAWning, rehacer el
+   grafo) llega sin código, porque el motor ya ha recogido el proceso: ése no se
+   relanza. Como un proceso lleva todos los plugins de un fabricante, se juntan
+   los `fin` que lleguen seguidos y se rehace una sola vez. Más de
+   PL_RELANZAR_MAX caídas en PL_RELANZAR_VENTANA ms: se deja caído (con su
+   aviso y su botón), para no entrar en un bucle con un plugin que no aguanta.
+   Exportando no se toca: la exportación ya se para con un plugin colgado. */
+const PL_RELANZAR_MAX = 3, PL_RELANZAR_VENTANA = 120000, PL_RELANZAR_ESPERA = 1500;
+let PL_RELANZAR_T = 0;
+function plRelanzar(h, dev, m, v, cx, nom) {
+  if (!m.senal && !(m.codigo != null && +m.codigo !== 0)) return false;
+  if (typeof E === 'undefined' || !E || E.offline || esFueraDeLinea(cx)) return false;
+  if (manejadorDe(dev) !== h) return false;          // ya no es el de ahora
+  const ahora = Date.now();
+  v.caidas = (v.caidas || []).filter(t => ahora - t < PL_RELANZAR_VENTANA);
+  v.caidas.push(ahora);
+  if (v.caidas.length > PL_RELANZAR_MAX) {
+    toast(T('{x} se ha caído {n} veces seguidas: no se vuelve a abrir solo').replace('{x}', nom).replace('{n}', v.caidas.length), 9000);
+    return true;
+  }
+  v.relanzar = true;
+  toast(T('{x} ha caído: se vuelve a abrir').replace('{x}', nom), 5000);
+  if (!PL_RELANZAR_T) PL_RELANZAR_T = setTimeout(() => {
+    PL_RELANZAR_T = 0;
+    let n = 0;
+    PL_VIVO.forEach((x, id) => { if (x.relanzar) { PL_VIVO.set(id, { caidas: x.caidas }); n++; } });
+    if (!n || typeof E === 'undefined' || !E || E.offline) return;
+    E.rebuild(); renderAll();
+  }, PL_RELANZAR_ESPERA);
+  return true;
+}
+Object.assign(EN, {
+  '{x} ha caído: se vuelve a abrir': '{x} crashed: reopening it',
+  '{x} se ha caído {n} veces seguidas: no se vuelve a abrir solo': '{x} crashed {n} times in a row: it won\'t reopen by itself'
+});
+Object.assign(CATALA, {
+  '{x} ha caído: se vuelve a abrir': '{x} ha caigut: es torna a obrir',
+  '{x} se ha caído {n} veces seguidas: no se vuelve a abrir solo': '{x} ha caigut {n} cops seguides: no es torna a obrir sol'
+});
 /* Lo que cuenta el ayudante (por el nodo del motor). */
 function plLlega(h, dev, m, cx) {
   if (!m || !dev) return;
@@ -438,7 +480,7 @@ function plLlega(h, dev, m, cx) {
       plVerRanura(dev, k, x);
       return;
     }
-    case 'fin': if (v.estado !== 'error') { v.estado = 'caido'; toast(T(m.senal ? '{x} ha caído' : '{x} se ha cerrado').replace('{x}', nom), 7000); } v.ventana = false; break;
+    case 'fin': if (v.estado !== 'error') { v.estado = 'caido'; if (!plRelanzar(h, dev, m, v, cx, nom)) toast(T(m.senal ? '{x} ha caído' : '{x} se ha cerrado').replace('{x}', nom), 7000); } v.ventana = false; break;
     default: return;
   }
   plRepintar();

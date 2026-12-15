@@ -64,7 +64,7 @@ function caPuede() { return location.protocol === 'http:' && /^(localhost|127\.0
 
 function caArrancar() {
   if (!caPuede() || CA.w || typeof Worker === 'undefined') return;
-  try { CA.w = new Worker(URL.createObjectURL(new Blob(['(' + caWorkerCuerpo.toString() + ')()'], { type: 'text/javascript' }))); }
+  try { CA.w = obreroDeTexto('(' + caWorkerCuerpo.toString() + ')()'); }
   catch (e) { CA.w = null; return; }
   CA.w.onmessage = e => caMensaje(e.data);
   CA.estado = 'conectando';

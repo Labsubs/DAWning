@@ -278,7 +278,7 @@ function vivoRelojArrancar() {
   try {
     if (!VIVO_RW) {
       const src = "let a=null;onmessage=e=>{clearInterval(a);a=null;if(e.data)a=setInterval(()=>postMessage(0),e.data);};";
-      VIVO_RW = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+      VIVO_RW = obreroDeTexto(src);
       VIVO_RW.onmessage = () => { if (VIVO_ON) vivoTic(); };
       VIVO_RW.onerror = () => vivoRelojIntervalo();
     }

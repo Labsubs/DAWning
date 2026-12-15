@@ -190,7 +190,7 @@ function laiWorker() {
   /* La `fft` del bloque compartido va delante del texto del Worker: el croma
      la usa, y una copia escrita dentro se separaría de ésta. */
   const src = fft.toString() + '\n' + document.getElementById('laiwk').textContent;
-  const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })), { type: 'module' });
+  const w = obreroDeTexto(src, { type: 'module' });
   w.onmessage = laiMensaje;
   w.onerror = e => {
     const err = new Error(T('El motor de Loop Kreaitor se ha caído: ') + ((e && e.message) || ''));

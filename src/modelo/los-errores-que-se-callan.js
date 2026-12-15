@@ -1,5 +1,5 @@
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { fmdPadsDefecto, pkdPadsDefecto });
+Object.assign(globalThis, { fmdPadsDefecto, pkdPadsDefecto, obreroDeTexto });
 Object.defineProperties(globalThis, { FMD_MAQ: { get: () => FMD_MAQ, enumerable: true, configurable: true }, FMD_FILTROS: { get: () => FMD_FILTROS, enumerable: true, configurable: true } });
 /* ---- LOS ERRORES QUE SE CALLAN (14-dic-2026, auditoría) -----------------
    Había más de quinientos `catch (e) { }`: casi todos con razón (localStorage
@@ -25,6 +25,14 @@ globalThis.calla = function (e) {
   } catch (_) { }
 };
 globalThis.callados = () => [...CALLADOS.values()].sort((a, b) => b.n - a.n);
+/* UN WORKER DESDE UN TEXTO (15-dic-2026, auditoría): la URL de Blob se suelta en
+   cuanto el Worker existe. El navegador ya la ha resuelto al construirlo (también
+   con file://), y si no se soltaba se quedaba apuntando al texto hasta cerrar la
+   página. Las que se reutilizan (WORKLET_URL, MP3_URL) siguen vivas a propósito. */
+function obreroDeTexto(texto, opciones) {
+  const u = URL.createObjectURL(new Blob([texto], { type: 'text/javascript' }));
+  try { return new Worker(u, opciones); } finally { URL.revokeObjectURL(u); }
+}
 const FMD_MAQ = ['BOMBO', 'CAJA', 'METAL', 'PERC', 'TONO', 'ACORDE'];
 /* Las posiciones del filtro de cada pad. APAGADO no calcula nada. */
 const FMD_FILTROS = ['APAGADO', 'PASO BAJO', 'PASO BANDA', 'PASO ALTO'];
