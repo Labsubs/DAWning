@@ -9,8 +9,11 @@ if ! command -v npx >/dev/null 2>&1; then
 fi
 echo "== Instalando lo que necesita la función…"
 npm install --no-audit --no-fund || { read -n 1 -s -r -p "Algo falló. Pulsa una tecla…"; exit 1; }
+echo "== La CSP con la huella de cada script…"
+node csp.mjs || { read -n 1 -s -r -p "Algo falló. Pulsa una tecla…"; exit 1; }
 echo "== Publicando en Netlify…"
-npx --yes netlify-cli deploy --prod --dir . --functions netlify/functions
+# La versión, fija (auditoría, 14-dic-2026): npx no baja otra distinta sin que se cambie aquí.
+npx --yes netlify-cli@27.29.0 deploy --prod --dir . --functions netlify/functions
 echo
 echo "Hecho. Si el sitio no se llama «touchdawn», copia su dirección en DAWning:"
 echo "MIDI ▸ Superficie de Control ▸ TouchDAWn… ▸ Dónde está publicada."

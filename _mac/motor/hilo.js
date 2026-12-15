@@ -35,7 +35,7 @@ const port = D.puerto, B = D.B, SR = D.sr, NIN = D.nin | 0, NOUT = Math.max(2, D
 const log = s => parentPort.postMessage({ log: s });
 
 let SRC = null, g = null, suspendido = false, prueba = null, fTotal = 0;
-const enviar = m => { try { port.postMessage(m); } catch (e) { } };
+const enviar = m => { try { port.postMessage(m); } catch (e) { globalThis.calla?.(e) } };
 
 /* Multinúcleo: los puertos de los hilos de trabajo y la memoria compartida. */
 const OB = D.obreros || [], N = 1 + OB.length, MULTI = N > 1;

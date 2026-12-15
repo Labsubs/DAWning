@@ -1,0 +1,10 @@
+/* ==========================================================================
+   BARRAS REDONDEADAS · excepción de Amiga
+   Las barras llevan esquinas redondas en todos los temas menos en Amiga, que
+   es cuadrado por la regla general del tema. `:root[data-tema] *` no alcanza
+   a los pseudoelementos de la barra de desplazamiento, así que va aparte; y
+   el filete transparente del pulgar le comería el bisel. Los canvas lo
+   resuelven en `rrPath`.
+   ========================================================================== */
+:root[data-tema="workbench"] ::-webkit-scrollbar-thumb{border:0;border-radius:0}
+:root[data-tema="workbench"] ::-webkit-scrollbar-track{border-radius:0}

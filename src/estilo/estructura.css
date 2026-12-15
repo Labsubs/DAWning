@@ -1,0 +1,727 @@
+/* ============ ESTRUCTURA ============ */
+#app{display:flex;flex-direction:column;height:100%}
+
+/* ---- BARRA SUPERIOR ---- */
+/* ---- barra de menús ----
+   La barra de transporte necesita 1941 px para caber entera y no encoge ni tiene
+   scroll, y html,body llevan overflow:hidden: por debajo de esa anchura todo lo
+   que sobresalía por la derecha quedaba fuera de la ventana y era literalmente
+   inalcanzable. En un 1600×900 lo primero que se perdía era el botón Mezclador.
+   Esta barra es la vía de acceso que no depende del ancho: siempre cabe, y de
+   ella cuelga todo lo importante, vistas incluidas. */
+#menubar{
+  display:flex;align-items:center;gap:0;height:26px;flex:none;
+  background:linear-gradient(180deg,var(--n2),var(--n1));
+  border-bottom:1px solid var(--bisel);padding:0 8px 0 10px;position:relative;z-index:60;
+}
+#menubar .mmark{
+  width:12px;height:12px;flex:none;border-radius:50%;margin-right:8px;position:relative;
+  background:radial-gradient(circle at 32% 28%,var(--amber-hi),var(--amber) 42%,var(--amber-lo) 78%,var(--amber-lo));
+  box-shadow:0 0 8px var(--glow-amber),0 0 0 1px var(--bisel);
+}
+#menubar .mmark::after{content:"";position:absolute;inset:-1px;border-radius:50%;
+  background:var(--n1);transform:translate(-42%,-26%)}
+#menubar .mname{font:700 10px/1 var(--rot);letter-spacing:.14em;color:var(--n9);margin-right:12px;flex:none}
+#menubar .mname i{color:var(--amber-tx);font-style:normal}
+/* Punto de «hay cambios sin guardar», junto al nombre */
+#menubar .mname.mod::after{
+  content:'';display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--amber);margin-left:8px;vertical-align:middle;
+}
+.mbtn{
+  font:var(--pr) 9px/1 var(--rot);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-dim);background:none;border:0;padding:7px 10px;cursor:pointer;border-radius:2px;
+}
+.mbtn:hover{color:var(--ink);background:var(--brillo)}
+.mbtn.on{color:var(--sobre-acento);background:var(--amber)}
+
+#top{
+  display:flex;align-items:stretch;gap:0;flex:none;
+  height:auto;min-height:52px;flex-wrap:wrap;align-content:flex-start;
+  background:linear-gradient(180deg,var(--n3),var(--n1));
+  border-bottom:1px solid var(--bisel);box-shadow:0 1px 0 var(--n4) inset;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+}
+#top::-webkit-scrollbar{height:0}
+/* Se pliega en varias filas en vez de dejar fuera lo que no cabe. Es lo que ya
+   hacen #prBar y #aeBar. El scroll de arriba queda como último recurso para el
+   caso de que una sola sección sea más ancha que la ventana. */
+.sec{display:flex;align-items:center;gap:8px;padding:0 12px;border-right:1px solid var(--line-soft);flex:none;min-height:52px}
+/* En pantallas estrechas el reloj se aprieta y la marca se va: lo que hacen
+   falta son los mandos, y la identidad ya vive en la barra de menús.
+
+   Poner los cinco rótulos a la IZQUIERDA cuesta 280 px —los rótulos más sus
+   separaciones—, y la barra pasó de 1569 a 1833 px: en un portátil ya no cabía
+   y se plegaba en dos filas, que es lo peor de todo porque le roba alto al
+   arreglo. Así que en vez de plegarse va soltando lastre POR ORDEN DE LO QUE
+   MENOS IMPORTA, y cada peldaño está medido:
+
+     >1680   todo (1679 px)
+     ≤1680   menos aire entre secciones y el reloj más pequeño (1579 px)
+     ≤1580   el rótulo vuelve ENCIMA de su control, que es más estrecho (1273)
+     ≤1310   el reloj se encoge más y el aire se aprieta (1243 px)
+
+   Los tres números son el ancho MEDIDO del peldaño anterior, no una talla
+   redonda: el peldaño entra justo antes de que la barra se pase de ancho, y
+   ni un píxel antes. Si se le añade o se le quita una sección a la barra hay
+   que volver a medirlos —le pasó a esta misma tabla el 15-sep-2026, cuando
+   salió la marca: el primer peldaño se quedó 160 px tarde y la barra
+   apretaba el aire sin necesidad—. `probar_barra.mjs` los comprueba.
+
+   Plegarse queda como último recurso, por debajo de eso. */
+/* Groove: la figura comparte renglón con el rótulo. Ahí sobra sitio —el
+   rótulo es una palabra— y la sección la ensancha la fila de abajo, así que
+   este botón no le cuesta ni un píxel a la barra. */
+.grvrot{display:flex;align-items:center;gap:5px}
+.grvrot button{
+  background:var(--panel-lo);color:var(--ink-faint);border:1px solid var(--n4);
+  border-radius:4px;padding:1px 4px;cursor:pointer;
+  font:600 8.5px/1.35 var(--mono);letter-spacing:.02em;
+}
+.grvrot button:hover{color:var(--ink)}
+.grvrot button.on{color:var(--sobre-acento);background:var(--amber);border-color:var(--amber-lo)}
+/* Los tres peldaños son ANCHOS MEDIDOS de lo que hay en la barra, no números
+   redondos, así que cada vez que entra o sale una sección hay que volver a
+   medirlos. Van uno por uno: cada peldaño entra justo antes de que el estado
+   anterior deje de caber.
+   Medido el 15-sep-2026, con GROOVE ya dentro y en el idioma que más pide de
+   los dos: sin peldaños la barra necesita 1945 px; con el primero, 1835; con
+   el segundo —la disposición en columna—, 1452; con el tercero, 1420, que es
+   el mínimo para una sola fila.
+   Antes de Groove ese mínimo era 1250: la sección cuesta 170 px en el peldaño
+   más estrecho y no hay de dónde sacarlos.
+   Medido otra vez el 9-oct-2026, al entrar el botón LANZADOR: sin peldaños,
+   2038 px; con el primero, 1928; con el segundo —que ahora apila además los
+   tres botones de vista—, 1405; con el tercero, 1371. El segundo peldaño
+   devuelve más de lo que cuesta el botón nuevo, y el mínimo baja de 1420 a
+   1371 —1373 con dos píxeles de holgura, que en el borde exacto el redondeo
+   la parte—: la barra se partía en dos por debajo de 1458 desde el 1-oct.
+   Y otra vez el 6-dic-2026, al entrar el MEDIDOR DE CARGA (CPU, RAM, disco),
+   que en cada peldaño suelta lo suyo: entero, 143 px; en el segundo, sin
+   barras, 99; en el tercero, sólo las barras, 49. Sin peldaños, 2181 px; con
+   el primero, 2061; con el segundo, 1498; con el tercero, 1420 —el inglés,
+   que en el último pide nueve más—. El mínimo de una fila sube de 1373 a
+   1422, que sigue cabiendo en un 13" (1440). */
+@media (max-width:2180px){ #pos{min-width:92px;font-size:18px} .sec{padding:0 7px} }
+@media (max-width:1498px){ #pos{min-width:74px;font-size:15px;padding:5px 6px} .sec{padding:0 6px;gap:6px} }
+/* Sección ROTULADA. El rótulo va a la IZQUIERDA de su control, no encima, a
+   petición de Lord Labsubs: apilados, cada sección ponía el rótulo a una
+   altura y el control a otra, y las cinco no se alineaban ni entre ellas ni
+   con las que ya llevaban el rótulo al lado —Zoom—. En fila, todos los
+   controles de la barra caen sobre la misma línea.
+   La clase se sigue llamando `col` porque marca qué secciones llevan rótulo,
+   que es para lo que sirve; lo que cambió es cómo se coloca. */
+.sec.col{flex-direction:row;align-items:center;gap:7px}
+.sec.col > .silk{flex:none;white-space:nowrap}
+/* El tercer peldaño de la barra, y va AQUÍ y no arriba con los otros dos: una
+   media query no añade especificidad, así que puesta antes de esta regla la
+   perdía por orden de aparición y no hacía absolutamente nada. Medido. */
+/* Zoom se apila con ellas aunque no lleve la clase: si en este peldaño cuatro
+   rótulos van encima y el quinto al lado, vuelve la falta de alineación que
+   motivó todo esto. Apilado no ocupa más —los cinco botones son más anchos que
+   la palabra ZOOM—, así que sale gratis. */
+@media (max-width:2060px){
+  .sec.col,#zoom{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+}
+
+/* transporte */
+.tbtn{
+  width:32px;height:28px;border:1px solid var(--line);border-radius:3px;
+  background:linear-gradient(180deg,var(--n4),var(--n2));
+  display:grid;place-items:center;cursor:pointer;color:var(--ink-dim);
+  box-shadow:0 1px 0 var(--brillo) inset,0 1px 2px var(--sombra-2);
+}
+.tbtn:hover{color:var(--ink);border-color:var(--n5)}
+.tbtn:active{transform:translateY(1px)}
+.tbtn svg{width:13px;height:13px;fill:currentColor}
+.tbtn.on{color:var(--sobre-acento);background:linear-gradient(180deg,var(--amber-hi),var(--amber));border-color:var(--amber-lo);box-shadow:0 0 12px var(--glow-amber)}
+.tbtn.rec.on{color:var(--sobre-acento);background:linear-gradient(180deg,var(--red-hi),var(--red));border-color:var(--red-lo);box-shadow:0 0 12px var(--glow-red)}
+
+/* display LED */
+#pos{
+  font:600 21px/1 var(--mono);letter-spacing:.06em;color:var(--amber-tx);
+  text-shadow:0 0 9px var(--glow-amber);
+  background:var(--panel-lo);border:1px solid var(--bisel);border-radius:3px;
+  padding:5px 10px;box-shadow:0 1px 0 var(--n4);min-width:118px;text-align:center;
+  /* Su propia capa: cambia unas diez veces por segundo sonando, y en la capa
+     de la ventana cada cambio repintaba dos capas de ventana entera; así,
+     una. Medido con una traza: de 36 pintados grandes en dos segundos a 18. */
+  contain:layout paint;will-change:transform;
+}
+.num{
+  font:600 13px/1 var(--mono);color:var(--ink);background:var(--panel-lo);
+  border:1px solid var(--bisel);border-radius:3px;padding:5px 7px;text-align:center;
+  cursor:ns-resize;box-shadow:0 1px 0 var(--n4);
+}
+.num.w60{width:64px}.num.w40{width:44px}
+select.num{cursor:pointer;-webkit-appearance:none;appearance:none;padding-right:16px;
+  background-image:linear-gradient(45deg,transparent 50%,var(--ink-faint) 50%),linear-gradient(135deg,var(--ink-faint) 50%,transparent 50%);
+  background-position:calc(100% - 9px) 9px,calc(100% - 5px) 9px;background-size:4px 4px;background-repeat:no-repeat}
+
+.pill{
+  font:var(--pr) 8.5px/1 var(--rot);letter-spacing:.14em;text-transform:uppercase;
+  padding:7px 9px;border:1px solid var(--line);border-radius:3px;cursor:pointer;
+  background:linear-gradient(180deg,var(--n4),var(--n2));color:var(--ink-dim);
+}
+.pill:hover{color:var(--ink)}
+.pill.on{background:linear-gradient(180deg,var(--kc-hi,var(--amber-hi)),var(--kc,var(--amber)));color:var(--sobre-kc,var(--sobre-acento));border-color:var(--kc-lo,var(--amber-lo))}
+.pill.on.cy{background:linear-gradient(180deg,var(--cyan-hi),var(--cyan));border-color:var(--cyan-lo)}
+
+#viewsw{border-right:none;gap:4px}
+/* Con TRES vistas los botones piden 230 px en fila. Del segundo peldaño
+   abajo —cuando las secciones ya ponen el rótulo encima— se apilan en una
+   columna de tres botones finos, que ocupa lo que el más ancho: el renglón
+   del rótulo era espacio muerto, y ahí caben. Va DESPUÉS de la regla de
+   arriba, que una media query no añade especificidad. */
+@media (max-width:2060px){
+  #viewsw{flex-direction:column;align-items:stretch;justify-content:center;gap:2px}
+  #viewsw .pill{padding:2px 8px;font-size:7.5px}
+}
+/* Los cinco de zoom van dentro de `#zgrp`, que es el MISMO componente que
+   `#tools`: una caja con filete, esquina de 3 y separadores de un píxel, con
+   los botones sin relleno propio. Antes eran `.pill` sueltas y se veían como
+   cinco tarjetas al lado de un grupo hundido. */
+.zbtn{font:700 11px/1 var(--mono)}
+#zoom{gap:7px}
+#tools svg{width:12px;height:12px}
+/* Los medidores no llevan transition: el script les escribe height/width en
+   CADA fotograma, así que una transición se reinicia 60 veces por segundo,
+   nunca completa, y obliga al motor a mantener una animación viva por cada
+   medidor de cada pista. El suavizado que hace falta ya lo da el retenido de
+   pico en meters(). */
+
+/* ---- CUERPO ---- */
+#body{flex:1;display:flex;min-height:0}
+
+/* ---- NAVEGADOR ---- */
+#browser{
+  width:232px;flex:none;background:var(--panel-lo);border-right:1px solid var(--bisel);
+  display:flex;flex-direction:column;min-height:0;
+}
+#browser header{padding:9px 11px 7px;display:flex;align-items:center;justify-content:space-between}
+#bSearch{display:flex;align-items:center;gap:4px;padding:0 9px 8px;flex:none}
+#bFilter{
+  flex:1;min-width:0;background:var(--rail);border:1px solid var(--bisel);border-radius:3px;
+  padding:5px 7px;font:11px var(--sans);color:var(--ink);box-shadow:0 1px 0 var(--n4);
+}
+#bFilter::placeholder{color:var(--ink-faint)}
+#bClear{background:none;border:none;color:var(--ink-faint);cursor:pointer;padding:2px 4px;font-size:11px}
+#bClear:hover{color:var(--ink)}
+/* ---- el cuerpo es un ACORDEÓN ----
+   Una tarjeta por grupo, a la manera de los acordeones de BouncingGrooves. La
+   abierta mide lo que su lista —crece con lo que tiene— y, si no cabe en la
+   columna, encoge y desplaza SU lista; las cerradas se quedan en su cabecera,
+   así que todas las secciones se ven siempre. Buscando
+   (`.busca`) se abren todas las que tengan resultados y lo que se desplaza es
+   la columna entera, como antes. */
+#browser .body{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;padding:0 7px 8px;overflow:hidden}
+#browser .body.busca{overflow-y:auto}
+/* ---- plegado del navegador ----
+   El mismo trato que el panel de detalle, pero en vertical: se pliega a una
+   tira de 26 px que conserva el botón y el rótulo girado. No es un invento —
+   es exactamente lo que hace el acordeón de los paneles cuando una sección no
+   cabe—, así que plegado y desplegado se leen igual en los dos sitios.
+   Se queda el rótulo y no sólo el botón porque una tira anónima al borde de la
+   pantalla no dice qué hay detrás. */
+#browser.plegado{width:26px}
+#browser.plegado #bSearch,#browser.plegado .body,
+#browser.plegado #bOpenDir,#browser.plegado #bRefresh{display:none}
+#browser.plegado header{flex-direction:column;gap:9px;padding:9px 0 7px;align-items:center}
+#browser.plegado header .silk{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+#bFold{min-width:24px;padding:4px 6px;line-height:0}
+/* Mismo galón que el del panel de detalle, girado un cuarto de vuelta: aquí
+   el panel se pliega hacia el lado, no hacia abajo. Girarlo 180° al plegar es
+   una regla de CSS y no un cambio de marcado. */
+#bFold svg{width:12px;height:12px;fill:currentColor;display:block;transition:transform .15s}
+#browser.plegado #bFold svg{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){#bFold svg{transition:none}}
+.bgroup .count{margin-left:auto;font:9px var(--mono);color:var(--ink-faint)}
+.bmore{padding:4px 11px 4px 26px;font:9.5px var(--mono);color:var(--ink-faint)}
+/* La tarjeta, con las esquinas de las ventanas de los dispositivos (8 px,
+   `.dpanel` en la capa de diseño) y, como ellas, el marco del color de lo que
+   contiene. El marco NO es un `border`: Chromium suaviza por separado el borde
+   y el fondo, y en la esquina, entre los dos, asoma el fondo oscuro y deja un
+   segundo escalón que a 1× (un Full HD) se ve pixelado. La tarjeta entera es
+   del color de la sección con 1 px de relleno, y la lista, del fondo del
+   panel con las esquinas de dentro (7 px): una sola curva suavizada. */
+.bgroup{
+  flex:none;display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  background:var(--gc,var(--n4));padding:1px;border-radius:8px;
+}
+.bgroup.open{flex:0 1 auto}
+#browser .body.busca .bgroup.open{flex:none}
+/* La cabecera ES la caja del nombre: la franja entera —flecha, nombre y
+   cuenta— del color de la sección: el de su familia en los grupos de
+   dispositivos y el suyo (`--nav-*`) en los otros tres. Encima, la tinta que
+   va sobre un relleno de familia. */
+.bgroup>.bhead{
+  flex:none;display:flex;align-items:center;gap:6px;padding:5px 8px;cursor:pointer;
+  background:var(--gc,var(--n6));
+}
+.bgroup>.bhead:hover{filter:brightness(1.08)}
+.bgroup>.bhead:focus-visible{outline:2px solid var(--sobre-fam);outline-offset:-3px}
+.bgroup>.bhead .tw{color:var(--sobre-fam);font-size:8px;width:7px;flex:none;transition:transform .12s}
+.bgroup.open>.bhead .tw{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.bgroup>.bhead .tw{transition:none}}
+.bgroup>.bhead .silk{
+  color:var(--sobre-fam);
+  /* En caja de frase —Analizadores, Efectos…—, no en mayúsculas. */
+  font:600 11px/1.1 var(--rot);letter-spacing:.01em;text-transform:none;
+  /* El nombre se estira hasta la cuenta, que tiene ancho fijo. */
+  flex:1 1 0;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+/* La cuenta, en una columna de CINCO cifras —decenas de miles de presets—:
+   en la monoespaciada cada cifra mide 1ch, así que el hueco no depende de la
+   fuente. Sin el espaciado de letras de la cabecera, que le sumaba un
+   píxel y medio a cinco cifras. A la derecha, como en una tabla. */
+.bgroup>.bhead .count{flex:none;margin-left:0;min-width:5ch;text-align:right;letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--sobre-fam)}
+/* El nombre de la carpeta enganchada, dentro de la caja de Carpeta: en caja
+   mixta, porque es un nombre del usuario, y recortado si no cabe. */
+.bgroup>.bhead .bdir{text-transform:none;letter-spacing:.02em;font-weight:400}
+/* LOS GRUPOS DE EFECTOS · un acordeón DENTRO de la sección Efectos. La
+   cabecera de cada grupo es una pastilla con la misma caja que la de la
+   sección —la misma letra, la misma flecha y la cuenta a la derecha—, metida
+   en la tarjeta con su margen y sus cuatro esquinas. Cerrada es GRANATE
+   (`--fam-fx-granate`, con su tinta: en Noche y Grafito la del rojo es casi
+   negra y sobre granate no se lee); abierta, del rojo y con la tinta de la
+   cabecera de la sección (`--gc`, que hereda de la tarjeta). Lo cerrado se
+   esconde con CSS: las fichas están en el documento aunque no se vean, como
+   las de una sección cerrada. */
+.bsec{
+  --bsec-fondo:var(--fam-fx-granate,var(--gc,var(--n6)));--bsec-tinta:var(--sobre-fam-fx-granate,var(--sobre-fam));
+  display:flex;align-items:center;gap:6px;margin:3px 5px 0;padding:5px 8px;cursor:pointer;
+  background:var(--bsec-fondo);border-radius:5px;user-select:none;
+}
+.bsec.open{--bsec-fondo:var(--gc,var(--n6));--bsec-tinta:var(--sobre-fam)}
+/* Los grupos de los dispositivos MIDI: la misma pastilla, con el ocre de su familia cuando está cerrada. */
+.bsec.midi{--bsec-fondo:var(--fam-midi-ocre,var(--gc,var(--n6)));--bsec-tinta:var(--sobre-fam-midi-ocre,var(--sobre-fam))}
+.bsec.midi.open{--bsec-fondo:var(--gc,var(--n6));--bsec-tinta:var(--sobre-fam)}
+.bsec:first-child{margin-top:2px}
+.bsec:hover{filter:brightness(1.08)}
+.bsec:focus-visible{outline:2px solid var(--bsec-tinta);outline-offset:-3px}
+.bsec .tw{color:var(--bsec-tinta);font-size:8px;width:7px;flex:none;transition:transform .12s}
+.bsec.open .tw{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.bsec .tw{transition:none}}
+.bsec .bsn{
+  color:var(--bsec-tinta);font:600 11px/1.1 var(--rot);letter-spacing:.01em;text-transform:none;
+  flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+/* Dos cifras bastan: ningún grupo llegará a cien efectos. Con las cinco de
+   la cabecera de sección, «Reverberación y resonancia» no cabía entera. */
+.bsec .count{flex:none;margin-left:0;min-width:2ch;text-align:right;letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--bsec-tinta)}
+.bseci{display:none;padding:2px 0 1px}
+.bseci.open{display:block}
+/* PLUGINS · los fabricantes, dentro de cada formato: un acordeón dentro del
+   acordeón, con la misma pastilla y sangría; sus plugins, un poco más a la derecha.
+   Con Efectos e Instrumentos en medio, un escalón más (`.sub2`). */
+.bsec.sub{margin-left:16px}
+.bseci.sub .bitem{padding-left:40px}
+.bsec.sub2{margin-left:28px}
+.bseci.sub2 .bitem{padding-left:50px}
+.bgroup .items{display:none;padding:3px 0 6px}
+.bgroup.open .items{display:block;flex:0 1 auto;min-height:0;overflow-y:auto;background:var(--panel);border-radius:0 0 7px 7px}
+#browser .body.busca .bgroup.open .items{flex:none;overflow:visible}
+.bitem{
+  display:flex;align-items:center;gap:7px;padding:4px 11px 4px 26px;cursor:grab;
+  font-size:11.5px;color:var(--ink-med);
+}
+.bitem:hover{background:var(--n3);color:var(--ink)}
+.bitem .dot{width:5px;height:5px;border-radius:1px;flex:none;background:var(--ink-faint)}
+/* El icono hereda su color de la clase de familia y pinta con currentColor,
+   así que un solo trazo sirve para los tres temas. */
+.ico{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;
+     stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ico-fx{color:var(--fam-fx)}
+.ico-inst{color:var(--fam-inst)}
+.ico-drum{color:var(--fam-drum)}
+.ico-ana{color:var(--fam-ana)}
+.ico-mfx{color:var(--fam-midi)}
+.ico-mod{color:var(--fam-mod)}
+.ico-gen{color:var(--fam-gen)}
+.ico-rack{color:var(--fam-rack)}
+.ico-plug{color:var(--fam-plug)}
+.bitem .ico{margin-left:-3px}
+.dev .ico{width:13px;height:13px;stroke-width:1.9;margin-right:1px}
+.dev.off .ico{opacity:.45}
+.bitem.aud .dot{background:var(--amber)}
+.bitem.mid .dot{background:var(--cyan)}
+.bitem.libre .dot{background:none;box-shadow:inset 0 0 0 1px var(--amber)}
+.bitem .meta{margin-left:auto;font:9px var(--mono);color:var(--ink-faint)}
+.bplay{
+  margin-left:auto;background:none;border:none;color:var(--ink-faint);cursor:pointer;
+  font-size:9px;line-height:1;padding:2px 3px;flex:none;opacity:0;transition:opacity .1s;
+}
+.bitem:hover .bplay{opacity:1}
+.bplay:hover{color:var(--ink)}
+.bplay.on{opacity:1;color:var(--amber)}
+/* FAVORITOS Y ETIQUETAS · la estrella sale al pasar por encima y se queda
+   encendida en lo marcado; los puntos, uno por etiqueta, de su color. Las
+   pastillas de Etiquetas, del color de cada etiqueta, cerradas y abiertas. */
+.bfav{background:none;border:none;color:var(--ink-faint);cursor:pointer;font-size:11px;line-height:1;padding:1px 2px;flex:none;opacity:0;transition:opacity .1s}
+.bitem:hover .bfav{opacity:1}
+.bfav:hover{color:var(--ink)}
+.bfav.on{opacity:1;color:var(--nav-fav)}
+.bfav::before{content:'☆'}
+.bfav.on::before{content:'★'}
+.bfav:focus-visible{opacity:1}
+@media (prefers-reduced-motion:reduce){.bfav{transition:none}}
+.bitem .betq{display:flex;gap:2px;flex:none}
+.bitem .betq i{width:6px;height:6px;border-radius:50%;display:block}
+.bitem.falta{opacity:.5;cursor:default}
+.bsec.eti,.bsec.eti.open{--bsec-fondo:var(--ec);--bsec-tinta:var(--ect)}
+.bact{padding:4px 11px 4px 26px;font:9.5px var(--mono);color:var(--ink-faint);cursor:pointer}
+.bact:hover{background:var(--n3);color:var(--ink)}
+/* PRESETS · en el navegador, una fila por dispositivo que se despliega con sus
+   presets debajo; los tuyos, con el punto del color de la casa. */
+.bsubg{display:flex;align-items:center;gap:7px;padding:4px 11px 4px 16px;cursor:pointer;font-size:11.5px;color:var(--ink-med);user-select:none}
+.bsubg:hover{background:var(--n3);color:var(--ink)}
+.bsubg .tw{color:var(--ink-faint);font-size:7px;width:7px;transition:transform .12s}
+.bsubg.open .tw{transform:rotate(90deg)}
+.bsubg .count{margin-left:auto;font:9px var(--mono);color:var(--ink-faint)}
+.bitem.pre{padding-left:38px}
+.bsubg.cat{padding-left:30px;font-size:11px}      /* PRESETS EN ACORDEÓN: la categoría */
+.bsubg.cat:focus-visible{outline:1px solid var(--amber);outline-offset:-1px}
+.bitem.pre.encat{padding-left:52px}
+.bitem.pre.tuyo .dot{background:var(--amber)}
+@media (prefers-reduced-motion:reduce){.bsubg .tw{transition:none}}
+/* El nombre del preset cargado, detrás del del dispositivo: en caja mixta y
+   más tenue, porque es de dónde salió el sonido, no qué dispositivo es. */
+.dhead .ttl .pren{text-transform:none;letter-spacing:.02em;color:var(--ink-dim)}
+
+/* ---- ÁREA CENTRAL ---- */
+#center{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+#stage{flex:1;min-height:0;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;display:none}
+.view.active{display:flex}
+/* El mezclador cuando se muda a su propia ventana. Deja de ser `absolute` para
+   poder repartirse la altura con la barrita de arriba, que es donde viven
+   «pantalla completa» y «devolver». */
+#mix.aparte{position:relative;inset:auto;flex:1;min-height:0;background:var(--fondo,var(--n0))}
+/* El Lanzador fuera, igual (ver EL LANZADOR EN SU PROPIA VENTANA); su fondo es el de #ses. */
+#ses.aparte{position:relative;inset:auto;flex:1;min-height:0}
+#mixbar,#sesbar{
+  display:flex;gap:5px;align-items:center;padding:4px 6px;flex:none;
+  background:var(--panel-lo);border-bottom:1px solid var(--line);
+}
+#mixbar .tt,#sesbar .tt{font:var(--pr) 8px/1 var(--rot);letter-spacing:.18em;color:var(--ink-faint);margin-right:auto}
+#mixbar button,#sesbar button{
+  background:var(--panel);color:var(--ink-dim);border:1px solid var(--line);
+  border-radius:2px;font:8px/1 var(--rot);letter-spacing:.1em;padding:4px 7px;cursor:pointer;
+}
+#mixbar button:hover,#sesbar button:hover{color:var(--ink);border-color:var(--ink-faint)}
+
+/* ARRANGEMENT */
+#arr{flex-direction:column}
+#arrTop{display:flex;height:44px;flex:none;border-bottom:1px solid var(--bisel);background:var(--panel)}
+#arrTop .corner{
+  width:236px;flex:none;border-right:1px solid var(--bisel);
+  display:flex;align-items:center;gap:6px;padding:0 9px;
+}
+#arrTop .corner .pill{padding:5px 7px}
+/* Los pinchazos: dos conmutadores pegados, a la derecha de la esquina. Rojo
+   el encendido, como su bandera en la regla: es grabar. */
+#punch{margin-left:auto;display:flex;flex:none;border:1px solid var(--bisel);border-radius:3px;overflow:hidden;background:var(--panel-lo)}
+#punch button{font:700 8px/1 var(--mono);letter-spacing:.06em;padding:5px 5px;background:none;color:var(--ink-faint);border:none;cursor:pointer}
+#punch button + button{border-left:1px solid var(--bisel)}
+#punch button:hover{color:var(--ink)}
+#punch button.on{background:var(--red);color:var(--sobre-rojo)}
+#toolsec{margin-left:auto}
+/* EL MEDIDOR DE CARGA: tres filas —rótulo, barra, cifra— en una caja hundida
+   como la de `#zgrp`. La barra es el valor; la raya fina, el pico. Verde,
+   ámbar a partir del 70 % y rojo a partir del 90 % (o con un bloque tarde).
+   Barra y raya van por `--f` y `--p` (0–1), que pone medidorCarga() cada
+   segundo: la barra con scaleX, sin maquetar nada.
+   En los peldaños estrechos de la barra suelta lastre como las demás
+   secciones (ver los @media de #top): en el de los rótulos encima, sin
+   barras —rótulo y cifra—; en el último, sólo las barras, y las cifras en
+   el título. */
+#carga{display:grid;grid-template-columns:auto 30px 42px;align-items:center;column-gap:4px;row-gap:1px;
+  padding:2px 5px;border:1px solid var(--bisel);border-radius:3px;background:var(--panel-lo);box-shadow:0 1px 0 var(--n4);cursor:pointer}
+#carga .cgk{font:var(--pr) 7px/1.3 var(--rot);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint)}
+#carga .cgv{font:600 9px/1.3 var(--mono);color:var(--ink-dim);text-align:right;white-space:nowrap}
+#carga .cgb{position:relative;height:4px;border-radius:2px;background:var(--n4);overflow:hidden}
+#carga .cgb i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(var(--f,0));background:var(--verde)}
+#carga .cgb b{position:absolute;top:0;bottom:0;left:calc(var(--p,0) * 100% - 1px);width:1px;background:var(--ink);opacity:.8}
+#carga .cgb.sinp b{display:none}
+#carga .cgb[data-n="1"] i{background:var(--amber)}
+#carga .cgb[data-n="2"] i{background:var(--red)}
+/* LA CARGA DE CADA NÚCLEO (8-dic-2026): clic en el medidor. Un panel
+   flotante como el del historial (`histpanel`), colgado debajo del medidor,
+   sin velo, que se puede dejar abierto. Una barra por núcleo, de abajo
+   arriba: los de eficiencia en verde claro y los de rendimiento en verde
+   oscuro, los dos DERIVADOS de `--verde` para que cada tema tenga los suyos
+   (en Atari, que no tiene verde, dos grises). Ver el banner MEDIDOR DE CARGA. */
+:root{--nucleo-e:color-mix(in oklab,var(--verde) 55%,white);--nucleo-p:color-mix(in oklab,var(--verde) 72%,black)}
+#nucPanel{width:min-content;min-width:230px}       /* lo que midan las barras: la ayuda se parte a ese ancho */
+#nucPanel .histcab b{white-space:nowrap}
+#nucPanel .nucgr{display:flex;gap:18px;padding:2px 12px 10px;align-items:flex-end}
+#nucPanel .nucg{display:flex;flex-direction:column;gap:5px}
+#nucPanel .nucg.e{--nuc:var(--nucleo-e)}
+#nucPanel .nucg.p{--nuc:var(--nucleo-p)}
+#nucPanel .nucb{display:flex;gap:3px;height:72px}
+#nucPanel .nucb s{width:5px;flex:none}
+#nucPanel .nucb span{position:relative;width:11px;flex:none;border-radius:2px;background:var(--n4);overflow:hidden}
+#nucPanel .nucb i{position:absolute;inset:0;transform-origin:50% 100%;transform:scaleY(var(--f,0));background:var(--nuc)}
+#nucPanel .nucpie{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+#nucPanel .nuck{display:flex;align-items:center;gap:4px;font:var(--pr) 7px/1.3 var(--rot);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);white-space:nowrap}
+#nucPanel .nuck::before{content:'';width:7px;height:7px;border-radius:2px;background:var(--nuc)}
+#nucPanel .nucv{font:600 9px/1.3 var(--mono);color:var(--ink-dim);white-space:nowrap}
+@media (max-width:2060px){ #carga{grid-template-columns:auto 42px} #carga .cgb{display:none} }
+@media (max-width:1498px){ #carga{grid-template-columns:24px;row-gap:5px;padding:4px 5px} #carga .cgk,#carga .cgv{display:none} #carga .cgb{display:block} }
+#tools,#zgrp{display:flex;border:1px solid var(--bisel);border-radius:3px;overflow:hidden;background:var(--panel-lo);box-shadow:0 1px 0 var(--n4)}
+/* 24×22, el tamaño de `.zbtn`, a petición de Lord Labsubs: eran los botones
+   más grandes de la barra y no son los más importantes. El icono baja de 14 a
+   12 para que le quede el mismo aire dentro. */
+#tools button,#zgrp button{
+  width:24px;height:22px;border:none;border-right:1px solid var(--bisel);background:transparent;
+  display:grid;place-items:center;cursor:pointer;color:var(--ink-faint);padding:0;
+}
+#tools button:last-child,#zgrp button:last-child{border-right:none}
+#tools button:hover,#zgrp button:hover{color:var(--ink);background:var(--n3)}
+#tools button.on,#prTools button.on{background:linear-gradient(180deg,var(--amber-hi),var(--amber));color:var(--sobre-acento)}
+#tools svg{width:13px;height:13px;fill:currentColor}
+#ruler{flex:1;position:relative;overflow:hidden;cursor:text}
+#arrMain{flex:1;display:flex;min-height:0;overflow:hidden}
+/* La regla de tiempo, al pie. Sólo 22 px: no lleva bandas —ni bucle ni
+   marcadores—, sólo marcas y cifras, y lo que le quita de alto se lo quita a
+   los carriles. La esquina copia la de arriba para que los dos ceros caigan en
+   la misma columna. */
+#arrBot{display:flex;height:22px;flex:none;border-top:1px solid var(--bisel);background:var(--panel)}
+#arrBot .corner{
+  width:236px;flex:none;border-right:1px solid var(--bisel);
+  display:flex;align-items:center;padding:0 9px;
+}
+#rulerT{flex:1;position:relative;overflow:hidden}
+#heads{width:236px;flex:none;background:var(--panel-lo);border-right:1px solid var(--bisel);overflow:hidden;position:relative}
+#lanesWrap{flex:1;overflow:auto;position:relative}
+#lanes{position:relative;min-height:100%}
+
+/* cabecera de pista */
+.th{
+  border-bottom:1px solid var(--line-soft);padding:5px 7px;position:relative;
+  background:linear-gradient(180deg,var(--n3),var(--n2));display:flex;flex-direction:column;gap:4px;
+  overflow:hidden;
+}
+.th.sel{background:linear-gradient(180deg,var(--n4),var(--n3))}
+/* La pista con el foco, dentro de una selección de varias: es la que manda en
+   el panel de detalle y en dónde caen las cosas, y tiene que distinguirse. */
+.th.foco{box-shadow:inset 2px 0 0 var(--amber)}
+#heads.reord .th{cursor:grabbing}
+/* LA PISTA DE TRANSPOSICIÓN. Cabecera y carril propios —no son `.th` ni `.lane`: no
+   es una pista de `P.tracks` y nada que cuente cabeceras o carriles por su
+   índice tiene que verla—, con la misma tarjeta que las demás. */
+.tph{position:relative;padding:6px 9px;display:flex;flex-direction:column;gap:4px;overflow:hidden;border-bottom:1px solid var(--line-soft)}
+.tph::before{content:'';position:absolute;inset:2px 5px 3px 3px;border:1px solid var(--n4);border-radius:6px;background:var(--panel);pointer-events:none}
+.tph > *{position:relative;z-index:1}
+.tph .cc{position:absolute;left:3px;top:2px;bottom:3px;width:4px;border-radius:6px 0 0 6px;z-index:2}
+.tph .r1{display:flex;align-items:center;gap:5px;padding-left:6px}
+.tph .nm{flex:1;min-width:0;font:600 11px/1.2 var(--sans);color:var(--n9);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 2px}
+.tph .r2{display:flex;align-items:center;padding-left:8px}
+.tph .tpv{font:700 9px var(--mono);color:var(--amber-tx);letter-spacing:.04em}
+/* LOS VCA (ver VCA · la interfaz). Su cabecera del arreglo es la tarjeta de la
+   de transposición —no es `.th`: nada que cuente cabeceras de pista tiene que
+   verla—, con la raya de su color y su fader. */
+.vch{position:relative;padding:6px 9px;display:flex;flex-direction:column;gap:4px;overflow:hidden;border-bottom:1px solid var(--line-soft);cursor:pointer}
+.vch::before{content:'';position:absolute;inset:2px 5px 3px 3px;border:1px solid var(--n4);border-radius:6px;background:var(--panel);pointer-events:none}
+.vch.sel::before{border-color:var(--amber)}
+.vch > *{position:relative;z-index:1}
+.vch .cc{position:absolute;left:3px;top:2px;bottom:3px;width:4px;border-radius:6px 0 0 6px;z-index:2}
+.vch .r1{display:flex;align-items:center;gap:5px;padding-left:6px}
+.vch .vtag{font:700 7.5px/1 var(--mono);letter-spacing:.08em;color:var(--ink-faint);flex:none}
+.vch .nm{flex:1 1 auto;min-width:3ch;font:600 11px/1.2 var(--sans);color:var(--n9);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:none;padding:1px 2px}
+.vch .nm:focus{background:var(--panel-lo);outline:1px solid var(--amber)}
+.vch .r2{display:flex;align-items:center;gap:6px;padding-left:6px}
+.vch .db{font:9px var(--mono);color:var(--ink-faint);width:42px;text-align:right;flex:none}
+.vch .r2:has(.fader.automatizado) .db{color:var(--amber-tx)}
+.autolane.vcalane{border-top-style:dashed}
+/* La letra del grupo de mezcla, delante del nombre: en su color, tenue si está
+   suspendido. */
+.enl{display:inline-grid;place-items:center;flex:none;min-width:11px;height:11px;margin-right:3px;padding:0 2px;border-radius:3px;
+  font:700 8px/1 var(--mono);color:var(--sobre-acento);background:var(--ec);vertical-align:1px}
+.enl.off{background:none;color:var(--ec);box-shadow:inset 0 0 0 1px var(--ec)}
+/* RETARDO DE PISTA: la cifra en ms delante del nombre, con filete y en la
+   tinta de lo que la rodea (también sobre la banda de color de la tira). */
+.retp{display:inline-grid;place-items:center;flex:none;height:11px;margin-right:3px;padding:0 2px;border-radius:3px;
+  font:700 8px/1 var(--mono);color:inherit;box-shadow:inset 0 0 0 1px currentColor;vertical-align:1px}
+.retdlg{display:flex;align-items:center;gap:10px;margin:10px 0 4px}
+.retdlg input[type=range]{flex:1;min-width:220px}
+.retdlg input.num{width:78px;font-size:12px;padding:4px 6px;text-align:right;cursor:text}
+.retdlg-p{max-width:420px;color:var(--ink-dim)}
+.enlqs{display:grid;grid-template-columns:repeat(3,auto);gap:6px 14px;margin:6px 0 10px}
+.enlq{display:flex;align-items:center;gap:5px;cursor:pointer}
+.enlms{font-size:11px;color:var(--ink-dim)}
+/* La raya de los VCA que sigue un canal: un tramo por VCA, en su color. En la
+   tira y en la
+   cabecera, al pie de su tarjeta; en la tira, al pie del nombre: arriba ya va
+   el color de la pista. */
+.strip .nm2:has(.vcar){position:relative}
+.strip .nm2 .vcar{position:absolute;left:10px;right:10px;bottom:3px;height:2px;display:flex;pointer-events:none}
+.strip .vcar i,.th .vcar i{flex:1}
+.th .vcar{position:absolute;left:12px;right:14px;bottom:5px;height:2px;display:flex;z-index:2;pointer-events:none}
+/* La marca del nivel que lleva el canal con sus VCA, en la escala de su fader. */
+.strip .mtks .vcaef{position:absolute;left:-3px;right:-2px;height:0;border-top:2px solid var(--ink);pointer-events:none;z-index:2}
+/* La tira de un VCA: sus canales donde las pistas llevan su cadena, y sin
+   medidor ni paneo, que van en hueco para que todas las tiras alineen. */
+.strip.vca .vmeter.vacio{visibility:hidden}
+/* Una pista MIDI sin audio (MIDI SIN AUDIO): sin fader, medidor, pico, paneo ni dB. */
+.strip.sinaudio .fz>*,.strip.sinaudio .pk,.strip.sinaudio .bot>:first-child,.strip.sinaudio:hover .bot>.val,
+.th.sinaudio .fdh,.th.sinaudio .db{visibility:hidden}
+.strip.vca .kbhueco{height:45px;flex:none}
+.strip.vca .vmb{
+  font:600 8.5px/1.2 var(--sans);color:var(--ink-med,var(--ink));padding:2px 4px 2px 6px;margin-bottom:2px;
+  border-left:3px solid var(--vc);border-radius:3px;background:var(--panel-lo);cursor:pointer;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+.strip.vca .vmb:hover{color:var(--ink)}
+.tplane{position:absolute;left:0;border-bottom:1px solid var(--line-soft);z-index:1;cursor:crosshair;background:var(--tinte-amber,transparent)}
+.tplane.mudo{opacity:.4}
+.thline{
+  position:absolute;left:0;right:0;height:0;border-top:2px solid var(--amber);
+  pointer-events:none;z-index:5;box-shadow:0 0 6px var(--glow-amber);
+}
+.th .r1{display:flex;align-items:center;gap:5px}
+.th .cc{width:4px;align-self:stretch;position:absolute;left:0;top:0;bottom:0}
+/* EL NOMBRE MIDE LO QUE MIDE EL NOMBRE, no la fila entera (25-sep-2026). Con
+   `flex:1` la casilla ocupaba todo lo que dejaban los botones, y pulsar la
+   parte de arriba de la cabecera para seleccionar la pista abría el
+   renombrado. `field-sizing:content` le da el ancho del texto —y crece al
+   escribir—; lo que sobra a la derecha es cabecera y selecciona. Los botones
+   se quedan a la derecha por el `margin-left:auto` del primero. */
+.th .nm{
+  flex:0 1 auto;field-sizing:content;min-width:3ch;font:600 11px/1.2 var(--sans);color:var(--n9);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:none;padding:1px 2px;
+}
+.th .r1 .nm + .mb{margin-left:auto}
+.th .nm:focus{background:var(--panel-lo);outline:1px solid var(--amber)}
+.mb{
+  width:17px;height:15px;border:1px solid var(--line);border-radius:2px;flex:none;
+  font:700 7.5px/1 var(--mono);color:var(--ink-faint);background:var(--n2);cursor:pointer;
+  display:grid;place-items:center;
+}
+.mb:hover{color:var(--ink)}
+.mb.m.on{background:var(--amber);color:var(--sobre-acento);border-color:var(--amber-lo)}
+.mb.s.on{background:var(--cyan);color:var(--sobre-acento);border-color:var(--cyan-lo)}
+.mb.a.on{background:var(--red);color:var(--sobre-rojo);border-color:var(--red-lo)}
+.th .r2{display:flex;align-items:center;gap:6px}
+.th .tt{display:none}
+/* min-width:0 es imprescindible: sin él, el ancho intrínseco del control
+   impide que flex lo encoja y el fader se sale del canal. */
+.fader{
+  -webkit-appearance:none;appearance:none;height:3px;flex:1 1 0%;min-width:0;
+  background:var(--n0);border-radius:2px;outline:none;cursor:pointer;margin:0;
+}
+.fader::-webkit-slider-thumb{
+  -webkit-appearance:none;width:9px;height:15px;border-radius:2px;cursor:grab;
+  background:linear-gradient(180deg,var(--n6),var(--n5));border:1px solid var(--n0);
+  box-shadow:0 1px 2px var(--sombra-2),0 1px 0 var(--brillo-2) inset;
+}
+.fader::-moz-range-thumb{width:9px;height:15px;border-radius:2px;background:var(--n6);border:1px solid var(--n0)}
+.th .db{font:9px var(--mono);color:var(--ink-faint);width:42px;text-align:right;flex:none}
+/* Dos columnas, izquierda y derecha. El fondo degradado vive en cada columna,
+   no en el contenedor, para que la escala de color sea la misma en ambas. */
+/* Aquí había un medidor de dos barras pegado al borde derecho de la cabecera.
+   Se quitó el 14-sep-2026: el recuadro de selección se dibuja con el filete de
+   `.th::before`, a 5 px del borde, y el medidor se pintaba encima —2 px, 7 de
+   ancho, z-index por delante— y lo partía justo por ese tramo. Los niveles se
+   miran en el mezclador, que tiene medidor vertical, escala y pico sostenido.
+   `meters()` ya comprobaba `t._meterL` antes de pintar, así que no hubo nada
+   más que tocar. */
+.thResize{position:absolute;left:0;right:0;bottom:-2px;height:5px;cursor:ns-resize;z-index:3}
+
+/* carril + clips */
+/* Los carriles se borran y se vuelven a crear en cada repintado, mientras que
+   los clips se REUTILIZAN por id y no se vuelven a insertar. A partir del
+   segundo repintado los carriles quedaban después de los clips en el DOM y,
+   con los dos en `position:absolute` sin z-index, el carril se pintaba encima:
+   el clip seguía viéndose —el carril es casi transparente— pero dejaba de
+   recibir el ratón. De ahí que hubiera que clicar el fondo antes. El orden se
+   declara aquí y deja de depender de en qué orden se insertaron. */
+/* La rejilla va en su propio lienzo, entre los carriles (z 0) y los clips (z 2).
+   Es del tamaño de la VENTANA, no del proyecto: se pega al hueco visible con un
+   `transform` en cada desplazamiento, como hace `#heads`. Dibujarla del tamaño
+   del arreglo entero sería un lienzo de decenas de miles de píxeles de ancho,
+   que es justo lo que el tope de área de canvas no admite. */
+#rejArr{position:absolute;left:0;top:0;z-index:1;pointer-events:none}
+.lane{position:absolute;left:0;right:0;border-bottom:1px solid var(--line-soft);z-index:0}
+/* Los carriles MIDI llevaban un tinte cian degradado de arriba abajo. Fuera, a
+   petición de Lord Labsubs: no decía nada útil —el tipo de pista ya se lee en su
+   cabecera y en el color del clip— y encima despistaba, porque el carril sólo
+   llega hasta donde llega el arreglo y el degradado se cortaba en seco al final
+   del último compás, como si ahí pasara algo. Y el cian era además herencia de
+   cuando ése era el color del MIDI, que desde la paleta por familias ya no lo
+   es. Si alguna vez hace falta distinguir el carril, que sea con el color de la
+   familia y sin degradado. */
+.clip{
+  position:absolute;top:2px;bottom:3px;border-radius:2px;overflow:hidden;cursor:grab;
+  border:1px solid var(--sombra-3);box-shadow:0 1px 3px var(--sombra-1);z-index:2;
+}
+.clip.sel{box-shadow:0 0 0 1.5px var(--n9),0 2px 8px var(--sombra-2);z-index:5}
+.clip.muted{opacity:.4}
+.clip.muted .cn{text-decoration:line-through}
+#band{position:absolute;border:1px solid var(--amber);background:var(--tinte-amber);pointer-events:none;z-index:30;display:none}
+#band.on{display:block}
+/* Guía de la cuchilla: enseña por dónde va a cortar, ya cuadrada a la rejilla,
+   antes de pulsar. Sin ella hay que cortar para saber dónde cortabas. */
+#cutline{
+  position:absolute;top:0;bottom:0;width:0;border-left:1px dashed var(--maxc);
+  pointer-events:none;z-index:28;display:none;
+}
+#cutline.on{display:block}
+/* Rango de tiempo marcado con la herramienta Selección */
+#rango{position:absolute;background:var(--tinte-cyan);border-left:1px solid var(--cyan);
+  border-right:1px solid var(--cyan);pointer-events:none;z-index:27;display:none}
+#rango.on{display:block}
+#rango i{position:absolute;top:1px;left:3px;font:8.5px/1 var(--mono);color:var(--cyan);
+  background:var(--sombra-3);padding:2px 4px;border-radius:2px;white-space:nowrap}
+#cutline i{
+  position:absolute;top:2px;left:3px;font:9px/1 var(--mono);color:var(--maxc);
+  background:var(--sombra-3);padding:2px 4px;border-radius:2px;white-space:nowrap;
+}
+#lanes.cut{cursor:crosshair}
+#lanes.del{cursor:not-allowed}
+#lanes.mute{cursor:cell}
+#lanes.range{cursor:crosshair}
+.clip .cn{
+  position:absolute;top:0;left:0;right:0;height:13px;padding:0 4px;
+  font:600 9px/13px var(--mono);letter-spacing:.02em;color:var(--sobre-clip);
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+.clip canvas{position:absolute;left:0;top:13px;width:100%;height:calc(100% - 13px);display:block}
+.clip .hd{position:absolute;top:0;bottom:0;width:6px;cursor:ew-resize;z-index:4}
+.clip .hd.l{left:0}.clip .hd.r{right:0;top:13px}
+/* asa de bucle:esquina superior derecha, como el brazo de loop de Live */
+.clip .hd.rl{position:absolute;top:0;right:0;width:15px;height:13px;bottom:auto;
+  cursor:ew-resize;z-index:6;display:none}
+.clip.looped .hd.rl{display:block}
+.clip.looped .hd.rl::after{content:"";position:absolute;right:2px;top:3px;width:9px;height:7px;
+  border:1.5px solid var(--sombra-2);border-left:none;border-radius:0 3px 3px 0}
+.clip .hd.rl:hover::after{border-color:var(--maxc)}
+.clip .lp{position:absolute;top:13px;bottom:0;width:1px;background:var(--sombra-1);pointer-events:none}
+/* Los tiradores de fundido de un clip de audio: en las esquinas de arriba de la
+   onda, donde acaba la cuña del fundido. Salen al pasar por encima del clip o con
+   el clip seleccionado; con los dos a cero, en las esquinas. `.fdv` es la lectura
+   en milisegundos mientras se arrastra. */
+.clip .fd{display:none;position:absolute;top:13px;width:8px;height:8px;box-sizing:border-box;
+  background:var(--n0);border:1.5px solid var(--maxc);border-radius:2px;cursor:ew-resize;z-index:7;opacity:0}
+.clip.aud .fd{display:block}
+.clip.aud:hover .fd,.clip.aud.sel .fd,.clip.aud .fd.on{opacity:1}
+.clip .fdv{display:none;position:absolute;top:23px;font:9px/1 var(--mono);color:var(--maxc);
+  background:var(--sombra-3);padding:2px 4px;border-radius:2px;white-space:nowrap;pointer-events:none;z-index:8}
+.clip .fdv.on{display:block}
+.clip .wf{position:absolute;top:1px;right:4px;font:700 7px/1 var(--mono);letter-spacing:.1em;color:var(--sombra-2)}
+
+#play{position:absolute;top:0;bottom:0;left:0;will-change:transform;width:1px;background:var(--maxc);pointer-events:none;z-index:20;box-shadow:0 0 6px var(--glow-maxc)}
+
+/* MEZCLADOR
+   Todos los canales comparten exactamente la misma retícula vertical:las
+   alturas de cada sección son fijas, así que los faders y los medidores
+   quedan alineados aunque un canal no tenga envíos, entrada o efectos. */
+:root{
+  /* --s-chain da para CUATRO fichas enteras. Medido, no estimado: una ficha
+     ocupa 24 px de paso —21 de alto más 3 de separación—, así que hacen falta
+     4x24 = 96, más los 8 del relleno de la caja y 1 del filete de abajo. Antes
+     eran 78 y cabían tres: la cuarta salía cortada y había que desplazar. */
+  --s-name:26px; --s-chain:105px; --s-sends:54px; --s-io:40px;
+  --s-peak:15px; --s-bot:76px; --s-top:4px;
+}

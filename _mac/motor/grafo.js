@@ -31,6 +31,22 @@ const SU = (() => { try { return typeof require === 'function' && typeof module 
 /* (6k) El lector de las entradas de otro aparato (entrada-aparato.js): en Node, al lado; en el banco, si se cargó. */
 const LA = (() => { try { return typeof require === 'function' && typeof module !== 'undefined' ? require('./entrada-aparato.js') : (W.EntradaAparato || null); } catch (e) { return null; } })();
 
+/* DE DÓNDE SE ABRE UN PLUGIN (14-dic-2026, auditoría completa). La ruta la
+   dice la página, y la página puede escribir en la carpeta de DAWning: un
+   JavaScript ajeno dejaría allí un .vst3 suyo y lo haría cargar. Un VST3 o
+   un CLAP sólo se abre desde las carpetas de plugins del sistema y del
+   usuario (las del escáner, escaner.js); un AU lo abre macOS por su id, de
+   los que tiene dados de alta. DAWNING_PLUGINS_RUTA_LIBRE=1 lo quita (el
+   banco, con plugins de prueba en otra parte). */
+function rutaPluginBuena(f, r) {
+  if (!ES_NODE || !r || String(f).toUpperCase() === 'AU' || process.env.DAWNING_PLUGINS_RUTA_LIBRE === '1') return true;
+  const path = require('path'), casa = require('os').homedir();
+  const p = path.resolve(String(r));
+  if (p !== String(r).replace(/\/+$/, '')) return false;           // nada de «..» ni rutas relativas
+  return ['VST3', 'CLAP'].some(d => ['/Library/Audio/Plug-Ins/' + d, path.join(casa, 'Library/Audio/Plug-Ins', d)]
+    .some(raiz => p.startsWith(raiz + '/')));
+}
+
 const MAXC = 32;                       // canales como mucho en un bus
 const PI = Math.PI;
 
@@ -1103,6 +1119,8 @@ class Convolucion {
    mismas cuentas: lo que sale después es igual. DAWNING_CONV_PASOS=0, de una
    vez, como antes. */
 const CONV_PASOS = 0.2;
+/* (13-dic-2026) Lo que tarda en fundirse una cola soltada cuando llega otra (`soltar`). */
+const SOLTAR_FUNDE = 1024;
 /* `pw` más la suma de cuadrados de c[i0, i1), en el mismo orden (fuera del generador: dentro, el bucle va lento). */
 function convPotencia(c, i0, i1, pw) { for (let i = i0; i < i1; i++) pw += c[i] * c[i]; return pw; }
 /* ConvolverNode (reverb.cc de Chromium): la normalización con la calibración
@@ -1115,7 +1133,7 @@ class Convolver extends Nodo {
     if (k !== 'buffer') { this[k] = v; return; }
     const b = v != null ? this.g.bufs.get(v) : null;
     this.pend = null;
-    if (!b) { this.convs = null; return; }
+    if (!b) { this.convs = null; this.solt = null; this.entra = 0; return; }
     const g = this.construir(b);
     if (this.g.convPasos) { this.pend = g; return; }       // CONV_PASOS: lo avanza procesar()
     let r; do r = g.next(); while (!r.done);
@@ -1133,7 +1151,40 @@ class Convolver extends Nodo {
     }
     const n = Math.max(nr, 2), convs = [];
     for (let i = 0; i < n; i++) { const c = new Convolucion(b.c[Math.min(i, nr - 1)], this.g.B, esc, true); yield* c.pasos; convs.push(c); }
-    this.convs = convs; this.nr = nr; this.pend = null;
+    /* (13-dic-2026) `soltarCola` (Revolution): el IR de antes no se corta, se
+       queda sonando su cola con la entrada a cero (ver `soltando`). */
+    if (this.soltarCola && this.convs) { this.soltar(this.convs, this.nr, this.lenIR || 0); this.entra = SOLTAR_FUNDE; }
+    this.convs = convs; this.nr = nr; this.lenIR = L; this.pend = null;
+  }
+  /* Los que se sueltan suenan hasta acabar su cola (el IR más lo que la cola
+     lleva de retraso); si llega otro mientras, los de antes se funden en
+     SOLTAR_FUNDE muestras. Como mucho tres a la vez. */
+  soltar(convs, nr, L) {
+    const S = this.solt || (this.solt = []);
+    for (const x of S) if (x.f == null) x.f = SOLTAR_FUNDE;
+    S.push({ convs, nr, resta: L + 2 * Math.max(this.g.B, 2048) + this.g.B, f: null });
+    while (S.length > 3) S.shift();
+  }
+  /* El paso de la entrada de un IR al otro: el nuevo la recibe subiendo en
+     SOLTAR_FUNDE muestras y el que se acaba de soltar, bajando (`xs`). */
+  soltando(s, n, ni, xs0, xs1) {
+    const S = this.solt, cero = this.cero;
+    if (!this.ts || this.ts[0].length !== n) this.ts = [new Float32Array(n), new Float32Array(n)];
+    const ts = this.ts;
+    for (let q = S.length - 1; q >= 0; q--) {
+      const x = S[q];
+      const ul = q === S.length - 1 && xs0;
+      const k = this.una(x.convs, x.nr, ni, ul ? xs0 : cero, ul ? xs1 : cero, ts[0], ts[1]);
+      for (let c = 0, nc = Math.min(s.length, this.nsal[0]); c < nc; c++) {
+        const y = s[c]; if (!y) continue;
+        const z = ts[Math.min(c, k - 1)];
+        if (x.f == null) for (let i = 0; i < n; i++) y[i] += z[i];
+        else for (let i = 0; i < n; i++) { const g = Math.max(0, x.f - i) / SOLTAR_FUNDE; y[i] += z[i] * g; }
+      }
+      if (x.f != null) x.f -= n;
+      x.resta -= n;
+      if (x.resta <= 0 || (x.f != null && x.f <= 0)) S.splice(q, 1);
+    }
   }
   procesar(f0, n) {
     /* (CONV_PASOS) Un IR nuevo se prepara aquí, un poco en cada bloque. */
@@ -1161,16 +1212,30 @@ class Convolver extends Nodo {
   trozo(b, s, n, ni, nr) {
     if (!this.cero || this.cero.length !== n) this.cero = new Float32Array(n);
     const cero = this.cero;
-    const x0 = b.nc ? b.c[0] : cero, x1 = b.nc > 1 ? b.c[1] : x0, C = this.convs;
+    const x0 = b.nc ? b.c[0] : cero, x1 = b.nc > 1 ? b.c[1] : x0;
     if (!this.tmp || this.tmp[0].length !== n) this.tmp = [new Float32Array(n), new Float32Array(n)];
-    if (ni === 1 && nr === 1) { C[0].procesar(x0, s[0]); C[1].procesar(cero, this.tmp[0]); return; }
-    if (nr === 4) {
-      C[0].procesar(x0, s[0]); C[1].procesar(x0, s[1]);
-      C[2].procesar(ni > 1 ? x1 : x0, this.tmp[0]); C[3].procesar(ni > 1 ? x1 : x0, this.tmp[1]);
-      for (let i = 0; i < n; i++) { s[0][i] += this.tmp[0][i]; s[1][i] += this.tmp[1][i]; }
-      return;
+    let a0 = x0, a1 = x1, xs0 = null, xs1 = null;
+    if (this.entra > 0) {
+      if (!this.xe || this.xe[0].length !== n) this.xe = [0, 1, 2, 3].map(() => new Float32Array(n));
+      const e = this.xe, F = SOLTAR_FUNDE, k0 = F - this.entra;
+      for (let i = 0; i < n; i++) { const g = Math.min(1, (k0 + i) / F); e[0][i] = x0[i] * g; e[1][i] = x1[i] * g; e[2][i] = x0[i] - e[0][i]; e[3][i] = x1[i] - e[1][i]; }
+      a0 = e[0]; a1 = e[1]; xs0 = e[2]; xs1 = e[3]; this.entra -= n;
     }
-    C[0].procesar(x0, s[0]); C[1].procesar(ni > 1 ? x1 : x0, s[1]);
+    this.una(this.convs, nr, ni, a0, a1, s[0], s[1]);
+    if (this.solt && this.solt.length) this.soltando(s, n, ni, xs0, xs1);
+  }
+  /* Una respuesta (sus Convolucion C, de nr canales) sobre x0/x1, a y0/y1; devuelve los canales que escribe. */
+  una(C, nr, ni, x0, x1, y0, y1) {
+    const n = y0.length, cero = this.cero;
+    if (ni === 1 && nr === 1) { C[0].procesar(x0, y0); C[1].procesar(cero, this.tmp[0]); return 1; }
+    if (nr === 4) {
+      C[0].procesar(x0, y0); C[1].procesar(x0, y1);
+      C[2].procesar(ni > 1 ? x1 : x0, this.tmp[0]); C[3].procesar(ni > 1 ? x1 : x0, this.tmp[1]);
+      for (let i = 0; i < n; i++) { y0[i] += this.tmp[0][i]; y1[i] += this.tmp[1][i]; }
+      return 2;
+    }
+    C[0].procesar(x0, y0); C[1].procesar(ni > 1 ? x1 : x0, y1);
+    return 2;
   }
 }
 
@@ -1947,6 +2012,7 @@ class PluginNodo extends Nodo {
        lanza y lo que cuenta su ayudante (listo, error, ventana, fin…). */
     this.nom = String(o.f || '?') + ' ' + String(o.titulo || o.r || o.u || '').replace(/ · DAWning$/, '');
     if (!this.P) { g.avisar('plugin (sin el ayudante: deja pasar)'); return; }
+    if (!rutaPluginBuena(o.f, o.r)) { g.log('plugin ' + this.nom + ': fuera de las carpetas de plugins, no se abre (' + o.r + ')'); g.avisar('plugin (fuera de las carpetas de plugins: deja pasar)'); return; }
     g.log('plugin ' + this.nom + ': se lanza (' + (o.r || '—') + ' · ' + (o.u || '—') + ')');
     try {
       /* El bloque más grande que se le dice: el del motor, 128 como poco; a
@@ -2064,7 +2130,7 @@ class PluginNodo extends Nodo {
     const nm = this.cola.length > this.cab ? this.empaquetar(f0, n) : 0;
     let np = 0;
     if (this.pend.size) for (const [id, v] of this.pend) { if (np >= PL_MAXPAR) break; this.par[2 * np] = id; this.parF[2 * np + 1] = v; np++; }
-    if (!this.ext || this.apagado) { this.soltarCola(nm, false); s[0].set(L); s[1].set(R); this.leer(); return -1; }
+    if (!this.ext || this.apagado || this.colgado) { this.soltarCola(nm, false); s[0].set(L); s[1].set(R); this.leer(); return -1; }
     const onAnt = this.onAnt, a = this.anc, t = this.transporte(f0);
     /* la cadena lateral (la entrada 1), si le llega algo */
     const b1 = this.bus[1], la = b1 && b1.nc ? b1.c[0] : null, lb = la ? (b1.nc > 1 ? b1.c[1] : la) : null;
@@ -2150,6 +2216,15 @@ class PluginNodo extends Nodo {
     if (np && r !== 1 && r !== 5) { if (np >= this.pend.size) this.pend.clear(); else { let k = 0; for (const id of this.pend.keys()) { if (k++ >= np) break; this.pend.delete(id); } } }
     if (r === 1) { if (L) { s[0].set(L); s[1].set(R); } }
     else if (r === 4 && this.estado !== 'caido') this.estado = 'caido';
+    /* EXPORTANDO, UN PLUGIN QUE NO CONTESTA (auditoría, 15-dic-2026): el addon
+       espera cada bloque hasta 10 s, y con un plugin colgado la exportación
+       tardaba 10 s por bloque, horas. Al primer bloque vencido se para: la
+       página da el fallo con su nombre, y lo que queda de la tanda pasa sin él. */
+    if (r === 2 && this.P.fuera && !this.colgado) {
+      this.colgado = true;
+      G.log('plugin ' + this.nom + ': no contesta exportando, se para la exportación');
+      G.enviar({ t: 'fallo', e: 'el plugin «' + this.nom + '» no contesta: la exportación se ha parado' });
+    }
     /* (A2) quieto y sin sacar nada que se oiga: cuenta; PL_DUERME_S seguidos, duerme */
     if (quieto && r === 0) {
       let m = 0;
@@ -2432,7 +2507,7 @@ class Grafo {
     evaluar(src);
     /* (fase 6b) lo que piden las reglas propias de dormir.js (Raids, HarmOSC):
        unas constantes del código, que no son globales */
-    if (SU && SU.AYUDA_SUENO && this.dormir) { try { evaluar(SU.AYUDA_SUENO); } catch (e) { } }
+    if (SU && SU.AYUDA_SUENO && this.dormir) { try { evaluar(SU.AYUDA_SUENO); } catch (e) { globalThis.calla?.(e) } }
     if (this.calentarAlCargar) this.calentar();
   }
   /* CALENTAR LOS PROCESADORES al cargar, antes de que suene nada: uno de cada

@@ -19,9 +19,11 @@ Open an issue describing what you want to do musically, not only the control you
 
 ## Code
 
-`dawning.html` is a single file of around 180,000 lines. Before sending a pull request:
+`dawning.html` is a single file of around 180,000 lines, built from the parts in `src/` and `datos/` (see [docs/repository.md](docs/repository.md)). Before sending a pull request:
 
-- **Find your way by banner, not by line number.** Each block starts with a comment such as `==== MEZCLADOR ====`. See [docs/repository.md](docs/repository.md).
+- **Edit the parts, not `dawning.html`.** Find the part with `grep -rn "BANNER" src/ datos/`, change it, run `bash montar.sh`, test with the rebuilt `dawning.html` and commit both the part and `dawning.html`. `bash montar.sh --comprobar HEAD` tells you whether they match.
+- **Find your way by banner, not by line number.** Each block starts with a comment such as `==== MEZCLADOR ====`.
+- **Mind the part's exports.** If a part is wrapped in `(() => { … })();`, a new name that other parts use must be added to its `Object.assign(globalThis, …)` or `Object.defineProperties(globalThis, …)` line at the top.
 - **Keep changes surgical.** Small, focused pull requests that touch one feature are much easier to review than reformatting or large rewrites.
 - **Every user-facing string has three languages.** Spanish is written in the code; add the English and Catalan entries to the `EN` and `CATALA` dictionaries, and update the reference guide article if behaviour changes.
 - **Audio code must not allocate in the audio thread** and must behave the same when rendering offline (export) as when playing.

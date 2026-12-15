@@ -108,14 +108,35 @@ AS
 
 # --- el servidor ----------------------------------------------------------
 PUERTO="${DAWNING_PUERTO:-8080}"
-VERSION_SERVIDOR=4
 SERVIDOR="$APP/Contents/Resources/servidor.py"
+# La version la dice el propio servidor.py (14-dic-2026): asi no se quedan
+# dos numeros distintos y se releva sin necesidad.
+VERSION_SERVIDOR="$(sed -n "s/^VERSION = '\([0-9][0-9]*\)'.*/\1/p" "$SERVIDOR" 2>/dev/null | head -1)"
+[ -n "$VERSION_SERVIDOR" ] || VERSION_SERVIDOR=4
+LSOF="${DAWNING_LSOF:-/usr/sbin/lsof}"
 RAIZ="$(cd "$(dirname "$HTML")" && pwd -P)"
 NOMBRE="$(basename "$HTML")"
 SOPORTE="$HOME/Library/Application Support/DAWning"
 REGISTRO="$HOME/Library/Logs/DAWning"
 
 quien() { "$CURL" -s -m 1 "http://127.0.0.1:$PUERTO/__dawning" 2>/dev/null; }
+
+# ¿El pid que dice /__dawning es de verdad el que escucha en el puerto, es de
+# este usuario y es un servidor de DAWning? Cualquiera puede contestar
+# «dawning» en /__dawning (14-dic-2026). 0 servidor.py · 1 DAWning (Mac),
+# que sirve desde dentro y no se mata · 2 otro.
+de_quien() {
+  local p="$1" c
+  case "$p" in ''|*[!0-9]*) return 2 ;; esac
+  "$LSOF" -nP -iTCP:"$PUERTO" -sTCP:LISTEN -t 2>/dev/null | grep -qx "$p" || return 2
+  [ "$(/bin/ps -o uid= -p "$p" 2>/dev/null | tr -d ' ')" = "$(id -u)" ] || return 2
+  c="$(/bin/ps -o command= -p "$p" 2>/dev/null)"
+  case "$c" in
+    *servidor.py*) return 0 ;;
+    *DAWning*) return 1 ;;
+  esac
+  return 2
+}
 
 # Python 3 con `http.server` de verdad. El /usr/bin/python3 de macOS es un
 # señuelo si no estan las herramientas de linea de ordenes de Apple: llamarlo
@@ -143,9 +164,13 @@ servir() {
   if [ "$(printf '%s\n' "$q" | sed -n 1p)" = dawning ]; then
     pid="$(printf '%s\n' "$q" | sed -n 3p)"
     carpeta="$(printf '%s\n' "$q" | sed -n 4p)"
+    de_quien "$pid"; i=$?
+    [ "$i" -eq 2 ] && return 2
     if [ "$carpeta" = "$RAIZ" ] && [ "$(printf '%s\n' "$q" | sed -n 2p)" = "$VERSION_SERVIDOR" ]; then
       return 0
     fi
+    # El de DAWning (Mac) de otra carpeta: es la app entera, no se mata.
+    [ "$i" -eq 1 ] && return 2
     # Suyo, pero de otra carpeta o de otra version: se releva.
     kill "$pid" 2>/dev/null
     for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do

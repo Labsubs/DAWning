@@ -131,20 +131,101 @@ main{flex:1;min-height:0;position:relative}
   box-shadow:0 2px 4px var(--sombra-2);will-change:transform}
 .fader .pomo::after{content:"";position:absolute;left:4px;right:4px;top:50%;height:2px;margin-top:-1px;background:var(--n9);opacity:.85}
 .fader.toca .pomo{border-color:var(--amber)}
-.medidor{width:8px;position:relative;border-radius:2px;background:var(--n0);overflow:hidden;margin:10px 0}
+/* Dos barras, izquierda y derecha, como en DAWning (14-dic-2026). Por MIDI la
+   Mackie da una sola lectura por canal: las dos van iguales. */
+.medidores{display:flex;gap:2px;margin:10px 0}
+.medidor{width:5px;position:relative;border-radius:2px;background:var(--n0);overflow:hidden}
 .medidor i{position:absolute;inset:0;background:linear-gradient(0deg,var(--verde) 0 62%,var(--acid) 72%,var(--aviso) 88%,var(--red) 97%)}
 .medidor u{position:absolute;left:0;right:0;top:0;height:100%;background:var(--n0);transform-origin:top;will-change:transform}
 .tira .vol{flex:none;text-align:center;font:600 11px/1 var(--mono);color:var(--ink-dim);padding:2px 0 8px}
+/* ---------- LA APARIENCIA DE DAWNING (14-dic-2026) ----------
+   DAWning manda en `apar` lo que tiene puesto en Apariencia ▸ Estilo de mandos,
+   Estilo de faders y Tiras del mezclador, y la app pone el mismo atributo en su
+   <html>: `data-mando`, `data-fader`, `data-tiras`. Los de fábrica (Anillo,
+   Liso, Neutras) no lo llevan, como en DAWning. Los colores de las piezas
+   (`--knob-*`, `--fdc-*`, `--tira-lavado`, `--sobre-pista`) llegan con el tema;
+   aquí van los de Noche, para antes de conectar.
+   TIRAS DEL COLOR DE LA PISTA: el nombre sobre una banda del color y el cuerpo
+   lavado de ese color, con el mismo lavado por tema que DAWning. La elegida se
+   sigue viendo por la raya de acento bajo el nombre y un filete. */
+:root{--knob-trk:var(--n6);--knob-cuerpo:#0B0B0C;--knob-moleteado:#4A4C50;--knob-falda:#55585C;--knob-falda-filete:#6E7276;--knob-raya:#F4F2EE;
+  --fdc-canal:var(--n0);--fdc-filete:none;--fdc-apagado:var(--n5);--tira-lavado:14%;--sobre-pista:rgba(0,0,0,.9)}
+:root[data-tiras="color"] .tira.tinta{background:color-mix(in srgb,var(--pc) var(--tira-lavado),var(--panel))}
+:root[data-tiras="color"] .tira.tinta.sel{box-shadow:inset 0 0 0 1px var(--amber)}
+:root[data-tiras="color"] .tira.tinta .nm{background:var(--pc);color:var(--sobre-pista);border-bottom-color:transparent}
+/* ESTILO DE FADERS. El pomo mide lo mismo en los cinco, así que el recorrido
+   no cambia y las marcas de dB siguen en su sitio. Lo que llega hasta el pomo
+   (Relleno y Puntos) lo pinta el riel con `--fv`, la posición de 0 a 1, que
+   escribe `colocar`: el riel va justo de un extremo del recorrido al otro. */
+:root[data-fader] .fader .riel{box-shadow:none}
+:root[data-fader] .fader.toca .pomo{box-shadow:0 0 0 1.5px var(--amber)}
+/* RELLENO — un canal que se llena del color de la casa; el pomo, una barra de tinta. */
+:root[data-fader="relleno"] .fader .riel{width:6px;margin-left:-3px;border-radius:3px;box-shadow:var(--fdc-filete);
+  background:linear-gradient(to top,var(--amber) calc(var(--fv,0) * 100%),var(--fdc-canal) 0)}
+:root[data-fader="relleno"] .fader .pomo{background:transparent;border:0;box-shadow:none}
+:root[data-fader="relleno"] .fader .pomo::after{left:2px;right:2px;height:6px;margin-top:-3px;border-radius:1px;opacity:1}
+/* PUNTOS — una columna de puntos encendidos hasta el pomo, que es una pastilla con filete de acento. */
+:root[data-fader="puntos"] .fader .riel{width:4px;margin-left:-2px;border-radius:0;
+  background:linear-gradient(to top,var(--amber) calc(var(--fv,0) * 100%),var(--fdc-apagado) 0);
+  -webkit-mask:radial-gradient(circle,#000 1.7px,transparent 2px) center bottom 1px / 4px 7px repeat-y;
+          mask:radial-gradient(circle,#000 1.7px,transparent 2px) center bottom 1px / 4px 7px repeat-y}
+:root[data-fader="puntos"] .fader .pomo{left:5px;right:5px;border-radius:11px;background:var(--panel);border:2px solid var(--amber);box-shadow:none}
+:root[data-fader="puntos"] .fader .pomo::after{display:none}
+/* CONSOLA — pomo negro con la cara de arriba algo más clara y la raya blanca, sobre una ranura oscura. */
+:root[data-fader="consola"] .fader .riel{width:5px;margin-left:-2.5px;border-radius:1px;background:var(--knob-cuerpo)}
+:root[data-fader="consola"] .fader .pomo{border-radius:3px;border:1px solid var(--knob-moleteado);box-shadow:0 2px 4px var(--sombra-2);
+  background:linear-gradient(to bottom,color-mix(in srgb,var(--knob-moleteado) 55%,var(--knob-cuerpo)) 5px,var(--knob-cuerpo) 5px)}
+:root[data-fader="consola"] .fader .pomo::after{left:2px;right:2px;height:2px;background:var(--knob-raya);opacity:1}
+/* ESTUDIO — pomo gris de la falda del mando Estudio, con dos estrías y la raya blanca, sobre una bandeja con filete. */
+:root[data-fader="estudio"] .fader .riel{width:8px;margin-left:-4px;border-radius:1px;background:var(--knob-cuerpo);box-shadow:inset 0 0 0 1px var(--n5)}
+:root[data-fader="estudio"] .fader .pomo{border-radius:3px;border:1px solid var(--knob-falda-filete);box-shadow:0 2px 4px var(--sombra-2);
+  background:
+    linear-gradient(to bottom,transparent 4px,var(--knob-moleteado) 4px,var(--knob-moleteado) 5.5px,transparent 5.5px,
+      transparent 14.5px,var(--knob-moleteado) 14.5px,var(--knob-moleteado) 16px,transparent 16px),
+    linear-gradient(to bottom,rgba(255,255,255,.22) 1px,transparent 1px),
+    var(--knob-falda)}
+:root[data-fader="estudio"] .fader .pomo::after{left:2px;right:2px;height:2px;background:var(--knob-raya);opacity:1}
 .vacia{margin:auto;max-width:440px;text-align:center;color:var(--ink-dim);padding:24px}
 .vacia h2{font:600 18px/1.2 var(--sans);color:var(--ink);margin:0 0 8px}
 .vacia p{margin:6px 0}
 
 /* el mando: un anillo, como el estilo Anillo de DAWning */
 .mando{width:44px;height:44px;touch-action:none;display:block}
-.mando .fondo{fill:none;stroke:var(--n5);stroke-width:4.4;stroke-linecap:round}
-.mando .arco{fill:none;stroke:var(--amber);stroke-width:4.4;stroke-linecap:round}
-.mando .aguja{stroke:var(--n9);stroke-width:2;stroke-linecap:round}
+.mando{overflow:visible}
+.mando .fondo{fill:none;stroke:var(--n5);stroke-width:10;stroke-linecap:round}
+.mando .arco{fill:none;stroke:var(--amber);stroke-width:10;stroke-linecap:round}
+.mando .aguja{stroke:var(--n9);stroke-width:4.5;stroke-linecap:round}
 .mando.toca .arco{stroke:var(--amber-hi)}
+/* ESTILO DE MANDOS. Todas las piezas de los cinco van siempre en el SVG
+   (`mando`) y aquí se enseñan las del estilo puesto: cambiar de estilo no
+   rehace nada. Son las de DAWning, con sus medidas sobre un `viewBox` de 100;
+   el color es el del mando (`--kc` en los dispositivos, el acento en el paneo):
+   en Tapa y Corona lo lleva lo que se llena, en Consola y Estudio la tapa. */
+.mando .m{display:none}
+.mando .m-col{fill:var(--kc,var(--amber))}
+.mando .m-luz{stroke:var(--kc,var(--amber))}
+:root[data-mando] .mando .m-gira{display:inline}
+:root[data-mando] .mando .aguja{display:none}
+:root[data-mando="tapa"] .mando :is(.fondo,.arco){transform:scale(1.19);transform-origin:50px 50px;stroke-width:6.3;stroke-linecap:butt}
+:root[data-mando="tapa"] .mando .m-cuerpo-tapa{display:inline;fill:var(--panel-hi);stroke:var(--n4);stroke-width:1;vector-effect:non-scaling-stroke}
+:root[data-mando="tapa"] .mando .m-raya-tapa{display:inline;stroke:var(--n9);stroke-width:6;stroke-linecap:round}
+:root[data-mando="corona"] .mando :is(.fondo,.arco){display:none}
+:root[data-mando="corona"] .mando .m-corona{display:inline;fill:none;stroke-width:12.4;stroke-linecap:round;stroke-dasharray:0 1}
+:root[data-mando="corona"] .mando .m-pista{stroke:var(--knob-trk,var(--n5))}
+:root[data-mando="corona"] .mando .m-cuerpo-corona{display:inline;fill:none;stroke:var(--n4);stroke-width:1;vector-effect:non-scaling-stroke}
+:root[data-mando="corona"] .mando .m-punto{display:inline;fill:var(--n9)}
+:root[data-mando="consola"] .mando :is(.fondo,.arco){display:none}
+:root[data-mando="consola"] .mando .m-fijo{display:inline;fill:var(--ink-dim)}
+:root[data-mando="consola"] .mando .m-cuerpo-cons{display:inline;fill:var(--knob-cuerpo)}
+:root[data-mando="consola"] .mando .m-moleteado{display:inline;fill:none;stroke:var(--knob-moleteado);stroke-width:5.5;stroke-dasharray:.19 .81}
+:root[data-mando="consola"] .mando .m-col-cons{display:inline}
+:root[data-mando="consola"] .mando .m-raya-cons{display:inline;stroke:var(--knob-raya);stroke-width:5;stroke-linecap:round}
+:root[data-mando="estudio"] .mando :is(.fondo,.arco){display:none}
+:root[data-mando="estudio"] .mando .m-cuerpo-est{display:inline;fill:var(--knob-falda);stroke:var(--knob-falda-filete);stroke-width:1;vector-effect:non-scaling-stroke}
+:root[data-mando="estudio"] .mando .m-col-est{display:inline}
+:root[data-mando="estudio"] .mando .m-aro{display:inline;fill:none;stroke:var(--knob-raya);stroke-opacity:.28;stroke-width:1;vector-effect:non-scaling-stroke}
+:root[data-mando="estudio"] .mando .m-raya-est{display:inline;stroke:var(--knob-raya);stroke-width:5.5;stroke-linecap:round}
+:root[data-mando] .mando.toca .m-col{filter:brightness(1.15)}
 
 /* ---------- LANZADOR ---------- */
 #vLanz{flex-direction:column}
@@ -612,6 +693,15 @@ document.addEventListener('visibilitychange', () => {
   if (S.modo === 'wifi' && (!W.dc || W.dc.readyState !== 'open')) { W.intentos = 0; W.pausa = false; wifiPerdida(); }
 });
 
+/* La apariencia de DAWning (`apar`): el mismo atributo que él en <html>, y
+   sólo con una clave conocida; la de fábrica lo quita. */
+const APARIENCIA = { mando: ['tapa', 'corona', 'consola', 'estudio'], fader: ['relleno', 'puntos', 'consola', 'estudio'], tiras: ['color'] };
+function aplicarApariencia(m) {
+  const de = document.documentElement;
+  Object.entries(APARIENCIA).forEach(([k, vale]) => {
+    if (vale.includes(m[k])) de.setAttribute('data-' + k, m[k]); else de.removeAttribute('data-' + k);
+  });
+}
 /* Lo que manda DAWning. */
 function recibir(m) {
   switch (m.t) {
@@ -622,13 +712,15 @@ function recibir(m) {
     case 'tema':
       Object.entries(m.vars || {}).forEach(([k, v]) => { if (/^--[a-z0-9-]+$/.test(k)) document.documentElement.style.setProperty(k, String(v)); });
       break;
+    case 'apar':
+      aplicarApariencia(m); break;
     case 'mezcla':
       S.canales = m.canales || []; S.transp = m.transp || S.transp; S.tocar = m.tocar || '';
       if (m.marcas) S.marcas = m.marcas;
       pintarTransporte(); pintarMezcla(); pintarDestino();
       break;
     case 'niv':
-      (m.d || []).forEach(([id, n, pk]) => { S.niv[id] = { n, pk }; });
+      (m.d || []).forEach(([id, n, l, r]) => { S.niv[id] = { n, l, r }; });
       if (m.pos != null) { S.transp.pos = m.pos; S.transp.bpm = m.bpm; pintarReloj(); }
       pintarNiveles();
       break;
@@ -811,20 +903,55 @@ function arcoD(cx, cy, r, a1, a2) {
   const [x1, y1] = p(a1), [x2, y2] = p(a2);
   return `M${x1.toFixed(2)} ${y1.toFixed(2)} A${r} ${r} 0 ${Math.abs(a2 - a1) > 180 ? 1 : 0} ${a2 > a1 ? 1 : 0} ${x2.toFixed(2)} ${y2.toFixed(2)}`;
 }
+/* El mando lleva las piezas de los cinco estilos de DAWning (ver ESTILO DE
+   MANDOS en la hoja) en un `viewBox` de 100: el anillo de siempre —el mismo
+   dibujo de antes, a escala—, y del resto, las medidas de DAWning. Lo que gira
+   va en `.m-gira`, que se gira con un atributo (Safari no se fía de
+   `transform-box`). La Corona tiene quince puntos: catorce tramos. */
+const CORONA_R = 42, CORONA_TRAMOS = 14;
+function svgPieza(tag, cls, at) {
+  const e = document.createElementNS(ns, tag); e.setAttribute('class', cls);
+  Object.entries(at || {}).forEach(([k, v]) => e.setAttribute(k, v));
+  return e;
+}
 function mando(bip) {
-  const s = document.createElementNS(ns, 'svg'); s.setAttribute('viewBox', '0 0 44 44'); s.setAttribute('class', 'mando');
-  const f = document.createElementNS(ns, 'path'); f.setAttribute('class', 'fondo'); f.setAttribute('d', arcoD(22, 22, 17, A0, A0 + BARRIDO));
-  const a = document.createElementNS(ns, 'path'); a.setAttribute('class', 'arco');
-  const g = document.createElementNS(ns, 'line'); g.setAttribute('class', 'aguja');
-  s.append(f, a, g);
+  const s = document.createElementNS(ns, 'svg'); s.setAttribute('viewBox', '0 0 100 100'); s.setAttribute('class', 'mando');
+  const c = (cls, r, at) => svgPieza('circle', 'm ' + cls, Object.assign({ cx: 50, cy: 50, r }, at));
+  [A0, A0 + BARRIDO].concat(bip ? [0] : []).forEach(a => {
+    const r = a * Math.PI / 180;
+    s.append(svgPieza('circle', 'm m-fijo', { cx: (50 + 47.5 * Math.sin(r)).toFixed(2), cy: (50 - 47.5 * Math.cos(r)).toFixed(2), r: 2.8 }));
+  });
+  s.append(c('m-cuerpo-tapa', 33), c('m-cuerpo-corona', 25), c('m-cuerpo-cons', 42), c('m-cuerpo-est', 48.75));
+  const f = svgPieza('path', 'fondo', { d: arcoD(50, 50, 38.6, A0, A0 + BARRIDO) });
+  const a = svgPieza('path', 'arco');
+  const g = svgPieza('line', 'aguja');
+  const pista = svgPieza('path', 'm m-corona m-pista', { d: arcoD(50, 50, CORONA_R, A0, A0 + BARRIDO), pathLength: CORONA_TRAMOS });
+  const luz = svgPieza('path', 'm m-corona m-luz');
+  const gira = svgPieza('g', 'm m-gira');
+  gira.append(
+    c('m-moleteado', 37.75, { pathLength: 20 }), c('m-col m-col-cons', 23.5), c('m-col m-col-est', 29), c('m-aro', 18),
+    svgPieza('line', 'm m-raya-tapa', { x1: 50, y1: 40.76, x2: 50, y2: 19.64 }),
+    c('m-punto', 5, { cy: 33 }),
+    svgPieza('line', 'm m-raya-cons', { x1: 50, y1: 45, x2: 50, y2: 9 }),
+    svgPieza('line', 'm m-raya-est', { x1: 50, y1: 19, x2: 50, y2: 4.75 }));
+  s.append(f, a, g, pista, luz, gira);
   s._v = -1;
   s.poner = v => {
     if (Math.abs(v - s._v) < 1e-4) return; s._v = v;
     const ang = A0 + BARRIDO * clamp(v, 0, 1), base = bip ? 0 : A0;
-    a.setAttribute('d', Math.abs(ang - base) < 0.5 ? '' : arcoD(22, 22, 17, Math.min(base, ang), Math.max(base, ang)));
+    const a1 = Math.min(base, ang), a2 = Math.max(base, ang);
+    a.setAttribute('d', Math.abs(ang - base) < 0.5 ? '' : arcoD(50, 50, 38.6, a1, a2));
     const r = ang * Math.PI / 180;
-    g.setAttribute('x1', (22 + 6 * Math.sin(r)).toFixed(2)); g.setAttribute('y1', (22 - 6 * Math.cos(r)).toFixed(2));
-    g.setAttribute('x2', (22 + 13 * Math.sin(r)).toFixed(2)); g.setAttribute('y2', (22 - 13 * Math.cos(r)).toFixed(2));
+    g.setAttribute('x1', (50 + 13.6 * Math.sin(r)).toFixed(2)); g.setAttribute('y1', (50 - 13.6 * Math.cos(r)).toFixed(2));
+    g.setAttribute('x2', (50 + 29.5 * Math.sin(r)).toFixed(2)); g.setAttribute('y2', (50 - 29.5 * Math.cos(r)).toFixed(2));
+    gira.setAttribute('transform', 'rotate(' + ang.toFixed(2) + ' 50 50)');
+    /* La luz de la Corona: el mismo arco, con un `pathLength` que cuenta los
+       tramos que recorre, para que sus puntos caigan sobre los de la pista
+       (como en DAWning: sale del cero, nunca mide menos de 0,4° y lleva una
+       milésima de más). */
+    const sp = Math.max(0.4, a2 - a1);
+    luz.setAttribute('d', arcoD(50, 50, CORONA_R, base, ang < base ? base - sp : base + sp));
+    luz.setAttribute('pathLength', (CORONA_TRAMOS * sp / BARRIDO + 1e-3).toFixed(4));
   };
   return s;
 }
@@ -892,13 +1019,16 @@ function tira(c0) {
     const b = el('b', '', m.db); r.append(b); fad.append(r);
   });
   fad.append(pomo);
-  const med = el('div', 'medidor'), medi = el('i'), medu = el('u');
-  med.append(medi, medu);
+  const med = el('div', 'medidores'), barra = () => { const b = el('div', 'medidor'), u = el('u'); b.append(el('i'), u); med.append(b); return u; };
+  const medL = barra(), medR = barra();
   fadz.append(fad, med);
   const vol = el('div', 'vol');
   e.append(col, nm, panz, bots, fadz, vol);
   let vv = 0;
-  const colocar = v => { pomo.style.transform = 'translateY(' + ((1 - v) * (fad.clientHeight - 20) + 10) + 'px)'; };
+  const colocar = v => {
+    pomo.style.transform = 'translateY(' + ((1 - v) * (fad.clientHeight - 20) + 10) + 'px)';
+    fad.style.setProperty('--fv', clamp(v, 0, 1).toFixed(4));   // Relleno y Puntos (ESTILO DE FADERS)
+  };
   arrastrar(fad, {
     alto: () => Math.max(120, fad.clientHeight - 20),
     empieza: () => { TOCANDO.add(id + '|vol'); fad.classList.add('toca'); vv = t.vol; },
@@ -906,10 +1036,13 @@ function tira(c0) {
     acaba: () => { TOCANDO.delete(id + '|vol'); fad.classList.remove('toca'); enviar({ t: 'fin' }); }
   });
   const t = {
-    el: e, vol: c0.vol || 0, med: medu,
+    el: e, vol: c0.vol || 0, medL, medR,
     poner(c) {
       if (c.col && col.style.background !== c.col) col.style.background = c.col;
       if (!c.col) col.style.background = c.tipo === 'mst' ? 'var(--amber)' : 'var(--n4)';
+      /* TIRAS DEL COLOR DE LA PISTA: el color va en `--pc` y la hoja decide si se usa. */
+      const pc = c.tipo !== 'mst' && c.col ? c.col : '';
+      if (e._pc !== pc) { e._pc = pc; e.classList.toggle('tinta', !!pc); if (pc) e.style.setProperty('--pc', pc); else e.style.removeProperty('--pc'); }
       if (nm.textContent !== c.n) nm.textContent = c.n;
       e.classList.toggle('sel', !!c.sel);
       if (kn && !TOCANDO.has(id + '|pan')) kn.poner(c.pan);
@@ -925,9 +1058,12 @@ function tira(c0) {
 function pintarNiveles() {
   if (VISTA !== 'vMez') return;
   TIRAS.forEach((t, id) => {
-    const n = S.niv[id] ? clamp(S.niv[id].n, 0, 1) : 0;
-    const tr = 'scaleY(' + (1 - n).toFixed(3) + ')';
-    if (t.med.style.transform !== tr) t.med.style.transform = tr;
+    const v = S.niv[id], n = v ? v.n : 0;
+    /* DAWning de antes manda sólo el mayor: entonces, las dos barras con él. */
+    [[t.medL, v && v.l != null ? v.l : n], [t.medR, v && v.r != null ? v.r : n]].forEach(([u, x]) => {
+      const tr = 'scaleY(' + (1 - clamp(+x || 0, 0, 1)).toFixed(3) + ')';
+      if (u.style.transform !== tr) u.style.transform = tr;
+    });
   });
 }
 $('#bancoI').addEventListener('click', () => enviar({ t: 'banco', d: -1 }));

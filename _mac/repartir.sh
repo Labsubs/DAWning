@@ -62,7 +62,7 @@ echo "== 1 · lo que hace falta"
 [ -d "$EL" ] || { echo "FALTA Electron $EV: bash _mac/hacer.sh lo baja"; exit 1; }
 for f in "$AQUI/motor/motor1.node" "$AQUI/motor/dawning-plugin"; do
   [ -f "$f" ] || { echo "FALTA $f: bash _mac/hacer.sh y bash _mac/plugins.sh"; exit 1; }
-  file "$f" | grep -q arm64 || { echo "$f no es de arm64"; exit 1; }
+  file "$f" | grep arm64 >/dev/null || { echo "$f no es de arm64"; exit 1; }
 done
 echo "motor1.node del $(date -r "$AQUI/motor/motor1.node" '+%d-%m %H:%M') · dawning-plugin del $(date -r "$AQUI/motor/dawning-plugin" '+%d-%m %H:%M')"
 
@@ -124,13 +124,27 @@ pl UTExportedTypeDeclarations -json '[
  {"UTTypeIdentifier":"com.labsubs.dawning.package","UTTypeDescription":"Paquete de DAWning","UTTypeIconFile":"Paquete","UTTypeConformsTo":["public.data","public.content"],"UTTypeTagSpecification":{"public.filename-extension":["dawnpack"]}}]'
 plutil -lint "$P"
 
-echo "== 4 · firma ad hoc"
+echo "== 3b · fusibles de Electron (14-dic-2026)"
+# Antes de firmar: sin ELECTRON_RUN_AS_NODE, NODE_OPTIONS ni --inspect, nadie
+# puede usar la app como un Node con sus permisos. Ver reparto/fusibles.py.
+python3 "$AQUI/reparto/fusibles.py" "$APP" --fundir
+
+echo "== 4 · firma ad hoc, con el entorno endurecido"
 # De dentro afuera: lo nativo del motor (Resources no lo firma --deep), los
-# marcos y ayudantes, y la app, que sella todo lo demás.
+# marcos y ayudantes, y la app, que sella todo lo demás. La app y sus
+# ayudantes, endurecidos (--options runtime) con los permisos de
+# reparto/app.entitlements (14-dic-2026); dawning-plugin, no: carga plugins
+# de cualquiera, que con el endurecido podrían no cargar.
 xattr -cr "$APP"
 codesign --force --sign - "$A/motor/motor1.node" "$A/motor/dawning-plugin"
-codesign --force --deep --sign - "$APP"
+codesign --force --deep --sign - --options runtime --entitlements "$AQUI/reparto/app.entitlements" "$APP"
 codesign --verify --deep --strict "$APP" && echo "firma bien"
+# La salida, primero en una variable: con pipefail, «| grep -q» corta la
+# tubería, codesign recibe SIGPIPE y la comprobación falla aunque esté bien.
+F="$(codesign -dv "$APP" 2>&1 || true)"
+echo "$F" | grep 'flags=.*runtime' >/dev/null && echo "endurecida" || { echo "MAL: la app no ha quedado endurecida"; exit 1; }
+F="$(codesign -d --entitlements :- "$APP" 2>/dev/null || true)"
+echo "$F" | grep allow-jit >/dev/null && echo "con sus permisos" || { echo "MAL: la app no lleva los permisos"; exit 1; }
 du -sh "$APP"
 
 if [ -z "${SIN_PRUEBA:-}" ]; then
@@ -145,15 +159,15 @@ if [ -z "${SIN_PRUEBA:-}" ]; then
     open -n "$P2/$BUN"
     for i in $(seq 1 80); do
       sleep 0.5
-      tail -n +"$((ANTES + 1))" "$LOG" 2>/dev/null | grep -q "página lista" && break
+      tail -n +"$((ANTES + 1))" "$LOG" 2>/dev/null | grep "página lista" >/dev/null && break
     done
     sleep 2
     NUEVO="$(tail -n +"$((ANTES + 1))" "$LOG" 2>/dev/null || true)"
-    echo "$NUEVO" | head -20
+    head -20 <<<"$NUEVO"
     osascript -e 'tell application id "'"$ID"'" to quit' >/dev/null 2>&1 || true
     sleep 2
-    echo "$NUEVO" | grep -q "(autónoma)" && echo "$NUEVO" | grep -q "página lista" \
-      && echo "$NUEVO" | grep -qF "carpeta $P2/$BUN/Contents/Resources/app" \
+    echo "$NUEVO" | grep "(autónoma)" >/dev/null && echo "$NUEVO" | grep "página lista" >/dev/null \
+      && echo "$NUEVO" | grep -F "carpeta $P2/$BUN/Contents/Resources/app" >/dev/null \
       && echo "PRUEBA BIEN: arranca autónoma desde $P2" || { echo "PRUEBA MAL: mira el registro"; exit 1; }
     rm -rf "$P2"
   fi

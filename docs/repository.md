@@ -1,19 +1,23 @@
 # How the repository fits together
 
-## The application is one file
+## The application is one file, edited in parts
 
-`dawning.html` **is** DAWning: HTML, CSS, JavaScript, the AudioWorklet processors and the WebAssembly engines (as base64) all live in it. There is no build step for the web version: edit the file, reload the page.
+`dawning.html` **is** DAWning: HTML, CSS, JavaScript, the AudioWorklet processors and the WebAssembly engines (as base64) all live in it. There is no build step to *run* DAWning: open the file, or reload the page.
 
-The file is organised in blocks, each opened by a banner comment such as `==== MEZCLADOR ====` (mixer). Search for banners rather than line numbers; the file is around 180,000 lines and changes every day. The main blocks are:
+To *edit* it, the file is split into parts. `src/orden.txt` lists the 387 parts in order, and `dawning.html` is exactly those parts pasted together byte for byte (`bash montar.sh` does it; there is no transformation of any kind). `dawning.html` stays in the repository, so whoever only wants to use DAWning never needs the parts.
 
-1. The design layer and styles.
-2. The AudioWorklet code (one script with every processor).
-3. The device definitions (instruments, effects, MIDI devices, modulators, generators).
-4. The project model, the engine, the scheduler and undo.
-5. The interface: arrangement, Launcher, mixer, editors, browser, panels.
-6. Text: English and Catalan dictionaries and the reference guide in three languages.
+- `src/comun/`: code shared by the page and the AudioWorklet. Each of these parts is listed twice in `src/orden.txt` (once in the page, once at the top of the worklet script), so there is a single source for both.
+- `src/worklet/`: the AudioWorklet processors.
+- `src/modelo/`: device definitions, the project model, the engine, the scheduler and undo.
+- `src/interfaz/`: the interface (arrangement, Launcher, mixer, editors, browser, panels) and the text (English and Catalan dictionaries, the reference guide in three languages).
+- `src/costuras/`: the bits of HTML between scripts.
+- `datos/`: large data blocks (presets, embedded programs, WebAssembly binaries in base64).
 
-Code comments are in Spanish.
+Most parts of `src/modelo/` and `src/interfaz/` are wrapped in `(() => { … })(); // ── fin de los nombres propios`: what only that part uses stays inside, and what other parts use is exported to `globalThis` in the first two lines (`Object.assign` for functions, `Object.defineProperties` with getters and setters for the rest). A new name that another part needs has to be added to that export line.
+
+Parts start with a banner comment such as `==== MEZCLADOR ====` (mixer). Search for banners rather than line numbers: `grep -rn "MEZCLADOR" src/ datos/` finds the part. Code comments are in Spanish.
+
+The tools: `montar.sh` (build; `--comprobar REV` checks that a commit's `dawning.html` matches its parts), `_parches/montaje/` (the build, the original split and its checks), `_parches/commit_src.sh` (commit parts together with the rebuilt `dawning.html`) and `_pruebas/probar_montaje.mjs`. If you patch `dawning.html` directly, `bash montar.sh` takes the change back into its part.
 
 ## `_fuentes/`: third-party engines
 

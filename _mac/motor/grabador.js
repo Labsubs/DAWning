@@ -115,7 +115,7 @@ function ioDisco(dir) {
     escribir(h, u8, pos) { let o = 0; while (o < u8.length) o += require('fs').writeSync(h, u8, o, u8.length - o, pos + o); },
     leer(h, u8, pos) { let o = 0; while (o < u8.length) { const k = fs.readSync(h, u8, o, u8.length - o, pos + o); if (!k) break; o += k; } return o; },
     truncar(h, n) { fs.ftruncateSync(h, n); },
-    cerrar(h) { try { fs.fsyncSync(h); } catch (e) { } fs.closeSync(h); },
+    cerrar(h) { try { fs.fsyncSync(h); } catch (e) { globalThis.calla?.(e) } fs.closeSync(h); },
     mtime(h) { try { return Math.round(fs.fstatSync(h).mtimeMs); } catch (e) { return Date.now(); } }
   };
 }

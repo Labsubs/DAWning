@@ -1,0 +1,1066 @@
+/* ============================================================
+   DAWning by Labsubs — sistema visual
+   Vernáculo: panel anodizado, serigrafía blanca, display LED.
+   Dos acentos con significado: ámbar = audio/warp, cian = MIDI.
+   ============================================================ */
+:root{
+  /* --------------------------------------------------------------------
+     Rampa de neutros. Los diez peldaños NO significan «más claro», sino
+     «más contraste con el fondo»: n0 es el fondo y n9 la tinta. Por eso el
+     tema Claro se limita a invertir los valores sin tocar una sola regla.
+     -------------------------------------------------------------------- */
+  --n0:#0C0E10;   /* hueco / fondo profundo */
+  --n1:#141719;   /* surco */
+  --n2:#1B1E22;   /* aluminio anodizado */
+  --n3:#24282E;   /* superficie elevada */
+  --n4:#2E343B;   /* borde suave */
+  --n5:#3D454F;   /* borde grabado */
+  --n6:#464D56;   /* tinta apagada */
+  --n7:#727A85;   /* tinta atenuada */
+  --n8:#9AA3AD;   /* tinta media */
+  --n9:#EDF1F6;   /* serigrafía */
+
+  /* Relieve: el contorno duro y el brillo interior que dan el aspecto de
+     metal mecanizado. En claro se invierten los papeles. */
+  /* PLANO. El vernáculo era «panel anodizado»: contorno duro negro y brillo
+     interior. El diseño de Lord Labsubs no tiene relieve —un filete de un píxel
+     y ya— y desde el 14-sep-2026 mandan los tres temas por igual, así que el
+     bisel pasa a ser ese filete y los dos brillos se apagan. Los nombres se
+     quedan: hay ochenta reglas que los usan y lo que había que cambiar es el
+     valor, no el sitio. */
+  --bisel:#2E343B;
+  --brillo:rgba(255,255,255,0);
+  --brillo-2:rgba(255,255,255,0);
+  --sombra-1:rgba(0,0,0,.22);
+  --sombra-2:rgba(0,0,0,.32);
+  --sombra-3:rgba(0,0,0,.45);
+  --velo:rgba(6,7,9,.72);        /* fondo del modal */
+
+  /* Compatibilidad: los nombres viejos siguen valiendo y apuntan a la rampa */
+  --rail:var(--n0);
+  --panel:var(--n2);
+  --panel-hi:var(--n3);
+  --panel-lo:var(--n1);
+  --line:var(--n4);
+  --line-soft:var(--n1);
+  /* LA TINTA. Hasta el 17-sep-2026 esto era un alias de la rampa —n9, n7, n6—
+     y ahí estaba el problema que vio Lord Labsubs: en oscuro los grises daban
+     2,1 y 4,2 de contraste sobre el panel, o sea por debajo del 4,5 que pide
+     WCAG para texto pequeño, y estos rótulos miden 7,5-9 px. Pero la rampa no
+     se puede subir: n5 y n6 son también el pomo del fader, la tapa del mando,
+     el pulgar de la barra de desplazamiento y media docena de filetes.
+     Así que la tinta se desengancha y pasa a tener valor propio POR TEMA, como
+     ya hicieron `--panel` y sus hermanos en el tema claro. Medido sobre
+     `--n1`, que es el fondo que hay detrás de casi todos estos rótulos:
+       faint  2,11 → 6,96      dim   4,15 → 9,47
+       media  7,04 → 11,54     ink  15,87 (no se toca)
+     Cuatro peldaños que se siguen distinguiendo, con el suelo por encima de
+     AA. En medio y claro la tinta se queda donde estaba: siguen apuntando a
+     su propia rampa, abajo. */
+  --ink:var(--n9);
+  --ink-med:#C7D0DA;
+  --ink-dim:#B4BDC7;
+  --ink-faint:#99A2AC;
+
+  /* Acentos. El significado no cambia entre temas: ámbar = audio y
+     transporte, cian = MIDI. Sólo se ajusta la luminosidad para que sigan
+     contrastando contra el fondo del tema. */
+  --amber:#E86A33;
+  --amber-hi:#F08552;
+  --amber-lo:#903C19;
+  --amber-tx:#E86A33;      /* el ámbar cuando hace de TEXTO sobre el fondo */
+  /* El naranja de AVISO de los medidores —la zona entre el verde y el rojo—.
+     Es el mismo que el ámbar, pero no lo sigue: el ámbar lo cambia el Color
+     global y un medidor no puede avisar en azul. Sin `data-color` nada lo toca. */
+  --aviso:#E86A33;
+  --cyan:#47B4C9;
+  --cyan-hi:#6FD0E3;
+  --cyan-lo:#215966;
+  --cyan-tx:#47B4C9;
+  --acid:#B9C743;
+  --lcd:var(--acid);           /* los puntos del LCD del S950 en el editor de audio */
+  --red:#D9432F;
+  --red-hi:#F0644F;
+  --red-lo:#6B1D12;
+  --verde:#2FBF6B;
+  --morado:#C97BD1;
+  /* Familias de dispositivo. Un color por familia y el mismo significado en
+     los tres temas: rojo efectos, naranja instrumentos, amarillo dispositivos MIDI.
+     Se ajusta la luminosidad en cada tema para que los tres sigan legibles
+     sobre su fondo — el amarillo es el que más se mueve, porque sobre papel
+     claro un amarillo saturado no se lee. */
+  --fam-fx:#D9432F;    --fam-fx-hi:#E86350;   --fam-fx-lo:#742F26;
+  --fam-fx-granate:#8B232B; --sobre-fam-fx-granate:#F2D7D3;   /* las pastillas cerradas de los grupos de efectos del navegador */
+  --fam-midi-ocre:#6F5410; --sobre-fam-midi-ocre:#F7E8B5;   /* las pastillas cerradas de los grupos de dispositivos MIDI del navegador */
+  --fam-inst:#E86A33;  --fam-inst-hi:#F38E5F; --fam-inst-lo:#904828;
+  --fam-midi:#EFBE2E;  --fam-midi-hi:#F9D260; --fam-midi-lo:#8E711A;
+  /* MODULADORES. Los otros tres son calidos y estan pegados en tono —rojo,
+     naranja, amarillo—; el morado cae al otro lado de la rueda y no se puede
+     confundir con ninguno a 14 px. Medido: blanco sobre el lavado da 10,5
+     —los otros tres van de 4,6 a 9,7— y la tinta sobre el relleno, 5,3. */
+  --fam-mod:#A96BD8;   --fam-mod-hi:#C08FE8;  --fam-mod-lo:#4E3170;
+  /* DRUMS. Verde jade, en el hueco más grande de la rueda: entre el amarillo
+     de los dispositivos MIDI (45°) y el morado de los moduladores (274°) no
+     había nada, y su centro cae en el verde (152°). Es el único frío además
+     del morado, así que a 14 px no se confunde con nadie. Medido contra el
+     fondo: 8,2 —entre el naranja (6,0) y el amarillo (11,1)—. */
+  --fam-drum:#38BF80;  --fam-drum-hi:#5CD39A; --fam-drum-lo:#1E6B49;
+  /* ANALIZADORES. Azul de aparato de medida, en el hueco que quedaba entre el
+     cian de lo MIDI (190°) y el morado de los moduladores (274°): 213°, a
+     61° del morado, que es la distancia que guardan todas las familias entre
+     sí, y a 23° del cian, que es un acento y no una familia. Frío como el
+     morado, y es lo que se quiere: los dos son lo que no suena. Medido contra
+     el surco: 6,4; con la tinta oscura encima, 6,8. */
+  --fam-ana:#5A9CED;   --fam-ana-hi:#7CB2F4;  --fam-ana-lo:#20436F;
+  /* GENERADORES. Rosa, en el único hueco grande que quedaba de la rueda: entre
+     el morado de los moduladores (274°) y el rojo de los efectos (7°), a 322°.
+     Son 48° a cada lado, menos de los 60 que guardaban las demás —con siete
+     familias en la rueda ya no caben—, pero la distancia perceptual es la que
+     manda: ΔE 31 con el morado y 64 con el rojo, más que las de efectos e
+     instrumentos entre sí (16,7). */
+  --fam-gen:#24B3B7;   --fam-gen-hi:#6AE2E6;  --fam-gen-lo:#1A5A5D;
+  --fam-rack:#C9CED6;   --fam-rack-hi:#EDF0F3;  --fam-rack-lo:#4C525B;   /* Cadenas: acero */
+  /* PLUGINS (DAWning para Mac). AZUL ELÉCTRICO, elegido por Lord Labsubs el
+     3-dic-2026 entre magenta, azul y verde eléctricos («un color vivo y
+     electrizante», en lugar del coral de antes, «y que sea distinto al de
+     analizadores y el de generadores»). Un ultramar con toda la saturación, a
+     230°: más saturado y más hacia el violeta que el azul cielo de los
+     analizadores (213°). Medido con ΔE2000 en Noche: 15,3 con los
+     analizadores, 36,3 con los generadores, 16,5 con el morado de los
+     moduladores y 29,7 con el acento cian (efectos y sintetizadores entre sí,
+     11,6); con la tinta oscura encima, 4,6; contra el surco, 4,3, el más bajo
+     de las familias (un azul saturado es oscuro de luz). Las pastillas cerradas
+     de su grupo del navegador, en su azul oscuro (`-granate`, 6,8 con su tinta). */
+  --fam-plug:#526EFF;   --fam-plug-hi:#8A9DFF;  --fam-plug-lo:#22307A;   /* plugins: azul eléctrico */
+  --fam-plug-granate:#2A3BB8; --sobre-fam-plug-granate:#DDE3FF;
+  /* LAS TRES SECCIONES DEL NAVEGADOR QUE NO SON UNA FAMILIA. Sólo pintan la
+     caja del rótulo de su grupo, y por eso no tienen -hi, -lo ni halo.
+     PRESETS en rosa (329°), el hueco que dejó libre la rueda de familias entre
+     el morado y el rojo: un preset es de cualquier familia y no puede llevar el
+     color de ninguna. MUESTRAS en lima (77°), entre el amarillo
+     MIDI y el verde de las cajas de ritmo. CARPETA en manila (37°), el color de
+     una carpeta de archivo: poco saturado, para que no se confunda con el
+     naranja de los sintetizadores. Encima va `--sobre-fam`, como en una caja de
+     familia: 5,7, 9,2 y 8,3 de contraste. */
+  --nav-pre:#DE5EA0;  --nav-mue:#9CC03E;  --nav-car:#C4A574;  --nav-fav:#E6A93A;  --nav-eti:#A8A196;
+  /* Tinta sobre un relleno de familia. En oscuro y medio los tres colores son
+     claros y encima va tinta oscura; en claro los tres son oscuros y encima va
+     blanca. Por eso no vale `--sobre-acento`: el ámbar y el rojo de familia no
+     tienen la misma luminosidad en el tema claro. */
+  --sobre-fam:#0C0E10;
+  /* Halo de cada familia. Literal rgba como todos los demás halos de la casa,
+     y no `color-mix`: un color-mix que el navegador no entendiera no cae al
+     ámbar, tumba el `text-shadow` entero. */
+  --glow-fam-fx:rgba(217,67,47,.5);
+  --glow-fam-inst:rgba(232,106,51,.5);
+  --glow-fam-midi:rgba(239,190,46,.5);
+  --glow-fam-mod:rgba(169,107,216,.5);
+  --glow-fam-drum:rgba(56,191,128,.5);
+  --glow-fam-ana:rgba(90,156,237,.5);
+  /* Tinta sobre el LAVADO —el `-lo`—, que no es lo mismo que sobre el color
+     saturado: aquí el fondo es oscuro y encima va la versión clara. Es el
+     mismo par que `--sobre-amber-lo`, que ya existía para las fichas. */
+  --sobre-fam-fx-lo:var(--fam-fx-hi);
+  --sobre-fam-inst-lo:var(--fam-inst-hi);
+  --sobre-fam-midi-lo:var(--fam-midi-hi);
+  --sobre-fam-mod-lo:var(--fam-mod-hi);
+  --sobre-fam-drum-lo:var(--fam-drum-hi);
+  --sobre-fam-ana-lo:var(--fam-ana-hi);
+  --fam-ana-pant:var(--fam-ana);
+  /* Y la versión tenue, para retículas y lavados de fondo: misma alfa que
+     `--tinte-verde`, que es lo que sustituye en las pantallas. */
+  /* Suben de 0,06 a 0,13: además de las retículas, ahora son la banda de la
+     cabecera de cada tarjeta de dispositivo, y al 6 % no se veía. */
+  --tinte-fam-fx:rgba(217,67,47,.13);
+  --tinte-fam-inst:rgba(232,106,51,.13);
+  --tinte-fam-midi:rgba(239,190,46,.13);
+  --tinte-fam-mod:rgba(169,107,216,.13);
+  --tinte-fam-drum:rgba(56,191,128,.13);
+  --tinte-fam-ana:rgba(90,156,237,.13);
+  --tinte-fam-gen:rgba(36,179,183,.13);
+  --tinte-fam-rack:rgba(201,206,214,.10);
+  --tinte-fam-plug:rgba(82,110,255,.13);
+  --glow-fam-gen:rgba(36,179,183,.5);
+  --glow-fam-rack:rgba(201,206,214,.42);
+  --glow-fam-plug:rgba(82,110,255,.5);
+  --sobre-fam-gen-lo:var(--fam-gen-hi);
+  --sobre-fam-rack-lo:var(--fam-rack-hi);
+  --sobre-fam-plug-lo:var(--fam-plug-hi);
+  /* Tinta sobre un acento saturado. El ámbar, el cian y el ácido son claros:
+     encima va tinta oscura. El rojo es oscuro: encima va tinta blanca. */
+  --sobre-acento:#0C0E10;
+  --sobre-rojo:#FFFFFF;
+  /* El nombre del clip va sobre el color de la pista, que es un literal
+     saturado idéntico en los tres temas: tinta oscura siempre. */
+  --sobre-clip:rgba(0,0,0,.72);
+  /* Aquí vivió `--chip-bg`, que pretendía dar a la ficha del mezclador un
+     relleno por tema. No funcionó nunca: se declaraba aquí, en `:root`, como
+     `var(--kc)`, y `--kc` no existe en `:root` —lo ponen las clases `.fam-*`
+     en cada ficha—, así que la declaración era inválida y la ficha caía
+     siempre en el repuesto. REGLA: una variable que se define en términos de
+     otra tiene que declararse donde la otra EXISTE. */
+  /* El aro del mando NO puede salir de la rampa sin más: la tira seleccionada
+     del mezclador se pinta con `--n4`, y el aro estaba en `--n4`, así que el
+     paneo desaparecía justo en el canal que estás mirando. Token propio, dos
+     peldaños por encima del fondo más claro que pueda tener algo detrás. */
+  --knob-trk:var(--n6);
+  /* ESTILO DE MANDOS. Las piezas que no son el arco ni la tapa de color: el
+     cuerpo negro de Consola con su moleteado, la falda de Estudio con su filete
+     y la raya blanca de los dos. Son el aparato, no el tema, así que en los
+     tres temas de color son casi las mismas; Atari las deja en gris y Amiga
+     las saca de su propia rampa. */
+  --knob-cuerpo:#0B0B0C; --knob-moleteado:#4A4C50;
+  --knob-falda:#55585C; --knob-falda-filete:#6E7276; --knob-raya:#F4F2EE;
+  /* Texto sobre el lavado de acento de las fichas de dispositivo */
+  --sobre-amber-lo:var(--amber-hi);
+  /* Pantalla de instrumento: el osciloscopio es un tubo de fósforo. Se queda
+     oscura en los tres temas, porque una traza verde sobre papel blanco no se
+     lee. Es una decisión, no un color que se quedó sin convertir. */
+  --pantalla:8,11,10;
+  /* Máximo contraste: cabezal, nota seleccionada, retención de pico. Es lo
+     único que debe destacar por encima de todo lo demás. */
+  --maxc:#FFFFFF;
+  --glow-maxc:rgba(255,255,255,.7);
+  /* Resplandores y tintes de acento. En claro un halo luminoso no se ve sobre
+     papel, así que se convierten en sombras del propio color. */
+  --glow-amber:rgba(232,106,51,.5);
+  --glow-cyan:rgba(71,180,201,.45);
+  --glow-red:rgba(217,67,47,.7);
+  --tinte-amber:rgba(232,106,51,.14);
+  --tinte-cyan:rgba(71,180,201,.10);
+  --tinte-verde:rgba(90,255,140,.06);
+
+  /* --------------------------------------------------------------------
+     Tres familias, tres papeles. Antes eran dos y la frontera estaba
+     borrosa: la monoespaciada hacia de voz del aparato Y de rejilla de
+     cifras a la vez, asi que no se podia cambiar una sin mover la otra.
+
+     --mono  CIFRAS y codigo. Todo lo que se alinea en columnas o se
+             copia y pega: el reloj de transporte, los medidores, el
+             registro MIDI, el patron euclideo, los atajos de teclado,
+             las tablas de la guia. No se toca: cambiarla desalinea.
+     --rot   ROTULOS. Los nombres: titulos de seccion, nombres de
+             dispositivo, conmutadores, etiquetas de mando, la
+             serigrafia del panel. Es la voz del aparato.
+     --sans  TEXTO CORRIENTE y la guia de referencia.
+
+     Optima va de serie en macOS y no en Windows, donde cae a Candara
+     —humanista tambien, pero de otra familia visual—. Es una decision
+     tomada a sabiendas: el mismo proyecto no se ve igual en las dos.
+     -------------------------------------------------------------------- */
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  /* Archivo, la del diseño. No se carga de la red —DAWning tiene que abrir sin
+     conexión— así que se pide por nombre y cae a una grotesca del sistema si no
+     está instalada. Sustituye a Optima en los tres temas el 14-sep-2026: era
+     una humanista y el diseño pide una grotesca. Volver atrás es esta línea. */
+  --sans:Archivo,"Archivo Narrow","Helvetica Neue",Inter,system-ui,sans-serif;
+  /* La serigrafia tambien es Optima. Y el peso baja de 600 a 500: Optima no
+     trae medias en macOS —solo Regular y Bold—, asi que 600 sintetizaba la
+     negrita y 500 cae en la Regular. Ese salto es casi todo lo que se pedia
+     con «mas fina»; la familia hace el resto. Si a 7,5 px queda demasiado
+     delgada, subir --pr a 600 devuelve el cuerpo sin tocar nada mas. */
+  --rot:var(--sans);
+  --pr:400;              /* la maqueta no usa medias: todo en regular */
+}
+
+/* ---------------- Tema MEDIO ----------------
+   Gris de estudio: el fondo sube, la tinta sigue siendo clara. Para trabajar
+   con luz de día sin el salto al blanco. */
+:root[data-tema="medio"]{
+  /* Más contraste (Lord Labsubs, 11-dic-2026, la variante B de tres): la
+     rampa se abre por los dos lados —el fondo baja, paneles y bordes suben—
+     para que tiras, cabeceras y huecos se separen (n1/n3 de 1,35 a 1,67), y la
+     tinta sube un escalón (tenue sobre n2 de 4,3 a 5,7; la más tenue, de 3,0
+     a 4,2). El brillo medio sigue siendo el de Grafito. La de antes:
+     #33383E #3B4046 #43484F #4D535B #5A616A #6E767F #8B94A0 #A9B2BD #C6CDD5 #F4F6F9 */
+  --n0:#262A2F; --n1:#31363C; --n2:#40454C; --n3:#51575F; --n4:#646B75;
+  --n5:#7C848F; --n6:#A3ACB7; --n7:#C0C8D1; --n8:#DCE1E7; --n9:#FFFFFF;
+  --bisel:#646B75;
+  /* La tinta, apuntando a la rampa de ESTE tema: es lo que había antes de que
+     el tema oscuro se desenganchara. */
+  --ink:var(--n9); --ink-med:var(--n8); --ink-dim:var(--n7); --ink-faint:var(--n6);
+  --brillo:rgba(255,255,255,0);
+  --brillo-2:rgba(255,255,255,0);
+  --sombra-1:rgba(0,0,0,.26);
+  --sombra-2:rgba(0,0,0,.38);
+  --sombra-3:rgba(0,0,0,.52);
+  --velo:rgba(20,23,26,.7);
+  --amber:#E86A33; --amber-hi:#F59466; --amber-lo:#AF4B21;
+  --cyan:#4FC3D9; --cyan-hi:#7FDDEE; --cyan-lo:#2C6E7D;
+  --acid:#C3D14D; --red:#E2503B; --red-hi:#F4715C; --red-lo:#8A2718;
+  --verde:#39CE78; --morado:#D28ADA;
+  --fam-fx:#E8523C;    --fam-fx-hi:#F17360;   --fam-fx-lo:#7E372D;
+  --fam-fx-granate:#952A31; --sobre-fam-fx-granate:#F4DAD6;   /* las pastillas cerradas de los grupos de efectos del navegador */
+  --fam-midi-ocre:#7A5C12; --sobre-fam-midi-ocre:#FBEBB8;   /* las pastillas cerradas de los grupos de dispositivos MIDI del navegador */
+  --fam-inst:#F07B41;  --fam-inst-hi:#F69E6F; --fam-inst-lo:#945330;
+  --fam-midi:#F9CD44;  --fam-midi-hi:#FDDC76; --fam-midi-lo:#8B721D;
+  --fam-mod:#B57BE2;   --fam-mod-hi:#C99CEC;  --fam-mod-lo:#553777;
+  --fam-drum:#45CC8C;  --fam-drum-hi:#6ADCA5; --fam-drum-lo:#256F4E;
+  --fam-ana:#71ACF4;   --fam-ana-hi:#96C2F8;  --fam-ana-lo:#2A496F;
+  --fam-gen:#21C2C7;   --fam-gen-hi:#7EE9EC;  --fam-gen-lo:#225F61;
+  --fam-rack:#D3D8DF;   --fam-rack-hi:#F1F3F6;  --fam-rack-lo:#565C65;   /* Cadenas: acero */
+  --fam-plug:#5B7BFF;   --fam-plug-hi:#93A8FF;  --fam-plug-lo:#283A85;   /* plugins: azul eléctrico (ΔE 14,8 con los analizadores y 17,8 con el morado; 5,3 con la tinta; 2,8 contra el surco, como el rojo) */
+  --fam-plug-granate:#3045C0; --sobre-fam-plug-granate:#E0E6FF;
+  --nav-pre:#E772AE;  --nav-mue:#A9CC4E;  --nav-car:#CFB284;  --nav-fav:#EDB54A;  --nav-eti:#B3AC9F;
+  --glow-fam-fx:rgba(232,82,60,.45);
+  --glow-fam-inst:rgba(240,123,65,.45);
+  --glow-fam-midi:rgba(249,205,68,.45);
+  --glow-fam-mod:rgba(181,123,226,.45);
+  --glow-fam-drum:rgba(69,204,140,.45);
+  --glow-fam-ana:rgba(113,172,244,.45);
+  --tinte-fam-fx:rgba(232,82,60,.12);
+  --tinte-fam-inst:rgba(240,123,65,.12);
+  --tinte-fam-midi:rgba(249,205,68,.12);
+  --tinte-fam-mod:rgba(181,123,226,.12);
+  --tinte-fam-drum:rgba(69,204,140,.12);
+  --tinte-fam-ana:rgba(113,172,244,.12);
+  --tinte-fam-gen:rgba(33,194,199,.12);
+  --tinte-fam-rack:rgba(211,216,223,.10);
+  --tinte-fam-plug:rgba(91,123,255,.12);
+  --glow-fam-gen:rgba(33,194,199,.45);
+  --glow-fam-rack:rgba(211,216,223,.40);
+  --glow-fam-plug:rgba(91,123,255,.45);
+  --sobre-fam-gen-lo:var(--fam-gen-hi);
+  --sobre-fam-rack-lo:var(--fam-rack-hi);
+  --sobre-fam-plug-lo:var(--fam-plug-hi);
+  --sobre-fam-fx-lo:var(--fam-fx-hi);
+  --sobre-fam-inst-lo:var(--fam-inst-hi);
+  --sobre-fam-midi-lo:var(--fam-midi-hi);
+  --sobre-fam-mod-lo:var(--fam-mod-hi);
+  --sobre-fam-drum-lo:var(--fam-drum-hi);
+  --sobre-fam-ana-lo:var(--fam-ana-hi);
+  --fam-ana-pant:var(--fam-ana);
+  --sobre-fam:#0C0E10;
+  --glow-amber:rgba(232,106,51,.45);
+  --glow-cyan:rgba(79,195,217,.4);
+  --glow-red:rgba(226,80,59,.6);
+  --sobre-amber-lo:var(--amber-hi);
+  --tinte-amber:rgba(232,106,51,.16);
+  --tinte-cyan:rgba(79,195,217,.13);
+  --tinte-verde:rgba(57,206,120,.12);
+}
+
+/* ---------------- Tema CLARO ----------------
+   La rampa entera se da la vuelta: n0 pasa a ser el papel y n9 la tinta.
+   Como todas las reglas hablan de contraste y no de luminosidad, no hay que
+   reescribir ninguna. Los acentos se oscurecen lo justo para seguir leyéndose
+   sobre el papel; el ámbar y el cian de fondo de botón se mantienen vivos
+   porque encima llevan tinta oscura.
+   El papel NO es blanco. Era casi #EFF2F6 y deslumbraba en una pantalla de
+   estudio; ahora es un gris claro de verdad. La rampa entera baja con él —si
+   sólo bajara el fondo, los surcos y los bordes se comerían el relieve— y la
+   tinta se oscurece un punto para que el contraste no pierda nada por el
+   camino: medido, el peor caso del mezclador MEJORA. Sigue estando muy lejos
+   del tema Medio, que es oscuro de verdad. */
+:root[data-tema="claro"]{
+  /* La tinta, apuntando a la rampa de ESTE tema: es lo que había antes de que
+     el tema oscuro se desenganchara. */
+  --ink:var(--n9); --ink-med:var(--n8); --ink-dim:var(--n7); --ink-faint:var(--n6);
+  /* PAPEL CREMA, no gris. Lo pidió Lord Labsubs el 14-sep-2026: «como si fuera
+     el frontal de un sampler AKAI». El gris #EAE9E9 salía del mock y era
+     correcto, pero era un neutro puro y el tema entero se leía lavado incluso
+     después de arreglarle la jerarquía de superficies.
+     El papel baja de 0,817 a 0,677 de luminancia y se calienta: #DED6C6, la
+     crema de un S1000. La tinta se calienta con él —#211E19— para que los
+     grises intermedios no viren a frío al componerse.
+     La rampa NO se escribió a ojo: se derivó componiendo la tinta sobre el
+     papel con LOS MISMOS alfas que tenía el tema —3, 6, 10, 14, 24, 40, 62 y
+     80 %—, así que cada peldaño sigue significando lo mismo que antes y sigue
+     yendo a más contraste según sube el número, que es el contrato del que
+     dependen las cinco rejillas dibujadas en canvas. Comprobada monótona. */
+  --n0:#DED6C6; --n1:#D8D0C1; --n2:#D3CBBC; --n3:#CBC4B5; --n4:#C4BCAE;
+  --n5:#B1AA9C; --n6:#928C81; --n7:#69645B; --n8:#47433C; --n9:#211E19;
+  /* Los alias de superficie se desenganchan de la rampa —sólo son fondo, nunca
+     línea— pero NO se van los tres al blanco, que fue el error de la primera
+     pasada y lo que hacía que el tema se viera lavado. En la maqueta sólo son
+     blancas las TARJETAS: la cabecera de pista, la tira del mezclador, la
+     tarjeta de dispositivo. Todo lo hundido —el navegador, el fondo de detrás
+     de las cabeceras, los campos, la vía de las barras de desplazamiento— es
+     gris, y ése es el contraste que sostiene el diseño.
+     Medido sobre el mock: #EAE9E9 el chrome, #E0DFDF los huecos, blanco las
+     tarjetas. `--panel-lo` vuelve a ser una superficie HUNDIDA. */
+  --panel:#EBE3D2;
+  --panel-hi:#F2E9D8;
+  --panel-lo:#CFC7B8;
+  /* Tipografía del diseño. Archivo no viene con el sistema y DAWning no carga
+     fuentes de la red —es un archivo que tiene que abrir sin conexión—, así que
+     se pide por nombre y cae a una grotesca del sistema si no está instalada.
+     Sólo cambia en este tema: Oscuro y Medio siguen con Optima. */
+  /* Plano: ni bisel oscuro ni brillo interior. El relieve del panel anodizado
+     se sustituye por un filete de un píxel al 14 % de tinta, que es todo el
+     contorno que tiene el diseño. */
+  --bisel:#C4BCAE;
+  --brillo:rgba(255,255,255,0);
+  --brillo-2:rgba(255,255,255,0);
+  --sombra-1:rgba(33,30,25,.07);
+  --sombra-2:rgba(33,30,25,.12);
+  --sombra-3:rgba(33,30,25,.18);
+  --velo:rgba(222,214,198,.90);
+  /* Los acentos conservan su SIGNIFICADO —ámbar audio y transporte, cian MIDI,
+     rojo peligro— y toman los tonos del diseño. El rojo #EC3013 del mock es el
+     de grabar y el de peligro; el ámbar quemado #C1620F es el que allí llevan
+     los rótulos y los arcos de los mandos. Juntarlos en uno solo, que es lo que
+     hace el mock, colapsaría el color por familia. */
+  --aviso:#C1620F;
+  --amber:#C1620F; --amber-hi:#D9782A; --amber-lo:#EAD8C6;
+  --amber-tx:#8B480B;
+  --cyan:#1F7F8F; --cyan-hi:#3E9FAE; --cyan-lo:#D0DDDB;
+  --cyan-tx:#135E6B;
+  --lcd:#C3D14D;              /* el ácido de Grafito: la pantalla es la oscura de Noche */
+  --acid:#6F830E; --red:#EC3013; --red-hi:#FF5233; --red-lo:#F1D0C7;
+  --verde:#12813F; --morado:#853E97;
+  /* Las tres familias bajan un peldaño con el papel: sobre crema, los tonos
+     de antes se quedaban en 3,94, 3,63 y 4,28 de contraste. Oscurecidos por
+     el tono —sin tocar el matiz— vuelven a 4,61, 4,59 y 4,63, y con blanco
+     encima dan 6,66, 6,63 y 6,68. Los lavados se calculan sobre la TARJETA,
+     que es donde se usan, no sobre el papel. */
+  --fam-fx:#B12610;   --fam-fx-hi:#D82E14;   --fam-fx-lo:#E8CFC6;
+  --fam-fx-granate:#6E1820; --sobre-fam-fx-granate:#FFFFFF;   /* las pastillas cerradas de los grupos de efectos del navegador */
+  --fam-midi-ocre:#4E3A04; --sobre-fam-midi-ocre:#FFFFFF;   /* las pastillas cerradas de los grupos de dispositivos MIDI del navegador */
+  --fam-inst:#904A0A; --fam-inst-hi:#B05A0C; --fam-inst-lo:#E2D5C5;
+  --fam-midi:#745807; --fam-midi-hi:#8E6B09; --fam-midi-lo:#DED7C5;
+  --fam-mod:#6B2E9E;  --fam-mod-hi:#8438C2;  --fam-mod-lo:#DDD0E8;
+  /* El verde baja más que ninguno, porque es el más luminoso de la rueda:
+     #0E693F da 4,67 sobre el papel —los otros, 4,59 a 4,63— y 6,75 con
+     blanco encima. */
+  --fam-drum:#0E693F; --fam-drum-hi:#128550; --fam-drum-lo:#D3E1D6;
+  --fam-ana:#1B579D; --fam-ana-hi:#1E60AE; --fam-ana-lo:#D6DFEB;
+  /* El rosa, con el tono de los otros temas y la luz bajada hasta 4,62 sobre
+     el papel —los demás, 4,59 a 4,67—; con blanco encima, 6,67. */
+  --fam-gen:#106466; --fam-gen-hi:#13777A; --fam-gen-lo:#CDE2E2;
+  --fam-rack:#4A5260;   --fam-rack-hi:#5E6779;  --fam-rack-lo:#D9DCE1;   /* Cadenas: acero */
+  --fam-plug:#1F33E0;   --fam-plug-hi:#3A4DF0;  --fam-plug-lo:#D5DAF5;   /* plugins: azul eléctrico sobre el papel (6,3; 8,1 con blanco encima; ΔE 14,9 con los analizadores y 12,4 con los moduladores) */
+  --fam-plug-granate:#101C8A; --sobre-fam-plug-granate:#FFFFFF;
+  /* Con blanco encima, como las familias del papel: 6,9, 6,1 y 6,2. */
+  --nav-pre:#A3266A;  --nav-mue:#4F6B12;  --nav-car:#7A5C2E;  --nav-fav:#8A5A00;  --nav-eti:#5C574E;
+  --glow-fam-fx:rgba(177,38,16,.28);
+  --glow-fam-inst:rgba(144,74,10,.28);
+  --glow-fam-midi:rgba(116,88,7,.28);
+  --glow-fam-mod:rgba(107,46,158,.28);
+  --glow-fam-drum:rgba(14,105,63,.28);
+  --glow-fam-ana:rgba(27,87,157,.28);
+  --tinte-fam-fx:rgba(177,38,16,.10);
+  --tinte-fam-inst:rgba(144,74,10,.10);
+  --tinte-fam-midi:rgba(116,88,7,.10);
+  --tinte-fam-mod:rgba(107,46,158,.10);
+  --tinte-fam-drum:rgba(14,105,63,.10);
+  --tinte-fam-ana:rgba(27,87,157,.10);
+  --tinte-fam-gen:rgba(16,100,102,.10);
+  --tinte-fam-rack:rgba(74,82,96,.10);
+  --tinte-fam-plug:rgba(31,51,224,.10);
+  --glow-fam-gen:rgba(16,100,102,.28);
+  --glow-fam-rack:rgba(74,82,96,.28);
+  --glow-fam-plug:rgba(31,51,224,.28);
+  --sobre-fam-gen-lo:#106466;   /* 5,13 sobre su lavado */
+  --sobre-fam-rack-lo:#4A5260;
+  --sobre-fam-plug-lo:#1A2AB8;
+  /* Sobre el lavado pálido, tinta oscura del propio color: 4,80 de contraste
+     contra ese lavado, medido, no estimado. */
+  --sobre-fam-fx-lo:#A9240F;
+  --sobre-fam-inst-lo:#8B480A;
+  --sobre-fam-midi-lo:#715607;
+  --sobre-fam-mod-lo:#5E2A8A;   /* 6,56 medido sobre su lavado */
+  --sobre-fam-drum-lo:#0E693F;  /* 4,94 medido sobre su lavado */
+  --sobre-fam-ana-lo:#1B579D;  /* 5,4 medido sobre su lavado */
+  --fam-ana-pant:#7CB2F4;   /* la pantalla es la oscura de Noche: 7,9 sobre ella */
+  /* Sobre el relleno saturado, BLANCO: medido, gana en los seis acentos
+     —de 4,2 a 6,2 de contraste frente a 2,7-4,0 de la tinta—. */
+  --sobre-fam:#FFFFFF;
+  --sobre-acento:#FFFFFF;
+  /* En papel, `--n6` sería un aro casi negro: aquí basta con `--n5`, que es el
+     gris del aro del propio diseño. */
+  --knob-trk:var(--n5);
+  --knob-cuerpo:#2A2725; --knob-moleteado:#5A554F;
+  --knob-falda:#8F8A83; --knob-falda-filete:#76716A; --knob-raya:#F4F2EE;
+  --maxc:#211E19;
+  --glow-maxc:rgba(33,30,25,.35);
+  --glow-amber:rgba(193,98,15,.30);
+  --glow-cyan:rgba(31,127,143,.28);
+  --glow-red:rgba(236,48,19,.30);
+  --sobre-amber-lo:#90490B;
+  --tinte-amber:rgba(193,98,15,.12);
+  --tinte-cyan:rgba(31,127,143,.10);
+  --tinte-verde:rgba(18,129,63,.10);
+}
+
+/* ---------------- Tema ATARI ----------------
+   Escala de grises, blanco y negro incluidos. Lo pidió Lord Labsubs el
+   18-sep-2026 y eligió la polaridad: **papel blanco y tinta negra**, que es el
+   monitor monocromo de un ST y no el fósforo de un 2600. Por eso hereda el
+   camino del tema Claro —las tarjetas, el riel del fader, el chrome gris— en
+   vez de abrir uno nuevo: las quince reglas que hasta hoy eran exclusivas de
+   Claro pasan a valer para los dos.
+
+   LA RAMPA no se escribió a ojo. Se derivó componiendo NEGRO sobre el chrome
+   —#E8E8E8— con los MISMOS alfas que usa el tema claro —3, 6, 10, 14, 24, 40,
+   62 y 80 %—, así que cada peldaño significa exactamente lo mismo que en los
+   otros tres temas y sigue yendo a más contraste según sube el número. Ése es
+   el contrato del que dependen las cinco rejillas dibujadas en canvas, y no se
+   puede romper por hacer un tema bonito. Comprobada monótona.
+
+   EL BLANCO PURO ES LA TARJETA, no el papel. El chrome —lo que hay detrás de
+   las cabeceras, el navegador, los pozos— es `--n0`, un gris; encima van las
+   tarjetas en #FFFFFF. Es el mismo reparto que sostiene el tema claro, y es lo
+   que evita que una interfaz entera de blanco sobre blanco se quede sin
+   jerarquía. El negro puro es la tinta y el cabezal.
+
+   LA TINTA SE DESENGANCHA DE LA RAMPA, como en oscuro: `--n6` sobre la tarjeta
+   blanca da 3,41 de contraste y estos rótulos miden 8,5 px. Con valores
+   propios —#2E2E2E, #4A4A4A, #5E5E5E— los cuatro peldaños dan 13,58 · 8,86 ·
+   6,48 sobre la tarjeta y 9,71 · 6,34 · 4,64 sobre el peldaño más oscuro que
+   puede haber detrás de un texto. Los cuatro por encima de AA, que es más de
+   lo que consigue ningún otro tema de la casa.
+
+   LOS ACENTOS conservan su PAPEL pero no su color, porque aquí no hay color:
+   se separan por VALOR. El rojo —grabar y peligro— es el negro puro, que es la
+   tinta más densa que hay; el ámbar —audio, transporte, lo encendido— es
+   #2E2E2E; el cian —MIDI y selección— es #4A4A4A. Tres pesos distintos que se
+   distinguen puestos uno al lado del otro.
+
+   LAS CUATRO FAMILIAS COLAPSAN EN UNA, y es una decisión suya: en gris no hay
+   cuatro tonos que separen rojo, naranja, amarillo y morado a 14 px sin
+   confundirse con la rampa. La familia se lee por el ICONO y por dónde vive el
+   dispositivo. Se pierde el vistazo —está dicho en la guía— y a cambio la
+   cadena entera se lee como un solo aparato, que es justo lo que era una
+   pantalla de esa época.
+
+   LA PANTALLA DEL OSCILOSCOPIO se da la vuelta. En los otros tres temas es un
+   tubo de fósforo y se queda oscura pase lo que pase, porque una traza verde
+   sobre papel blanco no se lee. Aquí la traza no es verde: es tinta. Así que
+   el tubo es BLANCO y la traza negra, que además es lo que hacía el monitor
+   que este tema imita. */
+:root[data-tema="atari"]{
+  --n0:#E8E8E8; --n1:#E1E1E1; --n2:#DADADA; --n3:#D1D1D1; --n4:#C8C8C8;
+  --n5:#B0B0B0; --n6:#8B8B8B; --n7:#585858; --n8:#2E2E2E; --n9:#000000;
+  /* Tinta con valor propio, por lo dicho arriba. */
+  --ink:#000000; --ink-med:#2E2E2E; --ink-dim:#4A4A4A; --ink-faint:#5E5E5E;
+  /* Las TARJETAS son el blanco puro; los pozos, gris. */
+  --panel:#FFFFFF;
+  --panel-hi:#FFFFFF;
+  --panel-lo:#DADADA;
+  /* El filete. Ni el gris casi invisible del tema claro ni el negro macizo:
+     un peldaño firme que recorta la tarjeta contra el chrome sin convertir la
+     pantalla en un alambre. */
+  --bisel:#8B8B8B;
+  --brillo:rgba(255,255,255,0);
+  --brillo-2:rgba(255,255,255,0);
+  /* Las sombras pegan más fuerte que en el tema claro a propósito: aquí no
+     hay color que recorte un clip contra el carril, así que lo hace su filete.
+     `--sombra-3` es el borde del clip y con .22 se perdía. */
+  --sombra-1:rgba(0,0,0,.10);
+  --sombra-2:rgba(0,0,0,.28);
+  --sombra-3:rgba(0,0,0,.45);
+  --velo:rgba(232,232,232,.92);
+  /* Los acentos, separados por VALOR y no por tono. `-hi` sigue significando
+     «más luminoso», como en el tema claro, y `-lo` el lavado pálido. */
+  --aviso:#2E2E2E;
+  --amber:#2E2E2E; --amber-hi:#4A4A4A; --amber-lo:#DFDFDF;
+  --amber-tx:#2E2E2E;
+  --cyan:#4A4A4A; --cyan-hi:#6B6B6B; --cyan-lo:#DEDEDE;
+  --cyan-tx:#4A4A4A;
+  --lcd:var(--fam-ana-pant);
+  --acid:#6B6B6B; --red:#000000; --red-hi:#333333; --red-lo:#DCDCDC;
+  --verde:#3D3D3D; --morado:#555555;
+  /* Una sola tinta para las seis familias. */
+  --fam-fx:#2E2E2E;    --fam-fx-hi:#5E5E5E;   --fam-fx-lo:#DEDEDE;
+  --fam-fx-granate:#141414; --sobre-fam-fx-granate:#FFFFFF;   /* las pastillas cerradas de los grupos de efectos del navegador */
+  --fam-midi-ocre:#141414; --sobre-fam-midi-ocre:#FFFFFF;   /* las pastillas cerradas de los grupos de dispositivos MIDI del navegador */
+  --fam-inst:#2E2E2E;  --fam-inst-hi:#5E5E5E; --fam-inst-lo:#DEDEDE;
+  --fam-midi:#2E2E2E;  --fam-midi-hi:#5E5E5E; --fam-midi-lo:#DEDEDE;
+  --fam-mod:#2E2E2E;   --fam-mod-hi:#5E5E5E;  --fam-mod-lo:#DEDEDE;
+  --fam-drum:#2E2E2E;  --fam-drum-hi:#5E5E5E; --fam-drum-lo:#DEDEDE;
+  --fam-ana:#2E2E2E;   --fam-ana-hi:#5E5E5E;  --fam-ana-lo:#DEDEDE;
+  --fam-gen:#2E2E2E;   --fam-gen-hi:#5E5E5E;  --fam-gen-lo:#DEDEDE;
+  --fam-rack:#2E2E2E;   --fam-rack-hi:#5E5E5E;  --fam-rack-lo:#DEDEDE;   /* Cadenas: acero */
+  --fam-plug:#2E2E2E;   --fam-plug-hi:#5E5E5E;  --fam-plug-lo:#DEDEDE;   /* plugins: el de todos */
+  --fam-plug-granate:#141414; --sobre-fam-plug-granate:#FFFFFF;
+  --nav-pre:#2E2E2E;  --nav-mue:#2E2E2E;  --nav-car:#2E2E2E;  --nav-fav:#2E2E2E;  --nav-eti:#2E2E2E;
+  --glow-fam-fx:rgba(0,0,0,.22);
+  --glow-fam-inst:rgba(0,0,0,.22);
+  --glow-fam-midi:rgba(0,0,0,.22);
+  --glow-fam-mod:rgba(0,0,0,.22);
+  --glow-fam-drum:rgba(0,0,0,.22);
+  --glow-fam-ana:rgba(0,0,0,.22);
+  --tinte-fam-fx:rgba(0,0,0,.07);
+  --tinte-fam-inst:rgba(0,0,0,.07);
+  --tinte-fam-midi:rgba(0,0,0,.07);
+  --tinte-fam-mod:rgba(0,0,0,.07);
+  --tinte-fam-drum:rgba(0,0,0,.07);
+  --tinte-fam-ana:rgba(0,0,0,.07);
+  --tinte-fam-gen:rgba(0,0,0,.07);
+  --tinte-fam-rack:rgba(0,0,0,.07);
+  --tinte-fam-plug:rgba(0,0,0,.07);
+  --glow-fam-gen:rgba(0,0,0,.22);
+  --glow-fam-rack:rgba(0,0,0,.22);
+  --glow-fam-plug:rgba(0,0,0,.22);
+  --sobre-fam-gen-lo:#2E2E2E;
+  --sobre-fam-rack-lo:#2E2E2E;
+  --sobre-fam-plug-lo:#2E2E2E;
+  --sobre-fam-fx-lo:#2E2E2E;
+  --sobre-fam-inst-lo:#2E2E2E;
+  --sobre-fam-midi-lo:#2E2E2E;
+  --sobre-fam-mod-lo:#2E2E2E;
+  --sobre-fam-drum-lo:#2E2E2E;
+  --sobre-fam-ana-lo:#2E2E2E;
+  --fam-ana-pant:#2E2E2E;
+  /* Sobre un relleno de tinta, papel. */
+  --sobre-fam:#FFFFFF;
+  --sobre-acento:#FFFFFF;
+  --sobre-rojo:#FFFFFF;
+  /* El nombre del clip va sobre el gris de la pista, y ésos van del claro al
+     medio: tinta negra a alfa alta, que aguanta en todos. */
+  --sobre-clip:rgba(0,0,0,.86);
+  --knob-trk:var(--n5);
+  --knob-cuerpo:#111111; --knob-moleteado:#666666;
+  --knob-falda:#9A9A9A; --knob-falda-filete:#7A7A7A; --knob-raya:#FFFFFF;
+  /* El tubo, al revés que en los otros tres: papel con traza de tinta. */
+  --pantalla:255,255,255;
+  --maxc:#000000;
+  --glow-maxc:rgba(0,0,0,.35);
+  --glow-amber:rgba(0,0,0,.26);
+  --glow-cyan:rgba(0,0,0,.22);
+  --glow-red:rgba(0,0,0,.34);
+  --sobre-amber-lo:#2E2E2E;
+  --tinte-amber:rgba(0,0,0,.10);
+  --tinte-cyan:rgba(0,0,0,.08);
+  --tinte-verde:rgba(0,0,0,.08);
+}
+
+/* ---------------- Tema WORKBENCH ----------------
+   El Workbench de un Amiga 500, el de Kickstart 1.3. Lo pidió Lord Labsubs el
+   18-sep-2026 y eligió la versión: la 1.3 —azul, naranja, blanco y negro— y no
+   la 2.0 gris, pero CON el relieve biselado, que en realidad llegó con la 2.0.
+   Es un híbrido a sabiendas: la paleta del 1.3 y el bisel del 2.0, porque un
+   DAW tiene muchas más superficies que un gestor de archivos y sin relieve no
+   se sabe qué está encima de qué.
+
+   LOS CUATRO PENS, que son los de verdad:
+     azul    #0055AA   el escritorio
+     blanco  #FFFFFF   las ventanas
+     negro   #000000   la tinta y el filete
+     naranja #FF8800   lo encendido y lo seleccionado
+   Y el reparto es el del Workbench de verdad: fondo azul, ventanas blancas con
+   letra negra, naranja para lo que está activo. En DAWning eso cae solo: el
+   escritorio es `--rail` —lo que se ve detrás del arreglo—, las ventanas son
+   las tarjetas, y el naranja se lleva el papel del ámbar, que ya era el color
+   de lo encendido.
+
+   LOS PELDAÑOS INTERMEDIOS SE DERIVAN, que es lo que él eligió frente a la
+   fidelidad estricta de cuatro colores: la rampa sale de componer negro sobre
+   un tinte pálido del pen azul —#D8E4F2— con los MISMOS alfas que usan el tema
+   Claro y el Atari, así que los diez peldaños significan lo mismo que en los
+   otros cinco temas y las rejillas de canvas conservan su jerarquía.
+   Comprobada monótona. Los grises tiran a azul porque salen del pen azul: en
+   esta paleta no hay ningún gris neutro que copiar.
+
+   LOS DOS PENS CROMÁTICOS SE REPARTEN LOS ACENTOS por su papel, que es lo que
+   permite no inventar colores: el NARANJA es el ámbar —audio, transporte, lo
+   encendido— y el AZUL es el cian —MIDI y selección—. El rojo de grabar es lo
+   único derivado de verdad: el naranja empujado hacia el rojo, porque un botón
+   de grabar idéntico a un botón encendido es un fallo, no una decisión.
+
+   LAS CUATRO FAMILIAS COLAPSAN EN EL NARANJA, como en Atari colapsaron en una
+   tinta: con cuatro pens no hay cuatro tonos de familia, y derivar cuatro sería
+   exactamente lo que «los cuatro pens mandan» descarta. La familia se lee por
+   el icono. Está dicho en la guía.
+
+   LA PANTALLA del osciloscopio se vuelve AZUL con traza naranja, que es la
+   combinación que hizo famosa a esta paleta. En los temas oscuros es un tubo de
+   fósforo, en Atari es papel; aquí es el escritorio. */
+:root[data-tema="workbench"]{
+  --n0:#D8E4F2; --n1:#D2DDEB; --n2:#CBD6E3; --n3:#C2CDDA; --n4:#BAC4D0;
+  --n5:#A4ADB8; --n6:#828991; --n7:#52575C; --n8:#2B2E30; --n9:#000000;
+  /* La tinta es NEGRA —es un Workbench— y los peldaños de debajo tiran al azul
+     del pen en vez de a un gris que aquí no existe. Medidos sobre la ventana
+     blanca: 21 · 15,4 · 10,6 · 8,07, y sobre el peldaño más oscuro que puede
+     haber detrás de un texto, 5,01 el más flojo. */
+  --ink:#000000; --ink-med:#16202C; --ink-dim:#2B3A49; --ink-faint:#3E5266;
+  /* EL ESCRITORIO. `--rail` es el fondo del `body`, y lo que se ve de él es
+     justo lo que en un Workbench se ve de la pantalla: lo que hay detrás del
+     arreglo, los huecos entre paneles y el marco. */
+  --rail:#0055AA;
+  /* LAS VENTANAS son blancas, y los pozos un peldaño de la rampa. */
+  --panel:#FFFFFF;
+  --panel-hi:#FFFFFF;
+  --panel-lo:#CBD6E3;
+  /* El filete es NEGRO, sin más. En un Workbench todo lo que tiene borde lo
+     tiene de un píxel y negro. */
+  --bisel:#000000;
+  /* Y aquí vuelven los dos brillos, que llevaban a cero desde el rediseño:
+     son la mitad clara del bisel. */
+  --brillo:#FFFFFF;
+  --brillo-2:#FFFFFF;
+  --sombra-1:rgba(0,0,0,.14);
+  --sombra-2:rgba(0,0,0,.26);
+  --sombra-3:rgba(0,0,0,.45);
+  --velo:rgba(0,85,170,.90);
+  /* El NARANJA se lleva el ámbar: audio, transporte y lo encendido. Encima va
+     tinta NEGRA —8,77 medido—, que es lo que lleva la barra de arrastre de una
+     ventana activa del Workbench; con blanco daría 2,39. */
+  --aviso:#FF8800;
+  --amber:#FF8800; --amber-hi:#FFA23D; --amber-lo:#FFE0BF;
+  --amber-tx:#7A4100;
+  /* El AZUL se lleva el cian: MIDI y selección. Como TEXTO sobre la ventana
+     blanca da 7,29. */
+  --cyan:#0055AA; --cyan-hi:#2E7BC8; --cyan-lo:#CDDFF1;
+  --cyan-tx:#0055AA;
+  /* El ácido es el naranja aclarado —sigue siendo el mismo pen— y el rojo es
+     el naranja empujado al rojo, que es el único tono derivado de verdad. */
+  --lcd:var(--fam-ana-pant);   /* el pen blanco sobre la pantalla azul */
+  --acid:#FFB347; --red:#DD2200; --red-hi:#F04422; --red-lo:#F5D3C8;
+  --verde:#0055AA; --morado:#0055AA;
+  /* Las seis familias, un solo pen — y el pen en su sitio. El color de
+     familia se usa para TRES cosas a la vez: tinta del título, filete de la
+     ficha y relleno de lo encendido. Con el naranja puro, las dos primeras
+     daban 1,6 de contraste sobre los peldaños claros. Así que `--fam-*` es el
+     naranja OSCURO —el que hace de tinta, 4,61 sobre la ventana— y `-hi` es el
+     pen, que es el que rellena. Es el mismo reparto que ya usa el tema claro,
+     y por eso encima del relleno va blanco. */
+  --fam-fx:#7A4100;    --fam-fx-hi:#FF8800;   --fam-fx-lo:#FFE0BF;
+  --fam-fx-granate:#5A1C00; --sobre-fam-fx-granate:#FFFFFF;   /* las pastillas cerradas de los grupos de efectos del navegador */
+  --fam-midi-ocre:#5A1C00; --sobre-fam-midi-ocre:#FFFFFF;   /* las pastillas cerradas de los grupos de dispositivos MIDI del navegador */
+  --fam-inst:#7A4100;  --fam-inst-hi:#FF8800; --fam-inst-lo:#FFE0BF;
+  --fam-midi:#7A4100;  --fam-midi-hi:#FF8800; --fam-midi-lo:#FFE0BF;
+  --fam-mod:#7A4100;   --fam-mod-hi:#FF8800;  --fam-mod-lo:#FFE0BF;
+  --fam-drum:#7A4100;  --fam-drum-hi:#FF8800; --fam-drum-lo:#FFE0BF;
+  --fam-ana:#7A4100;   --fam-ana-hi:#FF8800;  --fam-ana-lo:#FFE0BF;
+  --fam-gen:#7A4100;   --fam-gen-hi:#FF8800;  --fam-gen-lo:#FFE0BF;
+  --fam-rack:#7A4100;   --fam-rack-hi:#FF8800;  --fam-rack-lo:#FFE0BF;   /* Cadenas: acero */
+  --fam-plug:#7A4100;   --fam-plug-hi:#FF8800;  --fam-plug-lo:#FFE0BF;   /* plugins: el de todos */
+  --fam-plug-granate:#5A1C00; --sobre-fam-plug-granate:#FFFFFF;
+  --nav-pre:#7A4100;  --nav-mue:#7A4100;  --nav-car:#7A4100;  --nav-fav:#7A4100;  --nav-eti:#7A4100;
+  --glow-fam-fx:rgba(255,136,0,.45);
+  --glow-fam-inst:rgba(255,136,0,.45);
+  --glow-fam-midi:rgba(255,136,0,.45);
+  --glow-fam-mod:rgba(255,136,0,.45);
+  --glow-fam-drum:rgba(255,136,0,.45);
+  --glow-fam-ana:rgba(255,136,0,.45);
+  /* Al 14 % las tarjetas salían color melocotón: en un Workbench las ventanas
+     son blancas y lo que las recorta es su filete negro, que aquí ya está
+     puesto. Baja a 7 %, lo justo para que la tarjeta no se confunda con el
+     chrome blanco que tiene detrás. */
+  --tinte-fam-fx:rgba(255,136,0,.07);
+  --tinte-fam-inst:rgba(255,136,0,.07);
+  --tinte-fam-midi:rgba(255,136,0,.07);
+  --tinte-fam-mod:rgba(255,136,0,.07);
+  --tinte-fam-drum:rgba(255,136,0,.07);
+  --tinte-fam-ana:rgba(255,136,0,.07);
+  --tinte-fam-gen:rgba(255,136,0,.07);
+  --tinte-fam-rack:rgba(255,136,0,.07);
+  --tinte-fam-plug:rgba(255,136,0,.07);
+  --glow-fam-gen:rgba(255,136,0,.45);
+  --glow-fam-rack:rgba(255,136,0,.45);
+  --glow-fam-plug:rgba(255,136,0,.45);
+  --sobre-fam-gen-lo:#7A4100;
+  --sobre-fam-rack-lo:#7A4100;
+  --sobre-fam-plug-lo:#7A4100;
+  --sobre-fam-fx-lo:#7A4100;
+  --sobre-fam-inst-lo:#7A4100;
+  --sobre-fam-midi-lo:#7A4100;
+  --sobre-fam-mod-lo:#7A4100;
+  --sobre-fam-drum-lo:#7A4100;
+  --sobre-fam-ana-lo:#7A4100;
+  --fam-ana-pant:#FFFFFF;   /* el pen blanco sobre la pantalla azul */
+  /* Sobre el relleno de familia —que es el naranja oscuro— va blanco: 5,7
+     medido. Sobre el pen puro va NEGRO, que es lo que lleva la barra de
+     arrastre de una ventana del Workbench, y eso lo dice `--sobre-acento`. */
+  --sobre-fam:#FFFFFF;
+  --sobre-acento:#000000;
+  --sobre-rojo:#FFFFFF;
+  --sobre-clip:rgba(0,0,0,.86);
+  --knob-trk:var(--n5);
+  /* Cuatro colores y la rampa que sale del azul: el cuerpo es la tinta, la
+     falda un peldaño de la rampa y la raya el pen blanco. */
+  --knob-cuerpo:var(--n9); --knob-moleteado:var(--n7);
+  --knob-falda:var(--n5); --knob-falda-filete:var(--n6); --knob-raya:#FFFFFF;
+  /* El tubo es el escritorio, con traza naranja. */
+  --pantalla:0,85,170;
+  --maxc:#000000;
+  --glow-maxc:rgba(0,0,0,.45);
+  --glow-amber:rgba(255,136,0,.45);
+  --glow-cyan:rgba(0,85,170,.35);
+  --glow-red:rgba(221,34,0,.40);
+  --sobre-amber-lo:#7A4100;
+  --tinte-amber:rgba(255,136,0,.14);
+  --tinte-cyan:rgba(0,85,170,.10);
+  --tinte-verde:rgba(0,85,170,.10);
+}
+
+
+
+
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  background:var(--rail);color:var(--ink);
+  font:12px/1.35 var(--sans);
+  -webkit-font-smoothing:antialiased;
+  user-select:none;-webkit-user-select:none;
+}
+button,input,select{font-family:inherit;color:inherit}
+/* El acento de los controles NATIVOS —hoy, la casilla marcada del piano roll—
+   lo pone el navegador si no se le dice otra cosa, y lo pone AZUL: el azul de
+   Chrome, que no es de ninguno de los cuatro temas. Lo cazó el barrido de
+   color del tema Atari, pero estaba desde siempre y en los cuatro: medido,
+   rgb(0,117,255) en una interfaz que no tiene azul por ninguna parte.
+   Va en `:root` y con `var(--amber)` para que cada tema ponga el suyo. */
+:root{accent-color:var(--amber)}
+/* COLOR GLOBAL. El acento de la casa —el ámbar, que es naranja— se elige en
+   Apariencia ▸ Color global; lo pidió Lord Labsubs el 24-sep-2026. Se guarda
+   en el equipo (`dawning.color`) y se marca con `data-color` en <html>; el
+   naranja no lleva atributo, así que sin elegir nada todo es lo de siempre.
+   Sólo en Crema, Grafito y Noche: Atari es gris y Amiga tiene su naranja de
+   Workbench, y en ellos no hay regla que case.
+   Cada color es el naranja de ese tema girado de tono en OKLCH, con su misma
+   luz y su misma saturación —recortada a lo que cabe en sRGB—, así que los
+   contrastes son los del naranja: texto sobre acento, acento como texto sobre
+   el surco y la ficha sobre su tinte. Los que se apartan, retocados de luz:
+   el amarillo, que a la luz del naranja sale oliva; en Crema el verde, el
+   azul y el rosa, un poco más oscuros para que el blanco se lea encima; y el
+   rojo, que es CARMÍN —tono 14 frente al 31 del rojo de grabar— para no
+   confundirse con él. Las familias de dispositivo no cambian.
+   Especificidad: `:root[data-tema][data-color]` (0,3,0) gana al bloque del
+   tema (0,2,0), y en Noche, que no lleva `data-tema`, el `:not()` suma lo
+   mismo. */
+:root[data-color="amarillo"]:not([data-tema]){
+  --amber:#DDAC00; --amber-hi:#EDBF42; --amber-lo:#816300; --amber-tx:#DDAC00;
+  --glow-amber:rgba(221,172,0,.5); --tinte-amber:rgba(221,172,0,.14); }
+:root[data-color="verde"]:not([data-tema]){
+  --amber:#32B75E; --amber-hi:#5EC679; --amber-lo:#116E34; --amber-tx:#32B75E;
+  --glow-amber:rgba(50,183,94,.5); --tinte-amber:rgba(50,183,94,.14); }
+:root[data-color="azul"]:not([data-tema]){
+  --amber:#4599FE; --amber-hi:#69ACFF; --amber-lo:#235B9E; --amber-tx:#4599FE;
+  --glow-amber:rgba(69,153,254,.5); --tinte-amber:rgba(69,153,254,.14); }
+:root[data-color="lila"]:not([data-tema]){
+  --amber:#A977EB; --amber-hi:#B78EF2; --amber-lo:#674592; --amber-tx:#A977EB;
+  --glow-amber:rgba(169,119,235,.5); --tinte-amber:rgba(169,119,235,.14); }
+:root[data-color="rosa"]:not([data-tema]){
+  --amber:#ED82B7; --amber-hi:#F89AC7; --amber-lo:#8E486B; --amber-tx:#ED82B7;
+  --glow-amber:rgba(237,130,183,.5); --tinte-amber:rgba(237,130,183,.14); }
+:root[data-color="rojo"]:not([data-tema]){
+  --amber:#F44266; --amber-hi:#FC667D; --amber-lo:#99223C; --amber-tx:#F44266;
+  --glow-amber:rgba(244,66,102,.5); --tinte-amber:rgba(244,66,102,.14); }
+/* ACERO (22-nov-2026): el de las Cadenas (--fam-rack) de cada tema. */
+:root[data-color="acero"]:not([data-tema]){
+  --amber:#C9CED6; --amber-hi:#EDF0F3; --amber-lo:#4C525B; --amber-tx:#C9CED6;
+  --glow-amber:rgba(201,206,214,.45); --tinte-amber:rgba(201,206,214,.14); }
+:root[data-tema="medio"][data-color="amarillo"]{
+  --amber:#DDAC00; --amber-hi:#F5CB61; --amber-lo:#9A7700; --amber-tx:#DDAC00;
+  --glow-amber:rgba(221,172,0,.45); --tinte-amber:rgba(221,172,0,.16); }
+:root[data-tema="medio"][data-color="verde"]{
+  --amber:#32B75E; --amber-hi:#74CE89; --amber-lo:#188741; --amber-tx:#32B75E;
+  --glow-amber:rgba(50,183,94,.45); --tinte-amber:rgba(50,183,94,.16); }
+:root[data-tema="medio"][data-color="azul"]{
+  --amber:#4599FE; --amber-hi:#7EB7FF; --amber-lo:#2D6FBF; --amber-tx:#4599FE;
+  --glow-amber:rgba(69,153,254,.45); --tinte-amber:rgba(69,153,254,.16); }
+:root[data-tema="medio"][data-color="lila"]{
+  --amber:#A977EB; --amber-hi:#C09BF6; --amber-lo:#7E56B1; --amber-tx:#A977EB;
+  --glow-amber:rgba(169,119,235,.45); --tinte-amber:rgba(169,119,235,.16); }
+:root[data-tema="medio"][data-color="rosa"]{
+  --amber:#ED82B7; --amber-hi:#FEA8D1; --amber-lo:#AB5782; --amber-tx:#ED82B7;
+  --glow-amber:rgba(237,130,183,.45); --tinte-amber:rgba(237,130,183,.16); }
+:root[data-tema="medio"][data-color="rojo"]{
+  --amber:#F44266; --amber-hi:#FF7A8B; --amber-lo:#BA2D4B; --amber-tx:#FF6D82;
+  --glow-amber:rgba(244,66,102,.45); --tinte-amber:rgba(244,66,102,.16); }
+:root[data-tema="medio"][data-color="acero"]{
+  --amber:#D3D8DF; --amber-hi:#F1F3F6; --amber-lo:#565C65; --amber-tx:#D3D8DF;
+  --glow-amber:rgba(211,216,223,.45); --tinte-amber:rgba(211,216,223,.16); }
+:root[data-tema="claro"][data-color="amarillo"]{
+  --amber:#977500; --amber-hi:#B08900; --amber-lo:#E4DBC5; --amber-tx:#6C5300;
+  --glow-amber:rgba(151,117,0,.3); --tinte-amber:rgba(151,117,0,.12); --sobre-amber-lo:#6F5500; }
+:root[data-tema="claro"][data-color="verde"]{
+  --amber:#158B42; --amber-hi:#33A156; --amber-lo:#CEE2D1; --amber-tx:#0F622D;
+  --glow-amber:rgba(21,139,66,.3); --tinte-amber:rgba(21,139,66,.12); --sobre-amber-lo:#0D652E; }
+:root[data-tema="claro"][data-color="azul"]{
+  --amber:#3277CB; --amber-hi:#478DE4; --amber-lo:#CEDDF0; --amber-tx:#235490;
+  --glow-amber:rgba(50,119,203,.3); --tinte-amber:rgba(50,119,203,.12); --sobre-amber-lo:#235796; }
+:root[data-tema="claro"][data-color="lila"]{
+  --amber:#9167C8; --amber-hi:#A67CE0; --amber-lo:#DFD7ED; --amber-tx:#694B90;
+  --glow-amber:rgba(145,103,200,.3); --tinte-amber:rgba(145,103,200,.12); --sobre-amber-lo:#6C4D95; }
+:root[data-tema="claro"][data-color="rosa"]{
+  --amber:#AF5884; --amber-hi:#C76C9A; --amber-lo:#EAD5DE; --amber-tx:#7D3F5E;
+  --glow-amber:rgba(175,88,132,.3); --tinte-amber:rgba(175,88,132,.12); --sobre-amber-lo:#814061; }
+:root[data-tema="claro"][data-color="rojo"]{
+  --amber:#D23F5B; --amber-hi:#ED566F; --amber-lo:#F4D1D3; --amber-tx:#982E41;
+  --glow-amber:rgba(210,63,91,.3); --tinte-amber:rgba(210,63,91,.12); --sobre-amber-lo:#9D2E43; }
+:root[data-tema="claro"][data-color="acero"]{
+  --amber:#4A5260; --amber-hi:#5E6779; --amber-lo:#D9DCE1; --amber-tx:#3A414D;
+  --glow-amber:rgba(74,82,96,.3); --tinte-amber:rgba(74,82,96,.12); --sobre-amber-lo:#3A414D; }
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:var(--panel-lo);border-radius:5px}
+/* El pulgar lleva un filete transparente y `background-clip` para quedar
+   exento del riel y verse como una píldora; por eso los pulgares de abajo
+   pintan con `background-color` y no con `background`, que repone el clip. */
+::-webkit-scrollbar-thumb{background-color:var(--n5);border:2px solid transparent;background-clip:padding-box;border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background-color:var(--n6)}
+:focus-visible{outline:1.5px solid var(--amber);outline-offset:1px}
+
+/* --- serigrafía:la firma tipográfica del panel --- */
+.silk{
+  font:var(--pr) 8.5px/1 var(--rot);
+  letter-spacing:.18em;text-transform:uppercase;color:var(--ink-dim);
+}
+
+/* ---- Audio ▸ Salidas y escucha… ---- */
+/* La lectura en dB de cada nivel, al lado de su deslizador. */
+.iodb{font:9px/1 var(--mono);color:var(--ink-faint);margin-left:6px;min-width:52px;display:inline-block}
+
+/* ---- carriles de automatización ---- */
+/* OJO CON ESTA LLAVE. Estaba sin cerrar, y las reglas del carril de tomas, sus
+   filas y el clip agrupado quedaban ANIDADAS dentro de `.autolane`. El CSS
+   anidado es válido y no da ningún error: simplemente `.tomalane` pasó a
+   significar «.autolane .tomalane», así que el carril de tomas y la línea cian
+   del clip agrupado se quedaban SIN ESTILO salvo dentro de un carril de
+   automatización. Medido antes de tocarlo: `.tomalane` suelta salía en
+   `position: static`; dentro de un `.autolane`, en `absolute`. */
+.autolane{
+  position:absolute;left:0;background:var(--sombra-2);z-index:1;
+  border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line);
+  cursor:crosshair;overflow:hidden;
+}
+.tomalane{
+  position:absolute;left:0;right:0;background:var(--panel-lo);
+  border-top:1px solid var(--line);z-index:1;
+}
+/* CARRIL DE TOMAS (8-dic-2026): cada fila pinta su toma —atenuada, y a todo
+   color donde suena— y se arrastra para montar; las juntas, en cian. */
+.tfila{position:absolute;left:0;right:0;border-bottom:1px solid var(--line-soft);cursor:pointer}
+.tfila.oye{background:color-mix(in srgb,var(--amber) 12%,transparent)}
+.tfila .tcv{position:absolute;top:0;display:block;pointer-events:none}
+.tfila .tbarr{position:absolute;top:1px;bottom:1px;border:1px solid var(--amber);border-radius:2px;
+  background:color-mix(in srgb,var(--amber) 22%,transparent);pointer-events:none}
+.tjunta{position:absolute;top:0;bottom:0;width:7px;cursor:ew-resize;z-index:2}
+.tjunta::after{content:'';position:absolute;left:3px;top:0;bottom:0;width:1px;background:var(--cyan)}
+.tjunta:hover::after{left:2px;width:3px;background:var(--amber)}
+/* sus rótulos, en la cabecera de la pista */
+/* `.th > *` (la capa de diseño) las haría relativas: aquí manda esta */
+.th > .thtomas{position:absolute;left:4px;right:0;border-top:1px solid var(--line);z-index:1}
+.thtoma{position:absolute;left:0;right:0;display:flex;align-items:center;gap:3px;padding:0 4px;
+  border-bottom:1px solid var(--line-soft);font:9px var(--mono);color:var(--ink-faint)}
+.thtoma.usa .tnom{color:var(--ink-dim)}
+.thtoma.oye{background:color-mix(in srgb,var(--amber) 12%,transparent)}
+.thtoma .tnom{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thtoma button{background:none;border:0;padding:0;width:16px;height:16px;display:grid;place-items:center;
+  color:var(--ink-faint);cursor:pointer;font-size:9px;flex:none}
+.thtoma button:hover{color:var(--ink)}
+.thtoma .toir.on{color:var(--amber)}
+.thtoma .toir svg{width:11px;height:11px;display:block}
+.thtoma .tcerrar:hover{color:var(--red)}
+/* el clip con tomas lo dice; el distintivo abre su carril */
+/* AUTOMATIZACIÓN DENTRO DE LOS CLIPS: la curva tenue del clip y su «A». */
+.clip .acw,#lzRej .lzs .acw{position:absolute;inset:0;pointer-events:none;z-index:2}
+.clip .acw svg{position:absolute;left:0;top:13px;width:100%;height:calc(100% - 13px)}
+#lzRej .lzs .acw svg{position:absolute;left:0;bottom:2px;width:100%;height:45%}
+.acw polyline{fill:none;stroke-width:1.2;stroke-dasharray:3 2;opacity:.85}
+.clip .acw .acm{position:absolute;right:3px;bottom:2px;font:700 8px/10px var(--mono);padding:0 3px;border-radius:3px;background:var(--amber);color:var(--sobre-acento,#000);pointer-events:auto}
+#lzRej .lzs .acw .acm{display:none}
+/* Recogido no ocupa alto (la onda se queda con todo): el selector flota en la
+   esquina de abajo a la izquierda de la onda. Abierto, 58 px debajo de ella. */
+#aeAc{position:relative;flex:none;height:0;z-index:2}
+#aeAc.on{height:58px;border-top:1px solid var(--line-soft)}
+#aeAcIn{position:absolute;inset:0;overflow:hidden}
+#aeAcSel{position:absolute;left:4px;bottom:3px;z-index:2;max-width:220px;font-size:10px;padding:2px 14px 2px 4px;height:18px;opacity:.85}
+#aeAc.on #aeAcSel{top:2px;bottom:auto;opacity:1}
+/* los carriles del clip no ensanchan la barra del editor MIDI (una fila a 1920 px) */
+#prLane{max-width:146px}
+.clip .ctomas{position:absolute;right:3px;top:2px;z-index:3;font:600 8px/1 var(--mono);padding:2px 3px;
+  border-radius:2px;background:rgba(0,0,0,.38);color:#fff;cursor:pointer;letter-spacing:.02em}
+.clip .ctomas:hover,.clip .ctomas.on{background:var(--amber);color:var(--sobre-acento,#000)}
+/* un clip agrupado lo dice con una línea en el borde superior */
+.clip.grp{box-shadow:inset 0 2px 0 var(--cyan)}
+.autolane .acv{position:absolute;left:0;top:0;display:block;pointer-events:none}
+.autolane .apts{position:absolute;inset:0;pointer-events:none}
+.autolane .apt{
+  position:absolute;width:9px;height:9px;margin:-5px 0 0 -5px;border-radius:50%;
+  background:var(--panel);border:1.5px solid var(--amber);cursor:grab;pointer-events:auto;
+}
+.autolane .apt:hover{background:var(--amber);transform:scale(1.15)}
+.autolane .alab{
+  position:absolute;left:5px;top:3px;font:var(--pr) 7.5px/1 var(--rot);
+  letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);pointer-events:none;
+}
+.th .asel{
+  flex:1;min-width:0;height:15px;background:var(--panel-lo);color:var(--ink-dim);
+  border:1px solid var(--line);border-radius:2px;font:8px/1 var(--rot);
+  letter-spacing:.08em;padding:0 2px;cursor:pointer;
+}
+.th .asel:hover{color:var(--ink);border-color:var(--ink-faint)}
+.th .asel.on{color:var(--amber);border-color:var(--amber-lo)}
+/* El recuadro de la automatización se tiñe con el color de la FAMILIA del
+   dispositivo elegido —rojo efectos, naranja instrumentos, amarillo efectos
+   MIDI—, igual que el panel. Es la misma pregunta, «qué clase de cosa estoy
+   tocando», trasladada a la cabecera de pista, donde el nombre del grupo va
+   truncado y muchas veces no se lee entero. El Mezclador no es un dispositivo
+   y se queda como estaba, en ámbar. */
+.th .r3.fam-fx .asel,.th .r3.fam-inst .asel,.th .r3.fam-drum .asel,.th .r3.fam-mfx .asel,.th .r3.fam-mod .asel,.th .r3.fam-ana .asel,.th .r3.fam-gen .asel,.th .r3.fam-rack .asel,.th .r3.fam-plug .asel{
+  color:var(--kc);border-color:var(--kc-lo);
+}
+.th .r3.fam-fx .asel:hover,.th .r3.fam-inst .asel:hover,.th .r3.fam-drum .asel:hover,.th .r3.fam-mfx .asel:hover,.th .r3.fam-mod .asel:hover,.th .r3.fam-ana .asel:hover,.th .r3.fam-gen .asel:hover,.th .r3.fam-rack .asel:hover,.th .r3.fam-plug .asel:hover{
+  color:var(--kc-hi);border-color:var(--kc);
+}
+.th .r3.fam-fx .asel.on,.th .r3.fam-inst .asel.on,.th .r3.fam-drum .asel.on,.th .r3.fam-mfx .asel.on,.th .r3.fam-mod .asel.on,.th .r3.fam-ana .asel.on,.th .r3.fam-gen .asel.on,.th .r3.fam-rack .asel.on,.th .r3.fam-plug .asel.on{
+  color:var(--kc-hi);border-color:var(--kc);background:var(--tinte-kc,var(--panel-lo));
+}
+.autolane.fam-fx .alab,.autolane.fam-inst .alab,.autolane.fam-mfx .alab,
+.autolane.fam-mod .alab,.autolane.fam-drum .alab,.autolane.fam-ana .alab,.autolane.fam-gen .alab,.autolane.fam-rack .alab,.autolane.fam-plug .alab{color:var(--kc)}
+/* Dispositivo y parámetro se reparten la fila. El del dispositivo va más
+   estrecho porque sus nombres son cortos («2 · Delay») y el del parámetro se
+   queda con lo que sobra, que es el que necesita sitio. */
+/* Un control con automatización escrita se marca en ámbar: un punto sobre el
+   mando, el borde encendido en el conmutador y en el desplegable, y el pulgar
+   en un fader —el de la cabecera, el de la tira y los envíos—, que no admite
+   un punto encima. Es lo que permite mirar un panel o el mezclador y saber
+   dónde hay datos sin abrir los desplegables uno a uno. La pone y la quita
+   `autoVerPasar`, al día. */
+.kb.automatizado .dial::after{
+  content:'';position:absolute;right:-1px;top:-1px;width:5px;height:5px;
+  border-radius:50%;background:var(--amber);
+  box-shadow:0 0 0 1.5px var(--panel), 0 0 4px var(--glow-amber, rgba(232,137,43,.5));
+  pointer-events:none;
+}
+.kb.automatizado .kl{color:var(--amber-tx)}
+button.automatizado{
+  border-color:var(--amber)!important;
+  box-shadow:inset 0 0 0 1px var(--tinte-amber, rgba(232,137,43,.16));
+}
+.swcell button.automatizado + .lb, .swcell .lb{}
+.swcell:has(button.automatizado) .lb{color:var(--amber-tx)}
+select.automatizado{
+  border-color:var(--amber)!important;
+  box-shadow:inset 0 0 0 1px var(--tinte-amber, rgba(232,137,43,.16));
+}
+.vfader.automatizado::-webkit-slider-thumb,.fader.automatizado::-webkit-slider-thumb{
+  border-color:var(--amber);box-shadow:0 0 0 1px var(--amber);
+}
+.vfader.automatizado::-moz-range-thumb,.fader.automatizado::-moz-range-thumb{border-color:var(--amber)}
+.th .r2:has(.fader.automatizado) .db,.sendrow:has(.fader.automatizado) .sv{color:var(--amber-tx)}
+/* ---- MAPEO MIDI ----
+   Con el modo puesto, TODO lo que se puede mapear se marca de una vez: es la
+   única forma de contestar «¿qué puedo asignar?» sin una lista aparte que se
+   quedaría atrás en cuanto se añadiera un dispositivo. Cian para lo que está
+   libre, ámbar para lo que ya tiene mando —el mismo ámbar de la
+   automatización, que aquí significa lo mismo: aquí hay algo escrito— y ámbar
+   grueso y parpadeante para el que está esperando a que muevas el mando.
+   `outline` y no `border`: no ocupa sitio, así que poner el modo no recoloca
+   ni un píxel de la pantalla. */
+body.mapmodo [data-map]{
+  outline:1px dashed var(--cyan);outline-offset:1px;cursor:crosshair!important;
+}
+body.mapmodo [data-map].mapeado{outline:1px solid var(--amber)}
+body.mapmodo [data-map].mapesp{
+  outline:2px solid var(--amber);animation:mapesp 1s ease-in-out infinite;
+}
+@keyframes mapesp{50%{outline-color:var(--cyan)}}
+/* El aviso de que el modo está puesto. Va arriba y fijo porque el modo cambia
+   lo que hace CADA clic de la pantalla: no puede depender de que te acuerdes. */
+#mapAviso{
+  position:fixed;left:50%;transform:translateX(-50%);top:4px;z-index:900;
+  background:var(--panel);border:1px solid var(--amber);border-radius:4px;
+  padding:3px 10px;font:11px/1.5 var(--mono);color:var(--amber-tx);
+  box-shadow:0 2px 10px rgba(0,0,0,.35);pointer-events:none;white-space:nowrap;
+}
+.th .adev{flex:0 1 42%}
+.th .apar{flex:1 1 58%}
+.th .r3{display:flex;gap:3px;align-items:center;padding:0 4px 3px}
+

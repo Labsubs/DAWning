@@ -98,7 +98,7 @@ class LectorAparato {
     return { extra: this.D / 1e9, ajustado: this.ajustado, faltas: this.faltas, saltos: this.saltos, sinDatos: this.sinDatos, parado: this.parado, bloques: this.bloques,
              holguraMinMs: this.holguraMin === Infinity ? null : this.holguraMin / NS_MS, huecosAparato: this.d[9], bloquesAparato: this.d[8], paso: this.paso };
   }
-  _aviso() { if (this.avisar) try { this.avisar({ extra: this.D / 1e9, ajustado: this.ajustado }); } catch (e) { } }
+  _aviso() { if (this.avisar) try { this.avisar({ extra: this.D / 1e9, ajustado: this.ajustado }); } catch (e) { globalThis.calla?.(e) } }
   /* Llena `sal` (canales del bloque, ya a cero) con n tramas. */
   leer(sal, n) {
     this.bloques++;

@@ -2,7 +2,7 @@
    Guarda la aplicación para que abra al instante desde el icono, también sin
    red hacia Netlify. La señalización (/api/) va siempre a la red. Al subir una
    versión nueva, se cambia VERSION y el iPad la recoge en la siguiente apertura. */
-const VERSION = 'touchdawn-1.1.0';
+const VERSION = 'touchdawn-1.2.0';
 const ARCHIVOS = ['./', 'index.html', 'instrucciones.html', 'manifest.webmanifest',
   'iconos/icono-180.png', 'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/favicon.svg'];
 

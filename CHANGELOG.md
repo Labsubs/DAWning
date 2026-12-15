@@ -2,6 +2,24 @@
 
 All notable changes to DAWning are listed here. Versions follow `MAJOR.MINOR`; before 1.0, a minor version can change anything.
 
+## Unreleased
+
+### Security
+
+- A project file can no longer inject markup through a track colour; the bridges from the page to the Mac (Pure Data GUI, plugin paths) check what they receive; the MCP server no longer accepts `Origin: null` without its key.
+- A Content-Security-Policy with the hash of each inline script, sent by the local servers; the hardened runtime and Electron fuses in the `.dmg` app; rate limits and a CSP for TouchDAWn; size limits for WebSocket messages and SFZ files.
+- Empty `catch` blocks now leave a trace (`callados()` in the console).
+
+### Engine
+
+- The main thread rests when nothing moves: stopped, silent and untouched, the drawing loop runs at 5 Hz instead of 60.
+- Meter messages from the compressors, limiter, channel strip and dynamic EQ reuse one object instead of allocating.
+- Exporting with a plugin that stops answering now stops with a message naming the plugin, instead of waiting on every block.
+
+### Code
+
+- `dawning.html` is edited in parts (`src/`, `datos/`, `montar.sh`); code shared by the page and the AudioWorklet has a single source; 191 parts keep their own names, and the page's globals went from 5,639 to 3,866.
+
 ## [0.8] — 2026-12-13
 
 The first public release. DAWning had been developed privately since 8 September 2026 (more than a thousand commits in fourteen weeks); this release publishes its current state.

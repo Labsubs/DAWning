@@ -43,7 +43,7 @@ let NUCLEOS = 0;
 function nucleosRendimiento() {
   if (NUCLEOS) return NUCLEOS;
   let n = 0;
-  try { n = parseInt(require('child_process').execFileSync('/usr/sbin/sysctl', ['-n', 'hw.perflevel0.physicalcpu'], { encoding: 'utf8', timeout: 2000 }), 10); } catch (e) { }
+  try { n = parseInt(require('child_process').execFileSync('/usr/sbin/sysctl', ['-n', 'hw.perflevel0.physicalcpu'], { encoding: 'utf8', timeout: 2000 }), 10); } catch (e) { globalThis.calla?.(e) }
   if (!(n > 0)) n = Math.max(1, (require('os').availableParallelism ? require('os').availableParallelism() : 4) >> 1);
   return (NUCLEOS = n);
 }
@@ -59,6 +59,17 @@ function hilosPedidos(o) {
 
 const P = process.parentPort;
 const log = (...a) => P.postMessage({ log: a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ') });
+/* Los catch vacíos (14-dic-2026, auditoría): cada error distinto se apunta
+   UNA vez en mac.log (por la carcasa), con el mensaje y dónde; lo demás sigue igual. */
+const CALLADOS = new Set();
+globalThis.calla = e => {
+  try {
+    const donde = (String(e && e.stack || '').split('\n').find(l => /^\s*at /.test(l)) || '').trim().slice(0, 200);
+    const k = String(e && e.message !== undefined ? e.message : e).slice(0, 200) + (donde ? ' @ ' + donde : '');
+    if (CALLADOS.has(k) || CALLADOS.size >= 200) return;
+    CALLADOS.add(k); log('error callado: ' + k);
+  } catch (_) { }
+};
 let A = null;
 const ADDON = process.env.DAWNING_ADDON || path.join(__dirname, 'motor1.node');
 try { A = require(ADDON); }
@@ -76,10 +87,10 @@ if (!process.env.DAWNING_PLUGIN_LOG) {
   try {
     const fs = require('fs'), dir = path.join(require('os').homedir(), 'Library', 'Logs', 'DAWning'), f = path.join(dir, 'plugins.log');
     fs.mkdirSync(dir, { recursive: true });
-    try { if (fs.statSync(f).size > 4 * 1024 * 1024) fs.renameSync(f, f + '.1'); } catch (e) { }
+    try { if (fs.statSync(f).size > 4 * 1024 * 1024) fs.renameSync(f, f + '.1'); } catch (e) { globalThis.calla?.(e) }
     fs.appendFileSync(f, '\n== ' + new Date().toISOString() + ' · motor ' + process.pid + '\n');
     process.env.DAWNING_PLUGIN_LOG = f;
-  } catch (e) { }
+  } catch (e) { globalThis.calla?.(e) }
 }
 const PLUGINS = A && typeof A.pluginLanzar === 'function' && require('fs').existsSync(AYUDANTE) ? { addon: ADDON, exe: AYUDANTE } : null;
 if (!PLUGINS) log('motor: sin plugins (' + (A && typeof A.pluginLanzar === 'function' ? 'falta ' + AYUDANTE : 'el addon no los trae') + ')');
@@ -142,12 +153,12 @@ function midiRutas(x) {
     const sab = new SharedArrayBuffer(8 * (2 + 2 * MIDI_N));
     try {
       const n = A.midiAbrir(new Float64Array(sab));
-      MIDI = { sab, t: setInterval(() => { try { A.midiConectar(true); } catch (e) { } }, 500) };
+      MIDI = { sab, t: setInterval(() => { try { A.midiConectar(true); } catch (e) { globalThis.calla?.(e) } }, 500) };
       nuevo = sab;
       log('motor: MIDI de entrada en el motor · ' + n + (n === 1 ? ' fuente' : ' fuentes'));
     } catch (e) { aPagina({ t: 'midiNativo', ok: false, l: [], e: String(e && e.message || e) }); return; }
-  } else { try { A.midiConectar(); } catch (e) { } }
-  let fu = []; try { fu = A.midiFuentes(); } catch (e) { }
+  } else { try { A.midiConectar(); } catch (e) { globalThis.calla?.(e) } }
+  let fu = []; try { fu = A.midiFuentes(); } catch (e) { globalThis.calla?.(e) }
   const r = [];
   for (const y of l) {
     if (!y || !(y.nodo > 0)) continue;
@@ -315,13 +326,13 @@ async function cerrar() {
   if (cerrando) return; cerrando = true;
   /* Lo que se esté grabando, al archivo y cerrado, antes que nada. */
   try { GRAB.cerrarTodo(); } catch (e) { log('motor: grabador · ' + (e && e.message || e)); }
-  if (MIDI) { clearInterval(MIDI.t); try { A.midiCerrar(); } catch (e) { } MIDI = null; }      // (6y)
+  if (MIDI) { clearInterval(MIDI.t); try { A.midiCerrar(); } catch (e) { globalThis.calla?.(e) } MIDI = null; }      // (6y)
   try {
     if (abierto || hilo) {
-      let est = null; if (!fuera) { try { est = A.cerrar(); } catch (e) { } }
-      if (hilo) { if (!fuera) await Promise.race([new Promise(r => hilo.once('exit', r)), new Promise(r => setTimeout(r, 1500))]); try { await hilo.terminate(); } catch (e) { } }
-      for (const w of obreros) { try { await w.terminate(); } catch (e) { } }
-      if (!fuera) { try { A.soltar(); } catch (e) { } }
+      let est = null; if (!fuera) { try { est = A.cerrar(); } catch (e) { globalThis.calla?.(e) } }
+      if (hilo) { if (!fuera) await Promise.race([new Promise(r => hilo.once('exit', r)), new Promise(r => setTimeout(r, 1500))]); try { await hilo.terminate(); } catch (e) { globalThis.calla?.(e) } }
+      for (const w of obreros) { try { await w.terminate(); } catch (e) { globalThis.calla?.(e) } }
+      if (!fuera) { try { A.soltar(); } catch (e) { globalThis.calla?.(e) } }
       if (est) log('motor: cerrado · ' + est.bloques + ' bloques, ' + est.tarde + ' tarde (' + est.tardePrimerSegundo + ' en el primer segundo) · llamada p99 ' + est.llamadaP99Us + ' µs de ' + est.periodoUs.toFixed(0));
     }
   } finally { process.exit(0); }

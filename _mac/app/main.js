@@ -49,8 +49,48 @@ const { pathToFileURL } = require('url');
 const { Readable } = require('stream');
 
 const PUERTO = +(process.env.DAWNING_PUERTO || 8080);
-const VERSION_SERVIDOR = '3';      // la de servidor.py
+/* La versión la dice el propio servidor.py (14-dic-2026): con el número
+   escrito aquí a mano (3, y servidor.py iba por el 4) cada arranque relevaba
+   al servidor sin necesidad. */
+const SERVIDOR_PY = () => [path.join(__dirname, 'servidor.py'), path.join(CARPETA, '_parches', 'app', 'servidor.py')].find(f => fs.existsSync(f)) || '';
+let VERSION_SERVIDOR = '4';      // se lee de servidor.py al empezar servir()
+/* ¿El pid que dice /__dawning es de verdad el que escucha en el puerto, de
+   este usuario, y un servidor de DAWning? Cualquiera puede contestar
+   «dawning» (14-dic-2026), y esta página tiene los puentes al Mac.
+   'py' servidor.py · 'app' otra DAWning (Mac), que no se mata · null otro. */
+function deQuien(pid) {
+  if (!/^\d+$/.test(String(pid))) return null;
+  try {
+    const l = execFileSync(process.env.DAWNING_LSOF || '/usr/sbin/lsof', ['-nP', '-iTCP:' + PUERTO, '-sTCP:LISTEN', '-t'], { encoding: 'utf8', timeout: 3000 });
+    if (!l.split('\n').includes(String(pid))) return null;
+    const [uid, ...cmd] = execFileSync('/bin/ps', ['-o', 'uid=,command=', '-p', String(pid)], { encoding: 'utf8', timeout: 3000 }).trim().split(/\s+/);
+    if (+uid !== process.getuid()) return null;
+    const c = cmd.join(' ');
+    return /servidor\.py/.test(c) ? 'py' : /DAWning/.test(c) ? 'app' : null;
+  } catch (e) { return null; }
+}
 const ORIGEN = 'http://localhost:' + PUERTO;
+
+/* QUIÉN HABLA CON LA CARCASA (14-dic-2026, auditoría completa). La API del
+   preload (motor, pd-gui, grabaciones, carpeta…) sólo la atiende main.js si
+   la llamada viene de la página de DAWning: su origen (el del servidor), o
+   el dawning.html de verdad abierto como file:. Una ventana que abre la
+   página (about:blank, el Lanzador suelto) hereda su origen y vale. Lo
+   demás —otra página a la que se llegara, un marco de fuera— se ignora (on)
+   o falla (handle). Se envuelve ipcMain antes de dar de alta nada. */
+const esFicheroPagina = u => { try { const a = new URL(u); return a.protocol === 'file:' && !!HTML && a.pathname === pathToFileURL(HTML).pathname; } catch (e) { return false; } };
+function deLaPagina(e) {
+  const f = e && e.senderFrame;
+  if (!f) return false;
+  if (f.origin === ORIGEN) return true;
+  return f.origin === 'file://' && (esFicheroPagina(f.url) || f.url === 'about:blank');
+}
+{
+  const handle = ipcMain.handle.bind(ipcMain), on = ipcMain.on.bind(ipcMain);
+  const nada = (c, e) => log('orden de fuera de la página, sin atender:', c, e && e.senderFrame ? e.senderFrame.url : '?');
+  ipcMain.handle = (c, fn) => handle(c, (e, ...a) => { if (!deLaPagina(e)) { nada(c, e); throw new Error('origen'); } return fn(e, ...a); });
+  ipcMain.on = (c, fn) => on(c, (e, ...a) => { if (deLaPagina(e)) return fn(e, ...a); nada(c, e); });
+}
 const ES_MAC = process.platform === 'darwin';
 
 /* ---------------------------------------------------------------- dónde ---- */
@@ -74,7 +114,7 @@ const REGISTRO = path.join(os.homedir(), 'Library', 'Logs', 'DAWning');
 const CARPETA_DEF = path.join(os.homedir(), 'Music', 'DAWning');
 const CARPETA_CONF = path.join(app.getPath('userData'), 'carpeta.json');
 function carpetaLeer() {
-  try { const j = JSON.parse(fs.readFileSync(CARPETA_CONF, 'utf8')); if (j && typeof j.raiz === 'string' && path.isAbsolute(j.raiz)) return j.raiz; } catch (e) { }
+  try { const j = JSON.parse(fs.readFileSync(CARPETA_CONF, 'utf8')); if (j && typeof j.raiz === 'string' && path.isAbsolute(j.raiz)) return j.raiz; } catch (e) { globalThis.calla?.(e) }
   return CARPETA_DEF;
 }
 let RAIZ = carpetaLeer();
@@ -86,12 +126,23 @@ let CARPETA_PEDIDA = null;
 const GRABACIONES = process.env.DAWNING_GRABACIONES || path.join(RAIZ, 'Grabaciones');
 
 let logF = null;
+/* Los catch vacíos (14-dic-2026, auditoría): cada error distinto se apunta
+   UNA vez en mac.log, con el mensaje y dónde; lo demás sigue igual. */
+const CALLADOS = new Set();
+globalThis.calla = e => {
+  try {
+    const donde = (String(e && e.stack || '').split('\n').find(l => /^\s*at /.test(l)) || '').trim().slice(0, 200);
+    const k = String(e && e.message !== undefined ? e.message : e).slice(0, 200) + (donde ? ' @ ' + donde : '');
+    if (CALLADOS.has(k) || CALLADOS.size >= 200) return;
+    CALLADOS.add(k); log('error callado: ' + k);
+  } catch (_) { }
+};
 function log(...a) {
   const linea = new Date().toISOString() + ' ' + a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ') + '\n';
   try {
     if (!logF) { fs.mkdirSync(REGISTRO, { recursive: true }); logF = path.join(REGISTRO, 'mac.log'); }
     fs.appendFileSync(logF, linea);
-  } catch (e) { }
+  } catch (e) { globalThis.calla?.(e) }
   if (!BUNDLE || process.env.DAWNING_LOG) process.stdout.write(linea);
 }
 
@@ -156,7 +207,7 @@ function buscarPython() {
   for (const p of ['/opt/homebrew/bin/python3', '/usr/local/bin/python3', '/Library/Frameworks/Python.framework/Versions/Current/bin/python3'])
     if (fs.existsSync(p) && ok(p)) return p;
   if (ES_MAC) {
-    try { execFileSync('/usr/bin/xcode-select', ['-p'], { stdio: 'ignore' }); if (ok('/usr/bin/python3')) return '/usr/bin/python3'; } catch (e) { }
+    try { execFileSync('/usr/bin/xcode-select', ['-p'], { stdio: 'ignore' }); if (ok('/usr/bin/python3')) return '/usr/bin/python3'; } catch (e) { globalThis.calla?.(e) }
   } else if (ok('python3')) return 'python3';
   return null;
 }
@@ -166,6 +217,28 @@ function buscarPython() {
    para un Host de este ordenador—. Vive lo que vive la carcasa. */
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json',
   '.css': 'text/css', '.wasm': 'application/wasm', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.wav': 'audio/wav', '.txt': 'text/plain; charset=utf-8' };
+/* La CSP de dawning.html, como la pone servidor.py (14-dic-2026): la huella de
+   cada <script> en línea, calculada del mismo contenido que se manda. */
+function scriptsEnLinea(html) {
+  const low = html.toLowerCase(), l = [];
+  let pos = 0;
+  for (;;) {
+    const a = low.indexOf('<script', pos), c = low.indexOf('<!--', pos);
+    if (a < 0) return l;
+    if (c >= 0 && c < a) { const e = low.indexOf('-->', c + 4); pos = e < 0 ? html.length : e + 3; continue; }
+    if (!'> \t\n\r/'.includes(low[a + 7] || 'x')) { pos = a + 7; continue; }
+    const b = html.indexOf('>', a), attrs = low.slice(a + 7, b), e = low.indexOf('</script', b + 1);
+    if (e < 0) return l;
+    const t = /\btype\s*=\s*["']?([^"'\s>]+)/.exec(attrs);
+    if ((!t || ['text/javascript', 'application/javascript', 'module'].includes(t[1])) && !/\bsrc\s*=/.test(attrs)) l.push(html.slice(b + 1, e));
+    pos = e + 8;
+  }
+}
+function cspDe(datos) {
+  const html = datos.toString('utf8').replace(/\r\n?/g, '\n');
+  const hs = scriptsEnLinea(html).map(t => "'sha256-" + require('crypto').createHash('sha256').update(t, 'utf8').digest('base64') + "'");
+  return "script-src " + hs.join(' ') + " 'unsafe-eval' 'wasm-unsafe-eval' blob:; object-src 'none'; base-uri 'none'";
+}
 function servidorNode(raiz) {
   const hosts = new Set(['localhost:' + PUERTO, '127.0.0.1:' + PUERTO, '[::1]:' + PUERTO]);
   const manejar = (q, r) => {
@@ -177,6 +250,13 @@ function servidorNode(raiz) {
     const partes = ruta.split('/').filter(Boolean);
     if (partes.length !== 1 || partes[0].startsWith('.') || partes[0].includes('\\')) return fin(404, 'No encontrado\n');
     const f = path.join(raiz, partes[0]);
+    if (partes[0] === path.basename(HTML) && !process.env.DAWNING_SIN_CSP) {
+      return fs.readFile(f, (e, b) => {
+        if (e) return fin(404, 'No encontrado\n');
+        r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': b.length, 'Cache-Control': 'no-cache', 'Content-Security-Policy': cspDe(b) });
+        r.end(q.method === 'HEAD' ? '' : b);
+      });
+    }
     fs.stat(f, (e, st) => {
       if (e || !st.isFile()) return fin(404, 'No encontrado\n');
       r.writeHead(200, { 'Content-Type': TIPOS[path.extname(f).toLowerCase()] || 'application/octet-stream', 'Content-Length': st.size, 'Cache-Control': 'no-cache' });
@@ -199,23 +279,29 @@ function servidorNode(raiz) {
    uno suyo de otra se releva; otro programa que sirva este mismo dawning.html
    (un `python3 -m http.server` a mano) también vale. */
 async function servir() {
+  try { VERSION_SERVIDOR = (/^VERSION = '(\d+)'/m.exec(fs.readFileSync(SERVIDOR_PY(), 'utf8')) || [, '4'])[1]; } catch (e) { globalThis.calla?.(e) }
   const raiz = fs.realpathSync(path.dirname(HTML));
   const q = await pedir('/__dawning');
   if (q && q.codigo === 200 && q.cuerpo.toString().split('\n')[0] === 'dawning') {
     const [, ver, pid, carpeta] = q.cuerpo.toString().split('\n');
+    const suyo = deQuien(pid);
+    if (!suyo) { log('el puerto lo tiene un proceso que dice ser DAWning y no lo es (pid', pid + ')'); return 2; }
     if (carpeta === raiz && ver === VERSION_SERVIDOR) { log('se usa el servidor que ya había, pid', pid); return 0; }
+    if (suyo === 'app') { log('el puerto lo tiene otra DAWning (Mac), de', carpeta); return 2; }
     log('se releva el servidor de', carpeta, 'versión', ver, 'pid', pid);
-    try { process.kill(+pid); } catch (e) { }
+    try { process.kill(+pid); } catch (e) { globalThis.calla?.(e) }
     for (let i = 0; i < 20 && await pedir('/', 300); i++) await esperar(100);
   } else if (q) {
-    const mismo = await pedir('/' + encodeURIComponent(path.basename(HTML)), 5000);
-    if (mismo && mismo.codigo === 200 && mismo.cuerpo.equals(fs.readFileSync(HTML))) { log('otro programa sirve este mismo dawning.html'); return 0; }
+    /* Otro programa en el puerto: aunque hoy sirva este mismo dawning.html,
+       mañana puede servir otra cosa con el origen que tiene los puentes al
+       Mac. Se abre como archivo (14-dic-2026). */
+    log('el puerto lo tiene otro programa');
     return 2;
   }
   const py = buscarPython();
   /* Dentro del .app viejo iba al lado; desde la carpeta (arranque.js), en
      _parches/app, el mismo que usa DAWning.app. */
-  const srv = [path.join(__dirname, 'servidor.py'), path.join(CARPETA, '_parches', 'app', 'servidor.py')].find(f => fs.existsSync(f)) || '';
+  const srv = SERVIDOR_PY();
   if (py && fs.existsSync(srv)) {
     fs.mkdirSync(REGISTRO, { recursive: true });
     const sal = fs.openSync(path.join(REGISTRO, 'servidor.log'), 'a');
@@ -225,7 +311,7 @@ async function servir() {
     h.unref();
     /* La autónoma sirve desde dentro del .app: si sigue vivo al salir, no deja
        expulsar el .dmg ni tirar la app a la papelera. Se va con ella. */
-    if (AUTONOMA) app.on('will-quit', () => { try { process.kill(h.pid); } catch (e) { } });
+    if (AUTONOMA) app.on('will-quit', () => { try { process.kill(h.pid); } catch (e) { globalThis.calla?.(e) } });
     for (let i = 0; i < 30; i++) {
       await esperar(100);
       const r = await pedir('/__dawning', 500);
@@ -249,7 +335,7 @@ function abrirRuta(p) {
   if (!esProyecto(p)) return;
   log('abrir', p);
   pendientes.push(p);
-  try { app.addRecentDocument(p); } catch (e) { }
+  try { app.addRecentDocument(p); } catch (e) { globalThis.calla?.(e) }
   entregar();
 }
 function entregar() {
@@ -314,7 +400,7 @@ const ESTADO = path.join(app.getPath('userData'), 'ventana.json');
 function leerEstado() { try { return JSON.parse(fs.readFileSync(ESTADO, 'utf8')); } catch (e) { return null; } }
 function guardarEstado() {
   if (!ventana || ventana.isDestroyed()) return;
-  try { fs.writeFileSync(ESTADO, JSON.stringify(Object.assign(ventana.getNormalBounds(), { max: ventana.isMaximized(), pantalla: ventana.isFullScreen() }))); } catch (e) { }
+  try { fs.writeFileSync(ESTADO, JSON.stringify(Object.assign(ventana.getNormalBounds(), { max: ventana.isMaximized(), pantalla: ventana.isFullScreen() }))); } catch (e) { globalThis.calla?.(e) }
 }
 
 /* Lo de cualquier ventana de la página (la principal y las que abre, como el
@@ -329,7 +415,7 @@ function vigilar(wc) {
   });
   wc.on('did-create-window', w => vigilar(w.webContents));
   wc.on('will-navigate', (e, url) => {
-    if (esNuestro(url) || url.startsWith('file:')) return;
+    if (esNuestro(url) || esFicheroPagina(url)) return;   // sólo el dawning.html de verdad (ver deLaPagina)
     e.preventDefault();
     if (/^(https?|mailto):/i.test(url)) shell.openExternal(url);
   });
@@ -397,7 +483,7 @@ function cerrarMotor() {
   const m = motor; motor = null;
   if (!m) return Promise.resolve();
   return new Promise(r => {
-    const t = setTimeout(() => { try { m.kill(); } catch (e) { } r(); }, 2500);
+    const t = setTimeout(() => { try { m.kill(); } catch (e) { globalThis.calla?.(e) } r(); }, 2500);
     m.once('exit', () => { clearTimeout(t); r(); });
     try { m.postMessage({ cerrar: 1 }); } catch (e) { clearTimeout(t); r(); }
   });
@@ -419,7 +505,7 @@ ipcMain.on('motor-abrir', async (e, o) => {
   wc.postMessage('motor-puerto', { aparte }, [port1]);
   log('motor' + (aparte ? ' aparte' : '') + ': arrancado para', wc.getURL());
 });
-app.on('before-quit', () => { if (motor) try { motor.kill(); } catch (e) { } for (const m of APARTE) try { m.kill(); } catch (e) { } });
+app.on('before-quit', () => { if (motor) try { motor.kill(); } catch (e) { globalThis.calla?.(e) } for (const m of APARTE) try { m.kill(); } catch (e) { globalThis.calla?.(e) } });
 
 /* ---------------------------------- el medidor de la barra (6-dic-2026) ---- */
 /* Lo que la página no puede ver desde dentro: la CPU y la memoria de DAWning
@@ -603,7 +689,7 @@ ipcMain.on('grab-borrar', async (e, l, papelera) => {
     } catch (x) { if (x.code !== 'ENOENT') log('grabaciones: no se pudo borrar «' + path.basename(p) + '»: ' + (x.message || x)); }
   }
 });
-ipcMain.on('grab-abrir', () => { try { fs.mkdirSync(GRABACIONES, { recursive: true }); } catch (x) { } shell.openPath(GRABACIONES); });
+ipcMain.on('grab-abrir', () => { try { fs.mkdirSync(GRABACIONES, { recursive: true }); } catch (x) { globalThis.calla?.(x) } shell.openPath(GRABACIONES); });
 
 /* ------------------------------------ la carpeta de DAWning (6-dic-2026) -- */
 /* La página ha creado (o vuelto a abrir) su carpeta y ha dejado dentro
@@ -627,7 +713,7 @@ ipcMain.handle('carpeta-fijar', (e, ficha, nombre) => {
   return { raiz: r, grabaciones: GRABACIONES, proxima: process.env.DAWNING_GRABACIONES || path.join(r, 'Grabaciones') };
 });
 ipcMain.handle('carpeta-info', () => ({ raiz: RAIZ, grabaciones: GRABACIONES }));
-ipcMain.on('carpeta-abrir', () => { try { fs.mkdirSync(RAIZ, { recursive: true }); } catch (x) { } shell.openPath(RAIZ); });
+ipcMain.on('carpeta-abrir', () => { try { fs.mkdirSync(RAIZ, { recursive: true }); } catch (x) { globalThis.calla?.(x) } shell.openPath(RAIZ); });
 
 /* ------------------------------------------ la interfaz de Pd (2-dic-2026) - */
 /* EDITAR en un PdFX, PdSynth o PdDrums: su parche en la interfaz de Pd de
@@ -700,7 +786,7 @@ function menu() {
   t.push({
     label: tx('ayuda'), role: 'help', submenu: [
       { label: tx('registro'), click: () => logF && shell.openPath(logF) },
-      { label: tx('carpeta'), click: () => { if (AUTONOMA) { try { fs.mkdirSync(RAIZ, { recursive: true }); } catch (x) { } } shell.openPath(AUTONOMA ? RAIZ : CARPETA); } }
+      { label: tx('carpeta'), click: () => { if (AUTONOMA) { try { fs.mkdirSync(RAIZ, { recursive: true }); } catch (x) { globalThis.calla?.(x) } } shell.openPath(AUTONOMA ? RAIZ : CARPETA); } }
     ]
   });
   Menu.setApplicationMenu(Menu.buildFromTemplate(t));
@@ -718,7 +804,7 @@ app.whenReady().then(async () => {
   permisos(session.defaultSession);
   protocol.handle('dawning-archivo', q => {
     const g = /^dawning-archivo:\/\/g\/([^/?#]+)/.exec(q.url);
-    if (g) { let n = null; try { n = decodeURIComponent(g[1]); } catch (e) { } return grabServir(q, n); }
+    if (g) { let n = null; try { n = decodeURIComponent(g[1]); } catch (e) { globalThis.calla?.(e) } return grabServir(q, n); }
     const m = /^dawning-archivo:\/\/f\/(\d+)\//.exec(q.url);
     const p = m && ARCHIVOS.get(m[1]);
     if (!p) return new Response('No encontrado', { status: 404 });

@@ -1,0 +1,415 @@
+<body>
+<div id="app">
+
+  <!-- ============ BARRA DE MENÚS ============ -->
+  <div id="menubar">
+    <div class="mmark"></div>
+    <div class="mname">DAW<i>ning</i></div>
+    <button class="mbtn" data-m="archivo">Archivo</button>
+    <button class="mbtn" data-m="editar">Editar</button>
+    <button class="mbtn" data-m="tiempo">Tiempo</button>
+    <button class="mbtn" data-m="ver">Ver</button>
+    <button class="mbtn" data-m="audio">Audio</button>
+    <button class="mbtn" data-m="midi">MIDI</button>
+    <button class="mbtn" data-m="apariencia">Apariencia</button>
+    <button class="mbtn" data-m="guia">Guía de referencia</button>
+    <!-- Aquí, a la derecha del todo, un rótulo decía ARREGLO o MEZCLADOR.
+         Fuera el 16-sep-2026 a petición de Lord Labsubs: los botones Arreglo y
+         Mezclador de la barra de abajo se encienden, así que ya dicen dónde
+         estás, y el rótulo lo repetía con menos contraste y más lejos. De
+         paso se lleva un fallo: lo escribía `setView()` con el literal en
+         castellano, sin pasar por el diccionario, así que en inglés la barra
+         de menús seguía diciendo «Arreglo». -->
+  </div>
+
+  <!-- ============ BARRA SUPERIOR ============ -->
+  <div id="top">
+    <!-- Aquí vivía la marca —el disco eclipsado, DAWning y BY LABSUBS—, que
+         repetía la que ya está en la barra de menús dos filas más arriba.
+         Retirada el 15-sep-2026 a petición de Lord Labsubs: el nombre salía dos
+         veces en la misma esquina. De paso, la barra se queda con 154 px más
+         para los mandos, que es lo que de verdad pide sitio ahí. -->
+    <div class="sec">
+      <button class="tbtn" id="bStop" data-map="accion|stop" title="Parar (Barra espaciadora)"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/></svg></button>
+      <button class="tbtn" id="bPlay" data-map="accion|play" title="Reproducir (Barra espaciadora)"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg></button>
+      <button class="tbtn rec" id="bRec" data-map="accion|rec" title="Grabar (F9)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg></button>
+      <!-- Grabar automatización: una línea de carril y el punto de grabar. Ver el banner GRABAR AUTOMATIZACIÓN. -->
+      <button class="tbtn rec" id="bAutoRec" title="Grabar automatización: lo que muevas mientras suena se escribe en su carril (⇧F9)"><svg viewBox="0 0 24 24"><path d="M2.5 16.5l5-6.5 4 3.5 5-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="17.5" r="4.2"/></svg></button>
+      <button class="tbtn" id="bLoop" data-map="accion|loop" title="Bucle"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
+      <button class="tbtn" id="bMet" data-map="accion|metro" title="Metrónomo"><svg viewBox="0 0 24 24"><path d="M12 2l5 18H7zM4 21h16v2H4z"/></svg></button>
+    </div>
+
+    <div class="sec">
+      <button class="tbtn" id="bUndo" title="Deshacer (⌘Z)"><svg viewBox="0 0 24 24"><path d="M12.5 8H7.8l2.6-2.6L9 4 4 9l5 5 1.4-1.4L7.8 10h4.7c2.5 0 4.5 2 4.5 4.5S15 19 12.5 19H8v2h4.5c3.6 0 6.5-2.9 6.5-6.5S16.1 8 12.5 8z"/></svg></button>
+      <button class="tbtn" id="bRedo" title="Rehacer (⇧⌘Z)"><svg viewBox="0 0 24 24"><path d="M11.5 8h4.7l-2.6-2.6L15 4l5 5-5 5-1.4-1.4 2.6-2.6h-4.7C9 10 7 12 7 14.5S9 19 11.5 19H16v2h-4.5C7.9 21 5 18.1 5 14.5S7.9 8 11.5 8z"/></svg></button>
+    </div>
+
+    <div class="sec"><div id="pos" title="Posición. Clic: cambia entre compases, tiempo y SMPTE · Botón derecho: formatos y fotogramas por segundo">1.1.1</div></div>
+
+    <div class="sec col">
+      <span class="silk">Tempo</span>
+      <input class="num w60" id="bpm" value="120.00" title="Arrastra vertical o escribe">
+    </div>
+    <div class="sec col">
+      <span class="silk">Compás</span>
+      <div style="display:flex;gap:3px">
+        <input class="num w40" id="sigN" value="4"><input class="num w40" id="sigD" value="4">
+      </div>
+    </div>
+    <div class="sec col" id="grvsec">
+      <div class="grvrot"><span class="silk">Groove</span><button id="grvF" title="Figura del swing: la pareja de pasos que se desiguala">1/16</button></div>
+      <div style="display:flex;gap:3px">
+        <select class="num" id="grvM" style="width:78px" title="Swing global: retrasa el paso impar de todos los clips MIDI"></select>
+        <select class="num" id="grvA" style="width:76px" title="Cuánto swing, en la convención de Linn: 50 % es recto y 66,67 % el tresillo"></select>
+      </div>
+    </div>
+    <div class="sec col">
+      <span class="silk">Rejilla</span>
+      <select class="num w60" id="grid">
+        <option value="4">1/1</option><option value="2">1/2</option><option value="1">1/4</option>
+        <option value="0.5" selected>1/8</option><option value="0.25">1/16</option>
+        <option value="0.125">1/32</option><option value="0.3333">1/8T</option><option value="0">Off</option>
+      </select>
+    </div>
+    <div class="sec col">
+      <!-- ESCALA y no «Tonalidad», a petición de Lord Labsubs: una tonalidad es
+           tónica más modo, que es justo lo que eligen los dos desplegables, pero
+           en la lista está CROMÁTICA y una tonalidad cromática no existe —es
+           precisamente la ausencia de tonalidad—. «Escala» vale para las doce
+           entradas, y es como lo llaman los DAW con los que se compara. -->
+      <span class="silk">Escala</span>
+      <div style="display:flex;gap:3px">
+        <select class="num w40" id="keyRoot"></select>
+        <select class="num" id="keyScale" style="width:88px"></select>
+      </div>
+    </div>
+
+    <div class="sec col" id="toolsec">
+      <span class="silk">Herramienta</span>
+      <div id="tools">
+        <button data-t="sel" class="on" title="Seleccionar y mover (V)"><svg viewBox="0 0 24 24"><path d="M5 2l14 9-6 1.4L10 20z"/></svg></button>
+        <button data-t="range" title="Selección por área, también sobre clips (S)"><svg viewBox="0 0 24 24"><path d="M3 3h5v2H5v3H3V3zm13 0h5v5h-2V5h-3V3zM3 16h2v3h3v2H3v-5zm16 0h2v5h-5v-2h3v-3z"/><path d="M8 8h8v8H8z" opacity=".35"/></svg></button>
+        <button data-t="cut" title="Cuchilla: dividir clips (B)"><svg viewBox="0 0 24 24"><path d="M7 2h2l5 9-1.6 2.9L7 2zm10 0h2l-5.4 11.9L12 11l5-9zM7.5 15a3.5 3.5 0 100 7 3.5 3.5 0 000-7zm0 2a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm9-2a3.5 3.5 0 100 7 3.5 3.5 0 000-7zm0 2a1.5 1.5 0 110 3 1.5 1.5 0 010-3z"/></svg></button>
+        <button data-t="del" title="Goma: eliminar clips (E)"><svg viewBox="0 0 24 24"><path d="M15.1 3.5l5.4 5.4c.8.8.8 2 0 2.8l-8.5 8.5H8.6l-5.1-5.1c-.8-.8-.8-2 0-2.8l8.8-8.8c.8-.8 2-.8 2.8 0zM6 13.6l4.9 4.9h.8l3.4-3.4-5.7-5.7L6 13.6z"/><path d="M3 21h18v2H3z"/></svg></button>
+        <button data-t="mute" title="Silenciar clips (M)"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9H4zm13.5 3l3-3-1.4-1.4-3 3-3-3L11.7 9l3 3-3 3 1.4 1.4 3-3 3 3 1.4-1.4-3-3z"/></svg></button>
+      </div>
+    </div>
+
+    <div class="sec" id="zoom">
+      <span class="silk">Zoom</span>
+      <div id="zgrp">
+        <button class="zbtn" id="zhm" title="Alejar horizontal (−)">↔−</button>
+        <button class="zbtn" id="zhp" title="Acercar horizontal (+)">↔+</button>
+        <button class="zbtn" id="zvm" title="Pistas más bajas (⇧−)">↕−</button>
+        <button class="zbtn" id="zvp" title="Pistas más altas (⇧+)">↕+</button>
+        <button class="zbtn" id="zfit" title="Ajustar al proyecto (F)">⤢</button>
+      </div>
+    </div>
+
+    <!-- EL MEDIDOR DE CARGA (6-dic-2026, a petición de Lord Labsubs): CPU, RAM
+         y disco, a la derecha del zoom y antes de las vistas. Sin rótulo de
+         sección: cada fila dice lo que es, y así mide lo mismo en los dos
+         peldaños de la barra. Ver el banner MEDIDOR DE CARGA. -->
+    <div class="sec" id="cargasec">
+      <div id="carga">
+        <span class="cgk">CPU</span><span class="cgb" id="cgCpuB"><i></i><b></b></span><span class="cgv" id="cgCpu">—</span>
+        <span class="cgk">RAM</span><span class="cgb" id="cgRamB"><i></i><b></b></span><span class="cgv" id="cgRam">—</span>
+        <span class="cgk" id="cgDiscoK"></span><span class="cgb" id="cgDiscoB"><i></i><b></b></span><span class="cgv" id="cgDisco">—</span>
+      </div>
+    </div>
+
+    <div class="sec" id="viewsw">
+      <button class="pill on" id="vArr">Arreglo</button>
+      <button class="pill" id="vSes">Lanzador</button>
+      <button class="pill" id="vMix">Mezclador</button>
+    </div>
+  </div>
+
+  <!-- ============ CUERPO ============ -->
+  <div id="origen"></div>
+
+  <div id="body">
+
+    <!-- NAVEGADOR -->
+    <div id="browser">
+      <header>
+        <span class="silk">Navegador</span>
+        <span style="display:flex;gap:4px;align-items:center">
+          <button class="pill" id="bFold" title="Plegar el navegador (F3)" aria-label="Plegar el navegador"><svg viewBox="0 0 24 24"><path d="M5.4 12 13 4.4l2.1 2.1L9.6 12l5.5 5.5L13 19.6z"/></svg></button>
+          <button class="pill" id="bOpenDir" title="Abrir una carpeta del ordenador">Carpeta…</button>
+          <button class="pill" id="bRefresh" title="Volver a leer la carpeta">↻</button>
+        </span>
+      </header>
+      <div id="bSearch">
+        <input id="bFilter" placeholder="Buscar efecto, instrumento o archivo…" autocomplete="off">
+        <button id="bClear" title="Limpiar">✕</button>
+      </div>
+      <div class="body" id="bBody"></div>
+    </div>
+
+    <!-- ÁREA CENTRAL -->
+    <div id="center">
+      <div id="stage">
+
+        <!-- ARRANGEMENT -->
+        <div class="view active" id="arr">
+          <div id="arrTop">
+            <div class="corner">
+              <span class="silk">Pistas</span>
+              <button class="pill" id="addTrk" title="Crear una pista nueva">+ Nueva pista ▾</button>
+              <div id="punch"><button id="bPIn" title="Pinchazo de entrada: la grabación empieza al llegar a su marcador de la regla">IN</button><button id="bPOut" title="Pinchazo de salida: la grabación termina al llegar a su marcador de la regla">OUT</button></div>
+            </div>
+            <canvas id="ruler"></canvas>
+          </div>
+          <div id="arrMain">
+            <div id="heads"></div>
+            <div id="lanesWrap">
+              <div id="lanes">
+                <div id="play"></div>
+                <div id="band"></div>
+                <div id="cutline"></div>
+                <div id="rango"></div>
+              </div>
+              <div class="dz" id="dz"></div>
+            </div>
+          </div>
+          <!-- La misma línea de tiempo que la regla de arriba, leída en minutos
+               y segundos. La esquina mide lo que las cabeceras de pista, así que
+               el cero de la regla cae justo donde empiezan los carriles. -->
+          <div id="arrBot">
+            <div class="corner"><span class="silk">Tiempo</span></div>
+            <canvas id="rulerT"></canvas>
+          </div>
+        </div>
+
+        <!-- LANZADOR -->
+        <div class="view" id="ses">
+          <div id="lzBar">
+            <span class="silk">Cuantización</span>
+            <select id="lzCuant" title="Lo que espera un clip lanzado para entrar"></select>
+            <button class="pill" id="lzVolver" title="Las pistas que suenan desde el Lanzador vuelven a sonar su arreglo">Volver al arreglo</button>
+            <button class="pill on" id="lzSeguir" title="Enciende y apaga todas las acciones de seguimiento del proyecto. Apagadas, nada salta solo: sirve para editar lo que suena sin que cambie">Seguimiento</button>
+            <button class="pill" id="lzRelleno" title="Encendido, suenan las notas con la condición Con relleno y callan las de Sin relleno (⌥F)">Modo relleno</button>
+            <button class="pill" id="lzSobre" title="Con esto encendido, una pista armada graba en el clip del Lanzador que está sonando">● Grabar en el clip</button>
+            <button class="pill" id="lzTomasModo" title="Qué hace lo que se graba en un clip MIDI: sumarse a sus notas o hacer una toma por vuelta. El audio hace siempre una toma por vuelta">Sobregrabar</button>
+            <span class="esp"></span>
+            <button class="pill" id="lzMasEsc" title="Añadir una escena al final">+ Escena</button>
+          </div>
+          <div id="lzScroll"><div id="lzRej"></div></div>
+        </div>
+
+        <!-- MEZCLADOR -->
+        <div class="view" id="mix">
+          <div id="mixTracks"><div id="mixStrips"></div></div>
+          <div id="mixFixed"></div>
+        </div>
+      </div>
+
+      <!-- PANEL DE DETALLE -->
+      <div id="detail">
+        <div id="dGrip"></div>
+        <div id="dTabs">
+          <span class="silk ttl" id="dTitle">SIN SELECCIÓN</span>
+          <button class="pill on" data-p="pr">Editor MIDI</button>
+          <button class="pill" data-p="ae">Editor de audio</button>
+          <button class="pill" data-p="ch">Dispositivos</button>
+          <span style="flex:1"></span>
+          <span class="silk" id="dHint"></span>
+          <button class="pill" id="dFold" title="Plegar el panel (F4)" aria-label="Plegar el panel"><svg viewBox="0 0 24 24"><path d="M12 18.6 4.4 11l2.1-2.1 5.5 5.5 5.5-5.5L19.6 11z"/></svg></button>
+        </div>
+        <div id="dBody">
+
+          <!-- PIANO ROLL -->
+          <div class="dpane active" id="pr">
+            <div id="prBar">
+              <!-- Por grupos (19-nov-2026), como la barra del editor de audio. -->
+              <div class="aegrp" data-g="herramienta"><span class="aegt" role="button" tabindex="0" title="Plegar o desplegar el grupo">Herramienta</span>
+                <div id="prTools">
+                  <button data-t="sel" class="on" title="Puntero: mover y ajustar notas (1)"><svg viewBox="0 0 24 24"><path d="M5 2l14 9-6 1.4L10 20z"/></svg></button>
+                  <button data-t="draw" title="Lápiz: dibujar notas (2)"><svg viewBox="0 0 24 24"><path d="M3 17.2V21h3.8L17.9 9.9l-3.8-3.8L3 17.2zM20.7 7.1c.4-.4.4-1 0-1.4l-2.4-2.4c-.4-.4-1-.4-1.4 0l-1.8 1.8 3.8 3.8 1.8-1.8z"/></svg></button>
+                  <button data-t="range" title="Selección por área (3)"><svg viewBox="0 0 24 24"><path d="M3 3h5v2H5v3H3V3zm13 0h5v5h-2V5h-3V3zM3 16h2v3h3v2H3v-5zm16 0h2v5h-5v-2h3v-3z"/><path d="M8 8h8v8H8z" opacity=".35"/></svg></button>
+                  <button data-t="del" title="Goma: borrar notas (4)"><svg viewBox="0 0 24 24"><path d="M15.1 3.5l5.4 5.4c.8.8.8 2 0 2.8l-8.5 8.5H8.6l-5.1-5.1c-.8-.8-.8-2 0-2.8l8.8-8.8c.8-.8 2-.8 2.8 0zM6 13.6l4.9 4.9h.8l3.4-3.4-5.7-5.7L6 13.6z"/><path d="M3 21h18v2H3z"/></svg></button>
+                  <button data-t="spray" title="Aerosol: una fila de notas a la rejilla; la altura del arrastre es la velocidad (5)"><svg viewBox="0 0 24 24"><path d="M8 10h7v11H8z"/><path d="M9.5 6h4v3h-4z"/><circle cx="18" cy="4.5" r="1.1"/><circle cx="21" cy="7" r="1.1"/><circle cx="18" cy="9.5" r="1.1"/><circle cx="21" cy="2.5" r="1.1"/></svg></button>
+                  <button data-t="step" title="Pasos: escribir desde el cursor con el teclado MIDI (6)"><svg viewBox="0 0 24 24"><path d="M3 15h4v6H3zm6-4h4v10H9zm6-4h4v14h-4z"/><path d="M16 2h2v4h-2z"/></svg></button>
+                </div>
+                <span class="silk">Long.</span>
+                <select class="num" id="prLen">
+                  <option value="0.25">1/16</option><option value="0.5" selected>1/8</option>
+                  <option value="1">1/4</option><option value="2">1/2</option><option value="4">1/1</option>
+                </select>
+              </div>
+              <div class="aegrp" data-g="tiempo"><span class="aegt" role="button" tabindex="0" title="Plegar o desplegar el grupo">Tiempo</span>
+                <span class="silk">Rej.</span>
+                <select class="num" id="prGridSel" title="Rejilla propia del editor MIDI. «= Arreglo» hereda la de la barra superior.">
+                  <option value="0" selected>= Arreglo</option>
+                  <option value="1">1/4</option><option value="0.5">1/8</option>
+                  <option value="0.25">1/16</option><option value="0.125">1/32</option>
+                  <option value="0.6666666666666666">1/4T</option>
+                  <option value="0.3333333333333333">1/8T</option>
+                  <option value="0.16666666666666666">1/16T</option>
+                  <option value="0.75">1/8.</option><option value="0.375">1/16.</option>
+                </select>
+                <button class="pill" id="prQuant" title="Cuantizar el inicio de las notas seleccionadas (Q)">Cuantizar</button>
+                <button class="pill" id="prQLen" title="Cuadrar el FINAL de las notas a la rejilla">Fin</button>
+                <input class="num w40" id="prQStr" value="100" title="Fuerza: 100 = a rejilla exacta, 50 = a mitad de camino">
+                <button class="pill" id="prHum">Humanizar</button>
+                <input class="num w40" id="prHumMs" value="12" title="Cantidad de humanización en milisegundos, independiente de la rejilla">
+              </div>
+              <div class="aegrp" data-g="notas"><span class="aegt" role="button" tabindex="0" title="Plegar o desplegar el grupo">Notas</span>
+                <button class="pill" id="prDup">Duplicar</button>
+                <button class="pill" id="prLegato">Legato</button>
+                <select class="num" id="prTrans" title="Transformador MIDI: actúa sobre las notas seleccionadas, o sobre todas si no hay selección. Lo que toca alturas sigue a la escala del proyecto."></select>
+                <button class="pill" id="prTransOk" title="Aplicar el transformador elegido">OK</button>
+              </div>
+              <div class="aegrp" data-g="escala"><span class="aegt" role="button" tabindex="0" title="Plegar o desplegar el grupo">Escala</span>
+                <div class="plpila">
+                <label>
+                  <input type="checkbox" id="prScaleLock" checked><span class="silk">Solo escala</span>
+                </label>
+                <label title="Ocultar las filas que no están en la escala: el acorde se lee como una figura y no hay que contar semitonos">
+                  <input type="checkbox" id="prFold"><span class="silk">Plegar escala</span>
+                </label>
+                </div>
+              </div>
+              <div class="aegrp" data-g="carril"><span class="aegt" role="button" tabindex="0" title="Plegar o desplegar el grupo">Carril</span>
+                <select class="num" id="prLane" title="Qué se edita en el carril de abajo">
+                  <option value="vel" selected>Velocidad</option>
+                  <option value="cc1">CC 1 · Mod</option>
+                  <option value="cc11">CC 11 · Expr</option>
+                  <option value="cc7">CC 7 · Volumen</option>
+                  <option value="cc10">CC 10 · Pan</option>
+                  <option value="cc74">CC 74 · Brillo</option>
+                  <option value="cc64">CC 64 · Pedal</option>
+                  <option value="pb">Pitch bend</option>
+                  <option value="mpb">Inflexión (MPE)</option>
+                  <option value="msl">Deslizamiento (MPE)</option>
+                  <option value="mpr">Presión (MPE)</option>
+                  <option value="prob">Probabilidad</option>
+                  <option value="rat">Ratchet</option>
+                  <option value="ratc">Curva de golpes</option>
+                  <option value="ratv">Vel. último golpe</option>
+                  <option value="vsp">Dispersión vel.</option>
+                  <optgroup class="acog" label="Automatización del clip"><option value="a?">Elegir parámetro…</option></optgroup>
+                </select>
+              </div>
+              <div class="aegrp" data-g="clip"><span class="aegt" role="button" tabindex="0" title="Plegar o desplegar el grupo">Clip</span>
+                <button class="pill" id="prLoop" title="Repetir un tramo del clip al alargarlo. El tramo se ajusta con el corchete de debajo.">Bucle</button>
+                <div class="plpila">
+                <label title="Ocultar las filas sin notas: quedan sólo las alturas que usa el clip">
+                  <input type="checkbox" id="prFoldNotas"><span class="silk">Plegar a notas</span>
+                </label>
+                <span class="bucpila"><label class="bucfila"><span class="silk">⇤</span><input class="num bucnum mini" id="prBucA" value="1.1.1" spellcheck="false" autocomplete="off" title="Inicio del bucle en compás.pulso.semicorchea, contando desde el principio del clip. «3» es el compás 3; ↑↓ un pulso y con ⇧ un compás."></label><label class="bucfila"><span class="silk">⇥</span><input class="num bucnum mini" id="prBucB" value="2.1.1" spellcheck="false" autocomplete="off" title="Final del bucle en compás.pulso.semicorchea, contando desde el principio del clip. «5» es el compás 5; ↑↓ un pulso y con ⇧ un compás."></label></span>
+                </div>
+              </div>
+              <div class="aegrp" data-g="vista"><span class="aegt" role="button" tabindex="0" title="Plegar o desplegar el grupo">Vista</span>
+                <label style="display:flex;align-items:center;gap:5px" title="Dibujar lo que tocan las demás pistas MIDI, cada una en su color">
+                  <input type="checkbox" id="prGhost"><span class="silk">Fantasmas</span>
+                </label>
+                <button class="pill zbtn" id="przhm">↔−</button><button class="pill zbtn" id="przhp">↔+</button>
+                <button class="pill zbtn" id="przvm">↕−</button><button class="pill zbtn" id="przvp">↕+</button>
+                <button class="pill zbtn" id="przfit" title="Ajustar al clip">⤢</button>
+              </div>
+              <span class="silk" style="margin-left:auto" id="prHint2">Doble clic = crear · Alt+clic = borrar</span>
+            </div>
+            <div id="prLoopWrap">
+              <div id="prLoopLbl"><span class="silk">Bucle</span></div>
+              <div id="prLoopScroll"><div id="prLoopIn"></div></div>
+            </div>
+            <div id="prIniWrap">
+              <div id="prIniLbl"><span class="silk">Inicio</span></div>
+              <div id="prIniScroll"><div id="prIniIn"></div></div>
+            </div>
+            <div id="prMain">
+              <canvas id="keys"></canvas>
+              <div id="prScroll"><div id="prGrid"><canvas id="prCv"></canvas><div id="prNotes"></div><div id="prPlay"></div></div></div>
+            </div>
+            <div id="velWrap">
+              <div id="velLbl"><span class="silk">Vel</span><button class="pill" id="prForma" title="Forma del lápiz">✎</button></div>
+              <div id="velScroll"><div id="velIn"></div></div>
+            </div>
+          </div>
+
+          <!-- EDITOR DE AUDIO -->
+          <div class="dpane" id="ae">
+            <div id="aeBar">
+              <!-- Por grupos (19-nov-2026): el nombre de cada uno, en una pastilla sobre su borde. -->
+              <div class="aegrp" data-g="motor"><span class="aegt" role="button" tabindex="0" title="Plegar o desplegar el grupo">Motor</span>
+                <button class="pill" id="aeWarpOn">Flux</button>
+                <select class="num" id="warpSel" title="Motor de fluxing: cómo se estira el audio para seguir al tempo">
+                  <option value="gr">Granular</option>
+                  <option value="pv" title="FFT de 2048 y solape ×4">Phase Vocoder</option>
+                  <option value="pv2" title="FFT de 4096 en los graves y de 1024 en los agudos">Phase Vocoder Duo</option>
+                  <option value="pc">Percusivo</option>
+                  <option value="vn">Vinilo</option>
+                  <option value="s950">S950</option>
+                </select>
+                <span id="aeExtra" style="display:flex;align-items:center;gap:6px"></span>
+              </div>
+              <div class="aegrp" data-g="tempo"><span class="aegt" role="button" tabindex="0" title="Plegar o desplegar el grupo">Tempo</span>
+                <span class="silk">Clip BPM</span><input class="num" style="width:58px" id="aeBpm" value="120.00">
+                <span class="silk">Compases</span>
+                <select class="num" id="aeComp" style="width:44px" title="Cuántos compases dura el audio de este clip. Diciéndolo, el tempo sale de una división exacta en vez de una estimación.">
+                  <option value="">—</option>
+                  <option value="0.25">1/4</option>
+                  <option value="0.5">1/2</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="4">4</option>
+                  <option value="8">8</option>
+                  <option value="16">16</option>
+                  <option value="32">32</option>
+                </select>
+                <button class="pill" id="aeDetect" title="Detectar tempo del clip">Detectar</button>
+              </div>
+              <div class="aegrp" data-g="marcadores"><span class="aegt" role="button" tabindex="0" title="Plegar o desplegar el grupo">Marcadores</span>
+                <span id="aeMarc" style="display:flex;align-items:center;gap:6px"></span>
+              </div>
+              <div class="aegrp" data-g="tono"><span class="aegt" role="button" tabindex="0" title="Plegar o desplegar el grupo">Tono y nivel</span>
+                <span class="silk">Transp.</span><input class="num" style="width:34px" id="aeTr" value="0">
+                <span class="silk">Gain</span><input class="num" style="width:40px" id="aeGain" value="0">
+                <button class="pill" id="aeRev">Invertir</button>
+                <button class="pill" id="aeNorm">Normalizar</button>
+              </div>
+              <div class="aegrp" data-g="fundidos"><span class="aegt" role="button" tabindex="0" title="Plegar o desplegar el grupo">Fundidos</span>
+                <span class="silk">Ent.</span><input class="num" style="width:44px" id="aeFin" value="0">
+                <span class="silk">Sal.</span><input class="num" style="width:44px" id="aeFout" value="0">
+                <button class="pill on" id="aeAnti" title="Anticlic: una rampa de 4 ms donde el clip empieza a sonar, contra el chasquido de entrar a media onda. Quítalo en percusión: se oye como un fundido en el primer golpe.">Anticlic</button>
+                <button class="pill" id="aeXf" title="Fundir con los clips contiguos de la pista">Fundir</button>
+                <button class="pill on" id="aeAuto" title="Crear fundidos automáticamente al solapar clips">Auto</button>
+              </div>
+              <div class="aegrp" data-g="clip"><span class="aegt" role="button" tabindex="0" title="Plegar o desplegar el grupo">Clip</span>
+                <button class="pill" id="aeLoop" title="Repetir un tramo del contenido al alargar el clip. El tramo se ajusta con el corchete de debajo de la regla.">Bucle</button>
+                <span class="bucpila"><label class="bucfila"><span class="silk">⇤</span><input class="num bucnum mini" id="aeBucA" value="1.1.1" spellcheck="false" autocomplete="off" title="Inicio del bucle en compás.pulso.semicorchea, contando desde el principio del clip. «3» es el compás 3; ↑↓ un pulso y con ⇧ un compás."></label><label class="bucfila"><span class="silk">⇥</span><input class="num bucnum mini" id="aeBucB" value="2.1.1" spellcheck="false" autocomplete="off" title="Final del bucle en compás.pulso.semicorchea, contando desde el principio del clip. «5» es el compás 5; ↑↓ un pulso y con ⇧ un compás."></label></span>
+                <button class="pill" id="aeRecortar" title="Dejar sólo el tramo seleccionado (arrastra en la regla de arriba)">Recortar</button>
+                <button class="pill" id="aeZoomTodo" title="Ver el clip entero">Todo</button>
+              </div>
+              <span class="silk" id="aeInfo" style="margin-left:auto"></span>
+            </div>
+            <canvas id="aeCv"></canvas>
+            <div id="aeAc"><div id="aeAcIn"></div><select class="num" id="aeAcSel" title="Automatización del clip: qué parámetro se edita debajo de la onda"></select></div>
+            <div id="aePlay"></div>
+          </div>
+
+          <!-- CADENA DE DISPOSITIVOS -->
+          <div class="dpane" id="ch" style="flex-direction:column">
+            <div style="display:flex;align-items:center;gap:7px;padding:5px 9px;border-bottom:1px solid var(--line-soft);flex:none">
+              <span class="silk">Cadena de dispositivos</span>
+              <span class="silk" id="chPista" style="color:var(--ink-dim)"></span>
+            </div>
+            <div id="chBody"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="veil"><div class="modal" id="modal"></div></div>
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="anuncio" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="ctx"></div>
+<div id="ctxsub"></div>
+<input type="file" id="fileIn" multiple accept="audio/*" style="display:none">
+<input type="file" id="midIn" accept=".mid,.midi,audio/midi" style="display:none">
+

@@ -76,6 +76,12 @@ while [ -f "$FALTA" ] || [ -f "$MARCA" ]; do
   H="$(git -C "$CARPETA" rev-parse --short HEAD 2>/dev/null)"
   echo "==== $(date '+%Y-%m-%d %H:%M:%S') · .dmg para el commit $H"
   git -C "$CARPETA" show HEAD:dawning.html > "$OBRA/dawning-commit.html" || { echo "no se puede sacar dawning.html del commit"; continue; }
+  # El montaje (14-dic-2026, claude/montaje.md): dawning.html es la concatenación de las partes de
+  # src/orden.txt. Si las del commit no lo pegan, alguien ha commiteado una cosa sin la otra: no se
+  # reparte hasta que se arregle (`bash _parches/commit_blobs.sh MSG`, sin rutas, saca las partes del HTML).
+  if git -C "$CARPETA" cat-file -e HEAD:src/orden.txt 2>/dev/null && command -v python3 >/dev/null 2>&1; then
+    python3 "$CARPETA/_parches/montaje/montaje.py" comprobar HEAD || { echo "==== MAL ($H): las partes de src/ y datos/ no pegan el dawning.html del commit; no se reparte"; continue; }
+  fi
   if DAWNING_HTML="$OBRA/dawning-commit.html" RAPIDO=1 /bin/bash "$CARPETA/_mac/repartir.sh"; then echo "==== bien ($H)"
   else echo "==== MAL ($H): mira arriba"; fi
 done

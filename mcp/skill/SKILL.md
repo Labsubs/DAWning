@@ -20,6 +20,9 @@ usuario se le habla en su idioma.
    Chrome, o DAWning para Mac) y encienda **Archivo ▸ Control desde un
    agente…**, y llama a
    `esperar_dawning`. La primera vez DAWning le pregunta si permite la conexión.
+   Si DAWning está abierto como archivo, antes pide el **código de
+   emparejamiento** de este ordenador: `estado_conexion` lo dice mientras
+   DAWning no esté conectado; dáselo al usuario para que lo escriba.
 2. **`estado` primero, siempre.** Da tempo, compás, escala, groove, bucle, cada
    pista con su **id**, instrumento, efectos y mezcla, los retornos, el máster,
    lo seleccionado y la **versión** del proyecto.

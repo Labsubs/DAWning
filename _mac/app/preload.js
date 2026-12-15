@@ -25,11 +25,11 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 let alAbrir = null, alMenu = null;
 const cola = [];
-ipcRenderer.on('menu', (e, que) => { if (alMenu) try { alMenu(String(que)); } catch (err) { } });
+ipcRenderer.on('menu', (e, que) => { if (alMenu) try { alMenu(String(que)); } catch (err) { globalThis.calla?.(err) } });
 ipcRenderer.on('motor-puerto', (e, x) => window.postMessage({ dawningMotor: 1, aparte: !!(x && x.aparte) }, '*', e.ports));
 ipcRenderer.on('abrir-archivo', (e, x) => { if (alAbrir) alAbrir(x); else cola.push(x); });
 const alPdGui = new Set();
-ipcRenderer.on('pdgui', (e, x) => { for (const f of alPdGui) try { f(x); } catch (err) { } });
+ipcRenderer.on('pdgui', (e, x) => { for (const f of alPdGui) try { f(x); } catch (err) { globalThis.calla?.(err) } });
 
 contextBridge.exposeInMainWorld('dawningNativo', {
   app: 'mac',

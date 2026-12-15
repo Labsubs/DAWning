@@ -66,7 +66,7 @@ function correr(exe, args, ms) {
     let txt = '', fin = false, h;
     try { h = spawn(exe, args, { stdio: ['ignore', 'pipe', 'ignore'] }); }
     catch (e) { ok({ l: [], e: 'no se ha podido lanzar el ayudante: ' + (e.message || e) }); return; }
-    const t = setTimeout(() => { if (!fin) { fin = true; try { h.kill('SIGKILL'); } catch (e) { } ok(leer(txt, 'no contesta en ' + Math.round(ms / 1000) + ' s (¿espera a que lo actives o lo registres?)')); } }, ms);
+    const t = setTimeout(() => { if (!fin) { fin = true; try { h.kill('SIGKILL'); } catch (e) { globalThis.calla?.(e) } ok(leer(txt, 'no contesta en ' + Math.round(ms / 1000) + ' s (¿espera a que lo actives o lo registres?)')); } }, ms);
     h.stdout.on('data', d => { txt += d; });
     h.on('error', e => { if (fin) return; fin = true; clearTimeout(t); ok({ l: [], e: String(e.message || e) }); });
     h.on('close', (codigo, senal) => {
@@ -93,7 +93,7 @@ function leer(txt, e) {
    (una RegExp sobre la ruta, para las pruebas): sólo esos paquetes. */
 async function escanear({ exe, forzar, reintentar, avisar, filtro }) {
   let cache = null;
-  try { cache = JSON.parse(fs.readFileSync(CACHE, 'utf8')); } catch (e) { }
+  try { cache = JSON.parse(fs.readFileSync(CACHE, 'utf8')); } catch (e) { globalThis.calla?.(e) }
   if (!cache || cache.v !== 1) cache = { v: 1, paq: {}, au: [] };
   const tareas = [];
   for (const [f, dirs] of Object.entries(CARPETAS)) for (const d of dirs) for (const p of paquetes(d, '.' + f.toLowerCase())) if (!filtro || filtro.test(p)) tareas.push({ f, p });
@@ -122,7 +122,7 @@ async function escanear({ exe, forzar, reintentar, avisar, filtro }) {
   hechos++;
   /* Lo que ya no está, fuera de la caché. */
   if (!filtro) for (const k of Object.keys(cache.paq)) if (!vistos.has(k)) delete cache.paq[k];
-  try { fs.mkdirSync(path.dirname(CACHE), { recursive: true }); fs.writeFileSync(CACHE, JSON.stringify(cache)); } catch (e) { }
+  try { fs.mkdirSync(path.dirname(CACHE), { recursive: true }); fs.writeFileSync(CACHE, JSON.stringify(cache)); } catch (e) { globalThis.calla?.(e) }
   const l = [];
   for (const x of Object.values(cache.paq)) for (const y of x.l || []) l.push(y);
   for (const y of cache.au || []) l.push(y);

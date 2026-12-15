@@ -23,7 +23,7 @@ const H = D.hilo, B = D.B, SR = D.sr, NIN = D.nin | 0;
 const ctl = new Int32Array(D.ctl), costes = new Float64Array(D.costes), entradas = new Float32Array(D.entradas);
 const port = D.ordenes;
 const log = s => parentPort.postMessage({ log: 'hilo ' + H + ': ' + s });
-const enviar = m => { try { parentPort.postMessage(m); } catch (e) { } };
+const enviar = m => { try { parentPort.postMessage(m); } catch (e) { globalThis.calla?.(e) } };
 const vEnt = []; for (let c = 0; c < NIN; c++) vEnt.push(entradas.subarray(c * B, (c + 1) * B));
 
 let SRC = null, g = null, ocupado = 0, dU = new Set();
@@ -365,5 +365,5 @@ else for (;;) {
 }
 if (g) log('ocupado ' + ocupado.toFixed(0) + ' ms, esperando a otros ' + g.espera.toFixed(0) + ' ms en ' + Math.max(k, Atomics.load(ctl, H)) + ' bloques' + (ADEL ? ' · al paso ' + dU.size + ' unidades' + (KG > 1 ? ' · bloques grandes ' + grandes + (grandes ? ' (de ' + (gB / grandes).toFixed(1) + ' de media, hasta ' + KG + ')' : '') : '') + ' · reservas ' + reservas + ' · sin lo de otro hilo ' + faltas + (g.propias ? ' · ranuras propias calladas ' + g.propias : '') + (creadosAntes ? ' · creados antes ' + creadosAntes + ' en ' + msAntes.toFixed(0) + ' ms' : '') : '') + (g.plTarde ? ' · bloques de plugin perdidos ' + g.plTarde : '') + (g.huecosSueno ? ' · miradas en el hueco ' + g.huecosSueno + ' (' + g.msHueco.toFixed(0) + ' ms)' : ''));
 if (g && resumenCrear) { const t = resumenCrear(g); if (t) log(t + (LENT.length ? ' · al aplicar lo aplazado: ' + LENT.slice(0, 12).join(', ') + ' · lo menos por delante después: ' + (minAd === 1e9 ? '-' : minAd + ' bloques (en el ' + minAdK + ')') : '') + (VENT.length ? ' · bloques (ms/por delante): ' + VENT.join(' ') : '') + (LENTOS.length ? ' · los de más de un periodo: ' + LENTOS.join(' ') : '')); }
-if (D.addon) { try { require(D.addon).salir(); } catch (e) { } }
+if (D.addon) { try { require(D.addon).salir(); } catch (e) { globalThis.calla?.(e) } }
 process.exit(0);

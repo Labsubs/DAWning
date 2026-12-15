@@ -1,0 +1,270 @@
+/* ============================================================================
+   EL RELIEVE DEL WORKBENCH
+   La guía de estilo de AmigaOS lo resume en una frase: «el borde exterior de un
+   objeto RESALTADO lleva líneas finas arriba y a la izquierda, y líneas oscuras
+   abajo y a la derecha. Invierte esos colores para uno HUNDIDO.» Eso es todo lo
+   que hay aquí: dos sombras interiores de un píxel, y al revés en lo hundido.
+
+   Va SÓLO en este tema. Los otros cinco son planos a propósito —el diseño de
+   Lord Labsubs no tiene relieve, un filete de un píxel y ya— y ésa sigue siendo
+   la regla de la casa; lo que pasa es que un Workbench sin bisel no es un
+   Workbench, y así lo pidió.
+
+   Y ESQUINAS CUADRADAS. Un Workbench no tiene ni una esquina redonda, y los
+   radios de DAWning son literales repartidos por sesenta reglas. El bloque va
+   al FINAL de la hoja a propósito: con la misma especificidad manda la regla
+   que va después, así que `:root[data-tema] *` gana a `.pill` sin necesidad de
+   `!important`. El `*::before` y el `*::after` hacen falta aparte porque `*` no
+   alcanza a un pseudoelemento, y la tarjeta de pista ES un pseudoelemento.
+   ========================================================================== */
+:root[data-tema="workbench"] *,
+:root[data-tema="workbench"] *::before,
+:root[data-tema="workbench"] *::after{border-radius:0}
+/* las de la franja de entrada del mezclador ganan a `*` por especificidad */
+:root[data-tema="workbench"] .strip .io button{border-radius:0}
+
+/* Los rellenos, planos: en esta paleta no hay degradados que hacer. */
+:root[data-tema="workbench"] .pill{background:var(--n2);border-color:var(--bisel);color:var(--ink)}
+:root[data-tema="workbench"] .pill:hover{background:var(--n1)}
+:root[data-tema="workbench"] .pill.on{background:var(--kc-hi,var(--amber));color:var(--sobre-acento);border-color:var(--bisel)}
+/* Lo que se rellena con el pen AZUL lleva tinta blanca: negro sobre ese azul
+   da 2,88 y era el caso del botón de solo. El naranja es al revés —negro
+   encima— y por eso son dos reglas y no una. */
+:root[data-tema="workbench"] .pill.on.cy,
+:root[data-tema="workbench"] .mb.s.on,
+:root[data-tema="workbench"] .mb.rec.on{background:var(--cyan);color:#FFFFFF}
+:root[data-tema="workbench"] .mb.rec.on{background:var(--red)}
+:root[data-tema="workbench"] .th{background:transparent;background-image:none}
+:root[data-tema="workbench"] #menubar{background:var(--panel)}
+:root[data-tema="workbench"] #dGrip{background:var(--n3)}
+/* `--rail` significaba dos cosas a la vez —el fondo del `body` y el pozo más
+   profundo— y en los cinco temas anteriores eran el mismo color, así que nadie
+   lo notó. Aquí el body es el ESCRITORIO y el campo de búsqueda salía azul con
+   letra azul: invisible, medido a 1,0 de contraste. Un campo es un pozo, no un
+   escritorio. */
+:root[data-tema="workbench"] #bFilter{background:var(--panel)}
+/* La caja del osciloscopio y la del registro MIDI son PANTALLAS, y en este
+   tema una pantalla es el escritorio azul. El fondo del DOM era `--n0` —un
+   peldaño claro— y el lienzo se pinta con `--pantalla`, que aquí es azul: los
+   dos decían cosas distintas, y con el aparato sin señal lo que se veía era el
+   del DOM, con la lectura en naranja encima a 1,86. Ahora dicen lo mismo, y la
+   lectura va en blanco: 7,29. */
+:root[data-tema="workbench"] .osc .pantalla{background:rgb(var(--pantalla))}
+:root[data-tema="workbench"] .osc .lect{color:#FFFFFF;text-shadow:none}
+/* El pen naranja rellena; cuando hace de LETRA sobre un fondo claro da 2,39 y
+   hay que usar su versión oscura, que es justo para lo que existe
+   `--amber-tx`. Éstas son las reglas del archivo que lo usaban como color de
+   texto y que en los cinco temas anteriores no daban problema porque allí el
+   ámbar ya era oscuro o el fondo era oscuro. */
+/* EL ARCO DE UN MANDO NO ES UNA LETRA. `--kc` —el color de familia— hace tres
+   trabajos: es la tinta del título, el filete de la ficha y el DIBUJO del arco,
+   el relleno del fader y la caja del diagrama de Surgeon. En los cinco temas
+   anteriores un solo valor servía para los tres; aquí no, porque el pen naranja
+   no vale de tinta y su versión oscura es un marrón que apaga el aparato.
+   Así que lo que DIBUJA toma `--kc-hi`, que es el pen, y lo que se LEE se queda
+   con `--kc`, que es la versión oscura. Son las seis reglas del archivo que
+   usan `--kc` para pintar y no para escribir. */
+:root[data-tema="workbench"] .kb .arc{stroke:var(--kc-hi,var(--amber))}
+:root[data-tema="workbench"] .kb.desl .relleno{background:var(--kc-hi,var(--amber))}
+:root[data-tema="workbench"] .sg .diag .box.mod{stroke:var(--kc-hi,var(--amber))}
+:root[data-tema="workbench"] .sg .diag .arr{stroke:var(--kc-hi,var(--amber))}
+:root[data-tema="workbench"] .dbtn.pw.on{background:var(--kc-hi,var(--amber));color:var(--sobre-acento)}
+:root[data-tema="workbench"] .dbtn.pw,
+:root[data-tema="workbench"] .dbtn.pw::after{border-radius:0}
+:root[data-tema="workbench"] .dbtn.pw::after{background:var(--kc-hi,var(--amber))}
+:root[data-tema="workbench"] .dbtn.pw.on::after{background:var(--sobre-acento)}
+:root[data-tema="workbench"] .ioinfo2 b,
+:root[data-tema="workbench"] .bplay.on,
+:root[data-tema="workbench"] .strip .mtks .tk.zero b,
+:root[data-tema="workbench"] .acordeon > .sect.abierta > .stitle{color:var(--amber-tx)}
+
+/* RESALTADO: luz arriba-izquierda, sombra abajo-derecha. */
+:root[data-tema="workbench"] .pill,
+:root[data-tema="workbench"] .sw,
+:root[data-tema="workbench"] .dpanel,
+:root[data-tema="workbench"] .th::before,
+:root[data-tema="workbench"] .strip,
+:root[data-tema="workbench"] .clip,
+:root[data-tema="workbench"] #dGrip,
+:root[data-tema="workbench"] ::-webkit-scrollbar-thumb{
+  box-shadow:inset 1px 1px 0 var(--brillo),inset -1px -1px 0 var(--bisel);
+}
+/* HUNDIDO: al revés. Un campo donde se teclea, un pozo, una pantalla. */
+:root[data-tema="workbench"] .num,
+:root[data-tema="workbench"] #bFilter,
+:root[data-tema="workbench"] .osc .pantalla,
+:root[data-tema="workbench"] .mon .monlog,
+:root[data-tema="workbench"] .th .fader,
+:root[data-tema="workbench"] .strip .fader,
+:root[data-tema="workbench"] ::-webkit-scrollbar-track{
+  box-shadow:inset 1px 1px 0 var(--bisel),inset -1px -1px 0 var(--brillo);
+}
+/* La pista con el foco lleva su barra ámbar, y ésa manda sobre el bisel: es
+   información y el bisel es decoración. */
+:root[data-tema="workbench"] .th.foco::before{
+  box-shadow:inset 2px 0 0 var(--amber),inset 1px 1px 0 var(--brillo),inset -1px -1px 0 var(--bisel);
+}
+
+/* --- TIRAS DEL COLOR DE LA PISTA: Apariencia ▸ Tiras del mezclador ---
+   Pedido por Lord Labsubs el 8-dic-2026: «me gusta que en Pro Tools las tiras
+   de canal en la vista del mezclador se vean del color elegido para esa
+   pista». Con `data-tiras="color"` en <html>, cada tira que tiene color (pista,
+   grupo, retorno, VCA; el máster no) lleva su nombre sobre una banda del color
+   de la pista, con la tinta oscura de los clips, y el cuerpo lavado de ese
+   color sobre el panel. El color llega en `--pc`, que pone `mixStrip` ya
+   traducido por `colPista` (Atari y Amiga, sus grises y sus pens).
+   Cuánto se lava va por tema y está MEDIDO, no a ojo: un 10 % del tinte de
+   familia sobre la tira quedaba a 1,01 del fondo y no se veía (ver
+   convenciones), y pasado cierto punto la tinta tenue de los rótulos pierde.
+   Con estos valores la tira se separa del panel neutro ΔE 9–19 en Noche y 5–10
+   en Grafito y Crema, y el nombre (tinta de clip sobre el color) no baja de
+   4,6. En Atari el lavado es 0: diez grises sobre blanco no se distinguen
+   lavados (ΔE < 1 entre vecinas), así que allí sólo cambia la banda. */
+:root{--tira-lavado:14%;--sobre-pista:rgba(0,0,0,.9)}
+:root[data-tema="medio"]{--tira-lavado:10%}
+:root[data-tema="claro"]{--tira-lavado:10%}
+:root[data-tema="atari"]{--tira-lavado:0%}
+:root[data-tema="workbench"]{--tira-lavado:12%}
+:root[data-tiras="color"] .strip.tinta{background:color-mix(in srgb,var(--pc) var(--tira-lavado),var(--panel))}
+:root[data-tiras="color"] .strip.tinta.armed{background:var(--red-lo)}
+:root[data-tiras="color"] .strip.tinta .nm2{background:var(--pc);color:var(--sobre-pista);border-bottom-color:transparent}
+
+/* --- ESTILO DE FADERS: Apariencia ▸ Estilo de faders ---
+   Como el estilo de mandos: el de fábrica, LISO, no lleva atributo y los otros
+   cuatro se eligen con `data-fader` en <html>. Toca SÓLO el fader de volumen de
+   la tira del mezclador y el de la cabecera de pista, que son los que van dentro
+   de una `.fdcaja` (`faderCaja`, `faderVivo`); los de los envíos y los de los
+   diálogos se quedan como están.
+   Lo que no cambia, y es lo que hace que no se descoloque nada: el CAPUCHÓN mide
+   lo mismo en los cinco —24×13 en la tira, 9×15 en la cabecera—, así que el
+   recorrido es el mismo y 0 dB sigue cayendo a la altura de la raya de 0 del
+   medidor. Puntos estrecha el suyo a 20 de ancho, nunca de alto.
+   RELLENO y PUNTOS dibujan lo que llega hasta el capuchón en una capa aparte
+   (`.fdluz`), detrás del control, con `--fv` —la posición de 0 a 1— que escribe
+   `faderPon`: el riel nativo no sabe dónde está su pulgar. La cuenta del
+   centro del capuchón es la del navegador: medio capuchón más la fracción del
+   recorrido, `calc(6.5px + var(--fv) * (100% - 13px))`.
+   Este bloque va al FINAL de la hoja a propósito: empata en especificidad con
+   las reglas de Crema y de Amiga sobre los mismos faders, y gana por orden. */
+:root{--fdc-canal:var(--n0);--fdc-filete:none;--fdc-apagado:var(--n5)}
+:root:is([data-tema="claro"],[data-tema="atari"],[data-tema="workbench"]){
+  --fdc-canal:var(--n2);--fdc-filete:inset 0 0 0 1px var(--n5);--fdc-apagado:var(--n4);
+}
+.fdcaja{position:relative;display:block}
+.strip .fz > .fdcaja{flex:none;width:22px}
+.fdcaja > .vfader{display:block;height:100%}
+/* El control, por ENCIMA de su capa: una capa en absoluto se pinta sobre lo que
+   no está posicionado, y el capuchón quedaba debajo del relleno. */
+.fdcaja > input{position:relative}
+.fdcaja.fdh{flex:1 1 0%;min-width:0;display:flex;align-items:center}
+.fdcaja.fdh > .fader{flex:1 1 0%;min-width:0}
+.fdcaja > .fdluz{display:none;position:absolute;pointer-events:none;left:50%;top:0;bottom:0;transform:translateX(-50%)}
+.fdcaja.fdh > .fdluz{left:0;right:0;top:50%;bottom:auto;transform:translateY(-50%)}
+:root:is([data-fader="relleno"],[data-fader="puntos"]) .fdcaja > .fdluz,
+:root:is([data-fader="consola"],[data-fader="estudio"]) .fdcaja.fdh > .fdluz{display:block}
+/* El riel nativo se aparta en los dos que dibujan su propio riel. */
+:root:is([data-fader="relleno"],[data-fader="puntos"]) .fdcaja > .vfader::-webkit-slider-runnable-track{
+  width:3px;background:transparent;border:0;box-shadow:none;
+}
+/* En la cabecera el riel ES el control, y su alto decide dónde cae el
+   capuchón: no se toca —3 px en Noche, 5 con filete en Crema—, sólo se vuelve
+   invisible, y el riel de cada estilo lo pinta su capa. */
+:root[data-fader] .fdcaja > .fader{background:transparent;border-color:transparent;box-shadow:none}
+/* RELLENO — un canal que se llena del color de la casa hasta el capuchón, que
+   es una barra de tinta de 5 px dentro de la caja de siempre. */
+:root[data-fader="relleno"] .fdcaja > .fdluz{
+  width:6px;border-radius:3px;box-shadow:var(--fdc-filete);
+  background:linear-gradient(to top,var(--amber) calc(6.5px + var(--fv,0) * (100% - 13px)),var(--fdc-canal) 0);
+}
+:root[data-fader="relleno"] .fdcaja.fdh > .fdluz{
+  width:auto;height:6px;
+  background:linear-gradient(to right,var(--amber) calc(4.5px + var(--fv,0) * (100% - 9px)),var(--fdc-canal) 0);
+}
+:root[data-fader="relleno"] .fdcaja > .vfader::-webkit-slider-thumb{
+  box-sizing:border-box;width:24px;height:13px;margin-left:-10.5px;border:0;border-radius:0;box-shadow:none;
+  background:linear-gradient(to bottom,transparent 4px,var(--n9) 4px,var(--n9) 9px,transparent 9px);
+}
+:root[data-fader="relleno"] .fdcaja > .fader::-webkit-slider-thumb{
+  box-sizing:border-box;width:9px;height:15px;border:0;border-radius:0;box-shadow:none;
+  background:linear-gradient(to right,transparent 2.5px,var(--n9) 2.5px,var(--n9) 6.5px,transparent 6.5px);
+}
+/* PUNTOS — una columna de puntos que se encienden hasta el capuchón, que es una
+   pastilla con filete del color de la casa. Los puntos son una MÁSCARA sobre la
+   capa: debajo, encendido hasta el capuchón y apagado desde ahí. */
+:root[data-fader="puntos"] .fdcaja > .fdluz{
+  width:3px;
+  background:linear-gradient(to top,var(--amber) calc(6.5px + var(--fv,0) * (100% - 13px)),var(--fdc-apagado) 0);
+  -webkit-mask:radial-gradient(circle,#000 1.35px,transparent 1.6px) center bottom 1.5px / 3px 6px repeat-y;
+          mask:radial-gradient(circle,#000 1.35px,transparent 1.6px) center bottom 1.5px / 3px 6px repeat-y;
+}
+:root[data-fader="puntos"] .fdcaja.fdh > .fdluz{
+  width:auto;height:3px;
+  background:linear-gradient(to right,var(--amber) calc(4.5px + var(--fv,0) * (100% - 9px)),var(--fdc-apagado) 0);
+  -webkit-mask:radial-gradient(circle,#000 1.35px,transparent 1.6px) left 1.5px center / 6px 3px repeat-x;
+          mask:radial-gradient(circle,#000 1.35px,transparent 1.6px) left 1.5px center / 6px 3px repeat-x;
+}
+:root[data-fader="puntos"] .fdcaja > .vfader::-webkit-slider-thumb{
+  box-sizing:border-box;width:20px;height:13px;margin-left:-8.5px;border-radius:6.5px;box-shadow:none;
+  background:var(--panel);border:1.5px solid var(--amber);
+}
+:root[data-fader="puntos"] .fdcaja > .fader::-webkit-slider-thumb{
+  box-sizing:border-box;width:9px;height:15px;border-radius:4.5px;box-shadow:none;
+  background:var(--panel);border:1.5px solid var(--amber);
+}
+/* CONSOLA — capuchón negro con la cara de arriba algo más clara y la raya
+   blanca en el centro, sobre una ranura oscura. Los colores son los del mando
+   Consola (`--knob-*`), así que en cada tema van con él. */
+:root[data-fader="consola"] .fdcaja > .vfader::-webkit-slider-runnable-track{
+  width:4px;background:var(--knob-cuerpo);border:0;border-radius:1px;box-shadow:none;
+}
+:root[data-fader="consola"] .fdcaja.fdh > .fdluz{width:auto;height:4px;border-radius:1px;background:var(--knob-cuerpo)}
+:root[data-fader="consola"] .fdcaja > .vfader::-webkit-slider-thumb{
+  box-sizing:border-box;width:24px;height:13px;margin-left:-10px;border-radius:2px;box-shadow:none;
+  border:1px solid var(--knob-moleteado);
+  background:
+    linear-gradient(to bottom,transparent 4.75px,var(--knob-raya) 4.75px,var(--knob-raya) 6.25px,transparent 6.25px) 1px 0 / calc(100% - 2px) 100% no-repeat,
+    linear-gradient(to bottom,color-mix(in srgb,var(--knob-moleteado) 55%,var(--knob-cuerpo)) 3px,var(--knob-cuerpo) 3px);
+}
+:root[data-fader="consola"] .fdcaja > .fader::-webkit-slider-thumb{
+  box-sizing:border-box;width:9px;height:15px;border-radius:2px;box-shadow:none;
+  border:1px solid var(--knob-moleteado);
+  background:
+    linear-gradient(to right,transparent 2.75px,var(--knob-raya) 2.75px,var(--knob-raya) 4.25px,transparent 4.25px) 0 1px / 100% calc(100% - 2px) no-repeat,
+    var(--knob-cuerpo);
+}
+/* ESTUDIO — capuchón gris de la falda del mando Estudio, con dos estrías y la
+   raya blanca, sobre una bandeja con filete. */
+:root[data-fader="estudio"] .fdcaja > .vfader::-webkit-slider-runnable-track{
+  width:6px;background:var(--knob-cuerpo);border:1px solid var(--n5);border-radius:1px;box-shadow:none;
+}
+:root[data-fader="estudio"] .fdcaja.fdh > .fdluz{width:auto;height:6px;border-radius:1px;background:var(--knob-cuerpo);box-shadow:inset 0 0 0 1px var(--n5)}
+:root[data-fader="estudio"] .fdcaja > .vfader::-webkit-slider-thumb{
+  box-sizing:border-box;width:24px;height:13px;margin-left:-9px;border-radius:2px;box-shadow:none;
+  border:1px solid var(--knob-falda-filete);
+  background:
+    linear-gradient(to bottom,transparent 4.75px,var(--knob-raya) 4.75px,var(--knob-raya) 6.25px,transparent 6.25px) 1px 0 / calc(100% - 2px) 100% no-repeat,
+    linear-gradient(to bottom,transparent 2px,var(--knob-moleteado) 2px,var(--knob-moleteado) 3px,transparent 3px,transparent 8px,var(--knob-moleteado) 8px,var(--knob-moleteado) 9px,transparent 9px) 1px 0 / calc(100% - 2px) 100% no-repeat,
+    linear-gradient(to bottom,rgba(255,255,255,.22) 1px,transparent 1px),
+    var(--knob-falda);
+}
+:root[data-fader="estudio"] .fdcaja > .fader::-webkit-slider-thumb{
+  box-sizing:border-box;width:9px;height:15px;border-radius:2px;box-shadow:none;
+  border:1px solid var(--knob-falda-filete);
+  background:
+    linear-gradient(to right,transparent 2.75px,var(--knob-raya) 2.75px,var(--knob-raya) 4.25px,transparent 4.25px) 0 1px / 100% calc(100% - 2px) no-repeat,
+    var(--knob-falda);
+}
+/* La marca de automatización, en todos: un aro ámbar alrededor del capuchón.
+   Las reglas de arriba le quitan la sombra a la de siempre, y ésta la devuelve. */
+:root[data-fader] .fdcaja > .vfader.automatizado::-webkit-slider-thumb,
+:root[data-fader] .fdcaja > .fader.automatizado::-webkit-slider-thumb{box-shadow:0 0 0 1px var(--amber)}
+/* EL DISPOSITIVO ELEGIDO de la Cadena (ver `devElegir`): un marco de dos
+   píxeles en el ACENTO de su familia (`--kc-hi`, el que dibuja: en Amiga el
+   `--kc` es la versión que escribe) y la cabecera con su tinte dos veces. Va
+   en `outline` y no en `box-shadow` porque Amiga usa la sombra para el bisel
+   del panel; hacia dentro, porque la tira recorta. Al soltar un instrumento,
+   manda la marca cian de `insmarco`. */
+/* Los elegidos de seguido con ⇧+clic, para ⌘G (RACKS · AGRUPAR). */
+#chBody [data-dev].enrango:not(.insmarco){outline:2px dashed var(--kc-hi,var(--amber));outline-offset:-2px}
+#chBody [data-dev].elegido:not(.insmarco){outline:2px solid var(--kc-hi,var(--amber));outline-offset:-2px}
+#chBody [data-dev].elegido .dhead{background-image:linear-gradient(var(--tinte-kc,transparent),var(--tinte-kc,transparent))}

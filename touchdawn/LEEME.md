@@ -24,8 +24,9 @@ carpeta a Netlify Drop** (Drop sólo publica archivos estáticos). Dos formas:
 ```
 cd "~/Documents/Dawning Files/touchdawn"
 npm install
-npx netlify-cli login
-npx netlify-cli deploy --prod
+node csp.mjs
+npx netlify-cli@27.29.0 login
+npx netlify-cli@27.29.0 deploy --prod
 ```
 
 La primera vez pregunta si crear un sitio nuevo: el nombre que se elija es la
@@ -41,6 +42,15 @@ conexión gasta unas pocas llamadas a la función mientras DAWning espera (cada
 2 s los primeros cinco minutos, cada 15 s hasta una hora y luego se para).
 
 ## Al cambiar algo
+
+La cabecera `Content-Security-Policy` de `netlify.toml` lleva la huella de
+cada `<script>` en línea: la rehace `node csp.mjs` (lo hace solo «Publicar
+TouchDAWn.command»). Si se publica desde GitHub, correr antes `node csp.mjs`
+y subir el `netlify.toml`: con la huella vieja, el script no corre.
+`_pruebas/probar_touchdawn.mjs` sirve las páginas con esa cabecera.
+
+La función admite 240 peticiones por minuto y por IP (`rateLimit` en su
+`config`); una conexión normal gasta unas 60.
 
 Sube `VERSION` en `sw.js`: así el iPad recoge la versión nueva la siguiente vez
 que abre la aplicación.

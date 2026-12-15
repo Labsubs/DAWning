@@ -1,0 +1,1559 @@
+/* ============================================================================
+   LANZADOR · la vista (ver el banner del mismo nombre en la interfaz)
+   La matriz es una rejilla CSS: una columna por pista, la de las escenas a
+   la derecha —pegada al borde al desplazarse—, la fila de cabeceras arriba y
+   la de los ■ abajo, pegadas también. Un hueco con clip va del color de su
+   pista con la letra de un clip del arreglo (`--sobre-clip`).
+   ========================================================================== */
+#ses{flex-direction:column;background:var(--rail);min-height:0}
+#lzBar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--bisel);
+  background:var(--panel);flex:none}
+#lzBar .silk{margin-right:2px}
+#lzBar select{font:600 11px var(--rot);background:var(--n1);color:var(--ink);border:1px solid var(--bisel);border-radius:3px;padding:3px 4px}
+#lzBar .esp{flex:1}
+#lzScroll{flex:1;min-height:0;overflow:auto}
+#lzRej{display:grid;min-width:min-content;gap:0;align-content:start}
+#lzRej .lzh{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:5px;padding:0 7px;
+  background:var(--panel);border-right:1px solid var(--bisel);border-bottom:1px solid var(--bisel);
+  box-shadow:inset 0 3px 0 var(--lzc,transparent);font:600 10px/1 var(--rot);letter-spacing:.04em;
+  color:var(--ink-med);cursor:pointer;overflow:hidden;white-space:nowrap}
+#lzRej .lzh .nm{overflow:hidden;text-overflow:ellipsis}
+input.marcaNombre{position:fixed;z-index:60;width:150px;box-sizing:border-box;padding:0 4px;
+  font:600 9px/1 var(--mono);color:var(--n9);background:var(--panel-lo);border:none;outline:1px solid var(--amber)}
+#modal input.pedirTexto{width:100%;min-width:260px;box-sizing:border-box}
+#lzRej .lzh .nm input{width:100%;min-width:0;box-sizing:border-box;font:inherit;color:var(--n9);
+  background:var(--panel-lo);border:none;outline:1px solid var(--amber);padding:1px 2px}
+#lzRej .lzh.sel{color:var(--ink);background:var(--n3)}
+#lzRej .lzh.esc,#lzRej .lzesc,#lzRej .lzpie.esc{position:sticky;right:0;z-index:4;border-left:1px solid var(--bisel)}
+#lzRej .lzh.esc{z-index:5;cursor:default;text-transform:uppercase}
+#lzRej .lzh.hueco{cursor:default;border-right:none}
+#lzRej .lzs{position:relative;display:flex;align-items:center;gap:4px;padding:0 4px;margin:2px 3px;
+  border-radius:3px;background:var(--n1);border:1px solid var(--n2);min-width:0;cursor:default}
+#lzRej .lzs.nada{opacity:.35}
+#lzRej .lzs.sel{outline:1px solid var(--amber);outline-offset:0}
+#lzRej .lzs.drop{outline:2px solid var(--amber);outline-offset:-1px}
+#lzRej .lzs.lleno{background:var(--lzc);border-color:var(--sombra-3);cursor:grab;overflow:hidden}
+#lzRej .lzs.lleno.clipsel{box-shadow:0 0 0 1.5px var(--n9)}
+#lzRej .lzn{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  font:600 9px/1 var(--mono);letter-spacing:.02em;color:var(--sobre-clip)}
+#lzRej .lzp{flex:none;width:18px;height:18px;padding:0;border:none;border-radius:2px;
+  background:var(--sombra-2);color:var(--sobre-clip);font:9px/18px var(--mono);cursor:pointer}
+#lzRej .lzp:hover{background:var(--sombra-3)}
+.lztomas{display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto;margin-bottom:8px}
+.lztfila{display:flex;align-items:center;gap:8px;padding:4px 6px;border:1px solid var(--bisel);border-radius:4px;cursor:pointer}
+.lztfila.on{border-color:var(--amber);box-shadow:inset 3px 0 0 var(--amber)}
+.lztfila:hover{background:var(--sombra-2)}
+.lztnom{flex:none;width:90px;font:600 11px var(--rot);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lztcv{flex:1;min-width:0;height:36px;border-radius:3px}
+#lzRej .lzmodo{flex:none;font:600 9px/1 var(--mono);color:var(--sobre-clip);opacity:.75;padding-right:2px;white-space:nowrap}
+#lzRej .lzs.suena .lzp{background:var(--verde,var(--amber));color:var(--n0)}
+#lzRej .lzs.cola .lzp{animation:lzCola .5s steps(2,start) infinite}
+#lzRej .lzs.para .lzp{animation:lzCola .5s steps(2,start) infinite}
+@keyframes lzCola{50%{background:var(--verde,var(--amber));color:var(--n0)}}
+#lzRej .lzpr{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--sobre-clip);opacity:.55;
+  transform-origin:left;transform:scaleX(0);will-change:transform;pointer-events:none}
+#lzRej .lzst{flex:none;width:18px;height:18px;padding:0;border:1px solid var(--n3);border-radius:2px;
+  background:transparent;color:var(--ink-faint);font:8px/16px var(--mono);cursor:pointer;opacity:.6}
+#lzRej .lzs:not(.lleno) .lzst{opacity:0}
+#lzRej .lzs:not(.lleno):hover .lzst{opacity:.6}
+#lzRej .lzst:hover{opacity:1;color:var(--ink)}
+#lzRej .lzst.lzrec{color:var(--red)}
+#lzRej .lzs.armada:not(.lleno) .lzst{opacity:.6}
+#lzRej .lzs.grabando{background:var(--red-lo);border-color:var(--red)}
+#lzRej .lzs.grabando .lzst{opacity:1;background:var(--red);border-color:var(--red);color:var(--n0);animation:lzGrab 1s steps(2,start) infinite}
+@keyframes lzGrab{50%{background:transparent;color:var(--red)}}
+@media (prefers-reduced-motion:reduce){#lzRej .lzs.grabando .lzst{animation:none}}
+#lzRej .lzesc{display:flex;align-items:center;gap:6px;padding:0 8px;background:var(--panel);
+  border-bottom:1px solid var(--n2)}
+#lzRej .lzesc .lzp{background:var(--n3);color:var(--ink)}
+#lzRej .lzesc .lzn{color:var(--ink-med);font:600 10px/1 var(--rot)}
+/* El tempo de la escena (8-nov-2026): un campo pequeño al final de la fila,
+   vacío y apagado si la escena no cambia el tempo. */
+#lzRej .lzesc .lzbpm{flex:none;width:40px;box-sizing:border-box;padding:3px 3px;font-size:10px;text-align:right;
+  box-shadow:none;background:var(--n1);border-color:var(--n2)}
+#lzRej .lzesc .lzbpm::placeholder{color:var(--ink-faint)}
+#lzRej .lzesc .lzbpm.vacio{opacity:.55}
+#lzRej .lzesc .lzbpm:focus{opacity:1}
+#lzRej .lzesc .lzsgm{color:var(--ink-med);padding:0;font-size:11px}
+#modal .lzsgcampos{display:flex;align-items:center;gap:6px}
+#modal .lzsgcampos select{max-width:240px;text-align:left}
+#modal .lzsgj,#modal .lzsgp,#modal .lzsgn{width:38px;text-align:right}
+#modal .lzsgt{width:64px;text-align:right}
+#modal .lzsgfila{margin-bottom:6px}
+#lzRej .lzn input{width:100%;min-width:0;box-sizing:border-box;font:inherit;color:inherit;padding:0 2px;margin:0}
+#lzRej .lzpie{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;justify-content:center;
+  background:var(--panel);border-top:1px solid var(--bisel);border-right:1px solid var(--bisel)}
+#lzRej .lzpie .lzst{opacity:1}
+/* El ● de armar, al pie junto al ■, como en la vista Session de Live. Es el
+   mismo estado que el ● de la cabecera y de la tira: armado, en rojo lleno. */
+#lzRej .lzpie{gap:4px}
+#lzRej .lzpie .lzarm{color:var(--ink-faint)}
+#lzRej .lzpie .lzarm:hover{color:var(--red)}
+#lzRej .lzpie .lzarm.on{background:var(--red);border-color:var(--red);color:var(--n0)}
+#lzRej .lzpie.esc{z-index:5}
+#lzRej .lzst.todo{width:auto;padding:0 8px;font:600 9px/16px var(--rot);letter-spacing:.04em}
+@media (prefers-reduced-motion:reduce){#lzRej .lzs.cola .lzp,#lzRej .lzs.para .lzp{animation:none;outline:1px solid var(--amber)}}
+/* En el arreglo, los clips de una pista que suena desde el Lanzador: apagados
+   con un filtro, que la opacidad la escribe el dibujo en línea. */
+#lanes .clip.lzmanda{filter:grayscale(.85) brightness(.7)}
+#lanes .clip.lzvivo{z-index:6;opacity:.95}
+#lzRej .lpcaja{pointer-events:none;border:2px solid var(--red);border-radius:5px;margin:-2px;z-index:4}
+/* Las tiras que están en la Superficie de Control: una raya cian (lo MIDI)
+   al canto derecho de la cabecera y al pie de la tira del mezclador —arriba
+   ya va el color de la pista—. En sombra y no en borde: la tira tiene sus
+   alturas contadas y un borde más grueso le quitaría dos píxeles. */
+.th.mcu{box-shadow:inset -3px 0 0 var(--cyan)}
+.strip.mcu{box-shadow:inset 0 -3px 0 var(--cyan)}
+.strip.mcu.foco{box-shadow:inset 0 2px 0 var(--amber),inset 0 -3px 0 var(--cyan)}
+/* Las pistas que están en el Push: una raya verde al canto IZQUIERDO —el
+   derecho de la cabecera y el pie de la tira son de la Superficie de
+   Control—, en sombra por lo mismo que la suya. */
+.th.push{box-shadow:inset 3px 0 0 var(--verde)}
+.th.mcu.push{box-shadow:inset -3px 0 0 var(--cyan),inset 3px 0 0 var(--verde)}
+.strip.push{box-shadow:inset 3px 0 0 var(--verde)}
+.strip.push.foco{box-shadow:inset 0 2px 0 var(--amber),inset 3px 0 0 var(--verde)}
+.strip.mcu.push{box-shadow:inset 0 -3px 0 var(--cyan),inset 3px 0 0 var(--verde)}
+.strip.mcu.push.foco{box-shadow:inset 0 2px 0 var(--amber),inset 0 -3px 0 var(--cyan),inset 3px 0 0 var(--verde)}
+#lzRej .lpcaja.pushcaja{border-color:var(--verde)}
+#lanes .clip.lzvivo.vacio{background:var(--n1);opacity:.85}
+/* La zona de pistas se desplaza; retornos y máster quedan anclados a la
+   derecha, como en Live. El hueco de la barra de desplazamiento se reserva
+   también en las columnas fijas para que la retícula no se descuadre. */
+:root{ --sbar:9px; --fthumb:13px; }
+/* OJO: sin 'display' aquí. Un selector de id ganaría al 'display:none' de
+   .view y el mezclador quedaría visible siempre, tapando el arrangement.
+   La visibilidad la gobierna .view / .view.active, que ya aplica flex. */
+#mix{background:var(--rail);overflow:hidden;padding:0;align-items:stretch}
+#mixTracks{flex:1;min-width:0;overflow-x:scroll;overflow-y:hidden}
+#mixStrips{display:flex;height:100%;min-width:min-content}
+#mixFixed{
+  flex:none;display:flex;max-width:62%;
+  overflow-x:scroll;overflow-y:hidden;   /* 'scroll' reserva siempre el mismo
+                                            hueco que la zona de pistas */
+  border-left:1px solid var(--bisel);
+  box-shadow:-7px 0 16px var(--sombra-2);
+  background:var(--rail);
+}
+#mixTracks::-webkit-scrollbar,#mixFixed::-webkit-scrollbar{height:var(--sbar)}
+#mixFixed::-webkit-scrollbar-thumb{background-color:var(--n4)}
+
+.strip{
+  width:106px;flex:none;border-right:1px solid var(--bisel);background:var(--panel);
+  display:flex;flex-direction:column;min-height:0;
+}
+.strip.ret{background:var(--n2)}
+.strip.mst{background:var(--n3);border-left:2px solid var(--amber-lo)}
+.strip.mst .nm2{color:var(--amber);letter-spacing:.08em}
+.strip.sel{background:var(--n4)}
+.strip.sel .nm2{color:var(--n9);box-shadow:inset 0 -2px 0 var(--amber)}
+.strip.foco{box-shadow:inset 0 2px 0 var(--amber)}
+.strip.drop,.th.drop{outline:2px solid var(--amber);outline-offset:-2px}
+
+.strip .top{height:var(--s-top);flex:none}
+/* El nombre mientras se renombra: el campo ocupa el sitio del nombre, con la
+   misma letra, como el de la cabecera del arreglo. */
+.strip .nm2 input{
+  width:100%;min-width:0;box-sizing:border-box;font:inherit;color:var(--n9);text-align:center;
+  background:var(--panel-lo);border:none;outline:1px solid var(--amber);padding:1px 2px;
+}
+.strip .nm2{
+  height:var(--s-name);flex:none;padding:0 6px;display:flex;align-items:center;justify-content:center;
+  font:600 10px/1 var(--sans);color:var(--n9);text-align:center;cursor:pointer;
+  border-bottom:1px solid var(--line-soft);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+.strip .chain{
+  height:var(--s-chain);flex:none;overflow-y:auto;padding:4px;
+  border-bottom:1px solid var(--line-soft);
+}
+.strip .sends{
+  height:var(--s-sends);flex:none;overflow-y:auto;overflow-x:hidden;padding:5px 6px;
+  border-bottom:1px solid var(--line-soft);
+}
+.strip .io{
+  height:var(--s-io);flex:none;padding:4px 5px;display:flex;flex-direction:column;gap:3px;
+  border-bottom:1px solid var(--line-soft);
+}
+.strip .ghost{
+  display:flex;align-items:center;justify-content:center;
+  font:7.5px/1 var(--rot);letter-spacing:.12em;color:var(--ink-faint);
+}
+.sendrow{display:flex;align-items:center;gap:4px;margin-bottom:4px;min-width:0}
+.sendrow label{font:8px var(--rot);color:var(--ink-faint);width:9px;flex:none;text-align:center}
+.sendrow .sv{
+  font:8px var(--mono);color:var(--ink-faint);width:23px;flex:none;text-align:right;
+  cursor:ns-resize;
+}
+.sendrow.act .sv,.sendrow:hover .sv{color:var(--ink)}
+.sendrow.act label{color:var(--cyan)}
+/* el pulgar del envío es más estrecho para caber holgado en 96 px */
+.sendrow .fader::-webkit-slider-thumb{width:7px;height:12px}
+.sendrow .fader::-moz-range-thumb{width:7px;height:12px}
+.sendrow .fader{height:4px}
+/* El vestido de `.strip .io` —el rótulo, el PRE/POST y los botones de entrada—
+   estaba AQUÍ además de en su sitio, más abajo, palabra por palabra. Misma
+   especificidad, así que ganaba la de abajo y ésta no pintaba nada: quitada el
+   22-sep-2026 al cambiar el color del PRE/POST, que es justo lo que se habría
+   cambiado aquí sin efecto ninguno. */
+
+.strip .fz{flex:1;display:flex;gap:6px;padding:8px 6px;min-height:0;justify-content:center}
+.vfader{
+  -webkit-appearance:none;appearance:none;writing-mode:vertical-lr;direction:rtl;
+  width:22px;height:100%;background:transparent;cursor:pointer;
+}
+.vfader::-webkit-slider-runnable-track{width:3px;background:var(--n0);border-radius:2px}
+.vfader::-webkit-slider-thumb{
+  -webkit-appearance:none;width:24px;height:13px;border-radius:2px;margin-left:-10px;
+  background:linear-gradient(180deg,var(--n6),var(--n5));border:1px solid var(--n0);
+  box-shadow:0 1px 3px var(--sombra-3),0 1px 0 var(--brillo-2) inset;
+}
+.vfader::-moz-range-thumb{width:24px;height:13px;border-radius:2px;background:var(--n6);border:1px solid var(--n0)}
+/* Los colores del medidor están anclados a posiciones de dB, no al nivel:el degradado vive en el fondo y lo que se mueve es una máscara desde arriba.
+   Verde hasta -6, amarillo de -6 a -1, rojo de -1 en adelante. */
+/* El pulgar del fader recorre desde media altura de pulgar hasta el otro
+   extremo menos lo mismo. El medidor se inserta igual para que la línea de
+   0 dB y el fader en unidad queden exactamente a la misma altura. */
+.vmeter{
+  width:13px;border:1px solid var(--bisel);border-radius:3px;position:relative;overflow:hidden;
+  background:var(--n0);
+  margin:calc(var(--fthumb) / 2) 0;
+  display:flex;gap:1px;
+}
+.vmeter .c{position:relative;flex:1;overflow:hidden;background:var(--mtr-grad,var(--n0))}
+.vmeter i{
+  position:absolute;top:0;left:0;right:0;height:100%;
+  /* Se encoge desde arriba con `transform`, en su propia capa: con `height`
+     cada fotograma sonando era un *layout* y la ventana entera repintada. */
+  transform-origin:top;will-change:transform;
+  background:var(--n0);
+}
+.vmeter .z{position:absolute;left:0;right:0;height:0;border-top:1px solid var(--glow-amber);pointer-events:none}
+/* La rayita de pico es el borde de arriba de una caja de todo el alto, que
+   se mueve con `transform`: un porcentaje de `translateY` es del alto de la
+   propia caja, y así es del alto del medidor. El píxel de menos deja la raya
+   donde la dejaba `bottom`: a −∞, la última fila del medidor. */
+.vmeter .hold{position:absolute;left:0;right:0;top:0;height:100%;border-top:1px solid var(--maxc);opacity:.85;pointer-events:none;will-change:transform;transform:translateY(calc(100% - 1px))}
+/* ---- la escala de dB, en cada tira y pegada a su medidor ----
+   Antes había UNA regla a cada lado de la ventana. Para leer el nivel de la
+   pista catorce había que cruzar el mezclador con la vista hasta el borde y
+   volver, y en cuanto la zona de pistas se desplazaba en horizontal la regla
+   de la izquierda dejaba de estar al lado de nada.
+   Cifra sólo en las marcas principales y raya en las demás, que es como lo
+   hace cualquier consola: veinte reglas con diez números cada una no se leen,
+   se convierten en textura. Los márgenes son los mismos que los del medidor
+   para que las marcas caigan exactamente donde caen los niveles. */
+/* 19 px y no 16: «-60» a 6,5 px mide doce y arranca en el séptimo. Con 16
+   la cifra se salía de su propia columna —no se veía recortada porque la
+   tira aún tiene margen, pero cualquier retoque del relleno la habría
+   cortado en silencio. */
+.strip .mtks{width:19px;flex:none;position:relative;margin:calc(var(--fthumb) / 2) 0}
+.strip .mtks .tk{position:absolute;left:0;width:4px;height:0;border-top:1px solid var(--line-soft)}
+.strip .mtks .tk.mayor{width:6px;border-top-color:var(--n4)}
+.strip .mtks .tk b{
+  position:absolute;left:7px;top:-4px;font:6.5px/1 var(--mono);color:var(--ink-faint);
+  font-weight:400;letter-spacing:-.03em;white-space:nowrap;
+}
+.strip .mtks .tk.zero{border-top-color:var(--amber-lo)}
+.strip .mtks .tk.zero b{color:var(--amber)}
+
+.strip .pk{
+  height:var(--s-peak);flex:none;text-align:center;
+  font:9px/var(--s-peak) var(--mono);color:var(--ink-faint);cursor:pointer;
+  border-top:1px solid var(--line-soft);
+}
+.strip .pk.over{color:var(--red);font-weight:700}
+.strip .bot{
+  height:var(--s-bot);flex:none;padding:5px 6px;display:flex;flex-direction:column;
+  gap:4px;align-items:center;justify-content:center;border-top:1px solid var(--line-soft);
+}
+.strip .bot .row{display:flex;gap:4px}
+.strip .bot .mb[disabled]{opacity:.22;cursor:default}
+/* pista armada:se ve desde lejos, sin tener que leer el botón */
+.strip.armed .top{
+  background:var(--red)!important;
+  box-shadow:0 0 9px var(--glow-red);
+}
+.strip.armed .nm2{color:var(--red-hi)}
+.strip.armed{background:var(--red-lo)}
+.strip.armed.sel{background:var(--red-lo)}
+@keyframes armpulse{0%,100%{opacity:1}50%{opacity:.45}}
+.strip.armed.rec .top{animation:armpulse 1s ease-in-out infinite}
+/* ---- mando único de DAWning ----
+   Arco en SVG (extremos redondeados), tapa metálica en HTML y aguja fina.
+   Se usa igual en el Labstrip, en los efectos y en el paneo del mezclador. */
+.kb{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none;width:64px}
+.kb .dial{position:relative;width:var(--sz,38px);height:var(--sz,38px);cursor:ns-resize;touch-action:none}
+.kb svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.kb .trk{fill:none;stroke:var(--n3);stroke-width:7;stroke-linecap:round}
+.kb .arc{fill:none;stroke:var(--kc,var(--amber));stroke-width:7;stroke-linecap:round;transition:stroke-width .12s}
+.kb .cap{
+  position:absolute;inset:19%;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,var(--n6),var(--n4) 58%,var(--n2));
+  box-shadow:0 1px 3px var(--sombra-3),0 0 0 1px var(--sombra-2),
+             inset 0 1px 0 var(--brillo);
+}
+.kb .cap i{
+  position:absolute;left:50%;top:12%;width:2px;height:32%;border-radius:1px;
+  background:var(--n9);transform-origin:50% 158%;
+  transform:translateX(-50%) rotate(var(--r,0deg));
+  box-shadow:0 0 4px var(--brillo-2);
+}
+.kb .dial:hover .arc,.kb .dial.act .arc{stroke-width:8.5}
+/* El mando enfocado tiene que verse: el contorno redondo del propio mando, no
+   un rectángulo que se sale de la retícula, y el valor encendido debajo para
+   saber cuál se está tocando sin buscar el aro. */
+.kb .dial:focus{outline:none}
+.kb .dial:focus-visible{outline:none}
+.kb .dial:focus-visible::after{
+  content:"";position:absolute;inset:-4px;border-radius:50%;
+  box-shadow:0 0 0 2px var(--amber),0 0 8px var(--glow-amber);pointer-events:none;
+}
+.kb .dial:focus-visible ~ .kv{color:var(--kc,var(--amber))}
+.kb .dial:focus-visible ~ .kl{color:var(--n9)}
+.kb .dial.act{cursor:grabbing}
+.kb .dial:hover .cap,.kb .dial.act .cap{background:radial-gradient(circle at 34% 28%,var(--n6),var(--n5) 58%,var(--n3))}
+.kb .kv{font:9px/1.1 var(--mono);color:var(--ink);height:11px;letter-spacing:-.01em;
+  width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}
+.kb .dial.act ~ .kv{color:var(--kc,var(--amber))}
+.kb .kl{
+  font:7.5px/1.1 var(--rot);letter-spacing:.07em;color:var(--ink-dim);
+  text-align:center;width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+/* ---- El MISMO mando, dibujado como deslizador vertical ----
+   Un fader y un mando son el mismo gesto: se arrastra en vertical y se ajusta
+   un número. Así que no hay componente nuevo — es `makeKnob` con otro dibujo,
+   y por eso el deslizador hereda gratis el doble clic al valor de fábrica, el
+   teclado, la rueda, el aro de foco, la marca de automatización y el anuncio
+   del lector de pantalla. Un `input type=range` suelto no traería nada de eso.
+   Existe porque hay parámetros que se LEEN mejor en columna: los ocho
+   armónicos de HarmOSC son un espectro, y ocho mandos redondos no lo enseñan. */
+.kb.desl{width:30px}
+/* KnobiOne: el mando grande. Sin el ancho fijo de un mando, con la cifra y el
+   rótulo a su escala y la raya de la tapa más gruesa. */
+.kb.kogran{width:auto;gap:4px;padding:2px 8px 0}
+.kb.kogran .kv{font-size:15px;height:18px}
+.kb.kogran .kl{font-size:9px}
+.kb.kogran .cap i{width:3px}
+.kb.desl .dial{width:22px;height:var(--alto,88px);cursor:ns-resize}
+.kb.desl .pista{
+  position:absolute;left:50%;top:0;bottom:0;width:4px;transform:translateX(-50%);
+  background:var(--n0);border-radius:2px;box-shadow:inset 0 1px 2px var(--sombra-2);
+}
+.kb.desl .relleno{
+  position:absolute;left:0;right:0;bottom:0;height:0;
+  background:var(--kc,var(--amber));border-radius:2px;
+}
+.kb.desl .pom{
+  position:absolute;left:0;right:0;bottom:0;height:11px;border-radius:2px;
+  background:linear-gradient(180deg,var(--n6),var(--n4));border:1px solid var(--n0);
+  box-shadow:0 1px 3px var(--sombra-3),inset 0 1px 0 var(--brillo);
+}
+.kb.desl .dial:hover .pom,.kb.desl .dial.act .pom{
+  background:linear-gradient(180deg,var(--n7),var(--n5));
+}
+.kb.desl .dial:focus-visible::after{border-radius:4px;inset:-3px}
+.kb.desl .kv{font-size:8px;letter-spacing:-.03em}
+.strip .val{font:9px var(--mono);color:var(--ink-faint)}
+
+/* ---- PANEL DE DETALLE ---- */
+#detail{
+  flex:none;height:320px;background:var(--panel);border-top:1px solid var(--bisel);
+  display:flex;flex-direction:column;min-height:0;box-shadow:0 -1px 0 var(--n4) inset;
+}
+#dGrip{height:5px;cursor:ns-resize;background:linear-gradient(180deg,var(--n4),var(--n2));flex:none;border-radius:3px}
+#dTabs{display:flex;align-items:center;gap:4px;padding:6px 10px;border-bottom:1px solid var(--line-soft);flex:none}
+#dTabs .ttl{margin-right:8px;max-width:190px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#dBody{flex:1;min-height:0;position:relative}
+/* ---- plegado del panel de detalle ----
+   Ganar sitio en el arreglo y en el mezclador sin perder de vista dónde
+   estabas: se pliega el cuerpo y se deja la fila de pestañas, que sigue
+   diciendo qué clip hay seleccionado y qué pestaña volverá al desplegar.
+   El alto lo fija un estilo en línea que pone el tirador, así que aquí hace
+   falta !important. A cambio, al desplegar se recupera el alto que el usuario
+   había elegido sin tener que guardarlo en ninguna variable. */
+#detail.plegado{height:auto!important;box-shadow:none}
+#detail.plegado #dGrip,#detail.plegado #dBody{display:none}
+/* En Dispositivos el alto es el de Raids y no se estira: el tirador se queda
+   a la vista, apagado, para que no parezca que ha desaparecido el borde. */
+#detail.altoraids #dGrip{cursor:default;opacity:.4}
+#dFold{min-width:24px;padding:4px 6px;line-height:0}
+/* Un galón, no un carácter. «▾» depende de la tipografía —y ahora la de los
+   rótulos es Optima, donde ni siquiera está garantizado— y no se puede alinear
+   con el resto de los iconos. Éste es el mismo trazo que los del piano roll:
+   SVG en línea sobre una rejilla de 24, pintado con currentColor. Girarlo 180°
+   al plegar es una regla de CSS y no un cambio de marcado, así que el botón no
+   se reconstruye. */
+#dFold svg{width:12px;height:12px;fill:currentColor;display:block;transition:transform .15s}
+#detail.plegado #dFold svg{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){#dFold svg{transition:none}}
+.dpane{position:absolute;inset:0;display:none;overflow:auto}
+.dpane.active{display:flex}
+
+/* PIANO ROLL */
+/* Las cuatro propiedades las reescribe `publicarColPR()` con el color de la
+   pista seleccionada. Lo que hay aquí es el valor de repuesto: si el piano roll
+   se pinta antes de que haya clip —o si algún día falla la publicación— las
+   notas salen del cian de siempre y no sin fondo. */
+#pr{flex-direction:column;
+  --nc:var(--cyan);--nc-hi:var(--cyan-hi);--nc-lo:var(--cyan-lo);--nc-glow:var(--glow-cyan)}
+#prBar{display:flex;align-items:center;gap:7px;padding:5px 9px;border-bottom:1px solid var(--line-soft);flex:none;flex-wrap:wrap}
+#prTools{display:flex;border:1px solid var(--bisel);border-radius:3px;overflow:hidden;background:var(--panel-lo)}
+#prTools button{
+  width:27px;height:24px;border:none;border-right:1px solid var(--bisel);background:transparent;
+  display:grid;place-items:center;cursor:pointer;color:var(--ink-faint);padding:0;
+}
+#prTools button:last-child{border-right:none}
+/* :not(.on): con el puntero encima, la herramienta recién elegida tiene que
+   verse encendida al instante (iba detrás de .on y la pisaba). */
+#prTools button:not(.on):hover{color:var(--ink);background:var(--n3)}
+/* El `.on` de esta barra va con el de `#tools`, arriba: es el mismo componente
+   y la misma herramienta, así que es la misma regla. */
+#prTools svg{width:13px;height:13px;fill:currentColor}
+#prNotes.draw{cursor:crosshair}
+#prNotes.del{cursor:not-allowed}
+#prNotes.range{cursor:crosshair}
+#prNotes.spray{cursor:crosshair}
+#prNotes.step{cursor:text}
+/* El cursor de la entrada por pasos: la casilla donde entra lo que se toca. */
+#prNotes .pasoCur{position:absolute;top:0;bottom:0;border-left:2px solid var(--cyan);background:var(--tinte-cyan);pointer-events:none;z-index:15}
+#prBand{position:absolute;border:1px solid var(--cyan);background:var(--tinte-cyan);pointer-events:none;display:none;z-index:20}
+#prBand.on{display:block}
+#prMain{flex:1;display:flex;min-height:0}
+#keys{width:52px;flex:none;overflow:hidden;position:relative;border-right:1px solid var(--bisel);background:var(--panel-lo)}
+#prScroll{flex:1;overflow:auto;position:relative}
+#prGrid{position:relative}
+#prCv{position:absolute;top:0;left:0;display:block}
+#prNotes{position:absolute;inset:0}
+.note{
+  position:absolute;border-radius:2px;background:linear-gradient(180deg,var(--nc-hi),var(--nc));
+  border:1px solid var(--nc-lo);cursor:grab;overflow:hidden;
+}
+.note.sel{background:linear-gradient(180deg,var(--maxc),var(--n9));border-color:var(--maxc);box-shadow:0 0 6px var(--glow-maxc)}
+.note .vh{position:absolute;left:0;top:0;bottom:0;background:var(--sombra-1)}
+.note .rz{position:absolute;right:0;top:0;bottom:0;width:5px;cursor:ew-resize}
+/* Las curvas MPE encima de las notas (ver EL EDITOR DE LA EXPRESIÓN POR NOTA):
+   una capa sin puntero, por encima, para que la inflexión se salga de su fila. */
+#prNotes .mpec{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:5}
+#prNotes .mpec polyline{fill:none;stroke:var(--ink);stroke-width:1.2;opacity:.7;stroke-linejoin:round}
+#prNotes .mpec polyline.sel{opacity:1;stroke-width:1.6}
+/* Franja del corchete del bucle. Va FUERA del scroll vertical a propósito: un
+   corchete dibujado dentro de la rejilla se sale de la pantalla en cuanto
+   bajas a los graves, que es justo cuando hace falta verlo. El reparto es el
+   del carril de velocidad —52 px de canaleta y un interior que sigue al scroll
+   horizontal—, así que no hay una segunda manera de alinear nada. */
+#prLoopWrap{height:15px;flex:none;border-bottom:1px solid var(--line-soft);display:flex;background:var(--panel-lo)}
+#prLoopWrap.off{opacity:.5}
+#prLoopLbl{width:52px;flex:none;border-right:1px solid var(--bisel);display:grid;place-items:center}
+#prLoopScroll{flex:1;overflow:hidden;position:relative}
+#prLoopIn{position:relative;height:100%}
+#prLoopIn .aviso{position:absolute;left:6px;top:0;line-height:14px;font:8px var(--mono);
+  color:var(--ink-faint);white-space:nowrap;pointer-events:none}
+.bucB{position:absolute;top:0;bottom:0;background:var(--tinte-cyan);border-top:2px solid var(--cyan);cursor:grab;border-radius:4px;overflow:hidden}
+.bucB .as{position:absolute;top:0;bottom:0;width:7px;background:var(--cyan);cursor:ew-resize}
+.bucB .as.l{left:0}
+.bucB .as.r{right:0}
+/* Franja del INICIO DE REPRODUCCIÓN, debajo de la del corchete y con su mismo
+   reparto: fuera del scroll vertical, 52 px de canaleta y un interior que
+   sigue al scroll horizontal. Toda ella es el banderín, como en el editor de
+   audio (`AE_INI`). */
+#prIniWrap{height:10px;flex:none;border-bottom:1px solid var(--line-soft);display:flex;background:var(--panel-lo)}
+#prIniWrap.off{opacity:.5}
+#prIniLbl{width:52px;flex:none;border-right:1px solid var(--bisel);display:grid;place-items:center;overflow:hidden}
+#prIniLbl .silk{font-size:7px}
+#prIniScroll{flex:1;overflow:hidden;position:relative}
+#prIniIn{position:relative;height:100%;cursor:pointer}
+#prIniIn .aviso{position:absolute;left:6px;top:0;line-height:10px;font:8px var(--mono);
+  color:var(--ink-faint);white-space:nowrap;pointer-events:none}
+#prIniIn .bandera{position:absolute;top:0;width:0;height:0;pointer-events:none;
+  border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:8px solid var(--ink)}
+/* Las notas de delante del inicio (y del bucle) no suenan nunca. */
+#prNotes .note.muda{opacity:.4}
+/* Las notas de los clips que no son el activo, un poco más atrás. */
+#prNotes .note.otro:not(.sel){opacity:.8}
+/* Los golpes de una nota (ratchet), como los cortes de una casilla de BeatCells. */
+/* La condición y la probabilidad, escritas en la nota. */
+#prNotes .note .ncond{position:absolute;left:3px;top:50%;transform:translateY(-50%);font:600 8px/1 var(--mono);
+  color:var(--sobre-acento);pointer-events:none;white-space:nowrap;letter-spacing:0;z-index:1}
+#prNotes .note.sel .ncond{color:var(--n0)}
+#prNotes .note .rat{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;pointer-events:none}
+#prNotes .note .rat i{flex:1}
+#prNotes .note .rat i + i{border-left:2px solid var(--nc-lo)}
+#prNotes .note.sel .rat i + i{border-left-color:var(--n5)}
+#velWrap{height:60px;flex:none;border-top:1px solid var(--line-soft);display:flex}
+#velLbl{width:52px;flex:none;border-right:1px solid var(--bisel);background:var(--panel-lo);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+/* El botón de la forma del lápiz, bajo el nombre del carril (ver LAS FORMAS DEL CARRIL). */
+#prForma{min-width:30px;padding:3px 6px;font:600 12px/1 var(--mono);letter-spacing:0;text-transform:none}
+#prForma.on{background:linear-gradient(180deg,var(--amber-hi),var(--amber));color:var(--sobre-acento)}
+#velScroll{flex:1;overflow:hidden;position:relative}
+#velIn{position:relative;height:100%}
+.vbar{position:absolute;bottom:0;background:var(--nc);cursor:ns-resize;border-radius:1px 1px 0 0;opacity:.85}
+.vbar:hover{opacity:1;background:var(--nc-hi)}
+.vbar.sel{background:var(--nc-hi);opacity:1;box-shadow:0 0 0 1px var(--brillo-2) inset}
+/* Cabezal del piano roll: una capa movida con transform dentro del rAF que ya
+   existe, no un repintado. Sin esto se editaba a ciegas mientras sonaba. */
+#prPlay{position:absolute;top:0;bottom:0;width:1px;background:var(--maxc);
+  box-shadow:0 0 6px var(--glow-maxc);pointer-events:none;z-index:6;display:none;
+  will-change:transform}
+#prPlay.on{display:block}
+.note.suena{box-shadow:0 0 0 1px var(--maxc), 0 0 7px var(--nc-glow)}
+/* Notas fantasma: lo que tocan las demás pistas MIDI en el mismo tramo. */
+.note.fantasma{background:var(--fc,var(--n5));border-color:var(--fc,var(--n4));opacity:.38;pointer-events:none;z-index:1}
+#keys{cursor:pointer}
+
+/* EDITOR DE AUDIO */
+#ae{flex-direction:column}
+#aeBar{display:flex;align-items:center;gap:6px;padding:5px 9px;border-bottom:1px solid var(--line-soft);flex:none;flex-wrap:wrap}
+/* UNA fila con cualquiera de los tres motores (Lord Labsubs, 4-oct-2026). La
+   misma regla para todo lo que va en la barra, sea del clip o del motor: rótulos
+   sin partirse, pastillas con menos relleno y cajas con
+   la cifra en 11 px y el ancho de lo que llevan —los desplegables del motor, a
+   lo ancho de su opción más larga, que es lo que no deja nada cortado—. */
+#aeBar .silk{white-space:nowrap}
+#aeBar .pill{padding:5px 8px;white-space:nowrap}
+#aeBar .num{font-size:11px;padding:5px 4px}
+#aeBar select.num{padding-right:14px}
+.num.bucnum{width:54px;text-align:center;font-variant-numeric:tabular-nums;cursor:text}
+.num.bucnum.off{opacity:.45}
+.bucpila{display:flex;flex-direction:column;justify-content:center;gap:1px}
+.plpila{display:flex;flex-direction:column;justify-content:center;gap:2px}.plpila>label{display:flex;align-items:center;gap:4px;line-height:1}
+.plpila>label>input[type=checkbox]{margin:0;width:11px;height:11px}.plpila>.bucpila{flex-direction:row;gap:4px}
+.bucfila{display:flex;align-items:center;gap:2px;cursor:text}.bucfila .silk{font-size:9px;line-height:1}
+#prBar input.num.bucnum.mini,#aeBar input.num.bucnum.mini{width:40px;height:11px;box-sizing:border-box;font-size:9px;line-height:9px;padding:0 2px;border-radius:2px}
+/* Un campo de texto con la cifra en 11 px mide 24 y la pastilla, 23: el campo
+   saca su línea de la fuente, no del `line-height`. */
+#aeBar input.num{box-sizing:border-box;height:23px}
+/* POR GRUPOS (19-nov-2026; el mismo día, también la barra del editor MIDI). Cada grupo, un rectángulo de esquinas redondeadas
+   con el borde del acento; su nombre, una pastilla del acento montada sobre el
+   borde de arriba, como una ficha. La barra baja 6 px para que quepa la pastilla
+   del primer renglón. Los grupos se parten de fila enteros, nunca por dentro. */
+#aeBar,#prBar{gap:8px;row-gap:12px;padding-top:12px;align-items:stretch}
+:is(#aeBar,#prBar) .aegrp{position:relative;display:flex;align-items:center;gap:6px;flex:none;
+  padding:9px 8px 5px;border:1px solid var(--amber-lo);border-radius:6px;background:var(--panel-lo)}
+:is(#aeBar,#prBar) .aegt{position:absolute;top:-6px;left:8px;padding:2px 6px;border-radius:4px;
+  font:var(--pr) 8px/1 var(--rot);letter-spacing:.16em;text-transform:uppercase;font-weight:700;white-space:nowrap;
+  background:var(--amber);color:var(--sobre-acento)}
+#aeBar #aeInfo,#prBar #prHint2{align-self:center}
+#aeBar #aeInfo{flex:1 1 0;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis}
+:is(#aeBar,#prBar) .aegrp > label{display:flex;align-items:center;gap:5px}
+/* Los grupos le quitan alto a la rejilla de notas, que en el panel de abajo es
+   lo que más se echa de menos: la barra del editor MIDI toma la medida compacta
+   de la del editor de audio —pastillas con menos relleno, cifras en 11 px, 23 px
+   de alto— y los grupos, menos relleno de arriba y de abajo. */
+#prBar .silk{white-space:nowrap}
+#prBar .pill{padding:5px 8px;white-space:nowrap}
+#prBar .num{font-size:11px;padding:5px 4px}
+#prBar select.num{padding-right:14px}
+#prBar input.num{box-sizing:border-box;height:23px}
+#prBar #prTools button{height:23px;width:24px}   /* 24, como #tools: a 18 la herramienta elegida, en píldora, se veía un óvalo estrecho (13-dic-2026). La barra sigue en una fila a 1920 px, con 25 px de margen */
+#prBar #prHint2{display:none}
+/* Para que los siete grupos quepan en una fila a 1920 px con el navegador
+   abierto (la barra mide ahí 1688): rótulos con menos espaciado entre letras y
+   un poco menos de aire dentro y entre los grupos. */
+/* Desde el mismo día, también la barra del editor de audio (Lord Labsubs: «Sí
+   por favor», a aplicarle la misma medida). */
+#aeBar,#prBar{gap:3px;padding-left:6px;padding-right:6px}
+:is(#aeBar,#prBar) .aegrp{gap:5px;padding-left:5px;padding-right:5px}
+:is(#aeBar,#prBar) .aegrp .silk{letter-spacing:.06em}
+#prBar .zbtn{padding:5px 5px}
+#prBar #prQStr,#prBar #prHumMs{width:36px}
+:is(#aeBar,#prBar) .aegrp{padding-top:7px;padding-bottom:3px}
+/* PLEGAR GRUPOS (Lord Labsubs, 8-dic-2026). La pastilla del nombre es un
+   conmutador: pulsada, el grupo esconde sus mandos y se queda en una pastilla
+   grande con su nombre, del alto de la fila; pulsar esa la despliega. Cada
+   grupo va por su cuenta —no es un acordeón— y lo plegado se recuerda en
+   `dawning.plegados` (del puesto, como el tema: es cómo le gusta ver la barra,
+   no algo del proyecto). Se esconden con `display:none` para que Tab no entre
+   en lo que no se ve. */
+:is(#aeBar,#prBar) .aegt{cursor:pointer}
+:is(#aeBar,#prBar) .aegt:hover{filter:brightness(1.12)}
+:is(#aeBar,#prBar) .aegt:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+:is(#aeBar,#prBar) .aegrp.plegado{padding:0;border-color:var(--amber);background:var(--amber);cursor:pointer;min-height:23px}
+:is(#aeBar,#prBar) .aegrp.plegado > :not(.aegt){display:none !important}
+:is(#aeBar,#prBar) .aegrp.plegado > .aegt{position:static;align-self:stretch;display:flex;align-items:center;
+  padding:0 12px;font-size:10px;background:none;border-radius:5px}
+#aeBar,#prBar{row-gap:10px;padding-top:10px;padding-bottom:4px}
+#aeCv{flex:1;min-height:0;width:100%;display:block;cursor:crosshair}
+/* Cabezal del arreglo dentro del editor de audio. Mismo truco que el del piano
+   roll: una capa movida con transform dentro del rAF que ya corre, no un
+   repintado del lienzo —que aquí cuesta leer el buffer entero columna a
+   columna—. `top` y `height` se toman del lienzo en cada frame porque la barra
+   de herramientas se parte en dos líneas según el ancho de la ventana. */
+#aePlay{position:absolute;left:0;width:1px;background:var(--maxc);
+  box-shadow:0 0 6px var(--glow-maxc);pointer-events:none;z-index:6;display:none;
+  will-change:transform}
+#aePlay.on{display:block}
+
+/* --- el motor de Flux: un desplegable desde el 18-nov-2026 —eran tres
+   botones, y seis no caben en la barra con el resto en una fila—. Es un
+   `select.num` como los de al lado, y no lleva color por motor: el motor
+   cambia cómo suena el clip, no cómo se ve. */
+
+/* ---- MODALES ---- */
+/* Lo que sólo tiene que oírse: fuera de la vista pero en el árbol de
+   accesibilidad (no `display:none`, que lo saca de los dos). */
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+#veil{position:fixed;inset:0;background:var(--velo);display:none;z-index:100;backdrop-filter:blur(2px)}
+#veil.on{display:grid;place-items:center}
+.modal{
+  width:min(560px,92vw);max-height:86vh;overflow:auto;background:var(--panel);
+  border:1px solid var(--line);border-radius:5px;box-shadow:0 24px 70px var(--sombra-3);
+}
+.modal h2{font:600 12px/1 var(--sans);padding:13px 16px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;justify-content:space-between}
+.modal .mb2{padding:14px 16px;display:flex;flex-direction:column;gap:13px}
+.frow{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.frow>label{flex:1}
+.frow .hint{font:9.5px/1.4 var(--mono);color:var(--ink-faint);margin-top:2px}
+.modal .foot{padding:11px 16px;border-top:1px solid var(--line-soft);display:flex;gap:7px;justify-content:flex-end}
+.note-box{background:var(--panel-lo);border-left:2px solid var(--amber);padding:9px 11px;font-size:11px;line-height:1.5;color:var(--ink-med)}
+.note-box b{color:var(--ink)}
+/* ---- Control desde un agente (PUENTE MCP) ----
+   Tres secciones en acordeón: la abierta enseña su cuerpo y las otras sólo
+   su cabecera. El registro tiene su propio scroll porque crece sin tope. */
+.mcpsec{border:1px solid var(--line-soft);border-radius:4px}
+.mcpsec + .mcpsec{margin-top:-6px}
+.mcpcab{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 11px;cursor:pointer;font:600 11px var(--sans);color:var(--ink-med)}
+.mcpcab::before{content:'▸';display:inline-block;width:14px;color:var(--ink-faint)}
+.mcpsec.on > .mcpcab{color:var(--amber-tx)}
+.mcpsec.on > .mcpcab::before{content:'▾'}
+.mcpcab:focus-visible{outline:1.5px solid var(--amber);outline-offset:-2px}
+.mcpcue{display:none;padding:0 11px 11px;font-size:11px;line-height:1.5;color:var(--ink-med)}
+.mcpsec.on > .mcpcue{display:flex;flex-direction:column;gap:9px}
+.mcpfila{display:flex;align-items:center;gap:12px}
+.mcpest{color:var(--ink)}
+/* TouchDAWn: el código del diálogo, grande y en la tipografía de las cifras
+   (ver SUPERFICIE DE CONTROL · TouchDAWn). */
+.tdcod{font:600 34px/1 var(--mono);letter-spacing:.32em;color:var(--amber-tx);text-shadow:0 0 9px var(--glow-amber);
+  background:var(--panel-lo);border:1px solid var(--bisel);border-radius:4px;padding:12px 6px 12px 18px;align-self:flex-start;user-select:all}
+.tdfila{align-items:center}
+.tdqr{flex:none;border-radius:4px;image-rendering:pixelated}
+.tdfila .mcpnota{max-width:200px}
+.tdurl{font:500 11px/1 var(--mono);color:var(--ink);background:var(--panel-lo);border:1px solid var(--line);border-radius:3px;padding:6px 8px;min-width:280px}
+/* MEDIR LA LATENCIA: una fila de campos que se parte si no cabe */
+.latf{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.mcpnota{color:var(--ink-dim)}
+.mcplista{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.mcpcasilla{display:flex;align-items:center;gap:7px;color:var(--ink-med)}
+.mcpregs{max-height:260px;overflow:auto;display:flex;flex-direction:column}
+.mcpreg{display:flex;gap:8px;align-items:baseline;padding:3px 0;border-bottom:1px solid var(--line-soft);font:10px/1.45 var(--mono);color:var(--ink-dim)}
+.mcpreg kbd{font:600 10px var(--mono);color:var(--amber-tx);white-space:nowrap}
+.mcpreg i{font-style:normal;word-break:break-all}
+.mcpreg.mal b{color:var(--red)}
+/* El aviso del agente con su botón «Guardar…» (fase 3): abajo a la derecha,
+   encima de todo menos de los diálogos. */
+.mcpaviso{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9000;max-width:min(420px,calc(100vw - 32px));background:var(--n1);color:var(--ink);border:1px solid var(--amber);border-radius:6px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:12px}
+.mcpaviso p{margin:0 0 8px;line-height:1.35}
+/* (13-dic-2026) El progreso de lo que exporta el agente: centrado, como los diálogos de exportar. */
+.exppanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9000;width:min(420px,calc(100vw - 32px));background:var(--n1);color:var(--ink);border:1px solid var(--amber);border-radius:6px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:12px}
+.exppanel p{margin:0 0 8px;line-height:1.35}
+.exppanel .expbarra{height:6px;background:var(--n2,var(--panel));border:1px solid var(--line);border-radius:2px;overflow:hidden;margin-bottom:10px}
+.exppanel .expbarra div{height:100%;width:0;background:var(--amber);transition:width .12s linear}
+.exppanel .mcpavfila{display:flex;gap:6px;justify-content:flex-end}
+.mcpaviso .mcpavfila{display:flex;gap:6px;justify-content:flex-end}
+/* El historial de deshacer: flotante y sin velo, para ver el efecto de cada salto. */
+.histpanel{position:fixed;right:16px;top:90px;z-index:8900;width:300px;max-width:calc(100vw - 32px);max-height:min(70vh,520px);display:flex;flex-direction:column;background:var(--n1);color:var(--ink);border:1px solid var(--line-soft);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:12px}
+.histcab{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;cursor:move;border-bottom:1px solid var(--line-soft);touch-action:none}
+.histx{background:none;border:0;color:var(--ink-dim);font-size:16px;line-height:1;cursor:pointer;padding:0 2px}
+.histx:hover{color:var(--ink)}
+.histayuda{margin:0;padding:6px 10px;color:var(--ink-dim);font-size:11px;line-height:1.35}
+.histlista{overflow:auto;display:flex;flex-direction:column;padding:0 4px 6px}
+.histit{display:flex;gap:8px;align-items:baseline;text-align:left;background:none;border:0;border-radius:4px;padding:4px 6px;color:var(--ink);font:inherit;cursor:pointer}
+.histit:hover{background:var(--n2)}
+.histit.act{outline:1px solid var(--amber)}
+.histit.fut{color:var(--ink-dim)}
+.histn{font:10px var(--mono);color:var(--ink-dim);min-width:22px}
+.histt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.histit i{font-style:normal;color:var(--amber-tx);font-size:10px}
+.bitpanel{width:340px;max-height:min(80vh,620px)}
+/* Con un panel flotante abierto (Historial, Bitácora, Puesta al día), los menús por encima de él. */
+body:has(.histpanel) #ctx{z-index:8960}body:has(.histpanel) #ctxsub{z-index:8961}
+.bitpanel .bitfila{display:flex;gap:5px;align-items:center;padding:6px 10px 0;flex-wrap:wrap}
+.bitpanel .bitrama{flex:1;min-width:0}
+.bitpanel select.num{font-size:11px;padding:4px 18px 4px 7px;text-align:left;background-position:calc(100% - 9px) 9px,calc(100% - 5px) 9px}
+.bitpanel .bitinfo{padding:6px 10px 2px;color:var(--ink-dim);font-size:11px;line-height:1.4}
+.bitpanel .bitinfo b{color:var(--ink)}
+.bitpanel .bitbarra{margin:6px 10px 0;width:auto}
+.bitpanel .bitses{display:flex;gap:2px;margin:2px 10px 0;height:4px}
+.bitpanel .bitses span{background:var(--n3);border-radius:2px;min-width:2px}
+.bitpanel .bitses span:nth-child(even){background:var(--amber-dim,var(--n4))}
+.bitpanel .bitb{min-width:26px;padding:2px 5px}
+.bitpanel .bitson{display:flex;gap:4px;align-items:center;color:var(--ink-dim);font-size:11px}
+.bitpanel .bitvolver{margin:6px 10px 0;align-self:flex-start}
+.diapanel{width:475px;max-height:min(80vh,640px)}
+.diapanel .dialista{margin-top:6px;border-top:1px solid var(--line-soft);padding:8px 10px;display:flex;flex-direction:column;gap:8px}
+.diaent{padding:8px 10px;background:var(--panel-hi);border-radius:8px}
+.diaent p{margin:4px 0;line-height:1.4}
+.diaent ul{margin:2px 0 6px;padding-left:18px}
+.diaent .diacab{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.diaent .diacab b{flex:1;min-width:0}
+.diaent .diapend{color:var(--amber-tx)}
+.diaent .dianota{width:100%;box-sizing:border-box;resize:vertical;font:inherit;background:var(--n2);color:var(--ink);border:1px solid var(--line-soft);border-radius:3px;padding:4px 6px}
+.diatarjeta{position:fixed;right:16px;bottom:16px;z-index:8950;width:320px;max-width:calc(100vw - 32px);background:var(--n1);color:var(--ink);border:1px solid var(--line-soft);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:12px;padding:10px 12px}
+/* (13-dic-2026) El progreso de Bouncing Remix, centrado como los diálogos de exportar. */
+.diatarjeta.discoprog{left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 32px))}
+.discoprog .dpb{height:4px;background:var(--n3);border-radius:2px;overflow:hidden;margin:2px 0 6px}
+.discoprog .dpb i{display:block;height:100%;width:0;background:var(--amber);transition:width .2s}
+.diatarjeta p{margin:0 22px 6px 0;line-height:1.4}
+.diatarjeta .histx{position:absolute;top:6px;right:8px}
+.diatarjeta .bitfila{padding:4px 0 0}
+.bitpanel .bitlista{margin-top:6px;border-top:1px solid var(--line-soft);padding-top:4px}
+.mcpaviso .mcpavx{min-width:26px}
+/* Una línea que lleva a su pista o a su clip. */
+.mcpreg[data-i]{cursor:pointer}
+.mcpreg[data-i]:hover{background:var(--n1)}
+.mcpreg[data-i]:focus-visible{outline:1.5px solid var(--amber);outline-offset:-2px}
+
+#toast{
+  position:fixed;bottom:14px;left:50%;transform:translateX(-50%) translateY(70px);
+  background:var(--n0);border:1px solid var(--line);border-left:2px solid var(--amber);
+  padding:9px 15px;border-radius:3px;font:11px var(--mono);z-index:200;
+  transition:transform .22s cubic-bezier(.2,.8,.3,1);pointer-events:none;max-width:82vw;
+}
+#toast.on{transform:translateX(-50%) translateY(0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---- Panel de dispositivo ----
+   Todos los efectos e instrumentos comparten la misma estructura y la misma
+   altura:cabecera fija arriba y cuerpo que ocupa el resto. La cadena se
+   desplaza en horizontal, nunca crece hacia abajo. */
+#chBody{
+  flex:1;min-height:0;display:flex;align-items:stretch;gap:11px;padding:11px;
+  overflow-x:auto;overflow-y:hidden;
+  /* posicionado para que la barra de inserción se sitúe en coordenadas de
+     CONTENIDO: así se desplaza con la tira sin recolocarla a mano */
+  position:relative;
+}
+/* ---- Marca de inserción al soltar un dispositivo en la cadena ----
+   Una barra vertical en el HUECO entre los dos paneles por donde va a entrar.
+   Empezó siendo un `box-shadow` hacia dentro en el canto del panel y hubo que
+   cambiarlo por dos razones, las dos de mirar la pantalla:
+   · En el CANTO no se ve. El panel ya tiene ahí su propio filete de familia,
+     y encima el ámbar está a 10° de tono del rojo de los efectos y es
+     EXACTAMENTE el naranja de los instrumentos —está medido en las
+     convenciones: ΔE 16,7 entre familias—, así que la marca se confundía con
+     el borde que ya estaba. En el hueco, sobre el fondo, se ve sola.
+   · Y una barra entre dos cosas dice «entre estas dos», que es literalmente
+     lo que va a pasar. Un canto iluminado dice «esta», que es otra cosa.
+   El CIAN es el color de «aquí se suelta» que ya usan la zona de muestra de
+   Trashpler y los pads de Drammar (`.dropzone.drop`, `.pad.drop`), y es el que
+   queda cuando el ámbar no sirve porque el sitio ya es de una familia.
+   Es absoluta, así que no toca la disposición mientras se arrastra: una marca
+   que empujara los paneles haría que el sitio bajo el cursor cambiara al
+   pintarla. */
+#chBody .chins{
+  position:absolute;top:11px;bottom:11px;width:3px;border-radius:2px;
+  background:var(--cyan);box-shadow:0 0 7px var(--glow-cyan);pointer-events:none;
+}
+/* El instrumento no se intercala: se sustituye. Ahí lo que se marca es el
+   panel entero —o el hueco de «sin instrumento»—, que es lo que va a cambiar. */
+#chBody .insmarco{outline:2px solid var(--cyan);outline-offset:-2px}
+#chBody.insvacio{box-shadow:inset 0 0 0 2px var(--cyan);border-radius:4px}
+.dpanel{
+  display:flex;flex-direction:column;height:100%;min-height:0;flex:none;
+  background:var(--panel-lo);border:1px solid var(--line);border-radius:4px;overflow:hidden;
+}
+.dpanel.narrow{min-width:196px}
+/* ---- Color por familia de dispositivo ----
+   Se tiñe del color de su familia —rojo los efectos, naranja los
+   instrumentos, amarillo los dispositivos MIDI— y no control a control: la clase
+   va en el contenedor y todo lo de dentro hereda por `--kc`. Es el mismo
+   color que ya llevaba el icono en el navegador, así que un dispositivo se
+   reconoce igual en la lista, en la ficha de la tira y en su panel.
+   La clase es GENÉRICA y no `.dpanel.fam-*`: la lleva el panel entero, y
+   también cada ficha suelta de la cadena del mezclador, que no vive dentro de
+   ningún panel.
+   `--kc` ya lo leían el arco del mando, el relleno del fader y la cifra
+   activa; aquí se le añaden el relieve del conmutador encendido (`--kc-hi`,
+   `--kc-lo`), la tinta de encima (`--sobre-kc`) y el halo (`--glow-kc`).
+   Todos los usos llevan el ámbar de caída: un control fuera de un panel de
+   dispositivo —el mezclador, el transporte— sigue como estaba. */
+.fam-fx{
+  --kc:var(--fam-fx); --kc-hi:var(--fam-fx-hi); --kc-lo:var(--fam-fx-lo);
+  --sobre-kc:var(--sobre-fam); --glow-kc:var(--glow-fam-fx);
+  --tinte-kc:var(--tinte-fam-fx); --sobre-kc-lo:var(--sobre-fam-fx-lo);
+}
+.fam-inst{
+  --kc:var(--fam-inst); --kc-hi:var(--fam-inst-hi); --kc-lo:var(--fam-inst-lo);
+  --sobre-kc:var(--sobre-fam); --glow-kc:var(--glow-fam-inst);
+  --tinte-kc:var(--tinte-fam-inst); --sobre-kc-lo:var(--sobre-fam-inst-lo);
+}
+.fam-mfx{
+  --kc:var(--fam-midi); --kc-hi:var(--fam-midi-hi); --kc-lo:var(--fam-midi-lo);
+  --sobre-kc:var(--sobre-fam); --glow-kc:var(--glow-fam-midi);
+  --tinte-kc:var(--tinte-fam-midi); --sobre-kc-lo:var(--sobre-fam-midi-lo);
+}
+/* Un paso APAGADO de ModMax: se ve que esta, se ve su valor, y se ve que no
+   suena. Bajar la opacidad del mando entero lo haria ilegible; lo que se apaga
+   es el ARCO, que es lo que dice cuanto modula. */
+.kb.apagado .arc{opacity:.14}
+.kb.apagado .cap{opacity:.34}
+.kb.apagado .kv{opacity:.38}
+/* El paso que SUENA, y los que se han quedado fuera de la longitud elegida. */
+.kb.tocando .dial{box-shadow:0 0 0 2px var(--kc,var(--amber)),0 0 9px var(--glow-kc,transparent)}
+.kb.fuera{opacity:.3}
+.hpan .mmpasos{display:flex;flex-direction:column;gap:6px}
+/* El boton con dibujo: icono y rotulo en la misma linea. */
+.hpan .sw.conico{display:inline-flex;align-items:center;gap:5px}
+.hpan .sw.conico svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
+/* Randomer: el desplegable arriba, y debajo la cantidad y el dado. El dado es
+   EL control del aparato y se dibuja grande, relleno con el color de la
+   familia como un conmutador encendido. */
+.hpan .rndcaja{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.hpan .rndfila{display:flex;align-items:center;gap:16px}
+.hpan .rnddado{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  width:78px;height:78px;padding:0;border-radius:10px;cursor:pointer;
+  border:1px solid var(--kc-lo,var(--amber-lo));
+  background:linear-gradient(180deg,var(--kc-hi,var(--amber-hi)),var(--kc,var(--amber)));
+  color:var(--sobre-kc,var(--sobre-acento));font:inherit;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.hpan .rnddado svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.5}
+.hpan .rnddado:disabled{opacity:.4;cursor:default}
+.hpan .rnddado:focus-visible{outline:2px solid var(--kc-hi,var(--amber-hi));outline-offset:2px}
+.hpan .rnddado.tira svg{animation:rndgiro .35s ease-out}
+@keyframes rndgiro{from{transform:rotate(-200deg) scale(.8)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.hpan .rnddado.tira svg{animation:none}}
+/* Loop Kreaitor: la descripción arriba; debajo los ejemplos y tres conmutadores, lo
+   que se va a pedir y GENERAR con su barra. GENERAR es EL control del aparato
+   y se pinta como el dado de Randomer, relleno con el color de la familia. La
+   barra se mueve con `transform`: cambia en cada mensaje del motor. */
+.hpan .laicaja{display:flex;flex-direction:column;gap:6px;width:344px}
+.hpan .laidesc{box-sizing:border-box;width:100%;height:54px;resize:none;padding:5px 7px;border-radius:4px;
+  border:1px solid var(--line);background:var(--panel-lo);color:var(--ink);font:12px/1.35 var(--sans)}
+.hpan .laidesc::placeholder{color:var(--ink-faint)}
+.hpan .laidesc:focus-visible{outline:2px solid var(--kc-hi,var(--amber-hi));outline-offset:1px}
+.hpan .laifila{display:flex;align-items:center;gap:5px}
+.hpan .laifila .modrow select{width:96px}
+.hpan .laipide{font:10px/1.3 var(--mono);color:var(--ink-dim);letter-spacing:.02em}
+.hpan .laigen{flex:none;height:34px;padding:0 16px;border-radius:8px;cursor:pointer;
+  border:1px solid var(--kc-lo,var(--amber-lo));
+  background:linear-gradient(180deg,var(--kc-hi,var(--amber-hi)),var(--kc,var(--amber)));
+  color:var(--sobre-kc,var(--sobre-acento));font:inherit;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.hpan .laigen:disabled{opacity:.4;cursor:default}
+.hpan .laigen.on{background:var(--n2);color:var(--ink);border-color:var(--line)}
+.hpan .laigen:focus-visible{outline:2px solid var(--kc-hi,var(--amber-hi));outline-offset:2px}
+.hpan .laicol{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.hpan .laibarra{height:4px;border-radius:2px;background:var(--panel-lo);border:1px solid var(--line);overflow:hidden}
+.hpan .laibarra i{display:block;height:100%;background:var(--kc,var(--amber));transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+.hpan .laibarra.indef i{animation:laiindef 1.2s ease-in-out infinite}
+@keyframes laiindef{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.hpan .laibarra.indef i{animation:none}}
+.hpan .laiest{font:10px/1.3 var(--mono);color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:13px}
+.hpan .laiest.mal{color:var(--red)}
+/* DATAMOD: la fuente con su visor al lado, y los cuatro canales en filas. */
+.hpan .dmfuente{display:flex;gap:8px;align-items:flex-start}
+.hpan .dmsel{display:flex;flex-direction:column;gap:4px;width:178px}
+.hpan .dmsel .modrow select{flex:1;min-width:0;width:auto}
+.hpan .dmlugar{font:10px/22px var(--sans);color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hpan .dmest{font:10px/1.3 var(--mono);color:var(--ink-dim);min-height:26px;white-space:normal}
+.hpan .dmest.mal{color:var(--red)}
+.hpan .dmcanales{display:flex;flex-direction:column;gap:3px}
+.hpan .dmfila{gap:6px}
+.hpan .dmfila .dmlet{width:12px;font:700 11px var(--sans);color:var(--ink)}
+.hpan .dmfila select.s2{width:138px}
+.hpan .dmval{width:76px;font:10px var(--mono);color:var(--ink-dim);text-align:right;white-space:nowrap;overflow:hidden}
+.hpan .laires{display:flex;flex-direction:column;gap:6px;width:240px}
+.hpan .laionda{width:240px;height:38px;display:block;border-radius:3px}
+.hpan .lailin{font:10px/1.35 var(--mono);color:var(--ink-dim);min-height:40px}
+.hpan .lailin div:first-child{color:var(--ink)}
+.hpan .laimotor{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:244px}
+.hpan .laimotor .modrow select{width:178px}
+.hpan .laimod{font:10px/1.35 var(--sans);color:var(--ink-dim)}
+.hpan .laimacl.on{color:var(--ink-med)}
+.hpan .laimotor .modrow{display:flex;gap:6px;align-items:center}
+.hpan .laimotor .modrow select{flex:1;min-width:0}
+.hpan .laiestilo{display:flex;flex-direction:column;gap:8px;width:200px}
+.hpan .laiestilo .modrow select{flex:1;min-width:0}
+.hpan .laiestfila{align-items:center;gap:10px}
+.hpan .laiestfila .laimod{flex:1;min-width:0}
+.laiestdlg .laitxt{width:300px;text-align:left}
+.laiestdlg .laifuentes{flex-wrap:wrap;gap:8px}
+.laiestdlg .laiconj li{line-height:1.9}
+/* Ripper: el visor de los cortes al lado de sus mandos, y el destino con
+   TROCEAR —relleno, como GENERAR de Loop Kreaitor— y REMEZCLAR. */
+.hpan .ripcaja{display:flex;flex-direction:column;gap:5px;width:240px}
+.hpan .ripvis{width:240px;height:76px;display:block;border-radius:3px}
+.hpan .riplin{font:10px/1.3 var(--mono);color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:13px}
+.hpan .ripdst{display:flex;flex-direction:column;gap:8px;width:200px}
+.hpan .ripdst .riplin{white-space:normal;min-height:26px}
+/* DrumXchanger: los ocho pads, como los de Drammar, en dos filas; el que no
+   escucha, apagado; el de muestra propia, con el filete de la familia a la
+   izquierda. Al lado, el pad elegido: su nota, su muestra y sus capas. */
+.hpan .dxcaja{display:flex;flex-direction:column;gap:5px;width:244px}
+.hpan .dxpads{display:grid;grid-template-columns:repeat(3,78px);gap:4px}
+.hpan .dxpads.tam{grid-template-columns:242px}
+.hpan .dxpad{height:34px;padding:3px 4px;border-radius:3px;cursor:pointer;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;
+  background:linear-gradient(180deg,var(--n3),var(--n2));border:1px solid var(--n5);color:var(--ink)}
+.hpan .dxpad:hover{border-color:var(--n6)}
+.hpan .dxpad.sel{border-color:var(--kc,var(--amber));box-shadow:0 0 0 1px var(--kc,var(--amber))}
+.hpan .dxpad.apag{opacity:.45}
+.hpan .dxpad.user{border-left:3px solid var(--kc-hi,var(--cyan))}
+.hpan .dxpad.drop,.hpan .dxed.drop{outline:2px dashed var(--kc-hi,var(--amber-hi));outline-offset:1px}
+.hpan .dxpad:focus-visible{outline:2px solid var(--kc-hi,var(--amber-hi));outline-offset:1px}
+.hpan .dxpad .pn{font:9px/1 var(--mono);color:var(--ink-dim)}
+.hpan .dxpad .pl{font:9px/1.1 var(--rot);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hpan .dxed{display:flex;flex-direction:column;gap:5px;width:200px}
+.hpan .dxed .laifila{gap:4px}
+/* TonGen: el desplegable del tipo con su ayuda, y VOLCAR. */
+.hpan .tgcaja{display:flex;flex-direction:column;gap:6px;width:170px}
+.hpan .tglin{font:10px/1.35 var(--sans);color:var(--ink-dim)}
+.hpan .tgdst{display:flex;flex-direction:column;gap:8px;width:190px}
+.hpan .tgdst .modrow{display:flex;gap:6px;align-items:center}
+/* Markov y HarmoClip: de qué aprenden, la progresión y los destinos. */
+.hpan .mhcaja{display:flex;flex-direction:column;gap:6px;width:210px}
+.hpan .mhlin{font:10px/1.35 var(--sans);color:var(--ink-dim)}
+.hpan .mhprog{font:11px/1.4 var(--mono);color:var(--ink);min-height:15px}
+/* Kit Kreaitor: las cuatro tomas, cada una con su onda; la elegida, con el borde
+   de la familia. */
+.hpan .aiocaja{display:flex;flex-direction:column;gap:6px;width:250px}
+.hpan .aiotomas{display:flex;gap:6px}
+.hpan .aiotoma{flex:1;min-width:0;height:46px;padding:0;position:relative;cursor:pointer;overflow:hidden;
+  border:1px solid var(--line);border-radius:4px;background:var(--panel-lo)}
+.hpan .aiotoma canvas{display:block;width:100%;height:100%}
+.hpan .aiotoma b{position:absolute;left:4px;top:2px;font:9px/1 var(--mono);color:var(--ink-dim);pointer-events:none}
+.hpan .aiotoma.sel{border-color:var(--kc,var(--amber));box-shadow:0 0 0 1px var(--kc,var(--amber))}
+.hpan .aiotoma:disabled{opacity:.45;cursor:default}
+.hpan .aiotoma:focus-visible{outline:2px solid var(--kc-hi,var(--amber-hi));outline-offset:1px}
+.hpan .aiocaja .laifila .riplin{flex:1;min-width:0}
+.hpan .aiomac .laimod{flex:1;min-width:0}
+.hpan .mhdst{display:flex;flex-direction:column;gap:6px;width:220px}
+.hpan .mhdst .modrow{display:flex;gap:6px;align-items:center}
+.hpan .mhrot{font:10px/1 var(--rot);color:var(--ink-dim);width:52px}
+.fam-mod{
+  --kc:var(--fam-mod); --kc-hi:var(--fam-mod-hi); --kc-lo:var(--fam-mod-lo);
+  --sobre-kc:var(--sobre-fam); --glow-kc:var(--glow-fam-mod);
+  --tinte-kc:var(--tinte-fam-mod); --sobre-kc-lo:var(--sobre-fam-mod-lo);
+}
+.fam-drum{
+  --kc:var(--fam-drum); --kc-hi:var(--fam-drum-hi); --kc-lo:var(--fam-drum-lo);
+  --sobre-kc:var(--sobre-fam); --glow-kc:var(--glow-fam-drum);
+  --tinte-kc:var(--tinte-fam-drum); --sobre-kc-lo:var(--sobre-fam-drum-lo);
+}
+.fam-ana{
+  --kc:var(--fam-ana); --kc-hi:var(--fam-ana-hi); --kc-lo:var(--fam-ana-lo);
+  --sobre-kc:var(--sobre-fam); --glow-kc:var(--glow-fam-ana);
+  --tinte-kc:var(--tinte-fam-ana); --sobre-kc-lo:var(--sobre-fam-ana-lo);
+}
+.fam-gen{
+  --kc:var(--fam-gen); --kc-hi:var(--fam-gen-hi); --kc-lo:var(--fam-gen-lo);
+  --sobre-kc:var(--sobre-fam); --glow-kc:var(--glow-fam-gen);
+  --tinte-kc:var(--tinte-fam-gen); --sobre-kc-lo:var(--sobre-fam-gen-lo);
+}
+.fam-rack{
+  --kc:var(--fam-rack); --kc-hi:var(--fam-rack-hi); --kc-lo:var(--fam-rack-lo);
+  --sobre-kc:var(--sobre-fam); --glow-kc:var(--glow-fam-rack);
+  --tinte-kc:var(--tinte-fam-rack); --sobre-kc-lo:var(--sobre-fam-rack-lo);
+}
+/* Los plugins (VST3, AU y CLAP), en azul eléctrico: ver --fam-plug. */
+.fam-plug{
+  --kc:var(--fam-plug); --kc-hi:var(--fam-plug-hi); --kc-lo:var(--fam-plug-lo);
+  --sobre-kc:var(--sobre-fam); --glow-kc:var(--glow-fam-plug);
+  --tinte-kc:var(--tinte-fam-plug); --sobre-kc-lo:var(--sobre-fam-plug-lo);
+}
+/* Su grupo del navegador: las pastillas cerradas, de su granate; la abierta, de su color. */
+.bgroup[data-k="pl"] .bsec{--bsec-fondo:var(--fam-plug-granate,var(--gc,var(--n6)));--bsec-tinta:var(--sobre-fam-plug-granate,var(--sobre-fam))}
+.bgroup[data-k="pl"] .bsec.open{--bsec-fondo:var(--gc,var(--n6));--bsec-tinta:var(--sobre-fam)}
+/* RACKS · LO DE DENTRO, EN ACERO (17-nov-2026, lo pidió Lord Labsubs): un
+   dispositivo dentro de una Cadena lleva el color de Cadenas, no el de su
+   familia; es la única excepción a «cada control, el color de su familia».
+   Se quedan en su familia el icono de la cabecera y el conmutador de
+   encendido, que lleva su propia clase `fam-*` (en acero, encendido parecía
+   apagado). Lo que se dibuja en canvas (`colorFam`) sigue en su familia. */
+.rkcorchete .dpanel, .rkcorchete .dpanel [class*="fam-"]:not(.pw){
+  --kc:var(--fam-rack); --kc-hi:var(--fam-rack-hi); --kc-lo:var(--fam-rack-lo);
+  --sobre-kc:var(--sobre-fam); --glow-kc:var(--glow-fam-rack);
+  --tinte-kc:var(--tinte-fam-rack); --sobre-kc-lo:var(--sobre-fam-rack-lo);
+}
+/* RACKS · EL PANEL DE LA CADENA. La lista de ramas: ocho filas de 20 px, la
+   cabecera y el botón de añadir caben en los 234 px de una sección de Raids. */
+.rkpan{box-sizing:border-box;padding:8px 9px;display:flex;gap:12px;align-items:flex-start}
+.rkcol{display:flex;flex-direction:column;gap:4px}
+.rkramas{width:218px}
+.rkmacs{width:262px}
+.rkmrej{display:grid;grid-template-columns:repeat(4,1fr);gap:1px 2px}
+.rkmk{border-radius:4px;padding:1px 0;display:flex;justify-content:center}
+.rkmk.sel{background:var(--tinte-kc);box-shadow:inset 0 0 0 1px var(--kc-lo)}
+.rkmk.conasig .kl{color:var(--kc-hi)}
+.rkmk .kl.rkmren{cursor:text}
+.rkmk input.rkren{width:58px;margin:auto;font-size:9px}
+.rkasig{width:226px;gap:2px}
+.rkatit{display:flex;align-items:center;gap:4px;height:12px;padding:0 3px 0 5px;margin-bottom:2px;
+  font:600 8px/1 var(--mono);letter-spacing:.12em;color:var(--kc)}
+.rkatit .rkanom{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.06em;cursor:text}
+.rkatit .rkren{flex:1;min-width:0;height:14px;box-sizing:border-box;padding:0 4px;font:500 10px/1 var(--sans)}
+.rkatit .rkacol{width:36px;text-align:center}
+.rkatit .rkacx{width:17px}
+.rkafila{display:flex;align-items:center;gap:4px;height:20px;box-sizing:border-box;padding:0 3px 0 5px;border-radius:3px}
+.rkafila:hover{background:var(--tinte-kc)}
+.rkafila .rkadest{flex:1;min-width:0;font:500 9.5px/1 var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rkafila .rkadest.muerto{color:var(--ink-faint)}
+.rkafila input.num{width:36px;height:17px;box-sizing:border-box;padding:0 2px;text-align:center;font:600 9px/1 var(--mono)}
+.rkafila .rkquita{width:17px;height:17px;min-width:0;padding:0;font:700 8.5px/1 var(--mono)}
+.rkavacia{font:500 9.5px/1.4 var(--sans);color:var(--ink-dim);padding:4px 5px}
+/* Ocho filas a la vista, como las ramas, y las demás con la rueda: con nueve
+   mandos en una macro la columna se salía por abajo del panel y las de más se
+   cortaban. 8 × 20 + 7 × 2 = 174. */
+.rkalista{display:flex;flex-direction:column;gap:2px;max-height:174px;overflow-y:auto;overflow-x:hidden}
+/* Un mando de dentro que mueve una macro de su Cadena (RACKS · LAS MACROS SE
+   VEN): una etiqueta acero en la esquina de arriba a la izquierda —la de la
+   derecha es la del punto ámbar de automatización— con el número de la macro,
+   «M3», o de las que lo mueven, «M1·3». Antes era un punto detrás del rótulo,
+   y no se veía. */
+.kb.enmacro{position:relative}
+.kb.enmacro::before{content:attr(data-mac);position:absolute;left:1px;top:-1px;z-index:1;
+  font:700 7px/1 var(--mono);letter-spacing:0;padding:1.5px 2.5px 1px;border-radius:2px;
+  color:var(--panel);background:var(--fam-rack);pointer-events:none;white-space:nowrap}
+/* Las migas de lo elegido dentro de una Cadena, en la línea del canal. */
+.rkmigas{margin-left:12px;color:var(--fam-rack)}
+/* La Cadena de instrumentos: la columna de ZONAS. */
+.rkselnota{font:500 9px/1.35 var(--sans);color:var(--ink-dim);max-width:150px}
+.rkzonas{width:156px}
+.rkzonas .rkcab .rkcz{width:36px;text-align:center}
+.rkzonas .rkcab .rkcz:nth-child(odd){text-align:left;padding-left:4px}
+.rkzfila{display:flex;align-items:center;gap:4px;height:20px;box-sizing:border-box;border-radius:3px;padding:0 2px}
+.rkzfila.sel{background:var(--tinte-kc)}
+.rkzfila input.num{width:34px;height:17px;box-sizing:border-box;padding:0 2px;text-align:center;font:600 9px/1 var(--mono)}
+.rkzfila input.rkzn1,.rkzfila input.rkzv1{margin-right:3px}
+.rkcorchete > .rksininst{align-self:center;max-width:200px;margin:0}
+.rkmiga + .rkmiga::before{content:'›';margin:0 5px;color:var(--ink-faint)}
+.rkmiga.pulsable{cursor:pointer}
+.rkmiga.pulsable:hover{text-decoration:underline}
+.rkmiga.yo{color:var(--ink)}
+.rkcab{display:flex;align-items:center;gap:4px;height:12px;padding:0 3px 0 5px;
+  font:600 8px/1 var(--mono);letter-spacing:.14em;color:var(--kc)}
+.rkcab .rkc1{flex:1}
+.rkcab .rkcv,.rkcab .rkcp{width:36px;text-align:center}
+.rkcab .rkcm{width:38px}
+.rklista{display:flex;flex-direction:column;gap:2px}
+.rkrama{display:flex;align-items:center;gap:4px;height:20px;box-sizing:border-box;
+  padding:0 3px 0 0;border-left:2px solid transparent;border-radius:3px}
+.rkrama.sel{background:var(--tinte-kc);border-left-color:var(--kc)}
+.rkrama .rknom,.rkrama .rkren{flex:1;min-width:0;height:18px;box-sizing:border-box;padding:0 5px;
+  font:500 10px/1 var(--sans);color:var(--ink);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rkrama .rknom{background:none;border:0;cursor:pointer}
+.rkrama.sel .rknom{color:var(--kc-hi);font-weight:600}
+.rkrama input.num{width:36px;height:17px;box-sizing:border-box;padding:0 2px;text-align:center;font:600 9px/1 var(--mono)}
+.rkrama .rkms{width:17px;height:17px;min-width:0;padding:0;font:700 8.5px/1 var(--mono)}
+.rkrama .rkmute.on{background:var(--amber);border-color:var(--amber);color:var(--sobre-acento)}
+.rkrama .rksolo.on{background:var(--cyan);border-color:var(--cyan);color:var(--sobre-acento)}
+.rkpan .rkmas{align-self:flex-start;white-space:nowrap;height:19px;padding:0 8px;margin-top:2px;color:var(--kc);border-color:var(--kc-lo)}
+/* RACKS · LOS REPARTOS: la columna del reparto, las ramas que no reciben nada
+   y el pie con el botón de añadir y el del reparto (en la misma fila). */
+.rkramas.conrep{width:262px}
+.rkcab .rkcx{width:40px;text-align:center}
+.rkrama input.num.rkx{width:40px}
+.rkrama .rkxv{width:40px;flex:none}
+.rkrama.sinrep .rknom{color:var(--ink-faint);font-style:italic}
+.rkrama input.num:disabled{opacity:.35}
+.rkpie{display:flex;align-items:center;gap:6px}
+.rkpie .dbtn{width:auto}
+/* Ocho ramas, su cabecera y el pie caben en los 234 px de Raids: filas de 18
+   y los botones del pie a la altura de los de todos los dispositivos. Con
+   filas de 20 el pie se salía 20 px por abajo (ya pasaba con + Rama). */
+.rkpan .rkrama{height:18px}
+.rkpan .rkrama .rknom,.rkpan .rkrama .rkren{height:17px}
+.rkpan .rkmas,.rkpie .dbtn{height:15px;margin-top:0}
+.rkpie .rkrep{padding:0 8px;white-space:nowrap;color:var(--kc);border-color:var(--kc-lo)}
+.rkpie .rkrep.on{background:var(--tinte-kc);color:var(--kc-hi)}
+/* El corchete: la rama elegida, detrás del panel de su Cadena. Se dibuja sólo
+   con los cantos —rayas a los lados y patillas arriba y abajo— para no sumar
+   alto: un borde de arriba empujaría los paneles de dentro fuera de los 234. */
+.rkcorchete{flex:none;display:flex;align-items:stretch;gap:11px;padding:0 9px;margin:0 -4px;
+  background:
+    linear-gradient(var(--kc),var(--kc)) left top/2px 100% no-repeat,
+    linear-gradient(var(--kc),var(--kc)) right top/2px 100% no-repeat,
+    linear-gradient(var(--kc),var(--kc)) left top/8px 2px no-repeat,
+    linear-gradient(var(--kc),var(--kc)) left bottom/8px 2px no-repeat,
+    linear-gradient(var(--kc),var(--kc)) right top/8px 2px no-repeat,
+    linear-gradient(var(--kc),var(--kc)) right bottom/8px 2px no-repeat}
+.rkcorchete > .rkvacia{align-self:center;max-width:180px;margin:0}
+/* RACKS · PLEGAR UNA CADENA: el botón de la cabecera y la tira del corchete plegado. */
+.dhead .rkpleg{width:17px;height:15px;min-width:0;padding:0;font:700 10px/1 var(--mono);color:var(--kc);border-color:var(--kc-lo)}
+.rkcorchete.rkplegado{padding:0 6px;cursor:pointer;align-items:center;justify-content:center;
+  writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;
+  font:600 8px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--kc)}
+.rkcorchete.rkplegado:hover{background-color:var(--tinte-kc)}
+.dhead{
+  flex:none;height:21px;display:flex;align-items:center;gap:4px;padding:0 7px;
+  border-bottom:1px solid var(--line-soft);
+  background:linear-gradient(180deg,var(--n3),var(--n2));
+}
+.dhead .ttl{font:var(--pr) 8.5px/1 var(--rot);letter-spacing:.14em;text-transform:uppercase;color:var(--amber);flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dpanel.inst .dhead .ttl{color:var(--kc,var(--cyan))}
+.dpanel.hueco{border-style:dashed;border-color:var(--line);background:transparent}
+.dpanel.hueco .dhead .ttl{color:var(--ink-faint)}
+.sinInst{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:10px 11px;height:100%}
+.sinInst .nota{font:9px/1.5 var(--mono);color:var(--ink-faint);max-width:150px}
+.dev.vacio{opacity:.6;border-style:dashed}
+.dev.vacio .pw{background:transparent;box-shadow:0 0 0 1px var(--ink-faint) inset}
+/* El nombre del dispositivo se pintaba morado sobre una cabecera morada
+   maciza: contraste 1,00 en los tres temas, o sea invisible. Los instrumentos
+   ya hacían lo correcto —título de color sobre la cabecera normal— y aquí
+   sobraba el fondo. */
+.dpanel.midi .dhead .ttl{color:var(--kc,var(--morado))}
+.dhead .ico{width:12px;height:12px;margin-right:4px}
+.dev.midi{border-left-color:var(--morado);color:var(--morado);background:linear-gradient(180deg,#28203000,var(--morado))}
+/* REGLA: ningún dispositivo debe necesitar scroll a la altura por defecto.
+   El cuerpo no se desplaza; los controles fluyen en columnas hasta llenar el
+   alto y luego abren columna nueva. Raids marca el alto máximo admisible. */
+.dbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:9px;overflow:hidden}
+.dpanel.wide .dbody{padding:0;overflow:hidden}
+/* los mandos fluyen en columnas:al llenar el alto abren una columna nueva,
+   así el panel se ensancha en lugar de crecer hacia abajo */
+.dgrid{display:grid;grid-auto-flow:column;gap:6px 14px;align-content:start;justify-content:start}
+/* un conmutador ocupa lo mismo que un mando, para que las columnas cuadren */
+.swcell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:64px;height:62px}
+/* ...salvo la que lleva al lado el botón propio del dispositivo. Crece a lo
+   ANCHO y no hacia abajo: la rejilla fluye en columnas, así que una celda más
+   ancha ensancha SU columna y no descoloca ninguna otra, mientras que un
+   botón colgado bajo la rejilla se sale del panel —que es lo que le pasaba al
+   volcado de Turing Maschina—. */
+.swcell.conextra{width:auto}
+.swcell.conextra .par{display:flex;gap:5px;align-items:flex-end}
+/* El rótulo va dentro de la mitad izquierda: corona su conmutador y no el
+   botón de al lado, que es de otra cosa. */
+.swcell.conextra .mitad{display:flex;flex-direction:column;align-items:center;gap:4px}
+/* La barra que va DEBAJO de los mandos se centra con ellos. Sin esto heredaba
+   el `stretch` de la sección y el selector de kit de BasicBeat se pegaba a la
+   izquierda mientras el Volumen iba centrado encima. */
+.hpan .sect > .swbar.abajo{align-self:center}
+.swcell.conextra .par button{width:auto;padding:6px 8px}
+.swcell .lb{font:7.5px/1.1 var(--rot);letter-spacing:.07em;color:var(--ink-dim);text-align:center}
+.swcell button{
+  width:100%;padding:6px 2px;border:1px solid var(--line);border-radius:2px;background:var(--n2);
+  color:var(--ink-dim);font:var(--pr) 7.5px/1 var(--rot);letter-spacing:.06em;cursor:pointer;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+.swcell button:hover{color:var(--ink);border-color:var(--n5)}
+.swcell button.on{background:linear-gradient(180deg,var(--kc-hi,var(--amber-hi)),var(--kc,var(--amber)));color:var(--sobre-kc,var(--sobre-acento));border-color:var(--kc-lo,var(--amber-lo))}
+/* La banda del título mide 21 px (23 en el tema de tarjetas), así que sus dos
+   botones tienen que caber dentro con aire: 15 de alto dejan 3 por arriba y 3
+   por abajo. Antes medían 19 sobre una banda de 27. */
+.dbtn{
+  width:17px;height:15px;flex:none;padding:0;display:grid;place-items:center;
+  border:1px solid var(--line);border-radius:2px;background:var(--n2);color:var(--ink-faint);
+  font:700 8px/1 var(--mono);cursor:pointer;
+}
+.dbtn:hover{color:var(--ink);border-color:var(--n5)}
+.dbtn:disabled{opacity:.3;cursor:default}
+.dbtn.del:hover{color:var(--sobre-rojo);background:var(--red);border-color:var(--red-lo)}
+.dbtn.pw{width:auto;padding:0 5px;font-size:7px;letter-spacing:.08em}
+.dbtn.pw.on{background:linear-gradient(180deg,var(--kc-hi,var(--amber-hi)),var(--kc,var(--amber)));color:var(--sobre-kc,var(--sobre-acento));border-color:var(--kc-lo,var(--amber-lo))}
+/* ---- Fila de dispositivo del canal ----
+   Activo:naranja — filete, texto y piloto encendido con halo.
+   Bypass: blanco — mismo peso visual, color frío y piloto apagado.
+   (Estas reglas se habían perdido al reescribir el bloque del mezclador,
+   por eso los dispositivos se veían sin estilo y sin distinguir estado.) */
+.dev{
+  display:flex;align-items:center;gap:5px;padding:3px 4px;margin-bottom:3px;
+  border-radius:2px;position:relative;cursor:grab;
+  font:9px var(--mono);color:var(--sobre-kc-lo,var(--sobre-amber-lo));
+  background:linear-gradient(180deg,var(--kc-lo,var(--amber-lo)),var(--kc-lo,var(--amber-lo)));
+  border:1px solid var(--kc-lo,var(--amber-lo));
+  border-left-width:2px;border-left-style:solid;border-left-color:var(--kc,var(--amber));
+}
+.dev:hover{
+  color:var(--sobre-kc-lo,var(--sobre-amber-lo));border-color:var(--kc-lo,var(--amber-lo));
+  background:linear-gradient(180deg,var(--kc-lo,var(--amber-lo)),var(--kc-lo,var(--amber-lo)));
+}
+.dev:active{cursor:grabbing}
+.dev.off{
+  color:var(--n9);
+  background:linear-gradient(180deg,var(--n3),var(--n2));
+  border:1px solid var(--n5);
+  border-left-width:2px;border-left-style:solid;border-left-color:var(--n9);
+}
+.dev.off:hover{color:var(--n9);border-color:var(--n6);background:linear-gradient(180deg,var(--n4),var(--n3))}
+
+.dev .nm3{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
+
+/* piloto:ámbar encendido con halo / blanco mate apagado */
+.dev .pw{
+  width:11px;height:11px;border-radius:50%;flex:none;cursor:pointer;
+  background:radial-gradient(circle at 34% 30%,var(--kc-hi,var(--amber-hi)),var(--kc,var(--amber)) 50%,var(--kc-lo,var(--amber-lo)));
+  box-shadow:0 0 7px var(--glow-kc,var(--glow-amber)),0 0 0 1px var(--sombra-2);
+}
+.dev .pw:hover{box-shadow:0 0 12px var(--kc,var(--amber)),0 0 0 1px var(--sombra-2)}
+.dev.off .pw{
+  background:radial-gradient(circle at 34% 30%,var(--maxc),var(--n9) 55%,var(--n8));
+  box-shadow:inset 0 -1px 2px var(--sombra-1),0 0 0 1px var(--sombra-2);
+}
+.dev.off .pw:hover{background:radial-gradient(circle at 34% 30%,var(--maxc),var(--n9) 55%,var(--n8))}
+
+.dev .x{color:currentColor;opacity:.45;padding:0 1px;flex:none;cursor:pointer;font-size:10px;line-height:1}
+.dev .x:hover{color:var(--sobre-rojo);opacity:1;background:var(--red);border-radius:2px}
+
+/* ---- OSCope:osciloscopio ---- */
+.osc{display:flex;background:transparent;overflow:hidden;min-height:0;flex:1}
+.osc .sect{padding:7px 9px 9px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-height:0}
+.osc .sect:last-child{border-right:none}
+.osc .stitle{
+  font:var(--pr) 8px/1 var(--rot);letter-spacing:.2em;color:var(--ink-faint);
+  padding-bottom:5px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;gap:6px;
+}
+.osc .row{display:flex;gap:9px;align-items:flex-start}
+.osc .pantalla{
+  position:relative;width:340px;height:152px;background:var(--n0);
+  border:1px solid var(--bisel);border-radius:3px;overflow:hidden;
+  box-shadow:inset 0 0 26px var(--tinte-kc,var(--tinte-verde));
+}
+.osc canvas.scr{position:absolute;inset:0;width:100%;height:100%;display:block}
+.osc .lect{
+  position:absolute;left:5px;top:4px;font:8px/1.35 var(--mono);letter-spacing:.06em;
+  color:var(--kc,var(--verde));pointer-events:none;text-shadow:0 0 6px var(--kc,var(--verde));
+}
+.osc .sw{
+  padding:5px 7px;border:1px solid var(--line);border-radius:2px;background:var(--n2);
+  color:var(--ink-dim);font:var(--pr) 7.5px/1 var(--rot);letter-spacing:.12em;cursor:pointer;white-space:nowrap;
+}
+.osc .sw:hover{color:var(--ink)}
+.osc .sw.on{background:linear-gradient(180deg,var(--kc-hi,var(--verde)),var(--kc,var(--verde)));color:var(--sobre-kc,var(--sobre-acento));border-color:var(--kc-lo,var(--verde))}
+/* LoudIX. Las cifras en monoespaciada y con cifras tabulares, para que no
+   bailen al cambiar; la integrada, más grande, y de color según el objetivo. */
+.lufs .lfila{display:flex;gap:12px;align-items:flex-end}
+.lufs .lfila.lctl{align-items:center;gap:8px;margin-top:2px}
+.lufs .lcifra{display:flex;flex-direction:column;gap:3px;min-width:58px}
+.lufs .lcifra .lv{font:600 16px/1 var(--mono);color:var(--kc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lufs .lcifra.grande{min-width:84px}
+.lufs .lcifra.grande .lv{font-size:26px}
+.lufs .lcifra.peq .lv{font-size:11px;color:var(--ink)}
+.lufs .lcifra .lr{font:var(--pr) 7px/1 var(--rot);letter-spacing:.14em;color:var(--ink-faint);white-space:nowrap}
+.lufs .lcifra[data-est="ok"] .lv{color:var(--verde)}
+.lufs .lcifra[data-est="alto"] .lv{color:var(--red)}
+.lufs .lcifra[data-est="bajo"] .lv{color:var(--amber-tx)}
+.lufs .pantalla.lbarras{width:84px}
+/* La lectura de dentro de la pantalla, del color de la familia SOBRE la
+   pantalla: en Crema el --kc de los analizadores es un azul de papel. */
+.dpanel.fam-ana .osc .lect{color:var(--fam-ana-pant);text-shadow:0 0 6px var(--fam-ana-pant)}
+.lufs select.mdl{width:128px}
+
+/* ---- MIDI Monitor ---- */
+.mon{display:flex;background:transparent;overflow:hidden;min-height:0;flex:1}
+.mon .sect{padding:7px 9px 9px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-height:0}
+.mon .sect:last-child{border-right:none}
+.mon .sect.crece{flex:1;min-width:392px}
+.mon .stitle{
+  font:var(--pr) 8px/1 var(--rot);letter-spacing:.2em;color:var(--ink-faint);
+  padding-bottom:5px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;gap:6px;
+}
+.mon .stitle .cuenta{margin-left:auto;color:var(--ink-dim);letter-spacing:.08em}
+.mon .sw{
+  padding:5px 7px;border:1px solid var(--line);border-radius:2px;background:var(--n2);
+  color:var(--ink-dim);font:var(--pr) 7.5px/1 var(--rot);letter-spacing:.12em;cursor:pointer;white-space:nowrap;text-align:left;
+}
+.mon .sw:hover{color:var(--ink)}
+/* Las pastillas encendidas del MIDI Monitor iban en morado por su cuenta:
+   se escaparon de la pasada del color por familia porque no usaban ámbar
+   sino un literal propio, que es justo la trampa que avisa convenciones.md.
+   Ahora las decide el panel, como en todos los demás. */
+.mon .sw.on{
+  background:linear-gradient(180deg,var(--kc-hi,var(--morado)),var(--kc,var(--morado)));
+  color:var(--sobre-kc,var(--sobre-acento));border-color:var(--kc-lo,var(--morado));
+}
+.mon .sw.mini{padding:3px 5px;letter-spacing:.1em}
+.mon .monlog{
+  flex:1;min-height:0;height:152px;overflow-y:auto;overflow-x:hidden;
+  background:var(--n0);border:1px solid var(--bisel);border-radius:3px;
+}
+.mon .monlog .f{
+  display:grid;grid-template-columns:34px 52px 88px 22px 1fr 54px 30px;gap:4px;align-items:baseline;
+  font:9px/1.5 var(--mono);padding:0 5px;color:var(--ink-dim);border-bottom:1px solid var(--line-soft);
+}
+.mon .monlog .f i{font-style:normal;opacity:.55}
+.mon .monlog .f .n{color:var(--ink-faint);text-align:right}
+.mon .monlog .f .ps{color:var(--ink-faint)}
+.mon .monlog .f .tp{letter-spacing:.06em}
+.mon .monlog .f .vl{text-align:right;color:var(--ink)}
+.mon .monlog .f .or{color:var(--ink-faint);text-align:right}
+.mon .monlog .f.on .tp{color:var(--cyan)}
+.mon .monlog .f.off .tp{opacity:.65}
+.mon .monlog .f.cc .tp{color:var(--amber-tx)}
+.mon .monlog .f.at .tp{color:var(--morado)}
+.mon .monlog .f.bend .tp{color:var(--verde)}
+.mon .monlog .vacio{font:9px/1.6 var(--mono);color:var(--ink-faint);padding:8px 9px}
+
+/* ---- BeatCells: la rejilla de pasos ----
+   Mismo vestido que los demás paneles a medida —secciones con título y borde
+   entre ellas—, y las casillas heredan el relieve del pad de Drammar: el
+   vernáculo es el mismo aparato, no dos.
+   El color encendido sale de `--kc`, el de la familia del panel, y NO de un
+   amarillo escrito a mano: es la cuarta vez que un literal propio se escapa de
+   una pasada de color y ya está escrito en convenciones. */
+.bc{display:flex;background:transparent;overflow:hidden;min-height:0;flex:1}
+/* El relleno y los huecos son más cortos que en los demás paneles a medida por
+   una razón medida: el techo son los 234 px de Raids y aquí hay diez filas —ocho
+   líneas, los números y el título—, así que cada píxel de hueco se paga ocho
+   veces. Con el relleno de siempre el panel se iba por encima y el acordeón lo
+   habría plegado. */
+.bc .sect{padding:6px 9px 7px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;min-height:0}
+.bc .sect:last-child{border-right:none}
+.bc .stitle{
+  font:var(--pr) 8px/1 var(--rot);letter-spacing:.2em;color:var(--ink-faint);
+  padding-bottom:5px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;gap:6px;
+}
+.bc .stitle .cuenta{margin-left:auto;color:var(--ink-dim);letter-spacing:.08em}
+.bc .fila{display:flex;align-items:center;gap:5px}
+.bc .fila.rot{padding-bottom:1px}
+.bc select.num{font:600 9px/1 var(--mono);padding:3px 14px 3px 5px;text-align:left;background-position:calc(100% - 8px) 6px,calc(100% - 4px) 6px}
+.bc select.dest{width:126px}
+.bc select.len{width:50px;text-align:center}
+.bc .mut{
+  width:22px;padding:3px 0;border:1px solid var(--line);border-radius:2px;background:var(--n2);
+  color:var(--ink-dim);font:var(--pr) 7.5px/1 var(--rot);letter-spacing:.06em;cursor:pointer;
+}
+.bc .mut:hover{color:var(--ink)}
+/* La caja mide EXACTAMENTE lo que la del silencio —Lord Labsubs lo pidio del
+   mismo tamano— asi que el alto se fija y el dibujo se centra dentro, en vez de
+   dejar que el relleno lo estire. */
+.bc .mut.dado{display:inline-flex;align-items:center;justify-content:center;padding:0;height:18px}
+.bc .mut.dado svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7}
+.bc .mut.on{background:linear-gradient(180deg,var(--red-hi),var(--red));color:var(--sobre-rojo,var(--sobre-acento));border-color:var(--red-lo)}
+.bc .cells{display:flex;gap:2px}
+.bc .cel{
+  width:18px;height:18px;border-radius:2px;cursor:pointer;position:relative;
+  background:linear-gradient(180deg,var(--n3),var(--n2));border:1px solid var(--n5);
+}
+.bc .cel:hover{border-color:var(--n7)}
+/* La primera casilla de cada tiempo lleva el canto marcado: sin eso, dieciséis
+   cuadrados iguales no se cuentan de un vistazo y hay que ir con el dedo. */
+.bc .cel.t{border-left-color:var(--n8)}
+.bc .cel.on{background:linear-gradient(180deg,var(--kc-hi,var(--amber-hi)),var(--kc,var(--amber)));border-color:var(--kc-lo,var(--amber-lo))}
+/* El acento no es otro color sino la MISMA casilla con una marca dentro: así se
+   distingue igual de bien en los tres temas y en cualquier familia de color. */
+.bc .cel.ac::after{
+  content:'';position:absolute;left:3px;right:3px;top:3px;bottom:3px;border-radius:1px;
+  border:1.5px solid var(--sobre-kc,var(--sobre-acento));opacity:.9;
+}
+/* Los pasos que quedan fuera de la longitud de la línea siguen ahí —acortar y
+   volver a alargar no borra nada— pero se apagan para que se vea dónde acaba. */
+.bc .cel.fuera{opacity:.24}
+/* RATCHET: la casilla partida en tantos trozos como golpes. Se dibujan los
+   cortes y no los trozos —a un golpe no hay nada que dibujar—, del color del
+   panel que hay detrás, así que se ve el bloque partido y no una raya encima.
+   Por encima de la marca del acento, que también se parte. La misma pieza en
+   el botón de estado de MiniSQ. */
+.bc .cel .rat,.sq .est .rat{position:absolute;left:0;right:0;top:-1px;bottom:-1px;display:flex;pointer-events:none;z-index:1}
+.bc .cel .rat i,.sq .est .rat i{flex:1}
+.bc .cel .rat i + i,.sq .est .rat i + i{border-left:2px solid var(--panel)}
+.bc .cel.now{box-shadow:0 0 0 1px var(--n9),0 0 8px var(--tinte-amber)}
+.bc .nums{display:flex;gap:2px}
+.bc .nums i{
+  width:18px;text-align:center;font:700 7px/1 var(--mono);color:var(--ink-faint);font-style:normal;
+}
+.bc .nums i.t{color:var(--ink-dim)}
+.bc .izq{display:flex;align-items:center;gap:5px}
+/* Los cuatro mandos en dos columnas, y el volcado a su derecha. Con cuatro
+   líneas esto no cabía —dos filas de mandos subían la columna a 129 px y el panel
+   a 241, por encima del techo de 234—, pero con ocho líneas quien manda en el
+   alto es la rejilla, no los ajustes: sobran 47 px de sobra. */
+.bc .aju{display:flex;gap:9px;align-items:flex-start}
+.bc .mandos{display:grid;grid-template-columns:repeat(2,auto);gap:2px 4px}
+.bc .info{font:8.5px/1.4 var(--mono);color:var(--ink-faint);max-width:228px}
+/* El botón de volcar usa la misma pastilla que el resto de paneles a medida. Sin
+   esta regla heredaba el `.sw` de otro sitio y salía como una barra clara sin
+   texto: la clase existe en cuatro paneles y cada uno la viste. */
+.bc .sw{
+  padding:5px 7px;border:1px solid var(--line);border-radius:2px;background:var(--n2);
+  color:var(--ink-dim);font:var(--pr) 7.5px/1 var(--rot);letter-spacing:.12em;cursor:pointer;
+  white-space:nowrap;align-self:flex-start;
+}
+.bc .sw:hover{color:var(--ink)}
+
+/* ---- AuralBeats: cuatro voces en filas ----
+   Hereda el vestido de BeatCells —secciones, casillas, M y pastillas— por la
+   clase `bc`; aquí sólo va lo suyo. Las filas son UNA rejilla con la cabecera
+   dentro, para que cada rótulo caiga sobre su columna midan lo que midan los
+   nombres de los pads. Los mandos de las filas van a 26 px y sin rótulo —lo
+   pone la cabecera—: con rótulo y a 38, cuatro filas se pasaban de los 234. */
+/* CVoltura: la lista de salidas y la rejilla de los LFO */
+.cvsal{display:flex;flex-direction:column;gap:2px;min-width:150px}
+.cvsal.dos{display:grid;grid-template-columns:repeat(2,minmax(120px,auto));grid-auto-flow:column;grid-template-rows:repeat(5,auto);gap:2px 10px}
+.cvsal.dos .cvnota{grid-column:1 / -1;grid-row:6;max-width:none}
+.cvfila{display:flex;align-items:center;gap:4px;height:17px}
+.cvfila .cvnom{flex:1;text-align:left;font:600 9px/1 var(--rot);background:none;border:1px solid transparent;border-radius:3px;color:var(--ink-dim);padding:2px 5px;cursor:pointer}
+.cvfila.on .cvnom{border-color:var(--kc,var(--amber));color:var(--ink)}
+.cvfila .cvch{min-width:30px;font:600 9px/1 var(--mono);border:1px solid var(--n4);background:var(--n1);color:var(--ink-faint);border-radius:3px;padding:2px 4px;cursor:pointer}
+.cvfila .cvch.on{color:var(--kc,var(--amber));border-color:var(--kc,var(--amber))}
+.cvfila .cvaviso{color:var(--aviso);font-size:10px;line-height:1}
+.cvnota{font:9px/1.25 var(--rot);color:var(--ink-faint);max-width:150px;margin-top:4px}
+.cvlfo{display:flex;gap:12px;align-items:flex-start}
+.cvrej{display:grid;grid-template-columns:repeat(7,auto);gap:2px 4px;align-items:center;justify-items:center}
+.cvrej .cab{font:700 7px/1 var(--mono);color:var(--ink-faint);letter-spacing:.06em;padding-bottom:1px}
+.cvrej .cvn{font:700 9px/1 var(--mono);color:var(--ink-faint)}
+.cvrej .kb{width:34px;gap:1px}
+.cvrej .kb .kl{display:none}
+.cvrej .sw.cvf{font-size:8px;padding:2px 4px}
+.ab .voces{display:grid;grid-template-columns:repeat(12,auto);gap:3px 5px;align-items:center;justify-items:center}
+.ab .voces .cab{font:700 7px/1 var(--mono);color:var(--ink-faint);letter-spacing:.06em;padding-bottom:1px}
+.ab .voces .kb{width:36px;gap:1px}
+.ab .voces .kb .kl{display:none}
+.ab select.prop{width:52px}
+.ab select.lee{width:46px}
+.ab select.vc{width:66px}
+/* La letra es una ELECCIÓN entre dos, no un encendido: en la B el botón lleva
+   `on`, como cualquier conmutador, y aquí se le quita el rojo del silencio,
+   que es de la M. A y B se ven igual que una M apagada; la capa de diseño
+   hace lo mismo con su regla de botones apagados. */
+.ab .mut.letra.on{background:var(--n2);color:var(--ink-dim);border-color:var(--line)}
+/* Las casillas de las filas no se pulsan: enseñan lo que sale de la palabra. */
+.ab .cel{width:12px;height:12px;cursor:default}
+.ab .ciclo{font:600 9px/1 var(--mono);color:var(--ink-dim);min-width:26px;text-align:right}
+.ab .fila{gap:5px}
+
+/* ---- ReichStep: ocho voces con su patrón ----
+   El vestido de AuralBeats —la clase `ab` va también en el panel— con otras
+   nueve columnas. Las casillas son pulsables en la voz 1 y en las propias
+   (`ro`, de sólo lectura, en las enlazadas) y son de 13 px: ocho filas de 14
+   con sus huecos caben en los 234 de Raids. Los campos de las filas son
+   `input.num`, que ocupan una línea de texto. FIJ y PAT encendidos van del
+   color de la familia —son modos, no silencios—. */
+.rc .voces{grid-template-columns:repeat(9,auto);gap:2px 5px}
+.rc .voces .cab{text-align:center}
+.rc .cel{width:13px;height:14px;cursor:pointer}
+.rc .cel.ro{cursor:default}
+.rc .cel.ro:hover{border-color:var(--n5)}
+.rc input.num{width:30px;height:14px;padding:0 2px;text-align:center;font-size:9px}
+.rc input.num.inerte{opacity:.35}
+.rc select.vm{width:72px}
+.rc select.vs{width:40px}
+.rc select.dest{width:96px;height:16px}
+.rc .voces .mut{height:14px;padding:0;line-height:1}
+.rc .mut.fij,.rc .mut.enl{width:24px}
+.rc .mut.fij.on,.rc .mut.enl.on{background:linear-gradient(180deg,var(--kc-hi,var(--amber-hi)),var(--kc,var(--amber)));color:var(--sobre-kc,var(--sobre-acento));border-color:var(--kc-lo,var(--amber-lo))}
+.rc .mut.fij:disabled{opacity:.6;cursor:default}
+.rc .mut.dado.gen{width:auto;padding:0 6px;gap:4px;height:18px;font:var(--pr) 7.5px/1 var(--rot);letter-spacing:.08em}
+.rc .voces .mut.dado{height:14px}
+.rc .voces .mut.dado svg{width:11px;height:11px}
+/* ---- EuclidBeats: los anillos y las ocho partes ----
+   El vestido de AuralBeats y ReichStep (`bc ab`). El lienzo va dentro de una
+   caja de su tamaño: un canvas suelto aportaría sus 300×150 al alto de la fila.
+   El número de la parte elegida va del color de la familia: es una selección,
+   no un silencio. */
+.eb .ebcaja{flex:none;position:relative;width:196px;height:196px}
+.eb canvas.ebanillos{position:absolute;inset:0;width:100%;height:100%;display:block;background:var(--n0);border:1px solid var(--bisel);border-radius:50%}
+.eb .voces{grid-template-columns:repeat(4,auto);gap:3px 5px;align-items:center}
+.eb .voces .mut{height:16px;padding:0 4px;line-height:1}
+.eb .voces .mut.num{width:18px;padding:0;font:600 9px/1 var(--mono)}
+.eb .voces .mut.num.on{background:linear-gradient(180deg,var(--kc-hi,var(--amber-hi)),var(--kc,var(--amber)));color:var(--sobre-kc,var(--sobre-acento));border-color:var(--kc-lo,var(--amber-lo))}
+.eb select.dest{width:110px;height:16px}
+.eb .cta{font:600 9px/1 var(--mono);color:var(--ink-dim);min-width:30px;text-align:right}
+.eb .cta.callada{opacity:.4}
+.eb .stitle .mut.dado{margin-left:auto;height:16px;width:20px}
+.eb .ebparte{display:flex;flex-direction:column;gap:4px}
+.eb .mandos3{display:flex;gap:4px;align-items:flex-start}
+.eb select.res{width:64px}
+.eb select.vm{width:72px}
+.eb .info{max-width:150px}
+
+/* ---- AuralSEQ: cuatro voces con su altura ----
+   El vestido de AuralBeats —la clase `ab` va también en el panel— con cuatro
+   columnas más. El MODO es una elección entre dos, como la letra, y no lleva
+   el rojo del silencio. El LIGADO encendido va del color de la familia: es un
+   modo de tocar, no un silencio. Las casillas del contorno son más altas que
+   las de AuralBeats para que quepan la barra del grado y el nombre de la nota
+   encima. */
+.aq .voces{grid-template-columns:repeat(16,auto)}
+.aq .mut.modo{width:auto;padding:3px 5px}
+.aq .mut.modo.on{background:var(--n2);color:var(--ink-dim);border-color:var(--line)}
+.aq .mut.lig.on{background:linear-gradient(180deg,var(--kc-hi,var(--amber-hi)),var(--kc,var(--amber)));color:var(--sobre-kc,var(--sobre-acento));border-color:var(--kc-lo,var(--amber-lo))}
+.aq .cel{width:18px;height:30px;cursor:default}
+.aq .cel.on{background:linear-gradient(180deg,var(--n3),var(--n2));border-color:var(--kc-lo,var(--amber-lo))}
+.aq .cel i{position:absolute;left:2px;right:2px;bottom:2px;height:0;border-radius:1px;background:linear-gradient(180deg,var(--kc-hi,var(--amber-hi)),var(--kc,var(--amber)))}
+.aq .cel b{position:absolute;left:0;right:0;top:2px;text-align:center;font:600 6.5px/1 var(--mono);color:var(--ink-med);letter-spacing:-.04em}
+
+/* ---- MiniSQ: la columna de pasos ----
+   Mismo vestido que BeatCells —es el otro secuenciador y se leen igual— y por
+   eso comparte sus reglas de sección, título y pastilla. Lo propio es la
+   columna: número arriba, deslizador en medio y estado abajo.
+   EL ALTO. El techo de la casa son los 234 px de Raids y aquí manda esta
+   columna: 13 de relleno + 14 del título + 6 de huecos + 9 del número + 132
+   del deslizador + 11 de su cifra + 16 del botón = 201. Quedan 33 de margen,
+   que es lo que hay que gastar antes de tocar `MSQ_ALTO`. */
+.sq{display:flex;background:transparent;overflow:hidden;min-height:0;flex:1}
+.sq .sect{padding:6px 9px 7px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;min-height:0}
+.sq .sect:last-child{border-right:none}
+.sq .stitle{
+  font:var(--pr) 8px/1 var(--rot);letter-spacing:.2em;color:var(--ink-faint);
+  padding-bottom:5px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;gap:6px;
+}
+.sq .rej{display:flex;gap:2px;align-items:flex-end}
+.sq .col{display:flex;flex-direction:column;align-items:center;gap:2px;width:22px}
+/* Los pasos que quedan fuera de la longitud siguen ahí y vuelven al alargarla:
+   se atenúan, no se borran. Mismo gesto que las casillas de BeatCells. */
+.sq .col.fuera{opacity:.24}
+.sq .col .n{
+  width:22px;text-align:center;font:700 7px/1 var(--mono);color:var(--ink-faint);font-style:normal;
+}
+/* El canto marcado cada cuatro pasos, que dieciséis columnas iguales no se
+   cuentan de un vistazo. */
+.sq .col.t .n{color:var(--ink-dim)}
+.sq .kb.desl{width:22px}
+.sq .kb.desl .dial{width:18px}
+.sq .kb.desl .kv{font-size:7.5px;letter-spacing:-.04em}
+/* El rótulo de debajo del mando se va: el número de arriba ya dice qué paso
+   es. Se esconde con `display` —no hay nada que medir— y el nombre entero
+   sigue en el `aria-label` y en el tooltip. */
+.sq .kb.desl .kl{display:none}
+.sq .est{
+  width:20px;height:16px;padding:0;border:1px solid var(--n5);border-radius:2px;cursor:pointer;
+  background:linear-gradient(180deg,var(--n3),var(--n2));position:relative;
+}
+.sq .est:hover{border-color:var(--n7)}
+.sq .est.on{background:linear-gradient(180deg,var(--kc-hi,var(--amber-hi)),var(--kc,var(--amber)));border-color:var(--kc-lo,var(--amber-lo))}
+/* LIGADO no es un tercer color sino la MISMA casilla encendida con una barra
+   dentro —la ligadura—: así se distingue igual de bien en los tres temas y en
+   cualquier familia de color, que es como se resolvió el acento de BeatCells. */
+.sq .est.lig::after{
+  content:'';position:absolute;left:3px;right:3px;top:50%;height:2px;margin-top:-1px;border-radius:1px;
+  background:var(--sobre-kc,var(--sobre-acento));opacity:.9;
+}
+.sq .col.now .n{color:var(--ink)}
+.sq .col.now .est{box-shadow:0 0 0 1px var(--n9),0 0 8px var(--tinte-amber)}
+.sq .mandos{display:grid;grid-template-columns:repeat(2,auto);gap:2px 4px}
+/* Las pastillas de los parámetros enumerados, una debajo de otra y alineadas
+   a la izquierda: el rótulo cambia de ancho al cambiar de posición y
+   centrarlas las haría bailar. */
+.sq .pils{display:flex;flex-direction:column;gap:3px;align-items:flex-start;margin-top:3px}
+.sq .pils .sw{margin-top:0}
+/* El dado va en el título de la sección, empujado a la derecha: es de los
+   dieciséis pasos, no de uno. Hereda el dibujo del de BeatCells. */
+.sq .stitle .dado{
+  margin-left:auto;display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:18px;padding:0;border:1px solid var(--line);border-radius:2px;
+  background:var(--n2);color:var(--ink-dim);cursor:pointer;
+}
+.sq .stitle .dado:hover{color:var(--ink)}
+.sq .stitle .dado svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7}
+.sq .sw{
+  padding:5px 7px;border:1px solid var(--line);border-radius:2px;background:var(--n2);
+  color:var(--ink-dim);font:var(--pr) 7.5px/1 var(--rot);letter-spacing:.12em;cursor:pointer;
+  white-space:nowrap;align-self:flex-start;margin-top:3px;
+}
+.sq .sw:hover{color:var(--ink)}
+
+/* TBSTEP · la rejilla de pasos de TBStep y de 3O3. Las columnas de SQStep
+   (`.sq`), con tres filas más debajo del estado: octava, acento y deslizar. */
+.tbs{display:flex;gap:2px;align-items:flex-end}
+.tbs .tbcol{display:flex;flex-direction:column;align-items:center;gap:2px;width:22px}
+.tbs .tbcol.fuera{opacity:.24}
+.tbs .tbcol .n{width:22px;text-align:center;font:700 7px/1 var(--mono);color:var(--ink-faint);font-style:normal}
+.tbs .tbcol.t .n{color:var(--ink-dim)}
+.tbs .tbcol.now .n{color:var(--ink)}
+.tbs .tbrot{width:auto;align-items:flex-end;padding-right:3px}
+.tbs .tbr{font:var(--pr) 6.5px/1 var(--rot);letter-spacing:.12em;color:var(--ink-faint);height:14px;display:flex;align-items:center}
+.tbs .tbr.tbrn{height:auto;flex:1;align-items:flex-start;padding-top:4px}
+.tbs .kb.desl{width:22px}
+.tbs .kb.desl .dial{width:18px}
+.tbs .kb.desl .kv{font-size:7px;letter-spacing:-.05em}
+.tbs .kb.desl .kl{display:none}
+.tbs .est,.tbs .tbo,.tbs .tba,.tbs .tbd{
+  width:20px;height:14px;padding:0;border:1px solid var(--n5);border-radius:2px;cursor:pointer;position:relative;
+  background:linear-gradient(180deg,var(--n3),var(--n2));color:var(--ink-dim);font:700 7px/1 var(--mono)
+}
+.tbs .est:hover,.tbs .tbo:hover,.tbs .tba:hover,.tbs .tbd:hover{border-color:var(--n7)}
+.tbs .est.on,.tbs .tba.on,.tbs .tbd.on{background:linear-gradient(180deg,var(--kc-hi,var(--amber-hi)),var(--kc,var(--amber)));border-color:var(--kc-lo,var(--amber-lo))}
+.tbs .tbo.on{color:var(--ink);border-color:var(--kc,var(--amber))}
+/* LIGADO, como en SQStep: la casilla encendida con la barra de la ligadura. */
+.tbs .est.lig::after{content:'';position:absolute;left:3px;right:3px;top:50%;height:2px;margin-top:-1px;border-radius:1px;background:var(--sobre-kc,var(--sobre-acento));opacity:.9}
+/* El acento, un punto; el deslizar, una diagonal: se distinguen sin color. */
+.tbs .tba.on::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--sobre-kc,var(--sobre-acento))}
+.tbs .tbd.on::after{content:'';position:absolute;left:4px;right:4px;top:50%;height:2px;margin-top:-1px;transform:rotate(-24deg);border-radius:1px;background:var(--sobre-kc,var(--sobre-acento))}
+.tbs .tbcol.now .est{box-shadow:0 0 0 1px var(--n9),0 0 8px var(--tinte-amber)}
+

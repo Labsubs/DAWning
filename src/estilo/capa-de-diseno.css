@@ -1,0 +1,524 @@
+/* ============================================================================
+   CAPA DE DISEÑO · el aspecto de DAWning
+   Sale de la maqueta que hizo Lord Labsubs con la herramienta de diseño y vale
+   para los TRES temas: aquí está la forma —tipografía, densidad, tarjetas,
+   anillos— y cada tema pone sus colores en su bloque de tokens. Nació aplicada
+   sólo al Claro y se generalizó el 14-sep-2026, a petición suya.
+
+   Va al FINAL de la hoja a propósito. Antes iba al principio y podía porque
+   llevaba el prefijo del tema, que le daba especificidad de sobra; sin prefijo,
+   varias reglas empatan con las originales —`.kb .trk` contra `.kb .trk`— y lo
+   que decide es el orden. Si algún día esto se mueve de sitio, se rompe en
+   silencio: lo que se ve sigue siendo válido y deja de aplicarse la mitad.
+
+   La escala tipográfica está MEDIDA sobre el mock, no puesta a ojo:
+     nombres (pista, clip, dispositivo, lista)   11,5-12 px / 400, sin tracking
+     rótulos pequeños en mayúsculas              8-9 px / 400, 0,04em
+     títulos de sección y del navegador          10,5 px / 400, 0,03em
+     pestañas                                    11 px / 400
+     reloj                                       17 px / 800, sin halo
+   La diferencia de verdad con el DAWning de antes no es el tamaño: es que la
+   maqueta casi no espacia las letras —0,03em donde había 0,18em— y escribe los
+   NOMBRES en caja mixta. Eso es lo que hacía que una pareciera una aplicación y
+   la otra un aparato serigrafiado.
+   ========================================================================== */
+/* --- serigrafía y rótulos pequeños --- */
+.silk,
+#top .lbl,
+.strip .io .lbl{
+  font-size:9px;letter-spacing:.04em;color:var(--ink-faint);
+}
+/* --- títulos de sección: los de panel a medida y los del navegador --- */
+.stitle,
+.bgroup>.bhead,
+#mixbar .tt,
+#sesbar .tt{
+  font-size:10.5px;letter-spacing:.03em;color:var(--ink-dim);
+}
+/* --- menú: en caja mixta, como la maqueta --- */
+.mbtn{
+  font-size:11.5px;letter-spacing:.01em;text-transform:none;
+}
+#menubar .mname{font:600 12px/1 var(--rot);letter-spacing:.02em}
+/* --- el reloj deja de ser un display LED --- */
+#pos{
+  font:800 17px/1 var(--mono);letter-spacing:.02em;color:var(--n9);text-shadow:none;
+}
+/* --- cabecera de pista: nombre en 11,5 y botones de 19 px como los del mock --- */
+.th .nm{font:400 11.5px/1.2 var(--sans);letter-spacing:0}
+.mb{
+  width:19px;height:19px;border-radius:4px;font:400 9.5px/1 var(--sans);color:var(--ink-dim);
+}
+/* --- nombre del clip --- */
+.clip .cn{
+  font:400 11.5px/13px var(--sans);letter-spacing:0;
+}
+/* --- tarjeta de dispositivo: el título en caja mixta y en tinta --- */
+.dhead .ttl{
+  font:400 11px/1 var(--sans);letter-spacing:0;text-transform:none;color:var(--n9);
+}
+/* --- mandos: rótulo más grande y más apagado, cifra en tinta --- */
+.kb .lb,
+.swcell .lb{
+  font:400 8px/1.1 var(--sans);letter-spacing:0;color:var(--ink-faint);text-transform:none;
+}
+.kb .kv{font-size:9.5px;letter-spacing:0;color:var(--n9)}
+/* --- conmutadores y pastillas --- */
+.sw,
+.mon .sw,
+.bc .sw,
+.bc .mut,
+.sq .sw,
+.dr .sw,
+.sg .sw,
+.rd2 .sw,
+.hpan .sw{
+  font-size:9.5px;letter-spacing:.02em;border-radius:4px;
+}
+.pill{
+  font-size:11px;letter-spacing:0;text-transform:none;border-radius:4px;padding:5px 10px;
+}
+/* --- cabecera de pista y tira de mezclador: TARJETAS ---
+   En la maqueta cada pista y cada canal son un rectángulo blanco de esquinas
+   redondas, separado de los de al lado. Aquí no se puede conseguir con margen:
+   las cabeceras van una detrás de otra y su altura ES la del carril del arreglo
+   —`trackY()` suma esas alturas—, así que cualquier margen desalinea la pista
+   de sus clips. La tarjeta se dibuja entonces con un `::before` metido dentro
+   de la caja, que no ocupa sitio, y el contenido se levanta por encima.
+   La tira del mezclador sí vive en una fila flexible y no alinea con nada, así
+   que ahí la tarjeta es la propia tira con su margen. */
+.th{
+  background:transparent;background-image:none;border-bottom:none;padding:6px 9px;
+}
+.th::before{
+  content:'';position:absolute;inset:2px 5px 3px 3px;border:1px solid var(--n4);
+  border-radius:6px;background:var(--panel);pointer-events:none;
+}
+.th > *{position:relative;z-index:1}
+/* ...y con ello se llevaba por delante la zona de redimensionar, igual que a
+   la barra de color: `.th > *` gana en especificidad, así que `.thResize`
+   perdía su `position:absolute` y se quedaba de elemento más del flujo, a
+   media cabecera —45 px de los 68, medido—. Ahí es donde Lord Labsubs la
+   encontró. Se vuelve a declarar aquí, pegada al canto de ABAJO. */
+.th .thResize{position:absolute;left:0;right:0;top:auto;bottom:0;height:7px;z-index:3}
+.th.sel{background:transparent}
+.th.sel::before{border-color:var(--amber);background:var(--panel)}
+.th.foco{box-shadow:none}
+.th.foco::before{box-shadow:0 0 0 1px var(--amber)}
+.th.mcu{box-shadow:none}
+.th.mcu::before{border-right:3px solid var(--cyan)}
+.th.push{box-shadow:none}
+.th.push::before{border-left:3px solid var(--verde)}
+/* La barra de color se mete dentro de la tarjeta y se redondea con ella.
+   `position:absolute` hay que repetirlo: la regla de arriba pone en relativo
+   TODO lo que cuelga de `.th` y gana en especificidad, así que sin esto la
+   barra se salía del flujo absoluto y desaparecía. */
+.th .cc{
+  position:absolute;z-index:2;left:3px;top:2px;bottom:3px;width:5px;border-radius:6px 0 0 6px;
+}
+/* --- el canal del mezclador, la misma tarjeta --- */
+.strip{
+  background:var(--panel);border:1px solid var(--n4);border-right:1px solid var(--n4);
+  /* Margen sólo a los lados: las secciones de la tira tienen alturas fijas en
+     `--s-*` que suman el alto del contenedor, y diez píxeles de margen vertical
+     sacaban la cifra de dB por debajo del borde. Por lo mismo, el filete de
+     arriba y el de abajo se comen dos píxeles del contenido —`box-sizing` es
+     `border-box` en todo el archivo—, así que la cadena cede esos dos: es la
+     única sección que tiene scroll propio y no se entera. */
+  border-radius:8px;margin:0 3px;overflow:hidden;
+  /* Y la sección de abajo necesita cuatro píxeles más que en el tema oscuro:
+     los botones M/S pasan de 15 a 19 px para igualar los del diseño, y con 76
+     la cifra de dB se salía por debajo del filete. Medido sumando la altura de
+     los hijos de la tira contra su caja de contenido: 495 sobre 497. */
+  /* `--s-bot` es el alto de la sección de abajo y tiene que caber su contenido:
+     mando de 45, fila de botones de 19, cifra de 10, dos huecos de 4 y el
+     relleno de 11 arriba —el aire que pidió Lord Labsubs entre el pico y el
+     paneo— y 5 abajo. Medido: 88. Lo que crezca aquí se lo quita la zona del
+     fader, que es la única elástica de la tira, así que la cadena no cede nada. */
+  --s-chain:101px; --s-bot:88px;
+}
+.strip.ret,
+.strip.mst{background:var(--panel)}
+.strip.mst{border-left:1px solid var(--n4);border-color:var(--n4)}
+/* La tira seleccionada NO se lava de gris. Ése era el origen de que el paneo
+   desapareciera: el lavado de selección y el aro del mando acababan en el mismo
+   peldaño de la rampa, y cualquier control de dibujo neutro se perdía encima.
+   La selección se marca con el borde y con la raya bajo el nombre, que es lo
+   que hace el diseño; el fondo se queda como el de las demás. */
+.strip.sel{border-color:var(--amber);background:var(--panel)}
+/* Con la tarjeta, el filete de cada sección interior sobra: el borde ya separa. */
+.strip .nm2{border-bottom-color:var(--n4)}
+
+/* Aquí vivía el rótulo de tipo de pista —AUDIO, MIDI o el nombre del
+   instrumento— que trajo la maqueta. Retirado el 14-sep-2026 a petición de
+   Lord Labsubs: no aportaba, ni en la cabecera del arreglo ni en la tira del
+   mezclador. Lo que hay en la pista ya se ve en el color, en el clip y en la
+   cadena. Con él se fueron `tipoPista()` y el hueco «MIDI» de la tira. */
+/* --- lista del navegador --- */
+/* --- el tema Claro, a la jerarquia de valor de la maqueta ---
+   Dos superficies que en la maqueta son GRISES y aquí salían blancas por
+   compartir el alias `--panel` con las tarjetas, que sí son blancas. Va
+   prefijado a proposito: en Oscuro y en Medio `--panel` ya es una superficie
+   oscura y ahí no hay nada que corregir. */
+:root:is([data-tema="claro"],[data-tema="atari"]) #detail,
+:root:is([data-tema="claro"],[data-tema="atari"]) #arrTop,:root:is([data-tema="claro"],[data-tema="atari"]) #arrBot{background:var(--n0)}
+/* En Workbench el chrome de arriba y de abajo es la VENTANA —blanca, con su
+   regla y sus números en negro— y el escritorio azul se ve donde tiene que
+   verse: detrás del arreglo. Poner aquí el azul dejaba los números de compás
+   en negro sobre azul, a 2,1 de contraste. */
+:root[data-tema="workbench"] #detail{background:var(--panel)}
+/* En papel, el lavado de familia es PÁLIDO y unas letras blancas encima dan
+   1,48 de contraste: es lo que hacía ilegibles los nombres de la cadena en la
+   tira. Aquí la tinta es la oscura del propio color —`--sobre-kc-lo`, que en
+   este tema está calculada justo para ese lavado—: 4,81 medido.
+   Va en una REGLA y no en un token de `:root` porque `--sobre-kc-lo` sólo
+   existe dentro de una clase `.fam-*`; declararlo arriba fue exactamente el
+   fallo que se está corrigiendo. */
+:root:is([data-tema="claro"],[data-tema="atari"],[data-tema="workbench"]) .dev{color:var(--sobre-kc-lo,var(--sobre-amber-lo))}
+
+/* --- las TARJETAS del tema claro ---
+   Segundo intento, y el bueno. El primero tomó el color del BOTÓN BLOQUEADO de
+   Turing Maschina —un conmutador encendido, oliva #745807— y a Lord Labsubs no
+   le convenció al verlo: una tarjeta oscura dentro de un tema claro obliga a
+   invertir la tinta, los pozos y los acentos, y lo que sale ya no es el tema
+   claro con otro color sino otro tema. Queda escrito en convenciones.
+
+   Lo que pidió después es la BANDA DEL TÍTULO de ese mismo dispositivo, que no
+   es un color sino un TINTE: `--tinte-fam-midi`, el amarillo de familia al
+   10 %, puesto encima de la tarjeta del dispositivo. Así que aquí se hace
+   igual —el tinte como capa sobre `--panel`— en vez de escribir el resultado:
+   compuesto da #DFD5BE, pero escribir ese hexadecimal desengancharía las
+   tarjetas de la familia y del papel, y cualquier retoque de cualquiera de los
+   dos las dejaría descolgadas.
+
+   Medido: la tarjeta baja de 0,72 a 0,67 de luminancia —es la respuesta a
+   «oscurécelas», con un color que eligió él— y se separa de lo que tiene detrás
+   en 1,15 de contraste, donde antes 1,31; lo que la recorta es su filete, como
+   en la maqueta. La tinta se queda como está: sobre la tarjeta nueva da 11,4 ·
+   4,0 · 2,3 donde daba 13,0 · 4,6 · 2,6. Sólo el peldaño más flojo baja de la
+   vara, así que se sube ése y nada más. */
+:root:is([data-tema="claro"],[data-tema="atari"],[data-tema="workbench"]) .th::before,
+:root:is([data-tema="claro"],[data-tema="atari"],[data-tema="workbench"]) .th.sel::before,
+:root:is([data-tema="claro"],[data-tema="atari"],[data-tema="workbench"]) .strip,
+:root:is([data-tema="claro"],[data-tema="atari"],[data-tema="workbench"]) .strip.ret,
+:root:is([data-tema="claro"],[data-tema="atari"],[data-tema="workbench"]) .strip.mst,
+:root:is([data-tema="claro"],[data-tema="atari"],[data-tema="workbench"]) .strip.sel{
+  background-color:var(--panel);
+  background-image:linear-gradient(var(--tinte-fam-midi),var(--tinte-fam-midi));
+}
+/* El tinte come 0,3 de contraste, y el peldaño de tinta más flojo —el de los
+   rótulos apagados— se quedaba en 2,29 cuando la vara del tema son 2,62. Un
+   peldaño más oscuro sólo aquí dentro: 2,80. */
+/* El tinte come contraste, y el peldaño de tinta más flojo se quedaba por
+   debajo de la vara del tema. Un peldaño más oscuro sólo aquí dentro. En Atari
+   el tinte es negro al 7 % y el suyo es otro número, pero el motivo es el
+   mismo. */
+:root[data-tema="claro"] .th,
+:root[data-tema="claro"] .strip{ --ink-faint:#837D72 }
+:root[data-tema="atari"] .th,
+:root[data-tema="atari"] .strip{ --ink-faint:#525252 }
+/* La MUESTRA de color de la pista —la barra del canto de la cabecera y la
+   banda de arriba de la tira— es lo único de la interfaz cuyo trabajo entero
+   es «ser un color». En gris, los peldaños más claros caen a 1,06 de
+   contraste contra la tarjeta blanca y desaparecen: la pista se queda sin su
+   distintivo justo en el sitio donde importa.
+   Se le pone un filete. Así la muestra se ve SIEMPRE —es un rectángulo con
+   borde— y lo que dentro cambia es el relleno, que es lo que distingue una
+   pista de otra. Es lo que se hacía cuando no había color. */
+:root[data-tema="atari"] .th .cc,
+:root[data-tema="atari"] .strip .top{ box-shadow:inset 0 0 0 1px var(--n7) }
+/* En Workbench la muestra lleva el filete NEGRO de la casa, que es el que
+   lleva todo lo que tiene borde en esa pantalla. */
+:root[data-tema="workbench"] .th .cc,
+:root[data-tema="workbench"] .strip .top{ box-shadow:inset 0 0 0 1px var(--bisel) }
+/* Y el RIEL del fader se quedó sin sitio: era `--n0`, y el tinte bajó la
+   tarjeta justo hasta ahí —1,01 de contraste, o sea invisible—. Lo vio Lord
+   Labsubs antes que el medidor, porque el medidor sólo miraba el texto.
+   Pasa a ser del MISMO material que el capuchón, que es lo que pidió: el
+   relleno de `--panel` —1,14, lo que tiene el capuchón— y además su filete de
+   `--n5` —1,58—, que es lo que de verdad dibuja el capuchón; con el relleno
+   solo, el riel seguiría sin verse. Gana dos píxeles porque `box-sizing` es
+   `border-box` en todo el archivo y si no el filete se come el relleno.
+   Va prefijado al tema claro: en Oscuro y en Medio `--n0` es el peldaño más
+   oscuro y el riel se recorta contra la tarjeta sin ayuda. */
+:root:is([data-tema="claro"],[data-tema="atari"],[data-tema="workbench"]) .th .fader,
+:root:is([data-tema="claro"],[data-tema="atari"],[data-tema="workbench"]) .strip .fader{
+  height:5px;background:var(--panel);border:1px solid var(--n5);
+}
+:root:is([data-tema="claro"],[data-tema="atari"],[data-tema="workbench"]) .strip .vfader::-webkit-slider-runnable-track{
+  width:5px;background:var(--panel);border:1px solid var(--n5);
+}
+
+/* --- lista del navegador --- */
+.bitem{font-size:12px;color:var(--ink-med)}
+.bitem:hover{color:var(--n9)}
+
+/* --- el mando de la maqueta es un ANILLO, y nada más ---
+   Primer intento: adelgacé el arco y dejé una tapa blanca con aguja. Mal en las
+   dos cosas. Medido sobre el mock —30 px de diámetro y 4,7 de grosor, o sea el
+   16 % — el arco es MÁS GRUESO que el de DAWning, no más fino, y dentro no hay
+   nada: ni tapa, ni aguja, ni cifra encima. El color del arco ya es el de la
+   familia del panel, que es justo lo que hace la maqueta —rojo en un efecto,
+   naranja en un instrumento—.
+   12 unidades de trazo sobre el `viewBox` de 100 son 4,6 px en un mando de 38.
+   Sigue siendo `makeKnob`: cambia el dibujo, no el gesto. */
+.kb .trk{stroke:var(--knob-trk,var(--n5));stroke-width:12}
+.kb .arc{stroke-width:12}
+.kb .dial:hover .arc,
+.kb .dial.act .arc{stroke-width:13.5}
+.kb .cap{display:none}
+
+/* --- ESTILO DE MANDOS: Apariencia ▸ Estilo de mandos ---
+   El anillo de arriba es el de fábrica y no lleva atributo; los otros cuatro
+   se eligen con `data-mando` en <html>, igual que el Color global. Todas las
+   piezas de todos los estilos están SIEMPRE en el SVG de cada mando
+   (`mandoPiezas`) y aquí se enseñan las del estilo puesto, así que cambiar de
+   estilo no repinta nada ni reconstruye un solo panel.
+   Lo que no cambia, y es la condición con la que se pidieron: la CAJA. Los
+   cinco dibujan dentro del mismo `viewBox` de 100 sobre el mismo `--sz`, así
+   que un panel mide lo mismo con cualquiera —lo mide `probar_mandos`—. Y el
+   color sigue siendo el de la familia del panel (`--kc`): en Tapa y Corona lo
+   lleva lo que se llena, en Consola y Estudio la tapa del centro.
+   Medidas sobre el `viewBox`, sacadas de la maqueta que se eligió: */
+.kb .m{display:none}
+.kb .m-gira{transform:rotate(var(--r,0deg));transform-origin:50px 50px;transform-box:view-box}
+.kb .m-cuerpo{fill:none;stroke:none}
+.kb .m-col{fill:var(--kc,var(--amber))}
+.kb .m-luz{stroke:var(--kc,var(--amber))}
+:root[data-mando] .kb .m-gira{display:inline}
+/* TAPA — el arco, fino y pegado al borde, y un disco con su raya. El arco es
+   el mismo trazo del anillo escalado hacia fuera: 46 de radio y 7 de grueso. */
+:root[data-mando="tapa"] .kb .trk,
+:root[data-mando="tapa"] .kb .arc{transform:scale(1.101);transform-origin:50px 50px;transform-box:view-box;stroke-width:6.8;stroke-linecap:butt}
+:root[data-mando="tapa"] .kb .dial:hover .arc,
+:root[data-mando="tapa"] .kb .dial.act .arc{stroke-width:7.6}
+:root[data-mando="tapa"] .kb .m-cuerpo{display:inline;r:33px;fill:var(--panel-hi);stroke:var(--n4);stroke-width:1;vector-effect:non-scaling-stroke}
+:root[data-mando="tapa"] .kb .m-raya-tapa{display:inline;stroke:var(--n9);stroke-width:6;stroke-linecap:round}
+/* CORONA — puntos en el radio del anillo que se encienden. Son el trazo del
+   arco punteado: un guion de largo cero con punta redonda cada `1` de
+   `pathLength`. El de la luz lleva un `pathLength` proporcional a lo que
+   recorre, así que sus puntos caen encima de los de la pista. */
+:root[data-mando="corona"] .kb .trk,
+:root[data-mando="corona"] .kb .arc{display:none}
+:root[data-mando="corona"] .kb .m-corona{display:inline;fill:none;stroke-width:12.4;stroke-linecap:round;stroke-dasharray:0 1}
+:root[data-mando="corona"] .kb .m-pista{stroke:var(--knob-trk,var(--n5))}
+:root[data-mando="corona"] .kb .m-cuerpo{display:inline;r:25px;stroke:var(--n4);stroke-width:1;vector-effect:non-scaling-stroke}
+:root[data-mando="corona"] .kb .m-punto{display:inline;fill:var(--n9)}
+/* CONSOLA — cuerpo negro moleteado, tapa de color y raya blanca de punta a
+   punta; fuera, tres puntos fijos: mínimo, máximo y —si es bipolar— el cero. */
+:root[data-mando="consola"] .kb .trk,
+:root[data-mando="consola"] .kb .arc{display:none}
+:root[data-mando="consola"] .kb .m-fijo{display:inline;fill:var(--ink-dim)}
+:root[data-mando="consola"] .kb .m-cuerpo{display:inline;r:42px;fill:var(--knob-cuerpo)}
+:root[data-mando="consola"] .kb .m-moleteado{display:inline;fill:none;stroke:var(--knob-moleteado);stroke-width:5.5;stroke-dasharray:.19 .81}
+:root[data-mando="consola"] .kb .m-col{display:inline;r:23.5px}
+:root[data-mando="consola"] .kb .m-raya-cons{display:inline;stroke:var(--knob-raya);stroke-width:5;stroke-linecap:round}
+/* ESTUDIO — falda gris con la raya pintada y tapa lisa de color encima. */
+:root[data-mando="estudio"] .kb .trk,
+:root[data-mando="estudio"] .kb .arc{display:none}
+:root[data-mando="estudio"] .kb .m-cuerpo{display:inline;r:48.75px;fill:var(--knob-falda);stroke:var(--knob-falda-filete);stroke-width:1;vector-effect:non-scaling-stroke}
+:root[data-mando="estudio"] .kb .m-col{display:inline;r:29px}
+:root[data-mando="estudio"] .kb .m-aro{display:inline;fill:none;stroke:var(--knob-raya);stroke-opacity:.28;stroke-width:1;vector-effect:non-scaling-stroke}
+:root[data-mando="estudio"] .kb .m-raya-est{display:inline;stroke:var(--knob-raya);stroke-width:5.5;stroke-linecap:round}
+/* Amiga: lo que rellena es el pen naranja, como el arco; y el aro translúcido
+   de la tapa se va, porque blanco al 28 % sobre naranja es un color que esa
+   paleta no tiene. */
+:root[data-tema="workbench"] .kb .m-col{fill:var(--kc-hi,var(--amber))}
+:root[data-tema="workbench"] .kb .m-luz{stroke:var(--kc-hi,var(--amber))}
+:root[data-tema="workbench"][data-mando="estudio"] .kb .m-aro{display:none}
+/* Un mando con PUSH apagado se apaga en todos los estilos, no sólo en el arco */
+.kb.apagado .m-luz{opacity:.14}
+.kb.apagado .m-col{opacity:.34}
+/* la muestra de cada estilo en el menú */
+.mnm{display:inline-block;width:14px;height:14px;margin-right:7px;vertical-align:-3px}
+.mnm svg{display:block;width:100%;height:100%;overflow:visible}
+
+/* --- botones y campos: plano, filete y esquina de 4 ---
+   El `:not(.on)` es imprescindible: la capa gana en especificidad a las reglas
+   de estado, así que sin él un botón encendido perdería su relleno de acento y
+   no habría forma de saber qué está activo. */
+.pill:not(.on),
+.sw:not(.on),
+.mb:not(.on),
+.tbtn:not(.on),
+.dbtn:not(.on),
+.bc .mut:not(.on),
+.ab .mut.letra.on,
+.aq .mut.modo.on,
+.aq .fila.esc .sw.on,
+.sq .est:not(.on),
+.sq .stitle .dado,
+.dr .banks button:not(.on){
+  background-image:none;background-color:var(--panel);box-shadow:none;border-color:var(--n4);
+}
+.num,
+select.num,
+#pos{
+  background-image:none;background-color:var(--panel);box-shadow:none;border-color:var(--n4);border-radius:4px;
+}
+.tbtn{border-radius:4px}
+/* --- transporte y cajas de herramientas, como los de BouncingGrooves (13-dic-2026) ---
+   Píldora plana con filete, sin relleno; lo encendido va relleno de acento
+   plano, sin degradado ni halo, y lo que graba, de rojo. Reproducir lleva el
+   contorno de acento parado y se rellena al sonar: en DAWning tiene que verse
+   si suena. Las cajas (Herramienta, Zoom, editor MIDI) pierden los
+   separadores —en transparente, para no mover un píxel— y la herramienta
+   elegida es una píldora de acento. Los tamaños no cambian: la barra sigue
+   en 53 px y los peldaños medidos valen. */
+/* --- el contador en tres formatos (13-dic-2026): ver EL CONTADOR EN TRES FORMATOS ---
+   La marquita del formato va encima de las cifras, dentro de la caja, y los
+   dos formatos largos bajan las cifras a 14 px para que la caja no crezca:
+   «00:00:33:06» cabe en los 118 px de siempre y la barra no se parte. */
+#pos{cursor:pointer;position:relative;padding-top:9px;padding-bottom:2px}
+#pos::before{content:attr(data-fmt);position:absolute;left:0;right:0;top:2px;text-align:center;
+  font:600 7px/1 var(--rot);letter-spacing:.08em;color:var(--ink-faint);text-transform:uppercase}
+#pos.largo{font-size:14px;line-height:17px;letter-spacing:0}
+#top .tbtn,#top .tbtn:not(.on){
+  border-radius:999px;background:transparent;background-image:none;box-shadow:none;
+  border:1px solid var(--n4);color:var(--ink-dim);transition:color .15s,border-color .15s,background-color .15s;
+}
+#top .tbtn:hover{color:var(--ink);border-color:var(--ink-dim)}
+#top .tbtn:active{transform:none}
+#top #bPlay:not(.on){color:var(--amber-tx);border-color:var(--amber)}
+#top .tbtn.on{background:var(--amber);background-image:none;border-color:var(--amber);color:var(--sobre-acento);box-shadow:none}
+#top .tbtn.rec.on{background:var(--red);border-color:var(--red);color:var(--sobre-acento);box-shadow:none}
+#tools,#zgrp,#prTools{border-radius:999px;background:transparent;border-color:var(--n4);box-shadow:none}
+#tools button,#zgrp button,#prTools button{border-right-color:transparent;color:var(--ink-dim)}
+#tools button.on,#prTools button.on{background:var(--amber);background-image:none;border-radius:999px;color:var(--sobre-acento)}
+/* --- el fader de la cabecera de pista y el del mezclador, sin relieve --- */
+.vfader::-webkit-slider-thumb{
+  background:var(--panel);border:1px solid var(--n5);box-shadow:none;border-radius:3px;
+}
+.fader::-webkit-slider-thumb{
+  background:var(--panel);border:1px solid var(--n5);box-shadow:none;
+}
+/* --- la tarjeta de dispositivo, como la del mock ---
+   Borde del color de la familia, cabecera en un lavado del mismo color con el
+   nombre encima, y el interruptor convertido en el PUNTO relleno que usa la
+   maqueta. El texto «ON/OFF» sigue en el botón —los lectores de pantalla lo
+   leen y el `title` no cambia—: lo que se oculta es el dibujo, no la etiqueta. */
+/* ---- la tira del mezclador, repasada con Lord Labsubs delante ----
+   Seis cosas que se vieron usándola y que no se ven en una captura de prueba. */
+/* El paneo se perdía en el canal SELECCIONADO y sólo en ése: el fondo de una
+   tira seleccionada es `--n4` y el aro del mando también era `--n4`, así que
+   quedaba del mismo color que lo que tiene detrás. Sube a `--n5`, que contrasta
+   contra los dos fondos. */
+/* Aire entre el pico sostenido y el paneo: el pico es una cifra que se lee y el
+   paneo un control que se toca, y estaban pegados. La sección de abajo crece
+   seis píxeles y se los quita a la zona del fader, que es elástica. */
+.strip .bot{padding-top:11px}
+/* El botón de armar: el círculo, más grande. Es el único de los tres que no es
+   una letra, así que a igual tamaño de fuente se ve más pequeño. */
+.strip .bot .mb.a,.th .mb.a{font-size:12px;line-height:1}
+/* La cifra de dB de debajo de M/S/● es el VOLUMEN del fader, no un valor
+   suelto, pero ahí abajo no lo parecía. Se reserva su sitio —para que nada
+   salte— y sólo aparece al pasar por encima del canal. */
+.strip .bot .val{visibility:hidden}
+.strip:hover .bot .val{visibility:visible}
+/* El máster no lleva fila de M/S/●: con la sección centrada, su paneo caía
+   once píxeles más abajo que el del resto. Arriba, a la altura de los otros. */
+.strip.mst .bot{justify-content:flex-start;padding-top:6px}
+/* ---- las fichas de la cadena ----
+   Rectángulo del color de la familia, esquinas redondas, interior en el lavado
+   de la familia y la tinta que corresponda a ESE lavado.
+
+   Aquí hubo un fallo que duró tres commits y conviene dejarlo escrito. El
+   relleno se pidió a un token, `--chip-bg`, que cada tema iba a resolver a su
+   manera; se declaró en `:root` como `var(--kc)` y **`--kc` no existe en
+   `:root`** —lo ponen las clases `.fam-*` en cada ficha—, así que la
+   declaración era inválida y la ficha caía SIEMPRE en su repuesto, el lavado.
+   Con letras blancas forzadas encima, eso daba 1,48 de contraste en el tema
+   claro: ilegible. Y el comentario que había aquí listaba contrastes de 5,7,
+   5,3 y 6,2 porque se calcularon sobre el color que se PRETENDÍA, no sobre el
+   que salía compuesto.
+   Ahora el relleno es el lavado, sin rodeos, y la tinta es `--sobre-kc-lo`,
+   que existe justo para esto: clara sobre el lavado oscuro de Oscuro y Medio,
+   oscura sobre el pálido de Claro. */
+.dev{
+  border-radius:5px;padding:4px 6px;
+  background:var(--kc-lo,var(--amber-lo));background-image:none;
+  border:1px solid var(--kc,var(--amber));border-left-width:1px;
+  /* Letras BLANCAS en Oscuro y Medio, donde el lavado de familia es oscuro de
+     verdad: medido sobre el compuesto, 7,0 · 6,4 · 5,0. La tinta de color que
+     usa el resto de la interfaz sobre ese mismo lavado —`--sobre-kc-lo`, que
+     allí es el tono claro de la familia— se queda en 2,6-3,0, que para un
+     nombre de diez píxeles no vale. El tema Claro lo invierte más abajo. */
+  color:#FFFFFF;font:10px var(--sans);letter-spacing:0;
+}
+.dev:hover{
+  background:var(--kc-lo,var(--amber-lo));border-color:var(--kc-hi,var(--amber-hi));
+  color:inherit;
+}
+/* En la tira del mezclador la ficha es una etiqueta, no una entrada de
+   catálogo: el nombre ya dice qué es y el color ya dice de qué familia. El
+   icono sólo comía los 6-7 caracteres que caben de ancho. En el navegador y en
+   el bastidor sigue. */
+.strip .dev .ico{display:none}
+/* Una pista MIDI recién creada no tiene instrumento, y el hueco se estaba
+   leyendo como un dispositivo puesto: mismo relleno, mismo borde. Un hueco es
+   un hueco: sin relleno, con el borde a rayas y sin el punto de encendido. */
+.dev.vacio{
+  background:transparent;border:1px dashed var(--n5);color:var(--ink-faint);opacity:1;
+}
+.dev.vacio .pw{display:none}
+.dpanel{border-radius:8px;border-color:var(--kc,var(--n4))}
+.dhead{
+  background:var(--tinte-kc,var(--n1));background-image:none;
+  border-bottom:1px solid var(--kc-lo,var(--n4));height:23px;
+}
+.dhead .ttl,
+.dpanel.inst .dhead .ttl,
+.dpanel.midi .dhead .ttl{color:var(--kc,var(--n9))}
+.dbtn.pw{
+  position:relative;width:22px;height:12px;border-radius:6px;padding:0;font-size:0;
+  box-sizing:border-box;
+  border:1.5px solid var(--kc,var(--n5));background:transparent;box-shadow:none;
+}
+/* LA BOLITA del conmutador: a la izquierda, apagado; a la derecha, encendido */
+.dbtn.pw::after{
+  content:"";position:absolute;top:1px;left:1px;width:7px;height:7px;border-radius:50%;
+  background:var(--kc,var(--n5));transition:transform .12s ease,background-color .12s ease;
+}
+.dbtn.pw.on{background:var(--kc,var(--amber))}
+.dbtn.pw.on::after{transform:translateX(10px);background:var(--sobre-kc,var(--sobre-acento))}
+@media (prefers-reduced-motion:reduce){.dbtn.pw::after{transition:none}}
+/* PRESETS · COMPARAR A/B: el botón de la cabecera, del color de la familia.
+   Apagado dice «A/B»; comparando, la letra que suena, rellena. */
+.dhead .dbtn.abcmp{width:auto;min-width:17px;height:13px;padding:0 3px;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+  font:700 8px/11px var(--mono);letter-spacing:.04em;color:var(--kc,var(--ink-faint));border-color:var(--kc-lo,var(--line));background:transparent}
+.dhead .dbtn.abcmp.on{background:var(--kc,var(--amber));color:var(--sobre-kc,var(--sobre-acento));border-color:var(--kc,var(--amber))}
+.dhead .dbtn.abcmp:focus-visible{outline:2px solid var(--kc,var(--amber));outline-offset:2px}
+/* PRESETS · EL SELECTOR DE LA CABECERA: ◀ | nombre ▾ | ▶ en una sola pieza.
+   Su ancho es el hueco que deja la cabecera (hasta 190 px), nunca el del
+   nombre: a su derecha van el conmutador y A/B, y no pueden moverse al
+   cambiar de preset (convenciones: un botón de rótulo variable no puede
+   llevar nada a su derecha). El nombre largo se corta con «…». */
+.dhead.conpre .ttl{flex:0 1 auto;min-width:24px}
+/* Con el selector en su tope de 190 px sobra hueco: va a su derecha, para que
+   A/B y el encendido sigan pegados al borde derecho. */
+.dhead.conpre .dpre{margin-right:auto}
+.dhead .dpre{flex:1 1 0;min-width:64px;max-width:190px;display:flex;align-items:stretch;height:15px;box-sizing:border-box;
+  border:1px solid var(--kc-lo,var(--line));border-radius:3px;overflow:hidden;background:var(--n0)}
+.dhead .dpre .dbtn{height:auto;min-width:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;padding:0}
+.dhead .dpre .dpre-f{flex:none;width:13px;font:7px/1 var(--mono);color:var(--kc,var(--ink-dim))}
+.dhead .dpre .dpre-f:first-child{border-right:1px solid var(--kc-lo,var(--line))}
+.dhead .dpre .dpre-f:last-child{border-left:1px solid var(--kc-lo,var(--line))}
+.dhead .dpre .dpre-f:hover:not(:disabled),.dhead .dpre .dpre-n:hover{background:var(--tinte-kc,var(--n2))}
+.dhead .dpre .dpre-f:disabled{opacity:.35;cursor:default}
+.dhead .dpre .dpre-n{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:3px;padding:0 4px;text-align:left;
+  font:500 9px/1 var(--sans);color:var(--ink);text-transform:none;letter-spacing:.01em}
+.dhead .dpre .dpre-n.vacio{color:var(--ink-faint);font-style:italic}
+.dhead .dpre .dpre-t{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dhead .dpre .dpre-v{flex:none;font-size:7px;color:var(--kc,var(--ink-dim))}
+.dhead .dpre :focus-visible{outline:2px solid var(--kc,var(--amber));outline-offset:-2px}
+/* En los paneles estrechos (Util, Pitchie: 196 px) cabe justo «Sin preset»:
+   fuera el ▾ —el nombre entero se pulsa— y las flechas y los huecos, más finos. */
+.dpanel.narrow .dhead.conpre{gap:3px}
+.dpanel.narrow .dhead .dpre{min-width:0}
+.dpanel.narrow .dhead .dpre .dpre-v{display:none}
+.dpanel.narrow .dhead .dpre .dpre-f{width:10px}
+.dpanel.narrow .dhead .dpre .dpre-n{padding:0 2px 0 3px}
+.dbtn.pw:focus-visible{outline:2px solid var(--kc,var(--amber));outline-offset:2px}
+.clip{border-radius:3px}
+
+

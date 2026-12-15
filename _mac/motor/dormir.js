@@ -1302,11 +1302,11 @@ PROPIAS['padsoniq-proc'] = { metodo: 'process', atajo: true, campos: new Set(['e
   textoExtra(P) { return textoMetodo(P.constructor, 'bloque'); },
   libre(P) { return P.duerme && !P.corte && !P.q.length && P.f0 >= 0 && P.g === P.gObj; },
   avanzar(P, n) { bshMudo(P, n); } };
-const FIRMAS = { 'raids-proc': 343830652, 'harmosc-proc': 2750788266, 'comp-proc': 2958128880, 'desphas-proc': 2380594626, 'jupiter-proc': 2017740441,
-  'strip-proc': 2693891650, 'maxim-proc': 3156322774, 'tapelab-proc': 966656666, 'marps-proc': 2664788830,
-  'cloudverb-proc': 1621294531, 'mycrush-proc': 235609471, 'bandito-proc': 3803805737,
+const FIRMAS = { 'raids-proc': 343830652, 'harmosc-proc': 2750788266, 'comp-proc': 3470615622, 'desphas-proc': 2380594626, 'jupiter-proc': 2017740441,
+  'strip-proc': 3820914880, 'maxim-proc': 3156322774, 'tapelab-proc': 966656666, 'marps-proc': 2664788830,
+  'cloudverb-proc': 1621294531, 'mycrush-proc': 912479465, 'bandito-proc': 3803805737,
   'elemental-proc': 1516201277, 'eqlibrum-proc': 61989008, 'fourms-proc': 292315053, 'modulor-proc': 2649092459, 'chompwand-proc': 2388170024,
-  'varipitch-proc': 3298243120, 'glitch-proc': 954348015, 'bishop-proc': 628462914, 'obi-proc': 2062191074, 'choirucca-proc': 3481355353, 'retrochips-proc': 2048370495, 'cztop-proc': 511611422, 'oktowallet-proc': 731482756, 'borg-proc': 3239648281, 'padsoniq-proc': 1337759821 };
+  'varipitch-proc': 3298243120, 'glitch-proc': 954348015, 'bishop-proc': 628462914, 'obi-proc': 2062191074, 'choirucca-proc': 3481355353, 'retrochips-proc': 2048370495, 'cztop-proc': 511611422, 'oktowallet-proc': 731482756, 'borg-proc': 224492137, 'padsoniq-proc': 1337759821 };
 const COMPROBADAS = new WeakMap();
 /* El texto de un método por toda la cadena de prototipos: WORKLET_SRC
    registra cada procesador envuelto (`ConFin`, banner FIN Y PING), y su

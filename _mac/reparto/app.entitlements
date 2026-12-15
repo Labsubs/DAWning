@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Los permisos de DAWning (Mac) del .dmg con el entorno de ejecución
+     endurecido (14-dic-2026). Lo que el endurecido quita y DAWning necesita:
+       · allow-jit / allow-unsigned-executable-memory: V8 y WebAssembly
+         (la página, el motor del utilityProcess);
+       · disable-library-validation: la firma es ad hoc, sin Team ID, así que
+         motor1.node no pasaría la comprobación de bibliotecas;
+       · device.audio-input: el micrófono y las entradas de las interfaces.
+     Lo que sigue quitado: DYLD_INSERT_LIBRARIES y compañía, y que otro
+     proceso se enganche con un depurador (sin get-task-allow). El ayudante de
+     plugins (dawning-plugin) va sin endurecer: carga plugins de cualquiera. -->
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.cs.allow-jit</key><true/>
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key><true/>
+  <key>com.apple.security.cs.disable-library-validation</key><true/>
+  <key>com.apple.security.device.audio-input</key><true/>
+</dict>
+</plist>

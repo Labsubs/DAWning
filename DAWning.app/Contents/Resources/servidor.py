@@ -36,12 +36,13 @@ es este servidor y sirve la misma carpeta, o hay que relevarlo.
 
 Sin dependencias: la biblioteca de Python 3 y nada mas.
 """
-import base64, hashlib, http.server, json, os, queue, socket, struct, subprocess, sys, threading, urllib.parse
+import base64, hashlib, http.server, json, os, queue, re, socket, struct, subprocess, sys, threading, urllib.parse
 
-VERSION = '4'
+VERSION = '6'
 RAIZ = os.path.realpath(sys.argv[1])
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 PUERTO = int(sys.argv[2])
+TOPE_TRAMA = 4 * 1024 * 1024  # 14-dic-2026: una trama mayor cierra la conexion
 HOSTS = {'localhost:%d' % PUERTO, '127.0.0.1:%d' % PUERTO, '[::1]:%d' % PUERTO}
 ORIGENES = {'http://' + h for h in HOSTS}
 GUID_WS = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
@@ -150,6 +151,8 @@ class Entradas:
             n = struct.unpack('>H', self.rf.read(2))[0]
         elif n == 127:
             n = struct.unpack('>Q', self.rf.read(8))[0]
+        if n > TOPE_TRAMA:  # la pagina solo manda ordenes cortas en JSON
+            return None, None
         mascara = self.rf.read(4) if b[1] & 128 else b'\0\0\0\0'
         d = bytearray(self.rf.read(n))
         for i in range(len(d)):
@@ -245,6 +248,61 @@ class Entradas:
             self.abiertas.clear()
 
 
+# LA CSP (14-dic-2026, auditoría). dawning.html lleva tres <script> en línea
+# y ningún manejador on*=: con la huella de esos tres, y sin 'unsafe-inline',
+# un trozo de HTML que se cuele en la página (un nombre de un proyecto ajeno
+# en un menú) no puede ejecutar nada. Las huellas se calculan al servir el
+# archivo, del mismo contenido que se manda, así que ningún cambio en
+# dawning.html las deja viejas. 'unsafe-eval': la página lee los parámetros de
+# los procesadores evaluando WORKLET_SRC (nunca datos del proyecto);
+# 'wasm-unsafe-eval': los motores en WebAssembly; blob:: los Workers, el
+# worklet y ONNX Runtime, que se cargan desde un Blob tras comprobar su huella.
+# Sin data: (un <iframe srcdoc> colado podría usarlo). DAWNING_SIN_CSP=1 la quita.
+CSP_HTML = os.environ.get('DAWNING_CSP_HTML', 'dawning.html')
+_CSP_CACHE = {}
+
+
+def scripts_en_linea(html):
+    """El contenido de cada <script> ejecutable sin src, como lo corta el
+    analizador de HTML: acaba en el primer </script; los comentarios de
+    fuera se saltan."""
+    low = html.lower()
+    pos, l = 0, []
+    while True:
+        a = low.find('<script', pos)
+        c = low.find('<!--', pos)
+        if a < 0:
+            return l
+        if 0 <= c < a:
+            e = low.find('-->', c + 4)
+            pos = len(html) if e < 0 else e + 3
+            continue
+        if low[a + 7:a + 8] not in ('>', ' ', '\t', '\n', '\r', '/'):
+            pos = a + 7
+            continue
+        b = html.index('>', a)
+        attrs = low[a + 7:b]
+        e = low.find('</script', b + 1)
+        if e < 0:
+            return l
+        t = re.search(r'\btype\s*=\s*["\']?([^"\'\s>]+)', attrs)
+        if (not t or t.group(1) in ('text/javascript', 'application/javascript', 'module')) and not re.search(r'\bsrc\s*=', attrs):
+            l.append(html[b + 1:e])
+        pos = e + 8
+
+
+def csp_de(datos):
+    clave = hashlib.sha256(datos).digest()
+    if clave not in _CSP_CACHE:
+        html = datos.decode('utf-8', 'replace').replace('\r\n', '\n').replace('\r', '\n')
+        hs = ["'sha256-%s'" % base64.b64encode(hashlib.sha256(t.encode('utf-8')).digest()).decode()
+              for t in scripts_en_linea(html)]
+        _CSP_CACHE.clear()
+        _CSP_CACHE[clave] = ("script-src %s 'unsafe-eval' 'wasm-unsafe-eval' blob:; object-src 'none'; base-uri 'none'"
+                             % ' '.join(hs))
+    return _CSP_CACHE[clave]
+
+
 class Manejador(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k):
         super().__init__(*a, directory=RAIZ, **k)
@@ -304,6 +362,18 @@ class Manejador(http.server.SimpleHTTPRequestHandler):
         if (len(partes) != 1 or partes[0].startswith('.') or '\\' in partes[0]
                 or not os.path.isfile(os.path.join(RAIZ, partes[0]))):
             self.texto(404, 'No encontrado\n', con_cuerpo)
+            return False
+        if partes[0] == CSP_HTML and not os.environ.get('DAWNING_SIN_CSP'):
+            # El html, con su CSP: se lee una vez y se manda lo mismo que se ha medido.
+            with open(os.path.join(RAIZ, partes[0]), 'rb') as fh:
+                b = fh.read()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(b)))
+            self.send_header('Content-Security-Policy', csp_de(b))
+            self.end_headers()
+            if con_cuerpo:
+                self.wfile.write(b)
             return False
         return True
 

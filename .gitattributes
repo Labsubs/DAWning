@@ -2,3 +2,9 @@
 _fuentes/** linguist-vendored
 *.wasm binary
 *_b64.txt -diff
+
+# The build (montar.sh): dawning.html is the parts in src/ and datos/ pasted byte for byte.
+# Git must not touch their line endings, and need not show the base64 binaries.
+src/** -text
+datos/** -text
+datos/binarios/** -diff

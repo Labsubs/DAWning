@@ -1,0 +1,1085 @@
+#!/bin/bash
+# =============================================================================
+#  Instalar Loop Kreaitor para Mac — el motor nativo de Loop Kreaitor, el generador de loops
+#  de DAWning. Este archivo lo ha fabricado DAWning (Loop Kreaitor ▸ MOTOR ▸ Instalar
+#  en este Mac…). Se abre en Terminal con:
+#
+#      bash ~/Downloads/instalar-loopai.command
+#
+#  Qué hace, en este orden, y nada más:
+#   1. comprueba que es un Mac con chip Apple y macOS 13.5 o posterior;
+#   2. instala uv (el gestor de Python de Astral) en ~/.local/bin si no está;
+#   3. baja el código de Stable Audio 3 para MLX de GitHub (Stability AI);
+#   4. crea su Python y sus librerías en una carpeta propia;
+#   5. escribe el programa servidor.py y baja los modelos elegidos de
+#      Hugging Face (stabilityai/stable-audio-3-optimized);
+#   6. lo deja arrancando con la sesión (launchd) en 127.0.0.1:__PUERTO__,
+#      donde sólo DAWning en este ordenador puede hablarle.
+#  Con «estilos» entre los modelos, además: Underfit (el panel de Dadabots para
+#  entrenar estilos, github.com/dada-bots/underfit, MIT) con su Python, y lo que
+#  hace falta para entrenar Medium (su modelo base y el codificador de audio).
+#  Todo queda en «~/Library/Application Support/DAWning/LoopAI». Para quitarlo:
+#      bash "$HOME/Library/Application Support/DAWning/LoopAI/desinstalar.command"
+#  Licencias: el código de Stability y Underfit son MIT; los modelos, Stability
+#  AI Community License (y T5Gemma, Gemma Terms of Use).
+# =============================================================================
+set -euo pipefail
+
+PUERTO=__PUERTO__
+MODELOS="__MODELOS__"
+COMMIT=__COMMIT__
+VERSION=__VERSION__
+UNDERFIT_COMMIT=d0de192109a0769845a6b3b3ceb65ac4e7a67c7d
+DIR="$HOME/Library/Application Support/DAWning/LoopAI"
+ETIQUETA=com.labsubs.dawning.loopai
+PLIST="$HOME/Library/LaunchAgents/$ETIQUETA.plist"
+PY="$DIR/mlx/.venv/bin/python"
+
+if [[ -t 1 ]]; then B=$'\033[1m'; V=$'\033[1;32m'; R=$'\033[1;31m'; C=$'\033[1;36m'; D=$'\033[2m'; N=$'\033[0m'; else B=; V=; R=; C=; D=; N=; fi
+paso() { printf '\n%s→ %s%s\n' "$C" "$1" "$N"; }
+bien() { printf '  %s✓%s %s\n' "$V" "$N" "$1"; }
+fallo() { printf '\n%s✗ %s%s\n\n' "$R" "$1" "$N" >&2; exit 1; }
+trap 'printf "\n%s✗ La instalación se ha parado en la línea %s.%s Puedes volver a lanzarla: lo hecho no se repite.\n\n" "$R" "$LINENO" "$N" >&2' ERR
+
+printf '\n%sLoop Kreaitor para Mac %s%s · el motor nativo de Loop Kreaitor (DAWning)\n' "$B" "$VERSION" "$N"
+printf '%sModelos: %s · carpeta: %s%s\n' "$D" "$MODELOS" "$DIR" "$N"
+
+# ---------------------------------------------------------------- 1. el Mac
+paso "Comprobando el Mac"
+[[ "$(uname -s)" == Darwin ]] || fallo "Loop Kreaitor para Mac sólo funciona en macOS."
+[[ "$(uname -m)" == arm64 ]] || fallo "Hace falta un Mac con chip Apple (M1 o posterior): MLX no funciona en los Mac con Intel."
+VER="$(sw_vers -productVersion)"; MAY="${VER%%.*}"; RESTO="${VER#*.}"; MEN="${RESTO%%.*}"
+if (( MAY < 13 || (MAY == 13 && MEN < 5) )); then fallo "Hace falta macOS 13.5 o posterior (este Mac tiene $VER)."; fi
+NECESITA=2
+for m in $MODELOS; do [[ "$m" == medium ]] && NECESITA=$((NECESITA + 6)); [[ "$m" == small ]] && NECESITA=$((NECESITA + 2)); [[ "$m" == estilos ]] && NECESITA=$((NECESITA + 7)); done
+LIBRE=$(( $(df -k "$HOME" | awk 'NR==2 {print $4}') / 1048576 ))
+(( LIBRE >= NECESITA )) || fallo "Hacen falta unos $NECESITA GB libres y hay $LIBRE GB."
+RAM=$(( $(sysctl -n hw.memsize) / 1073741824 ))
+bien "macOS $VER, $(sysctl -n machdep.cpu.brand_string), $RAM GB de memoria, $LIBRE GB libres"
+if [[ " $MODELOS " == *" medium "* ]] && (( RAM < 16 )); then
+  printf '  %sCon %s GB, Medium funciona pero va justo: se carga y se suelta en cada loop.%s\n' "$D" "$RAM" "$N"
+fi
+if [[ " $MODELOS " == *" estilos "* ]] && (( RAM < 16 )); then
+  printf '  %sCon %s GB entrenar Medium va muy justo: Dadabots recomienda 16 GB o más.%s\n' "$D" "$RAM" "$N"
+fi
+mkdir -p "$DIR"
+
+# ---------------------------------------------------------------- 2. uv
+paso "uv (gestor de Python)"
+export PATH="$HOME/.local/bin:$PATH"
+if command -v uv >/dev/null 2>&1; then
+  bien "ya estaba: $(uv --version)"
+else
+  curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh >/dev/null
+  command -v uv >/dev/null 2>&1 || fallo "No se pudo instalar uv."
+  bien "instalado: $(uv --version)"
+fi
+
+# ---------------------------------------------------------------- 3. Stable Audio 3 (MLX)
+paso "Código de Stable Audio 3 para MLX (Stability AI, GitHub)"
+if [[ -f "$DIR/mlx/.commit" && "$(cat "$DIR/mlx/.commit")" == "$COMMIT" ]]; then
+  bien "ya estaba (${COMMIT:0:7})"
+else
+  TMP="$(mktemp -d)"
+  curl -fL --progress-bar "https://codeload.github.com/Stability-AI/stable-audio-3/tar.gz/$COMMIT" -o "$TMP/sa3.tgz"
+  tar -xzf "$TMP/sa3.tgz" -C "$TMP" "stable-audio-3-$COMMIT/optimized/mlx"
+  # Los modelos ya bajados se conservan: son enlaces a la caché de Hugging Face.
+  if [[ -d "$DIR/mlx/models/mlx" ]]; then
+    mkdir -p "$TMP/stable-audio-3-$COMMIT/optimized/mlx/models"
+    rm -rf "$TMP/stable-audio-3-$COMMIT/optimized/mlx/models/mlx"
+    mv "$DIR/mlx/models/mlx" "$TMP/stable-audio-3-$COMMIT/optimized/mlx/models/mlx"
+  fi
+  rm -rf "$DIR/mlx"
+  mv "$TMP/stable-audio-3-$COMMIT/optimized/mlx" "$DIR/mlx"
+  echo "$COMMIT" > "$DIR/mlx/.commit"
+  rm -rf "$TMP"
+  bien "bajado (${COMMIT:0:7})"
+fi
+
+# ---------------------------------------------------------------- 4. Python y librerías
+paso "Python 3.11 y librerías (MLX, websockets)"
+[[ -x "$PY" ]] || uv venv --quiet --python 3.11 "$DIR/mlx/.venv"
+uv pip install --quiet --python "$PY" -r "$DIR/mlx/requirements.txt" "websockets>=13,<16"
+bien "$("$PY" -c 'import mlx.core as mx, websockets; print("MLX", mx.__version__, "· websockets", websockets.__version__)')"
+
+# ---------------------------------------------------------------- 4b. Underfit (estilos)
+if [[ " $MODELOS " == *" estilos "* ]]; then
+  paso "Underfit, el panel de Dadabots para entrenar estilos (GitHub)"
+  # Si estaba abierto, se cierra: se va a cambiar su código.
+  pkill -f "underfit/.venv/bin/python dashboard/server.py" 2>/dev/null || true
+  if [[ -f "$DIR/underfit/.commit" && "$(cat "$DIR/underfit/.commit")" == "$UNDERFIT_COMMIT" ]]; then
+    bien "ya estaba (${UNDERFIT_COMMIT:0:7})"
+  else
+    TMP="$(mktemp -d)"
+    curl -fL --progress-bar "https://codeload.github.com/dada-bots/underfit/tar.gz/$UNDERFIT_COMMIT" -o "$TMP/uf.tgz"
+    tar -xzf "$TMP/uf.tgz" -C "$TMP"
+    # Su Python se conserva: uv sólo cambia lo que haga falta.
+    [[ -d "$DIR/underfit/.venv" ]] && mv "$DIR/underfit/.venv" "$TMP/underfit-$UNDERFIT_COMMIT/.venv"
+    rm -rf "$DIR/underfit"
+    mv "$TMP/underfit-$UNDERFIT_COMMIT" "$DIR/underfit"
+    echo "$UNDERFIT_COMMIT" > "$DIR/underfit/.commit"
+    rm -rf "$TMP"
+    bien "bajado (${UNDERFIT_COMMIT:0:7})"
+  fi
+  # Su propio Python 3.10 con lo que fija su uv.lock (el panel usa PyTorch para
+  # leer audio; el entrenamiento va por MLX, con el Python de arriba).
+  (cd "$DIR/underfit" && uv sync --frozen --inexact --quiet)
+  mkdir -p "$DIR/underfit-estado" "$DIR/material" "$DIR/estilos"
+  bien "$("$DIR/underfit/.venv/bin/python" -c 'import torch; print("Underfit listo · PyTorch", torch.__version__)')"
+fi
+
+# ---------------------------------------------------------------- 5. el programa y los modelos
+paso "El programa Loop Kreaitor para Mac"
+cat > "$DIR/servidor.py" <<'LOOPAI_SERVIDOR_PY'
+#!/usr/bin/env python3
+"""Loop Kreaitor para Mac: el motor nativo de Loop Kreaitor, el generador de loops de DAWning.
+
+Lo instala el instalador que fabrica DAWning (Loop Kreaitor ▸ MOTOR ▸ Instalar en este
+Mac…) y lo arranca launchd con la sesión. Corre Stable Audio 3 —Small o Medium—
+con MLX, el runtime oficial de Stability AI para Apple Silicon
+(github.com/Stability-AI/stable-audio-3, optimized/mlx), y escucha a DAWning
+por un WebSocket en 127.0.0.1. Nada sale del ordenador salvo la primera
+descarga de cada modelo, de Hugging Face (stabilityai/stable-audio-3-optimized).
+
+El modelo se queda cargado entre una generación y otra —la herramienta de línea
+de órdenes de Stability lo carga y lo suelta en cada una— y se suelta solo tras
+un rato sin usarse, para devolver la memoria; DAWning también puede pedir que lo
+suelte ya (versión 1.2, protocolo 3), y el estado dice cuánta memoria ocupa.
+
+LOS ESTILOS (versión 1.1, protocolo 2): un estilo es un LoRA de Stable Audio 3
+—un .safetensors que se suma a la DiT al cargarla—. Se entrenan con Underfit
+(github.com/dada-bots/underfit, MIT), el panel de Dadabots, que el instalador
+deja en la carpeta y este programa arranca cuando DAWning lo pide, en
+127.0.0.1:8787, con el entrenador MLX de Stability. DAWning manda el material
+—audios con su descripción en un .txt al lado— y este programa lo guarda en
+material/<conjunto>/, que es la carpeta que se le da a Underfit. Lo que Underfit
+entrena (underfit-estado/runs/…/checkpoints/*.safetensors) y lo que se deje en
+estilos/ aparece en DAWning como estilo.
+
+PROTOCOLO (JSON; el audio en un mensaje binario detrás de su cabecera):
+  ← {t:'hola'}                                → {t:'hola', v, version, modelos, cargado, ram, chip, disco,
+                                                  entreno, underfit, material, estilos, memoria}
+                                                  (memoria: bytes que MLX tiene ocupados, o null)
+  ← {t:'generar', id, prompt, segundos, semilla, pasos, modelo, estilo?, fuerza?}
+       → {t:'fase', id, f:'bajando', n, total} · {t:'fase', id, f:'cargando'}
+       → {t:'paso', id, i, n} … → {t:'audio', id, sr, n, estilo} + binario Float32 L…R
+  ← {t:'bajar', id, modelo}                   → {t:'fase', id, f:'bajando', n, total} … → {t:'bajado', id}
+       (modelo: small, medium o entreno —lo que hace falta para entrenar Medium—)
+  ← {t:'material', id, conjunto, archivo, texto} + binario con el archivo de audio
+                                              → {t:'guardado', id, conjunto, archivo}
+  ← {t:'material_borrar', id, conjunto}       → {t:'hecho', id}
+  ← {t:'finder', id, que}                     → {t:'hecho', id}   (que: material, estilos o un conjunto)
+  ← {t:'underfit', id}                        → {t:'underfit', id, url}   (lo arranca si no está)
+  ← {t:'soltar', id}                         → {t:'soltado', id, modelo}   (el que había, o null)
+  ← {t:'cancelar', id}
+  → {t:'error', id, codigo, msg}  (codigo: cancelado, modelo, ocupado, mlx, red, estilo, material, underfit, otro)
+GET /estado responde lo mismo que «hola», para que el instalador sepa que arrancó.
+
+Uso:  python servidor.py [--puerto 9912] [--simulado]
+      python servidor.py --bajar medium        (lo usa el instalador; también small y entreno)
+"""
+from __future__ import annotations
+
+import argparse, asyncio, gc, json, math, os, platform, re, shutil, struct, subprocess, sys, threading, time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+VERSION = '1.3'
+PROTOCOLO = 3
+AQUI = Path(__file__).resolve().parent
+MLX_DIR = AQUI / 'mlx'
+MATERIAL = AQUI / 'material'
+ESTILOS = AQUI / 'estilos'
+UNDERFIT_DIR = AQUI / 'underfit'
+UNDERFIT_ESTADO = AQUI / 'underfit-estado'
+UNDERFIT_PUERTO = int(os.environ.get('LOOPAI_UNDERFIT_PUERTO', '8787'))
+AUDIO_EXT = {'.wav', '.aif', '.aiff', '.flac', '.mp3', '.ogg', '.opus', '.m4a'}
+MAX_ARCHIVO = 60 * 2**20       # lo más grande que se acepta de una vez
+SR = 44100
+LATENTE = 4096
+SUELTA_TRAS = 15 * 60          # segundos sin usarse antes de soltar el modelo
+REPO_HF = 'stabilityai/stable-audio-3-optimized'
+
+# Lo que hace falta de cada modelo: la DiT, el decodificador y el codificador
+# de texto, que comparten los dos. Tamaños de Hugging Face, para el progreso.
+T5 = ('models/mlx/t5gemma_f16.npz', 567443068)
+MODELOS = {
+    'small':  {'dit': 'sm-music', 'decoder': 'same-s', 'nombre': 'Small',
+               'archivos': [T5, ('models/mlx/dit_sm-music_f16.npz', 919193814), ('models/mlx/same_s_decoder_f32.npz', 218090820)]},
+    'medium': {'dit': 'medium', 'decoder': 'same-l', 'nombre': 'Medium',
+               'archivos': [T5, ('models/mlx/dit_medium_f16.npz', 2907300946), ('models/mlx/same_l_decoder_f32.npz', 1704311976)]},
+}
+# Lo que se baja además para ENTRENAR Medium (Underfit): la DiT base —los LoRA
+# se entrenan sobre el modelo base de 50 pasos y se aplican al de 8— y el
+# codificador SAME-L, que pasa el material a latentes.
+DESCARGAS = dict(MODELOS, entreno={
+    'nombre': 'Entrenar Medium',
+    'archivos': [('models/mlx/dit_medium-base_f16.npz', 2907276556), ('models/mlx/same_l_encoder_f32.npz', 1704313504)]})
+
+
+class Cancelado(Exception):
+    pass
+
+
+class Fallo(Exception):
+    def __init__(self, codigo, msg=''):
+        super().__init__(msg or codigo)
+        self.codigo = codigo
+        self.msg = msg or codigo
+
+
+def log(*a):
+    print(time.strftime('%H:%M:%S'), *a, file=sys.stderr, flush=True)
+
+
+# ---------------------------------------------------------------- la máquina
+_MAQUINA = {}
+
+
+def ram_gb() -> float:
+    if 'ram' in _MAQUINA:
+        return _MAQUINA['ram']
+    _MAQUINA['ram'] = _ram_gb()
+    return _MAQUINA['ram']
+
+
+def _ram_gb() -> float:
+    try:
+        return int(subprocess.check_output(['sysctl', '-n', 'hw.memsize'], text=True, stderr=subprocess.DEVNULL)) / 2**30
+    except Exception:
+        try:
+            return os.sysconf('SC_PAGE_SIZE') * os.sysconf('SC_PHYS_PAGES') / 2**30
+        except Exception:
+            return 0.0
+
+
+def chip() -> str:
+    if 'chip' not in _MAQUINA:
+        try:
+            _MAQUINA['chip'] = subprocess.check_output(['sysctl', '-n', 'machdep.cpu.brand_string'], text=True, stderr=subprocess.DEVNULL).strip()
+        except Exception:
+            _MAQUINA['chip'] = platform.machine()
+    return _MAQUINA['chip']
+
+
+def presente(rel: str) -> bool:
+    p = MLX_DIR / rel
+    return p.exists() or p.is_symlink()
+
+
+# ---------------------------------------------------------------- el material
+def limpio(nombre: str, largo=80) -> str:
+    """Un nombre de carpeta o de archivo sin barras, sin puntos delante y sin
+    nada que no sea letra, número, espacio, guion, guion bajo o punto: lo que
+    manda DAWning nunca sale de su carpeta."""
+    s = re.sub(r'[^\w .\-]', '_', str(nombre or ''), flags=re.UNICODE).strip().lstrip('.')
+    s = re.sub(r'\s+', ' ', s)[:largo].strip()
+    return s or 'sin nombre'
+
+
+def dentro_de(raiz: Path, p: Path) -> bool:
+    try:
+        p.resolve().relative_to(raiz.resolve())
+        return True
+    except Exception:
+        return False
+
+
+def segundos_wav(p: Path) -> float:
+    """La duración de un WAV leyendo su cabecera (fmt y data), sin librerías;
+    de lo demás, la de soundfile si está, o 0."""
+    try:
+        with open(p, 'rb') as f:
+            cab = f.read(12)
+            if cab[:4] == b'RIFF' and cab[8:12] == b'WAVE':
+                bpf = None
+                while True:
+                    h = f.read(8)
+                    if len(h) < 8:
+                        return 0.0
+                    tid, tam = h[:4], struct.unpack('<I', h[4:])[0]
+                    if tid == b'fmt ':
+                        d = f.read(tam)
+                        canales, sr = struct.unpack('<HI', d[2:8])
+                        bits = struct.unpack('<H', d[14:16])[0]
+                        bpf = (sr, canales * bits // 8)
+                        if tam % 2:
+                            f.read(1)
+                    elif tid == b'data':
+                        return tam / bpf[1] / bpf[0] if bpf and bpf[1] else 0.0
+                    else:
+                        f.seek(tam + (tam % 2), 1)
+    except Exception:
+        return 0.0
+    try:
+        import soundfile
+        return float(soundfile.info(str(p)).duration)
+    except Exception:
+        return 0.0
+
+
+_DURACIONES = {}
+
+
+def conjuntos() -> list:
+    """Los conjuntos de material: carpetas de material/ con sus audios."""
+    out = []
+    if not MATERIAL.is_dir():
+        return out
+    for d in sorted(MATERIAL.iterdir(), key=lambda x: x.name.lower()):
+        if not d.is_dir() or d.name.startswith('.'):
+            continue
+        n, seg = 0, 0.0
+        for f in d.iterdir():
+            if f.suffix.lower() in AUDIO_EXT and not f.name.startswith('.'):
+                n += 1
+                try:
+                    clave = (str(f), f.stat().st_mtime, f.stat().st_size)
+                except OSError:
+                    continue
+                if clave not in _DURACIONES:
+                    _DURACIONES[clave] = segundos_wav(f)
+                seg += _DURACIONES[clave]
+        out.append({'nombre': d.name, 'archivos': n, 'segundos': round(seg, 1), 'ruta': str(d)})
+    return out
+
+
+def leer_metadatos(p: Path) -> dict:
+    """La cabecera de un .safetensors: ocho bytes con su largo y un JSON. Los
+    LoRA de Underfit y de Stability llevan en __metadata__ un lora_config con
+    el modelo base, el paso y el tipo."""
+    try:
+        with open(p, 'rb') as f:
+            n = struct.unpack('<Q', f.read(8))[0]
+            if n > 50 * 2**20:
+                return {}
+            cab = json.loads(f.read(n))
+        meta = cab.get('__metadata__') or {}
+        cfg = meta.get('lora_config')
+        if isinstance(cfg, str):
+            try:
+                cfg = json.loads(cfg)
+            except Exception:
+                cfg = {}
+        return cfg if isinstance(cfg, dict) else {}
+    except Exception:
+        return {}
+
+
+def modelo_de_base(base: str):
+    b = str(base or '').lower()
+    if 'medium' in b:
+        return 'medium'
+    if 'sm-music' in b or 'small' in b:
+        return 'small'
+    if 'sfx' in b:
+        return 'sfx'
+    return None
+
+
+_METAS = {}
+
+
+def estilos() -> list:
+    """Los estilos que hay: lo que ha entrenado Underfit y lo que se haya
+    dejado en estilos/. El id es la ruta desde la carpeta del programa, que es
+    lo único que DAWning devuelve al generar."""
+    rutas = []
+    if ESTILOS.is_dir():
+        rutas += [(p, None) for p in sorted(ESTILOS.glob('*.safetensors'))]
+    runs = UNDERFIT_ESTADO / 'runs'
+    if runs.is_dir():
+        # runs/<ejecución>/<sesión>/checkpoints/<nombre>-step=N-epoch=M.safetensors
+        for run in sorted(runs.iterdir()):
+            for ses in sorted(run.iterdir()) if run.is_dir() else ():
+                ck = ses / 'checkpoints'
+                if ck.is_dir():
+                    rutas += [(p, run.name) for p in sorted(ck.glob('*.safetensors'))]
+    out = []
+    for p, run in rutas:
+        if p.name.startswith('.'):
+            continue
+        try:
+            st = p.stat()
+        except OSError:
+            continue
+        clave = (str(p), st.st_mtime)
+        if clave not in _METAS:
+            _METAS[clave] = leer_metadatos(p)
+        cfg = _METAS[clave]
+        m = re.search(r'step=(\d+)', p.name)
+        paso = int(m.group(1)) if m else cfg.get('step')
+        nombre = re.sub(r'-step=\d+.*$', '', p.stem) if m else p.stem
+        out.append({'id': str(p.relative_to(AQUI)), 'nombre': nombre, 'paso': paso,
+                    'modelo': modelo_de_base(cfg.get('base_model')), 'origen': 'underfit' if run else 'carpeta',
+                    'fecha': int(st.st_mtime)})
+    out.sort(key=lambda e: (e['nombre'].lower(), e['paso'] or 0))
+    return out
+
+
+def ruta_estilo(id_: str) -> Path:
+    """El archivo de un id de estilo, siempre dentro de estilos/ o de las
+    ejecuciones de Underfit."""
+    p = (AQUI / str(id_ or ''))
+    if p.suffix != '.safetensors' or not p.is_file() or not (dentro_de(ESTILOS, p) or dentro_de(UNDERFIT_ESTADO / 'runs', p)):
+        raise Fallo('estilo', 'Ese estilo ya no está en Loop Kreaitor para Mac')
+    return p.resolve()
+
+
+# ---------------------------------------------------------------- Underfit
+def underfit_instalado() -> bool:
+    return (UNDERFIT_DIR / 'dashboard' / 'server.py').is_file() and (UNDERFIT_DIR / '.venv' / 'bin' / 'python').exists()
+
+
+def underfit_vivo() -> bool:
+    try:
+        with urllib.request.urlopen(f'http://127.0.0.1:{UNDERFIT_PUERTO}/api/status', timeout=0.6) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def arrancar_underfit() -> str:
+    """Arranca el panel de Underfit si no está, sólo para este ordenador, con
+    el entrenador MLX de la carpeta de Loop Kreaitor y su estado fuera del código
+    (para que actualizar Underfit no se lleve lo entrenado). Va en su propia
+    sesión: si este programa se reinicia, el panel —y lo que esté
+    entrenando— sigue."""
+    url = f'http://127.0.0.1:{UNDERFIT_PUERTO}/'
+    if underfit_vivo():
+        return url
+    if not underfit_instalado():
+        raise Fallo('underfit', 'Underfit no está instalado: pasa el instalador con «Estilos» marcado')
+    UNDERFIT_ESTADO.mkdir(parents=True, exist_ok=True)
+    env = dict(os.environ, UNDERFIT_ENGINE='mlx', UNDERFIT_MLX_ROOT=str(MLX_DIR),
+               UNDERFIT_MLX_PYTHON=str(MLX_DIR / '.venv' / 'bin' / 'python'),
+               UNDERFIT_STATE_DIR=str(UNDERFIT_ESTADO), UNDERFIT_DASHBOARD_HOST='127.0.0.1',
+               UNDERFIT_DASHBOARD_PORT=str(UNDERFIT_PUERTO), PYTHONUNBUFFERED='1')
+    with open(AQUI / 'underfit.log', 'ab') as salida:
+        subprocess.Popen([str(UNDERFIT_DIR / '.venv' / 'bin' / 'python'), 'dashboard/server.py'],
+                         cwd=str(UNDERFIT_DIR), env=env, stdout=salida, stderr=subprocess.STDOUT,
+                         stdin=subprocess.DEVNULL, start_new_session=True)
+    for _ in range(120):
+        time.sleep(0.5)
+        if underfit_vivo():
+            log('Underfit arrancado en', url)
+            return url
+    raise Fallo('underfit', f'Underfit no ha arrancado: mira {AQUI / "underfit.log"}')
+
+
+# ---------------------------------------------------------------- el motor
+class Motor:
+    """Un modelo cargado a la vez. Todas las llamadas a MLX se hacen desde el
+    mismo hilo (el ejecutor de un solo hilo de abajo)."""
+
+    def __init__(self, simulado=False):
+        self.simulado = simulado
+        self.cual = None
+        self.estilo = None
+        self.ultimo = time.time()
+        self.S = None
+        self.frugal = (not simulado) and 0 < ram_gb() <= 8.5
+
+    # -- descargas
+    def bajado(self, modelo) -> bool:
+        if self.simulado:
+            return getattr(self, '_sim_bajado', {}).get(modelo, modelo == 'small')
+        return all(presente(rel) for rel, _ in DESCARGAS[modelo]['archivos'])
+
+    def bajar(self, modelo, aviso):
+        """Baja lo que falte del modelo. `aviso(n, total)` en bytes."""
+        archivos = DESCARGAS[modelo]['archivos']
+        total = sum(t for _, t in archivos)
+        if self.simulado:
+            for k in range(11):
+                aviso(total * k // 10, total); time.sleep(0.02)
+            self._sim_bajado = dict(getattr(self, '_sim_bajado', {}), **{modelo: True})
+            return
+        self._importar()
+        hechos = sum(t for rel, t in archivos if presente(rel))
+        aviso(hechos, total)
+        for rel, tam in archivos:
+            if presente(rel):
+                continue
+            parar = threading.Event()
+            vigia = threading.Thread(target=self._vigilar, args=(tam, hechos, total, aviso, parar), daemon=True)
+            vigia.start()
+            try:
+                self.S.ensure_local(rel, verbose=False)
+            except Exception as e:
+                raise Fallo('red', f'No se pudo bajar {Path(rel).name} de Hugging Face: {e}')
+            finally:
+                parar.set(); vigia.join(1)
+            hechos += tam
+            aviso(hechos, total)
+
+    @staticmethod
+    def _vigilar(tam, hechos, total, aviso, parar):
+        """hf_hub_download no da progreso: se mira cuánto pesa el .incomplete
+        que va escribiendo en la caché de Hugging Face."""
+        try:
+            from huggingface_hub import constants
+            blobs = Path(constants.HF_HUB_CACHE) / ('models--' + REPO_HF.replace('/', '--')) / 'blobs'
+        except Exception:
+            return
+        while not parar.wait(0.5):
+            try:
+                n = max((f.stat().st_size for f in blobs.glob('*.incomplete')), default=0)
+                aviso(hechos + min(n, tam), total)
+            except Exception:
+                pass
+
+    # -- cargar y soltar
+    def _importar(self):
+        if self.S is not None:
+            return
+        sys.path.insert(0, str(MLX_DIR))
+        sys.path.insert(0, str(MLX_DIR / 'scripts'))
+        try:
+            import sa3_mlx as S          # el script de Stability: sus piezas, sin su main()
+        except Exception as e:
+            raise Fallo('mlx', f'No se pudo cargar MLX: {e}')
+        self.S = S
+
+    def soltar(self):
+        if self.simulado:
+            self.cual = None
+            return
+        for k in ('t5', 'pad', 'secs', 'secs_W0', 'dit', 'dec', 'chunk_fn'):
+            if hasattr(self, k):
+                delattr(self, k)
+        self.cual = None
+        self.estilo = None
+        gc.collect()                  # que no quede nada de MLX colgando de un ciclo
+        if self.S is not None:
+            self.S._free_to_pool()
+
+    def memoria(self):
+        """Lo que MLX tiene ocupado ahora, en bytes; None si MLX no se ha
+        cargado o no sabe decirlo. Es lo que deja ver que soltar ha servido."""
+        if self.simulado:
+            return 5_100_000_000 if self.cual == 'medium' else 1_700_000_000 if self.cual else 0
+        if self.S is None:
+            return None
+        mx = self.S.mx
+        for f in (getattr(mx, 'get_active_memory', None), getattr(getattr(mx, 'metal', None), 'get_active_memory', None)):
+            if f:
+                try:
+                    return int(f())
+                except Exception:
+                    pass
+        return None
+
+    def cargar(self, modelo, aviso_fase, estilo=None, pasos=8):
+        """Carga el modelo y, si se pide, un estilo: `estilo` = (ruta, fuerza)
+        o None. El LoRA se suma a la DiT AL CARGARLA —como hace `sa3 --lora`—,
+        así que cambiar de estilo o de fuerza recarga sólo la DiT; el texto y
+        el decodificador se quedan. Los LoRA de Underfit llevan además un
+        cambio en el condicionador de la duración, que se carga aparte de la
+        DiT: se aplica sobre una copia de sus pesos de fábrica."""
+        if self.cual == modelo and self.estilo == estilo:
+            return
+        if self.cual != modelo:
+            self.soltar()
+        if self.simulado:
+            aviso_fase('cargando'); time.sleep(0.05)
+            self.cual, self.estilo = modelo, estilo
+            return
+        self._importar()
+        S, mx = self.S, self.S.mx
+        cfg = MODELOS[modelo]
+        aviso_fase('cargando')
+        t0 = time.time()
+        specs = None
+        if estilo:
+            from models.defs.lora_merge import parse_lora_spec, apply_conditioner_lora, LoraError
+            specs = [parse_lora_spec([estilo[0], f'strength={estilo[1]:g}'], 1.0)]
+        if self.cual != modelo:
+            self.t5 = S.T5Gemma.from_npz(str(S.ensure_local(S.T5GEMMA_NPZ_REL, verbose=False)))
+            ckpt = str(S.ensure_local(S.DIT_CHOICES[cfg['dit']]['ckpt'], verbose=False))
+            self.pad, self.secs = S.load_conditioner_from_npz(ckpt, prefix='cond.')
+            self.secs_W0 = self.secs.W
+            self.dec, self.chunk_fn, (self.chunk, self.ovl) = S.load_decoder(cfg['decoder'], mx.float32)
+        else:
+            if hasattr(self, 'dit'):
+                del self.dit
+            S._free_to_pool()
+        self.cual, self.estilo = None, None
+        # T_lat sólo dimensiona un búfer de ceros que la DiT no usa en texto a
+        # audio: el mismo modelo vale para cualquier duración.
+        try:
+            self.dit, _ = S.load_dit(cfg['dit'], T_lat=320, dtype=mx.float16, lora_specs=specs, num_steps=pasos)
+            self.secs.W = self.secs_W0
+            if specs:
+                self.secs.W, _n = apply_conditioner_lora(self.secs_W0, specs)
+        except Exception as e:
+            if specs and isinstance(e, (LoraError, ValueError)):
+                self.soltar()
+                raise Fallo('estilo', f'Ese estilo no encaja con {cfg["nombre"]}: {e}')
+            raise
+        self.cual, self.estilo = modelo, estilo
+        log(f'{cfg["nombre"]} cargado en {time.time() - t0:.1f} s'
+            + (f' con el estilo {Path(estilo[0]).name} al {estilo[1]:g}' if estilo else ''))
+
+    # -- generar
+    def generar(self, prompt, segundos, semilla, pasos, modelo, aviso_fase, aviso_paso, cancelado, estilo=None):
+        self.ultimo = time.time()
+        if not self.bajado(modelo):
+            aviso_fase('bajando')
+            self.bajar(modelo, lambda n, t: aviso_fase('bajando', n, t))
+            if cancelado():
+                raise Cancelado()
+        self.cargar(modelo, aviso_fase, estilo, pasos)
+        if self.simulado:
+            return self._simular(prompt, segundos, semilla, pasos, aviso_paso, cancelado, estilo)
+        S, mx, np = self.S, self.S.mx, self.S.np
+        dtype = mx.float16
+        # El mismo camino que sa3_mlx.main(): texto con el relleno aprendido y
+        # la duración, muestreador pingpong con el calendario LogSNR, y el
+        # decodificador SAME en fp32.
+        embeds, mask = self.t5.encode([prompt], max_len=256)
+        embeds = embeds.astype(dtype)
+        cross_t = S.apply_prompt_padding(embeds, mask, self.pad.astype(dtype))
+        seg_emb = self.secs(float(segundos)).astype(dtype)
+        cross = mx.concatenate([cross_t, seg_emb], axis=1)
+        glob = seg_emb[:, 0, :]
+        mx.eval(cross, glob)
+        T_lat = max(1, math.ceil(segundos * SR / LATENTE))
+        sigmas = S.build_pingpong_schedule(pasos, sigma_max=1.0, use_logsnr_shift=True)
+        ruido = mx.random.normal((1, 256, T_lat), dtype=dtype, key=mx.random.key(semilla))
+        mx.eval(ruido)
+        dit = self.dit
+
+        def fn(x, t):
+            return dit(x, t, cross, glob, local_add_cond=None)
+
+        def paso(i, n):
+            aviso_paso(i, n)
+            if cancelado():
+                raise Cancelado()
+
+        # Un estilo con pasos acotados se vuelve a sumar en los cambios de
+        # tramo (`_lora_plan`, como en sa3_mlx.main); uno entero ya va dentro.
+        plan = getattr(dit, '_lora_plan', None)
+        lat = S.sample_flow_pingpong(fn, ruido, sigmas, seed=semilla + 1, on_step=paso,
+                                     before_step=plan.sync if plan else None)
+        mx.eval(lat)
+        lat = lat.astype(mx.float32)
+        chunk, ovl = self.chunk, self.ovl
+        if T_lat > chunk + 2 * ovl:
+            parches = self.chunk_fn(self.dec, lat, chunk, ovl)
+        elif T_lat % 2 == 0:
+            parches = self.dec(lat)
+        elif T_lat > 6:
+            parches = self.chunk_fn(self.dec, lat, 2, 2)
+        else:
+            par = mx.concatenate([lat, lat[..., -1:]], axis=-1)
+            parches = self.dec(par)[..., : T_lat * 16]
+        audio = S.patched_decode(parches, patch_size=256, channels=2)
+        mx.eval(audio)
+        a = np.array(audio.astype(mx.float32))[0]
+        a = a[:, : int(round(segundos * SR))]
+        if self.frugal:          # con 8 GB no se queda nada cargado
+            self.soltar()
+        self.ultimo = time.time()
+        return np.ascontiguousarray(a, dtype=np.float32)
+
+    def _simular(self, prompt, segundos, semilla, pasos, aviso_paso, cancelado, estilo=None):
+        """Para las pruebas: un loop con un bombo en cada pulso a 120 BPM y un
+        La sostenido, del largo pedido —con un estilo, el La sube con la
+        fuerza, para que se note—. Sin MLX ni numpy obligatorio."""
+        import array
+        for i in range(pasos):
+            time.sleep(0.03)
+            aviso_paso(i + 1, pasos)
+            if cancelado():
+                raise Cancelado()
+        n = int(round(segundos * SR))
+        L = array.array('f', bytes(4 * n))
+        pulso = int(SR * 0.5)
+        for k in range(0, n, pulso):
+            for j in range(min(4000, n - k)):
+                L[k + j] = 0.8 * math.exp(-j / 600) * math.sin(2 * math.pi * 55 * j / SR)
+        la = 0.1 * (1 + (estilo[1] if estilo else 0))
+        for j in range(n):
+            L[j] += la * math.sin(2 * math.pi * 220 * j / SR)
+        return (L, L)
+
+
+# ---------------------------------------------------------------- el servidor
+class Servidor:
+    def __init__(self, motor: Motor, puerto: int):
+        self.motor = motor
+        self.puerto = puerto
+        self.hilo = ThreadPoolExecutor(max_workers=1)     # MLX, siempre en el mismo hilo
+        self.ocupado = None
+        self.cancelados = set()
+        self.uf_vivo = False
+        self.uf_hilo = ThreadPoolExecutor(max_workers=2)  # Underfit y el disco, fuera del de MLX
+
+    def estado(self):
+        try:
+            libre = shutil.disk_usage(str(AQUI)).free
+        except Exception:
+            libre = 0
+        return {
+            't': 'hola', 'v': PROTOCOLO, 'version': VERSION, 'simulado': self.motor.simulado,
+            'modelos': {k: {'nombre': m['nombre'], 'bajado': self.motor.bajado(k), 'bytes': sum(t for _, t in m['archivos'])}
+                        for k, m in MODELOS.items()},
+            'cargado': self.motor.cual, 'ocupado': bool(self.ocupado),
+            'ram': round(ram_gb(), 1), 'chip': chip(), 'disco': libre,
+            'estilo': self.estilo_cargado(),
+            'entreno': {'bajado': self.motor.bajado('entreno'), 'bytes': sum(t for _, t in DESCARGAS['entreno']['archivos'])},
+            'underfit': {'instalado': underfit_instalado(), 'vivo': self.uf_vivo, 'url': f'http://127.0.0.1:{UNDERFIT_PUERTO}/'},
+            'material': conjuntos(), 'carpeta_material': str(MATERIAL), 'carpeta_estilos': str(ESTILOS),
+            'estilos': estilos(), 'memoria': self.motor.memoria(),
+        }
+
+    def estilo_cargado(self):
+        e = self.motor.estilo
+        if not e:
+            return None
+        try:
+            return {'id': str(Path(e[0]).relative_to(AQUI)), 'fuerza': e[1]}
+        except ValueError:
+            return None
+
+    @staticmethod
+    def origen_valido(origen):
+        """Sólo DAWning en este ordenador: localhost o 127.0.0.1, que es desde
+        donde lo sirven DAWning.app y DAWning (Mac). Sin cabecera Origin es un
+        programa de este ordenador, no un navegador: vale. «null» y file:// ya
+        no (14-dic-2026): los manda también cualquier web dentro de un iframe
+        con sandbox o abierta como data:, y así podía mandarle trabajos al
+        programa. Con LOOPAI_ORIGEN_NULO=1 en el entorno vuelven a valer."""
+        if origen is None:
+            return True
+        if origen in ('null', 'file://'):
+            return os.environ.get('LOOPAI_ORIGEN_NULO') == '1'
+        o = origen.lower()
+        for base in ('http://localhost', 'https://localhost', 'http://127.0.0.1', 'https://127.0.0.1'):
+            if o == base or o.startswith(base + ':'):
+                return True
+        return False
+
+    def http(self, conexion, peticion):
+        origen = peticion.headers.get('Origin')
+        if peticion.path.split('?')[0] == '/estado':
+            return conexion.respond(200, json.dumps(self.estado()) + '\n')
+        if not self.origen_valido(origen):
+            log('rechazado el origen', origen)
+            return conexion.respond(403, 'Origen no permitido\n')
+        return None
+
+    async def atender(self, ws):
+        bucle = asyncio.get_running_loop()
+
+        def mandar(m):
+            asyncio.run_coroutine_threadsafe(ws.send(json.dumps(m)), bucle)
+
+        pendiente = None           # la cabecera de un «material» que espera su binario
+        try:
+            async for crudo in ws:
+                if isinstance(crudo, bytes):
+                    if pendiente is not None:
+                        m, pendiente = pendiente, None
+                        await self.guardar_material(ws, m, crudo)
+                    continue
+                try:
+                    m = json.loads(crudo)
+                except Exception:
+                    continue
+                t = m.get('t')
+                if t == 'hola':
+                    await ws.send(json.dumps(self.estado()))
+                elif t == 'cancelar':
+                    self.cancelados.add(m.get('id'))
+                elif t in ('generar', 'bajar'):
+                    asyncio.ensure_future(self.trabajo(ws, m, mandar))
+                elif t == 'material':
+                    pendiente = m
+                elif t in ('material_borrar', 'finder', 'underfit'):
+                    asyncio.ensure_future(self.orden(ws, m))
+                elif t == 'soltar':
+                    asyncio.ensure_future(self.soltar_ya(ws, m))
+        except Exception as e:
+            log('conexión cerrada:', e)
+
+    async def guardar_material(self, ws, m, datos):
+        """Un audio del material con su descripción: material/<conjunto>/<archivo>
+        y, al lado, <archivo>.txt —el convenio de Stable Audio 3 que Underfit
+        lee como «prompt» de ese audio—."""
+        id_ = m.get('id')
+        try:
+            if len(datos) > MAX_ARCHIVO:
+                raise Fallo('material', 'El archivo es demasiado grande (más de 60 MB)')
+            conj = limpio(m.get('conjunto'))
+            nombre = limpio(m.get('archivo'), 120)
+            base, ext = os.path.splitext(nombre)
+            if ext.lower() not in AUDIO_EXT:
+                base, ext = nombre, '.wav'
+            carpeta = MATERIAL / conj
+            destino = carpeta / (base + ext.lower())
+            if not dentro_de(MATERIAL, destino):
+                raise Fallo('material', 'Nombre no válido')
+            texto = str(m.get('texto') or '').strip()
+
+            def escribir():
+                nonlocal destino
+                carpeta.mkdir(parents=True, exist_ok=True)
+                # Lo que ya está no se pisa: «nombre 2», «nombre 3»…
+                k = 2
+                while destino.exists():
+                    destino = carpeta / f'{base} {k}{ext.lower()}'
+                    k += 1
+                tmp = destino.with_name('.' + destino.name + '.tmp')
+                tmp.write_bytes(datos)
+                os.replace(tmp, destino)
+                txt = destino.with_suffix('.txt')
+                if texto:
+                    txt.write_text(texto + '\n', encoding='utf-8')
+                elif txt.exists():
+                    txt.unlink()
+
+            await asyncio.get_running_loop().run_in_executor(self.uf_hilo, escribir)
+            await ws.send(json.dumps({'t': 'guardado', 'id': id_, 'conjunto': conj, 'archivo': destino.name}))
+        except Fallo as e:
+            await ws.send(json.dumps({'t': 'error', 'id': id_, 'codigo': e.codigo, 'msg': e.msg}))
+        except Exception as e:
+            log('fallo al guardar material:', repr(e))
+            await ws.send(json.dumps({'t': 'error', 'id': id_, 'codigo': 'material', 'msg': str(e)}))
+
+    async def orden(self, ws, m):
+        """Lo que no es generar ni bajar: borrar un conjunto, enseñar una
+        carpeta en el Finder, arrancar Underfit."""
+        id_, t = m.get('id'), m.get('t')
+        bucle = asyncio.get_running_loop()
+        try:
+            if t == 'underfit':
+                url = await bucle.run_in_executor(self.uf_hilo, arrancar_underfit)
+                self.uf_vivo = True
+                await ws.send(json.dumps({'t': 'underfit', 'id': id_, 'url': url}))
+                return
+            if t == 'material_borrar':
+                d = MATERIAL / limpio(m.get('conjunto'))
+                if not d.is_dir() or not dentro_de(MATERIAL, d) or d.resolve() == MATERIAL.resolve():
+                    raise Fallo('material', 'Ese material ya no está')
+                await bucle.run_in_executor(self.uf_hilo, shutil.rmtree, str(d))
+            elif t == 'finder':
+                que = m.get('que') or 'material'
+                d = ESTILOS if que == 'estilos' else MATERIAL if que == 'material' else MATERIAL / limpio(que)
+                if not dentro_de(AQUI, d):
+                    raise Fallo('material', 'Carpeta no válida')
+                d.mkdir(parents=True, exist_ok=True)
+                if not self.motor.simulado:
+                    subprocess.Popen(['open', str(d)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            await ws.send(json.dumps({'t': 'hecho', 'id': id_}))
+        except Fallo as e:
+            await ws.send(json.dumps({'t': 'error', 'id': id_, 'codigo': e.codigo, 'msg': e.msg}))
+        except Exception as e:
+            log('fallo:', repr(e))
+            await ws.send(json.dumps({'t': 'error', 'id': id_, 'codigo': 'otro', 'msg': str(e)}))
+
+    async def trabajo(self, ws, m, mandar):
+        id_ = m.get('id')
+        modelo = m.get('modelo') or 'small'
+        if modelo not in (DESCARGAS if m['t'] == 'bajar' else MODELOS):
+            await ws.send(json.dumps({'t': 'error', 'id': id_, 'codigo': 'modelo', 'msg': f'No conozco el modelo {modelo}'}))
+            return
+        if self.ocupado:
+            await ws.send(json.dumps({'t': 'error', 'id': id_, 'codigo': 'ocupado', 'msg': 'Ya está generando'}))
+            return
+        self.ocupado = id_
+        cancelado = lambda: id_ in self.cancelados
+        fase = lambda f, n=None, total=None: mandar({'t': 'fase', 'id': id_, 'f': f, 'n': n, 'total': total})
+        try:
+            if m['t'] == 'bajar':
+                await asyncio.get_running_loop().run_in_executor(
+                    self.hilo, lambda: self.motor.bajar(modelo, lambda n, tt: fase('bajando', n, tt)))
+                await ws.send(json.dumps({'t': 'bajado', 'id': id_, 'modelo': modelo}))
+                return
+            segundos = max(0.5, min(380.0, float(m.get('segundos') or 10)))
+            pasos = max(1, min(32, int(m.get('pasos') or 8)))
+            semilla = int(m.get('semilla') or 0) & 0xFFFFFFFF
+            prompt = str(m.get('prompt') or '')
+            estilo = None
+            if m.get('estilo'):
+                fuerza = max(0.0, min(2.0, float(m.get('fuerza') if m.get('fuerza') is not None else 1.0)))
+                estilo = (str(ruta_estilo(m['estilo'])), round(fuerza, 2))
+            t0 = time.time()
+            L, R = await asyncio.get_running_loop().run_in_executor(
+                self.hilo, lambda: self.motor.generar(prompt, segundos, semilla, pasos, modelo, fase,
+                                                      lambda i, n: mandar({'t': 'paso', 'id': id_, 'i': i, 'n': n}), cancelado, estilo))
+            n = len(L)
+            await ws.send(json.dumps({'t': 'audio', 'id': id_, 'sr': SR, 'n': n, 'ms': round((time.time() - t0) * 1000), 'modelo': modelo,
+                                      'estilo': m.get('estilo') if estilo else None, 'fuerza': estilo[1] if estilo else None}))
+            await ws.send(memoryview(L).cast('B').tobytes() + memoryview(R).cast('B').tobytes())
+            log(f'generado {n / SR:.1f} s con {modelo} en {time.time() - t0:.1f} s'
+                + (f' (estilo {Path(estilo[0]).name} al {estilo[1]:g})' if estilo else ''))
+        except Cancelado:
+            await ws.send(json.dumps({'t': 'error', 'id': id_, 'codigo': 'cancelado'}))
+        except Fallo as e:
+            await ws.send(json.dumps({'t': 'error', 'id': id_, 'codigo': e.codigo, 'msg': e.msg}))
+        except Exception as e:
+            log('fallo:', repr(e))
+            await ws.send(json.dumps({'t': 'error', 'id': id_, 'codigo': 'otro', 'msg': str(e)}))
+        finally:
+            self.ocupado = None
+            self.cancelados.discard(id_)
+
+    async def soltar_ya(self, ws, m):
+        """Suelta el modelo AHORA, sin esperar a los quince minutos: lo pide
+        DAWning con «Soltar de la memoria». Generando no se puede —el modelo
+        está trabajando—; mientras suelta, cuenta como ocupado, para que una
+        generación que llegue en ese instante no lo encuentre a medias."""
+        id_ = m.get('id')
+        if self.ocupado:
+            await ws.send(json.dumps({'t': 'error', 'id': id_, 'codigo': 'ocupado', 'msg': 'Está generando'}))
+            return
+        antes = self.motor.cual
+        self.ocupado = id_
+        try:
+            if antes:
+                await asyncio.get_running_loop().run_in_executor(self.hilo, self.motor.soltar)
+                log(f'{MODELOS[antes]["nombre"]} soltado a petición de DAWning')
+            await ws.send(json.dumps({'t': 'soltado', 'id': id_, 'modelo': antes}))
+        except Exception as e:
+            log('fallo al soltar:', repr(e))
+            await ws.send(json.dumps({'t': 'error', 'id': id_, 'codigo': 'otro', 'msg': str(e)}))
+        finally:
+            self.ocupado = None
+
+    async def vigilar_memoria(self):
+        """Suelta el modelo tras un rato sin usarse: no hay por qué tener 5 GB
+        ocupados mientras se mezcla."""
+        while True:
+            await asyncio.sleep(60)
+            if self.motor.cual and not self.ocupado and time.time() - self.motor.ultimo > SUELTA_TRAS:
+                await asyncio.get_running_loop().run_in_executor(self.hilo, self.motor.soltar)
+                log('modelo soltado por inactividad')
+
+    async def vigilar_underfit(self):
+        """Si el panel de Underfit está funcionando, para que DAWning lo diga
+        sin esperar: se mira cada cinco segundos, fuera del bucle."""
+        while True:
+            if underfit_instalado():
+                self.uf_vivo = await asyncio.get_running_loop().run_in_executor(self.uf_hilo, underfit_vivo)
+            else:
+                self.uf_vivo = False
+            await asyncio.sleep(5)
+
+    async def correr(self):
+        from websockets.asyncio.server import serve
+        # El material llega en mensajes binarios de hasta 60 MB.
+        async with serve(self.atender, '127.0.0.1', self.puerto, process_request=self.http,
+                         max_size=MAX_ARCHIVO + 2**20, ping_interval=20, ping_timeout=60):
+            log(f'Loop Kreaitor para Mac {VERSION} escuchando en 127.0.0.1:{self.puerto}'
+                + (' (simulado)' if self.motor.simulado else ''))
+            asyncio.ensure_future(self.vigilar_underfit())
+            await self.vigilar_memoria()
+
+
+def main():
+    ap = argparse.ArgumentParser(description='Loop Kreaitor para Mac (DAWning)')
+    ap.add_argument('--puerto', type=int, default=int(os.environ.get('LOOPAI_PUERTO', '9912')))
+    ap.add_argument('--simulado', action='store_true', help='sin MLX: un loop sintético, para pruebas')
+    ap.add_argument('--bajar', choices=list(DESCARGAS), help='baja un modelo y sale (lo usa el instalador)')
+    a = ap.parse_args()
+    motor = Motor(simulado=a.simulado)
+    if a.bajar:
+        ant = [-1]
+
+        def aviso(n, total):
+            pct = int(100 * n / max(1, total))
+            if pct != ant[0]:
+                ant[0] = pct
+                print(f'\r  {DESCARGAS[a.bajar]["nombre"]}: {n / 1e9:4.1f} de {total / 1e9:.1f} GB  ({pct:3d} %)', end='', flush=True)
+
+        try:
+            motor.bajar(a.bajar, aviso)
+        except Fallo as e:
+            print('\n  ' + e.msg, file=sys.stderr)
+            sys.exit(1)
+        print()
+        return
+    try:
+        asyncio.run(Servidor(motor, a.puerto).correr())
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == '__main__':
+    main()
+LOOPAI_SERVIDOR_PY
+echo "$VERSION" > "$DIR/version"
+bien "servidor.py $VERSION"
+
+for m in $MODELOS; do
+  b="$m"; [[ "$m" == estilos ]] && b=entreno
+  paso "Modelo $b (Hugging Face; la primera vez tarda, después no se vuelve a bajar)"
+  "$PY" "$DIR/servidor.py" --bajar "$b"
+  bien "$b listo"
+done
+
+# ---------------------------------------------------------------- 6. arranque con la sesión
+paso "Arranque con la sesión (launchd)"
+cat > "$DIR/desinstalar.command" <<LOOPAI_DESINSTALAR
+#!/bin/bash
+# Quita Loop Kreaitor para Mac. Los modelos están en la caché de Hugging Face
+# (~/.cache/huggingface/hub/models--stabilityai--stable-audio-3-optimized):
+# se borran también si se contesta que sí. El material y los estilos
+# entrenados son tuyos: si no se borran, se guardan en Documentos.
+launchctl bootout gui/\$(id -u)/$ETIQUETA 2>/dev/null || true
+pkill -f "underfit/.venv/bin/python dashboard/server.py" 2>/dev/null || true
+rm -f "$PLIST"
+read -r -p "¿Borrar también los modelos bajados (varios GB)? [s/N] " R
+if [[ "\$R" == s || "\$R" == S ]]; then rm -rf "\$HOME/.cache/huggingface/hub/models--stabilityai--stable-audio-3-optimized"; fi
+if [[ -n "\$(ls -A "$DIR/material" "$DIR/estilos" "$DIR/underfit-estado/runs" 2>/dev/null)" ]]; then
+  read -r -p "¿Borrar también tu material y tus estilos entrenados? Si no, se guardan en Documentos. [s/N] " R2
+  if [[ "\$R2" != s && "\$R2" != S ]]; then
+    G="\$HOME/Documents/LoopAI - material y estilos"
+    mkdir -p "\$G"
+    for c in material estilos; do [[ -d "$DIR/\$c" ]] && mv "$DIR/\$c" "\$G/\$c"; done
+    [[ -d "$DIR/underfit-estado/runs" ]] && mv "$DIR/underfit-estado/runs" "\$G/estilos-de-underfit"
+    echo "Guardado en \$G"
+  fi
+fi
+rm -rf "$DIR"
+echo "Loop Kreaitor para Mac quitado."
+LOOPAI_DESINSTALAR
+mkdir -p "$HOME/Library/LaunchAgents"
+cat > "$PLIST" <<LOOPAI_PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>$ETIQUETA</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>$PY</string>
+    <string>$DIR/servidor.py</string>
+    <string>--puerto</string>
+    <string>$PUERTO</string>
+  </array>
+  <key>WorkingDirectory</key><string>$DIR</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ProcessType</key><string>Interactive</string>
+  <key>StandardOutPath</key><string>$DIR/loopai.log</string>
+  <key>StandardErrorPath</key><string>$DIR/loopai.log</string>
+</dict>
+</plist>
+LOOPAI_PLIST
+launchctl bootout "gui/$(id -u)/$ETIQUETA" 2>/dev/null || true
+launchctl bootstrap "gui/$(id -u)" "$PLIST"
+for i in $(seq 1 40); do
+  if curl -fs "http://127.0.0.1:$PUERTO/estado" >/dev/null 2>&1; then break; fi
+  sleep 0.5
+done
+curl -fs "http://127.0.0.1:$PUERTO/estado" >/dev/null 2>&1 || fallo "El programa no ha arrancado. Mira $DIR/loopai.log"
+bien "funcionando en 127.0.0.1:$PUERTO, y arrancará solo con la sesión"
+
+printf '\n%s✓ Loop Kreaitor para Mac está listo.%s Vuelve a DAWning: lo detecta solo.\n' "$V" "$N"
+printf '%s  Para quitarlo: bash "%s/desinstalar.command"%s\n\n' "$D" "$DIR" "$N"
+trap - ERR
