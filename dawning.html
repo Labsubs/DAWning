@@ -76441,6 +76441,9 @@ function nuevaPistaDrumAux() {
    para Hold y para el principio del recorrido son el mismo acorde. 0,1 pulsos son
    43 ms a 138 BPM: cabe una mano, no cabe una semicorchea (0,25).
    ========================================================================== */
+(() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
+Object.assign(globalThis, { arpMirada, arpMiradaSola, rcParams, rcVoz, rcPatron, rcGlobal, rcIndice, rcSeccionesVuelta, rcCiclo, rcNotaAuto, rcNotas, rcPeriodico, rcSortearPatron, rcSortearDesp, rcPlanVolcado });
+Object.defineProperties(globalThis, { ARP_RACIMO: { get: () => ARP_RACIMO, enumerable: true, configurable: true }, RC_VOCES: { get: () => RC_VOCES, enumerable: true, configurable: true }, RC_PASOS: { get: () => RC_PASOS, enumerable: true, configurable: true }, RC_FAB_PAT: { get: () => RC_FAB_PAT, enumerable: true, configurable: true }, RC_ROLES: { get: () => RC_ROLES, enumerable: true, configurable: true }, rcMod: { get: () => rcMod, enumerable: true, configurable: true }, rcFuente: { get: () => rcFuente, enumerable: true, configurable: true } });
 const ARP_RACIMO = 0.1;
 
 /* Cuánto hay que mirar hacia atrás para que el arpegiador vea lo que YA suena en
@@ -76731,6 +76734,7 @@ function rcPlanVolcado(ps, Q) {
   return { g, pasos, loop, cortado, len: pasos * g.st };
 }
 
+})(); // ── fin de los nombres propios
 /* ============================================================================
    EUCLIDBEATS · ocho partes euclídeas para una caja de ritmos
    Un dispositivo MIDI que reparte k golpes en n pasos lo más parejo que se
@@ -76757,6 +76761,9 @@ function rcPlanVolcado(ps, Q) {
    primer golpe en el paso 1—, así que una parte y el euclídeo de un pad con
    los mismos números tocan lo mismo.
    ========================================================================== */
+(() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
+Object.assign(globalThis, { ebParams, ebParte, ebPatron, ebPaso, ebNota, ebNotas, ebCiclo, ebPlanVolcado, ebSortear, ebPatronDePad, ebDesdePads, ebNotasGuia });
+Object.defineProperties(globalThis, { EB_PARTES: { get: () => EB_PARTES, enumerable: true, configurable: true }, EB_FAB: { get: () => EB_FAB, enumerable: true, configurable: true }, EB_VOLCADOS: { get: () => EB_VOLCADOS, enumerable: true, configurable: true }, EB_TOPE_COMP: { get: () => EB_TOPE_COMP, enumerable: true, configurable: true }, EB_SEL: { get: () => EB_SEL, enumerable: true, configurable: true }, ebMod: { get: () => ebMod, enumerable: true, configurable: true } });
 const EB_PARTES = 8;
 const EB_PASOS_MAX = 32;
 const EB_PASO_DEF = 7;                   // 1/16, en la lista de SQStep (MSQ_RATE)
@@ -77051,6 +77058,7 @@ function ebNotasGuia(id) {
   return o;
 }
 
+})(); // ── fin de los nombres propios
 /* ============================================================================
    VELOUR, NOTELUNGO, ENTROPY Y SCALER · las utilidades de notas
    Cuatro dispositivos MIDI de utilidad (8-nov-2026), cada uno sobre UNA
@@ -77071,6 +77079,9 @@ function ebNotasGuia(id) {
    nada que corregir— y no en una escala bonita (ver «Un valor de fábrica no es
    un dato: decide por el usuario», en convenciones).
    ========================================================================== */
+(() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
+Object.assign(globalThis, { velourVel, scalerNota, ncoFig, ncoCola, ncoNotas });
+Object.defineProperties(globalThis, { NLG_FIG: { get: () => NLG_FIG, enumerable: true, configurable: true }, NLG_ROT: { get: () => NLG_ROT, enumerable: true, configurable: true }, SCL_ESC: { get: () => SCL_ESC, enumerable: true, configurable: true }, NCO_FIG: { get: () => NCO_FIG, enumerable: true, configurable: true }, NCO_ROT: { get: () => NCO_ROT, enumerable: true, configurable: true }, NCO_TOPE: { get: () => NCO_TOPE, enumerable: true, configurable: true }, MIDIFX: { get: () => MIDIFX, enumerable: true, configurable: true } });
 /* <<MIDI_UTIL>> */
 /* La clave de sorteo de una nota. `| 0`: `tmHash` mezcla enteros de 32 bits. */
 function utilClave(n) { return (Math.round(n.abs * 960) * 131 + n.p) | 0; }
@@ -77956,6 +77967,7 @@ const MIDIFX = {
   }
 };
 
+})(); // ── fin de los nombres propios
 /* ============================ GROOVE ============================
    El swing global del proyecto. Retrasa la SEGUNDA nota de cada pareja de
    pasos —lo que hacen todas las cajas de ritmos desde la Linn LM-1— y se

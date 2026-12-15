@@ -18,6 +18,9 @@
    nada que corregir— y no en una escala bonita (ver «Un valor de fábrica no es
    un dato: decide por el usuario», en convenciones).
    ========================================================================== */
+(() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
+Object.assign(globalThis, { velourVel, scalerNota, ncoFig, ncoCola, ncoNotas });
+Object.defineProperties(globalThis, { NLG_FIG: { get: () => NLG_FIG, enumerable: true, configurable: true }, NLG_ROT: { get: () => NLG_ROT, enumerable: true, configurable: true }, SCL_ESC: { get: () => SCL_ESC, enumerable: true, configurable: true }, NCO_FIG: { get: () => NCO_FIG, enumerable: true, configurable: true }, NCO_ROT: { get: () => NCO_ROT, enumerable: true, configurable: true }, NCO_TOPE: { get: () => NCO_TOPE, enumerable: true, configurable: true }, MIDIFX: { get: () => MIDIFX, enumerable: true, configurable: true } });
 /* <<MIDI_UTIL>> */
 /* La clave de sorteo de una nota. `| 0`: `tmHash` mezcla enteros de 32 bits. */
 function utilClave(n) { return (Math.round(n.abs * 960) * 131 + n.p) | 0; }
@@ -903,3 +906,4 @@ const MIDIFX = {
   }
 };
 
+})(); // ── fin de los nombres propios

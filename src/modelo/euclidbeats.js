@@ -24,6 +24,9 @@
    primer golpe en el paso 1—, así que una parte y el euclídeo de un pad con
    los mismos números tocan lo mismo.
    ========================================================================== */
+(() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
+Object.assign(globalThis, { ebParams, ebParte, ebPatron, ebPaso, ebNota, ebNotas, ebCiclo, ebPlanVolcado, ebSortear, ebPatronDePad, ebDesdePads, ebNotasGuia });
+Object.defineProperties(globalThis, { EB_PARTES: { get: () => EB_PARTES, enumerable: true, configurable: true }, EB_FAB: { get: () => EB_FAB, enumerable: true, configurable: true }, EB_VOLCADOS: { get: () => EB_VOLCADOS, enumerable: true, configurable: true }, EB_TOPE_COMP: { get: () => EB_TOPE_COMP, enumerable: true, configurable: true }, EB_SEL: { get: () => EB_SEL, enumerable: true, configurable: true }, ebMod: { get: () => ebMod, enumerable: true, configurable: true } });
 const EB_PARTES = 8;
 const EB_PASOS_MAX = 32;
 const EB_PASO_DEF = 7;                   // 1/16, en la lista de SQStep (MSQ_RATE)
@@ -318,3 +321,4 @@ function ebNotasGuia(id) {
   return o;
 }
 
+})(); // ── fin de los nombres propios
