@@ -1,20 +1,34 @@
 # Changelog
 
-All notable changes to DAWning are listed here. Versions follow `MAJOR.MINOR`; before 1.0, a minor version can change anything.
+All notable changes to DAWning are listed here. Versions follow `MAJOR.MINOR` (with a `.PATCH` for smaller releases); before 1.0, a minor version can change anything.
 
-## Unreleased
+## [0.9.1] — 2026-12-16
+
+### New
+
+- **Lookout**: when DAWning opens, it tells you if a newer version has been published on GitHub, with its notes and a link to download it. File ▸ Lookout checks by hand or turns it off.
+- **MIDIBay**: a MIDI track with no instrument can play an outboard synth and choose its bank and program from menus; both can be automated on the track and in clips.
+- **The native engine in Chrome, across threads**: in the browser, the Mac engine's graph can run in Web Workers, spreading tracks over several cores.
+- The CPU meter shows the busiest audio thread when the engine runs on several threads.
+
+### Engine
+
+- Audio threads with no work sleep, and the low-latency threads no longer spin by default.
+- The selected track takes the low-latency path only while you play it, and arming a track no longer puts it there.
+- The WebAssembly of the AudioWorklets is compiled whole when the module is created; each audio thread's young generation is 2 MB.
+- The main thread rests when nothing moves: stopped, silent and untouched, the drawing loop runs at 5 Hz instead of 60.
+- Meter messages from the compressors, limiter, channel strip and dynamic EQ reuse one object instead of allocating.
+- Exporting with a plugin that stops answering now stops with a message naming the plugin, instead of waiting on every block.
+
+### Fixes
+
+- The Log keeps renames, loop, tempo and time-signature changes; stems are rendered one by one; rendering no longer touches the live loop; ZIP imports have size limits.
 
 ### Security
 
 - A project file can no longer inject markup through a track colour; the bridges from the page to the Mac (Pure Data GUI, plugin paths) check what they receive; the MCP server no longer accepts `Origin: null` without its key.
 - A Content-Security-Policy with the hash of each inline script, sent by the local servers; the hardened runtime and Electron fuses in the `.dmg` app; rate limits and a CSP for TouchDAWn; size limits for WebSocket messages and SFZ files.
 - Empty `catch` blocks now leave a trace (`callados()` in the console).
-
-### Engine
-
-- The main thread rests when nothing moves: stopped, silent and untouched, the drawing loop runs at 5 Hz instead of 60.
-- Meter messages from the compressors, limiter, channel strip and dynamic EQ reuse one object instead of allocating.
-- Exporting with a plugin that stops answering now stops with a message naming the plugin, instead of waiting on every block.
 
 ### Code
 

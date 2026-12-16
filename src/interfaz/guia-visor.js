@@ -504,6 +504,11 @@ async function audioSettings() {
       <select class="num" id="sMotorIn" style="width:190px"><option value="${escHtml(AUD.motorEntrada || '')}">${T('Buscando…')}</option></select></div>
     <div class="frow natFila"><label>Dispositivo de salida<div class="hint">Su reloj manda: el buffer y la frecuencia son los suyos</div></label>
       <select class="num" id="sMotorDev" style="width:190px"><option value="${escHtml(AUD.motorAparato || '')}">${T('Buscando…')}</option></select></div>` : ''}
+    ${!(window.dawningNativo && window.dawningNativo.abrirMotor) && globalThis.crossOriginIsolated ? `<div class="frow"><label>Motor de audio<div class="hint">En varios hilos, el audio se reparte entre los núcleos del ordenador; suena unos 20 ms más tarde</div></label>
+      <select class="num" id="sMotorWeb" style="width:190px">
+        <option value="chrome"${AUD.motor !== 'hilos' ? ' selected' : ''}>${T('Chrome (Web Audio)')}</option>
+        <option value="hilos"${AUD.motor === 'hilos' ? ' selected' : ''}>${T('Chrome en varios hilos')}</option>
+      </select></div>` : ''}
     <div class="frow chromeFila"><label>Dispositivo de entrada<div class="hint">Lo que oyen las pistas de audio que no eligen otra interfaz en el botón IN de su tira</div></label><select class="num" id="sIn" style="width:190px"${blocked ? ' disabled' : ''}><option value="">${T('Predeterminada del sistema')}</option>${opt(ins, AUD.inputId)}</select></div>
     <div class="frow chromeFila"><label>Dispositivo de salida</label><select class="num" id="sOut" style="width:190px"${blocked || !ENV.canSink ? ' disabled' : ''}><option value="">${T('Predeterminada del sistema')}</option>${opt(outs, AUD.outputId)}</select></div>
     ${window.dawningNativo && window.dawningNativo.abrirMotor ? `<div class="frow natFila"><label>Buffer del aparato<div class="hint">Es también el bloque de proceso · ida y vuelta ahora: <b id="natIda"></b></div></label>
@@ -575,6 +580,7 @@ async function audioSettings() {
     ['Aplicar', async () => {
       AUD.sr = +$('#sSr').value; AUD.buffer = +$('#sBuf').value; AUD.bits = +$('#sBits').value; AUD.bloque = +$('#sBloq').value || 128;
       if ($('#sMotor')) { AUD.motor = $('#sMotor').value; AUD.motorAparato = $('#sMotorDev').value || ''; AUD.motorEntrada = $('#sMotorIn').value || ''; AUD.motorBuffer = +$('#sMotorBuf').value || 128; AUD.motorHilos = +$('#sMotorHilos').value || 0; AUD.motorAdelanto = +$('#sMotorAdel').value || 0; }
+      if ($('#sMotorWeb')) AUD.motor = $('#sMotorWeb').value;
       AUD.inputId = $('#sIn').value; AUD.outputId = $('#sOut').value;
       if ($('#sPlEjec')) AUD.plEjec = $('#sPlEjec').value === 'propio' ? 'propio' : 'marca';
       // puede ser negativo: a veces hay que atrasar, no adelantar
@@ -585,7 +591,7 @@ async function audioSettings() {
       try {
         await initAudio();
         const rq = (ctx && ctx.renderQuantumSize) || 128;
-        toast(`${T('Motor reiniciado')}${ctx && ctx.__nativo ? ' · ' + T('nativo') + ' · ' + ctx.motorInfo.aparato : ''} · ${AUD.sr} Hz · ${AUD.buffer} ${T('muestras')} · ${AUD.bits} bits` + (rq !== 128 ? ` · ${T('bloque')} ${rq}` : '')
+        toast(`${T('Motor reiniciado')}${ctx && ctx.__nativo ? ' · ' + (ctx.motorInfo.web ? '' : T('nativo') + ' · ') + ctx.motorInfo.aparato : ''} · ${AUD.sr} Hz · ${AUD.buffer} ${T('muestras')} · ${AUD.bits} bits` + (rq !== 128 ? ` · ${T('bloque')} ${rq}` : '')
           + (E.nOut > 2 ? ` · ${E.nOut} ${T('salidas')}` : ''));
       } catch (e) { bootError(e); }
     }, true]

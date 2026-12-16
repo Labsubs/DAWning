@@ -96,6 +96,7 @@ const MENU_PLANO = {
     { n: 'Importar', quita: 1, k: ['Importar audio…', 'Importar MIDI…', 'Importar DAWproject…', 'Importar de Ableton Live…'] },
     { n: 'Exportar', quita: 1, aplanar: 'Exportar' },
     { n: 'Conectar', k: ['Ableton para Mac…', 'Control desde un agente…'] },
+    { n: 'Vigía', k: ['Buscar versión nueva…', 'Avisar de versiones nuevas al abrir'] },   // VIGÍA
   ],
   editar: () => [
     { n: 'Deshacer', k: ['Deshacer', 'Rehacer', 'Historial de deshacer…', 'Bitácora…', 'Puesta al día…'] },
@@ -619,7 +620,9 @@ const MENUS = {
     ['Ableton para Mac…', () => ablDialogo(ABL.est ? 'estado' : 'instalar')],
     /* Con un agente conectado lleva un punto delante, como las opciones
        puestas de los submenús: se compone aquí y entra como nombre propio. */
-    [(MCP.conectado ? '● ' : '') + T('Control desde un agente…'), mcpDialogo, null, null, 1]
+    [(MCP.conectado ? '● ' : '') + T('Control desde un agente…'), mcpDialogo, null, null, 1],
+    '-',
+    ...VIGIA.menu()                                     // VIGÍA: versiones nuevas
   ],
   editar: () => [
     ['Deshacer', () => H.undo(), '⌘Z'],

@@ -116,8 +116,8 @@ function perfilHilo() {
   if (t - PV.t < 20000) return;
   const l = [...g.perfil].sort((a, b) => b[1] - a[1]), tot = l.reduce((a, x) => a + x[1], 0);
   const cpu = cpuHilo();
-  log('perfil (' + ((t - PV.t) / 1000).toFixed(0) + ' s): CPU del hilo ' + (100 * (cpu - PV.cpu) / (t - PV.t)).toFixed(0) + ' % (calculando bloques ' + (100 * PV.cR / (t - PV.t)).toFixed(0) + ' %) · ocupado ' + (ocupado - PV.oc).toFixed(0) + ' ms, en los nodos ' + tot.toFixed(0) + ' ms · vueltas ' + PV.vueltas + ', esperas de 0,2 ms ' + PV.espera02 + ', giros ' + PV.giros + ' · ' + l.slice(0, 10).map(([k, v]) => k + ' ' + v.toFixed(0) + ' ms').join(' · '));
-  g.perfil.clear(); PV.t = t; PV.oc = ocupado; PV.cpu = cpu; PV.vueltas = PV.espera02 = PV.giros = 0; PV.cR = 0;
+  log('perfil (' + ((t - PV.t) / 1000).toFixed(0) + ' s): CPU del hilo ' + (100 * (cpu - PV.cpu) / (t - PV.t)).toFixed(0) + ' % (calculando bloques ' + (100 * PV.cR / (t - PV.t)).toFixed(0) + ' %) · ocupado ' + (ocupado - PV.oc).toFixed(0) + ' ms, en los nodos ' + tot.toFixed(0) + ' ms · vueltas ' + PV.vueltas + ', esperas de 0,2 ms ' + PV.espera02 + ', giros ' + PV.giros + ', dormidas ' + PV.dormidas + ' · ' + l.slice(0, 10).map(([k, v]) => k + ' ' + v.toFixed(0) + ' ms').join(' · '));
+  g.perfil.clear(); PV.t = t; PV.oc = ocupado; PV.cpu = cpu; PV.vueltas = PV.espera02 = PV.giros = PV.dormidas = 0; PV.cR = 0;
 }
 function apuntar(t0, e0) {
   const d = performance.now() - t0 - (g.espera - e0); ocupado += d; costes[costes.length - 1 - H] += d;
@@ -148,8 +148,14 @@ const ADEL = !D.offline ? (D.adelanto | 0) : 0, MODO = 2 * D.N + 1 + H;
    un núcleo (cola 343). (M1, 11-dic-2026) 0,03 ms de fábrica (era 0,1, como
    en grafo.js, esperarRanura): a búfer 64 giraba 1.500 veces por segundo y
    cada hilo al paso gastaba ~17 % sólo en eso; con 0,03, ~6 %, y el hilo 0
-   tarda ~15 µs más por bloque. DAWNING_GIRO_MS=0.1, como antes. */
-const GIRO_E = process.env.DAWNING_GIRO_MS, GIRO = GIRO_E != null && GIRO_E !== '' ? Math.max(0, +GIRO_E || 0) : 0.03, PER = B / SR * 1000;
+   tarda ~15 µs más por bloque. DAWNING_GIRO_MS=0.1, como antes.
+   (15-dic-2026) APAGADO DE FÁBRICA: medido en la app (cola 474/477, 40 Softube
+   a 96 kHz/64), los dos hilos al paso daban 1.500 vueltas por segundo cada
+   uno, unos 14 puntos, y sin ellas el motor pasa del 71–73 % al 62 % sin un
+   bloque tarde más (el aviso del hilo 0 y esperarRanura, que sí sigue
+   girando, bastan). DAWNING_GIRO_PASO_MS=0.03 lo vuelve a poner; cambia
+   sólo éste (no el de esperarRanura), y si no está, DAWNING_GIRO_MS. */
+const GIRO_E = process.env.DAWNING_GIRO_PASO_MS != null && process.env.DAWNING_GIRO_PASO_MS !== '' ? process.env.DAWNING_GIRO_PASO_MS : process.env.DAWNING_GIRO_MS, GIRO = GIRO_E != null && GIRO_E !== '' ? Math.max(0, +GIRO_E || 0) : 0, PER = B / SR * 1000;
 /* (M1) Por delante y sin nada listo, lejos (más de 4 bloques): se mira cada
    1 ms en vez de cada 0,2. DAWNING_ESPERA_LEJOS=0, como antes. */
 const LEJOS = process.env.DAWNING_ESPERA_LEJOS !== '0';
@@ -198,6 +204,14 @@ let grandes = 0, gB = 0;
 const BG_FASE = process.env.DAWNING_BG_FASE !== '0';    // (R2) cada hilo, a su fase (ver arriba)
 const RESERVA = process.env.DAWNING_RESERVA !== '0', RESERVA_F = process.env.DAWNING_RESERVA_F != null && process.env.DAWNING_RESERVA_F !== '' ? +process.env.DAWNING_RESERVA_F : 0.3;
 const costeU = u => costes[u % costes.length] || 0;
+/* (15-dic-2026) HILOS QUE DUERMEN DE VERDAD (ver hilo.js, `aviso`): sin
+   unidades, o esperando a tener sitio para el bloque grande, el hilo duerme
+   en su AVISO (ctl[3N+1+H]) en vez de en ctl[0], que el hilo 0 toca en cada
+   bloque; para el bloque grande pide el bloque que le hace falta en
+   ctl[4N+1+H]. DAWNING_DORMIR_HILOS=0, como antes. */
+const DORMIR_HILOS = !D.offline && process.env.DAWNING_DORMIR_HILOS !== '0' && ctl.length >= 5 * D.N + 1;
+const AVI = 3 * D.N + 1 + H, PIDE = 4 * D.N + 1 + H;
+PV.dormidas = 0;
 function bucleAdelanto() {
   let quieto = 0, jNuevo = 1, hasta = 0;
   const lista = [], js = [], grande = [], uno = [];
@@ -207,6 +221,7 @@ function bucleAdelanto() {
        ver aLuego() en hilo.js), así que si aquí se ve el bloque nuevo, sus
        órdenes ya están en la cola. Al revés, podía calcular el bloque k sin
        haber leído lo que le tocaba en él. */
+    const av = DORMIR_HILOS ? Atomics.load(ctl, AVI) : 0;   // antes de leer: lo que llegue después la cambia
     const kB = Atomics.load(ctl, 0);
     if (kB < 0) return;
     PV.vueltas++;
@@ -228,7 +243,9 @@ function bucleAdelanto() {
         if (pend[0].k <= k0) { const ta = performance.now(); if (g) g.f = (k0 - 1) * B; aplicarHasta(k0); jNuevo = k0; if (MEDIR_CREAR_O) { LENT.push('b' + k0 + ' aplica ' + (performance.now() - ta).toFixed(1) + 'ms con ' + (k0 - kB) + ' por delante'); vigila = 60; vent = 14; VENT.push('|'); } continue; }
       }
       if (antes.length) { crearAntes(1); continue; }
-      Atomics.wait(ctl, 0, kB, quieto < 50 ? 2 : 20); quieto++;
+      if (DORMIR_HILOS) { PV.dormidas++; Atomics.wait(ctl, AVI, av, quieto < 50 ? 2 : 20); }
+      else Atomics.wait(ctl, 0, kB, quieto < 50 ? 2 : 20);
+      quieto++;
       continue;
     }
     /* Los relojes: las nuevas, donde se aplicó lo que las trae; las que se
@@ -263,7 +280,7 @@ function bucleAdelanto() {
       if (U.j <= Math.min(dU.has(u) ? kB : kB + md, tope) && !js.includes(U.j)) js.push(U.j);
     }
     js.sort((a, b) => a - b);
-    let hecho = false, jm = Infinity;
+    let hecho = false, jm = Infinity, objetivo = Infinity, faltaR = false;
     for (let t = 0; t < js.length && t < 4 && !hecho; t++) {
       jm = js[t];
       lista.length = 0; let cA = 0;
@@ -284,7 +301,7 @@ function bucleAdelanto() {
           if (libres >= quiero) nb = quiero;
           else if (kB >= 1 && jm - 1 - kB >= kgH && !pend.length) {
             /* las grandes esperan; las demás, de uno en uno, como siempre */
-            if (!uno.length) continue;
+            if (!uno.length) { objetivo = Math.min(objetivo, jm + quiero - 1 - md); continue; }
             lista.length = 0; for (const u of uno) lista.push(u);
           }
         }
@@ -294,7 +311,7 @@ function bucleAdelanto() {
         let n1 = 0, n2 = 0;
         try { n1 = g.renderUnidades(jm, grande, false, nb); } catch (e) { n1 = 1; log(e && e.stack || e); }
         if (uno.length) { try { n2 = g.renderUnidades(jm, uno, false); } catch (e) { n2 = 1; log(e && e.stack || e); } }
-        if (!n1 && !n2) { faltas++; continue; }
+        if (!n1 && !n2) { faltas++; faltaR = true; continue; }
         apuntar(t0, e0); if (n1) { grandes++; gB += nb; }
         const hh = n1 ? jm + nb - 1 : jm;
         if (hh > hasta) { hasta = hh; Atomics.store(ctl, H, hh); }
@@ -308,7 +325,7 @@ function bucleAdelanto() {
       const t0 = performance.now(), e0 = g.espera, h0 = vent > 0 ? V8.getHeapStatistics().used_heap_size : 0; if (g.perfil) PV.c0 = cpuHilo();
       let n = 0;
       try { n = g.renderUnidades(jm, lista, jm <= kB); } catch (e) { n = 1; log(e && e.stack || e); }
-      if (!n) { faltas++; continue; }
+      if (!n) { faltas++; faltaR = true; continue; }
       apuntar(t0, e0);
       if (MEDIR_CREAR_O) { const d = performance.now() - t0; if (d > PER_MS && LENTOS.length < 40) LENTOS.push(jm + ':' + d.toFixed(1) + '/' + (jm - Atomics.load(ctl, 0))); }
       if (vent > 0) { vent--; const d = performance.now() - t0, dh = (V8.getHeapStatistics().used_heap_size - h0) / 1048576; VENT.push(jm + ':' + d.toFixed(1) + (Math.abs(dh) >= 1 ? '(' + (dh > 0 ? '+' : '') + dh.toFixed(0) + 'MB)' : '') + '/' + (jm - Atomics.load(ctl, 0))); }
@@ -328,7 +345,17 @@ function bucleAdelanto() {
        unidades al paso, sólo si queda medio periodo para el bloque siguiente. */
     if (antes.length && (!hayD || tVisto + PER - performance.now() > 0.5 * PER)) { crearAntes(1); continue; }
     /* Por delante y sin nada que ya lo tenga todo: un momento, y otra vez. */
-    if (js.length && !hayD) { PV.espera02++; Atomics.wait(ctl, 0, kB, LEJOS && js[0] - kB > 4 ? 1 : 0.2); continue; }
+    if (js.length && !hayD) {
+      /* (15-dic-2026) sólo esperando sitio para el bloque grande: dormir hasta el bloque que hace falta */
+      if (DORMIR_HILOS && objetivo !== Infinity && !faltaR && objetivo > kB) {
+        Atomics.store(ctl, PIDE, objetivo);
+        const k1 = Atomics.load(ctl, 0);
+        if (k1 >= 0 && k1 < objetivo) { PV.dormidas++; Atomics.wait(ctl, AVI, av, 20); }
+        Atomics.store(ctl, PIDE, 0);
+        continue;
+      }
+      PV.espera02++; Atomics.wait(ctl, 0, kB, LEJOS && js[0] - kB > 4 ? 1 : 0.2); continue;
+    }
     if (g && g.depurar) { if (kB !== kDep) { kDep = kB; tDep = performance.now(); depDicho = false; } else if (!depDicho && performance.now() - tDep > 3000) { depDicho = true; g.depurar('quieto 3 s (jm ' + jm + ', tope ' + tope + ', minJ ' + minJ + ', hayD ' + hayD + ')'); } }
     /* (fase 6, 5-dic-2026) AL PASO, GIRAR: con unidades al paso, este hilo
        sabe cuándo llega el bloque siguiente (un periodo después del que vio):

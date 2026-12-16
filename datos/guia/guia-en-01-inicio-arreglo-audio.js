@@ -51,6 +51,17 @@
    </ul>
    <p><kbd>F1</kbd> opens this guide at any moment, and its search box finds by any word.</p>` },
 
+  'vigia': { t: 'Lookout: new versions', busca: 'new version update download github release notice notification up to date look for version dmg zip do not tell later',
+    h: `<p><b>Lookout</b> tells you when a new version of DAWning is published. When the program opens it asks GitHub, with no account, which is the latest published version, and if it is newer than yours it shows a dialog with what is new.</p>
+   <ul>
+     <li><b>Download</b> gets what matches the way you use DAWning: the <code>.dmg</code> in DAWning for Mac, the DAWning.app <code>.zip</code> in DAWning.app, and <code>dawning.html</code> in a browser. It installs as usual, over the one you have; projects, presets and settings stay as they are.</li>
+     <li><b>See it on GitHub</b> opens the version's page, with all its downloads and its full notes.</li>
+     <li><b>Don’t tell me about this version</b> lets it go by: Lookout says nothing more until the next one.</li>
+     <li><b>Later</b> closes the notice; it comes back the next time you open DAWning.</li>
+   </ul>
+   <p>In <b>File ▸ Lookout</b>, <b>Look for a new version…</b> asks right then and always tells you the result, and <b>Tell me about new versions on opening</b> turns it on and off.</p>
+   <p>Lookout installs nothing by itself and sends no data of yours: it only reads the public releases page. With no network it says nothing, and it asks at most once a day.</p>` },
+
   'ventana': { t: 'The window', busca: 'interface layout panels views',
     h: `<p>From top to bottom:</p>
    <h3>Menu bar</h3>

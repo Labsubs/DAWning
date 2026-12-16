@@ -1081,6 +1081,13 @@ body:has(.histpanel) #ctx{z-index:8960}body:has(.histpanel) #ctxsub{z-index:8961
 .dpanel.hueco .dhead .ttl{color:var(--ink-faint)}
 .sinInst{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:10px 11px;height:100%}
 .sinInst .nota{font:9px/1.5 var(--mono);color:var(--ink-faint);max-width:150px}
+/* MIDIBay, el hueco del instrumento: el botón de la salida lleva el nombre
+   del puerto, que puede ser largo; se recorta con puntos y la ayuda lo dice entero. */
+.pcaller .pcsal{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.pcaller .note2{max-width:170px}
+.pcaller .pcrej{display:grid;grid-template-columns:auto 66px;gap:5px 8px;align-items:center}
+.pcaller .pcrej .chlbl{font:var(--pr) 7px/1 var(--rot);letter-spacing:.14em;color:var(--ink-faint)}
+.pcaller select.pcsel{width:66px;font:600 9.5px/1 var(--mono);text-align:left}
 .dev.vacio{opacity:.6;border-style:dashed}
 .dev.vacio .pw{background:transparent;box-shadow:0 0 0 1px var(--ink-faint) inset}
 /* El nombre del dispositivo se pintaba morado sobre una cabecera morada

@@ -279,6 +279,10 @@ function autoDispositivos(canal) {
     out.push({ dev: canal.inst, meta: ps === m.p ? m : { n: m.n, p: ps }, grupo: nomDev(canal.inst, m) });
     autoDispRamas(canal.inst, nomDev(canal.inst, m), out);
   }
+  /* PATCHCALLER: en una pista MIDI sin instrumento, su hueco —el banco y el
+     programa del aparato externo— se automatiza como un instrumento más. */
+  else if (!canal.inst && canal.type === 'midi' && canal.midiPrg && canal.midiPrg.type === 'patchc' && huecoInstrumento.ficha)
+    out.push({ dev: canal.midiPrg, meta: huecoInstrumento.ficha, grupo: 'MIDIBay' });
   (canal.chain || []).forEach((d, i) => {
     const m = DEVICES[d.type]; if (!m) return;
     out.push({ dev: d, meta: autoMetaConOn(m), grupo: (i + 1) + ' · ' + nomDev(d, m) });

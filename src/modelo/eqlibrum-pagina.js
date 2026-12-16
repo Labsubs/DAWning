@@ -760,12 +760,45 @@ async function abrirContextoNativo() {
    sonar ya, así que el motor no las calcula por delante; ni lo que comparte
    hilo con ellas o cuelga de ellas, que eso lo decide él. Se mira en cada
    fotograma y en cada pulso del reloj, y al motor sólo sale algo si la lista
-   cambia (ContextoNativo.directas). Sin adelanto, nada. */
-function natDirectas() {
+   cambia (ContextoNativo.directas). Sin adelanto, nada.
+   (15-dic-2026, Lord Labsubs: «Sólo mientras le llegue MIDI») La
+   seleccionada, sólo MIENTRAS SE TOCA: desde que le llega algo de un teclado,
+   el Push, TouchDAWn o una Mackie (`midiAPista` llama a `natDirectas(id)`) hasta
+   NAT_TOCADA_MS después del último mensaje. Al paso, una seleccionada con
+   una cadena de plugins larga no llegaba a 96 kHz/64 y el motor tenía que
+   callarla algún bloque (clics sueltos con 40 Softube, cola 484); escuchando
+   o mezclando, va por delante como las demás. La primera nota, mientras
+   cambia (la gracia de reparto.js, 300 ms), puede sonar hasta el adelanto
+   tarde. Las armadas y las que escuchan su entrada, siempre al paso.
+   (16-dic-2026, Lord Labsubs: «tener armadas 5 pistas debería ser un entorno
+   de trabajo habitual») ARMADA YA NO ES AL PASO. Con cinco Drum Aux armadas
+   (peakproject) iban al paso PeakDrums, las cinco y su grupo, en cadena, y a
+   96 kHz/64 salían 911 bloques tarde en dos minutos. Lo que de verdad tiene
+   que sonar ya:
+   · lo que escucha su entrada (`input.mon`), y lo que lee la entrada del
+     aparato, que reparto.js pone al paso él solo (`uEntrada`): grabar una
+     batería acústica con la escucha apagada va al paso igual, cada pista en
+     su hilo y en paralelo, sin arrastrar a nadie más;
+   · la pista MIDI armada que recibe el teclado (la primera, `midiAPista`),
+     siempre, para que la primera nota no llegue tarde;
+   · la seleccionada mientras se toca, como el 15-dic.
+   Una Drum Aux o un grupo armados graban su señal INTERNA, que no se toca:
+   van por delante, y el grabador apunta por el reloj de su unidad (grafo.js,
+   `Grabador.procesar(f0)`), así que la toma cae en su sitio. */
+const NAT_TOCADA_MS = 10000;
+let NAT_TOCADA = { id: null, hasta: 0 };
+function natDirectas(tocada) {
+  if (tocada != null) {
+    const nueva = NAT_TOCADA.id !== tocada || performance.now() > NAT_TOCADA.hasta;
+    NAT_TOCADA = { id: tocada, hasta: performance.now() + NAT_TOCADA_MS };
+    if (!nueva) return;
+  }
   if (!ctx || !ctx.__nativo || !ctx.motorInfo || !ctx.motorInfo.adelanto) return;
-  const l = []; let armada = false;
-  for (const t of P.tracks) { if (t.arm) armada = true; if (t.arm || (t.input && t.input.mon)) l.push(t.id); }
-  if (!armada) { const s = P.tracks[V.selTrack]; if (s && !l.includes(s.id)) l.push(s.id); }
+  const l = [];
+  for (const t of P.tracks) if (t.input && t.input.mon) l.push(t.id);
+  const teclado = P.tracks.find(x => x.arm && x.type === 'midi');          // a la que va el teclado (midiAPista)
+  if (teclado && !l.includes(teclado.id)) l.push(teclado.id);
+  if (!teclado) { const s = P.tracks[V.selTrack]; if (s && !l.includes(s.id) && NAT_TOCADA.id === s.id && performance.now() <= NAT_TOCADA.hasta) l.push(s.id); }
   ctx.directas(l);
 }
 /* EL MOTOR DE EXPORTAR, YA ABIERTO (5-dic-2026, fase 6s del Mac). Abrir un

@@ -151,6 +151,31 @@ datos/generado/laimac.txt
 src/costuras/abre-laiwk.html
 src/loopai/worker.js
 
+# EL MOTOR EN VARIOS HILOS DE CHROME (16-dic-2026, src/modelo/motor-web-pagina.js): el motor del Mac,
+# tal cual, en bloques `text/x-dawning-motor`. Se editan en _mac/motor/, nunca en dawning.html.
+src/costuras/abre-motor-grafo.html
+_mac/motor/grafo.js
+src/costuras/abre-motor-reparto.html
+_mac/motor/reparto.js
+src/costuras/abre-motor-dormir.html
+_mac/motor/dormir.js
+src/costuras/abre-motor-entrada-aparato.html
+_mac/motor/entrada-aparato.js
+src/costuras/abre-motor-midi-nativo.html
+_mac/motor/midi-nativo.js
+src/costuras/abre-motor-lanzar.html
+_mac/motor/lanzar.js
+src/costuras/abre-motor-hilo.html
+_mac/motor/hilo.js
+src/costuras/abre-motor-obrero.html
+_mac/motor/obrero.js
+src/costuras/abre-motor-shim.html
+src/motor-web/shim.js
+src/costuras/abre-motor-aparato.html
+src/motor-web/aparato.js
+src/costuras/abre-motor-salida.html
+src/motor-web/salida.js
+
 src/costuras/abre-comun.html
 src/modelo/los-errores-que-se-callan.js
 src/comun/surgeon-fmdrums-y-peakdrums.js
@@ -163,6 +188,7 @@ src/comun/elemental-y-modalic.js
 src/modelo/elemental-y-modalic-pagina.js
 src/comun/eqlibrum.js
 src/modelo/eqlibrum-pagina.js
+src/modelo/motor-web-pagina.js
 src/modelo/pdbox.js
 datos/binarios/pd-paq-b64.js
 src/modelo/pdbox-2.js
@@ -462,5 +488,6 @@ src/interfaz/repintado-por-invalidacion.js
 src/interfaz/mezclador-en-su-propia-ventana.js
 src/interfaz/el-lanzador-en-su-propia-ventana.js
 src/interfaz/red-de-seguridad-contra-la-perdida-de.js
+src/interfaz/vigia.js
 
 src/costuras/cierre.html

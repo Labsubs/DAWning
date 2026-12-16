@@ -138,6 +138,7 @@ function midiAPista(fid, data, cuando) {
   const targets = P.tracks.filter(x => x.arm && x.type === 'midi');
   const t = targets[0] || (P.tracks[V.selTrack] && P.tracks[V.selTrack].type === 'midi' ? P.tracks[V.selTrack] : null);
   if (!t) return;
+  if (!targets[0] && typeof natDirectas === 'function') natDirectas(t.id);   // (15-dic) la seleccionada, al paso mientras se toca (natDirectas)
   /* El mensaje de configuración MPE (RPN 6) no es de nadie más. */
   if (cmd === 0xB0 && (d1 === 101 || d1 === 100 || d1 === 6) && mpeRpn(fid, ch, d1, d2)) return;
   const mpe = mpeEntrada(fid) && ch !== 0;

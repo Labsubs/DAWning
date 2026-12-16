@@ -53,6 +53,17 @@
    </ul>
    <p><kbd>F1</kbd> abre esta guía en cualquier momento, y su buscador encuentra por cualquier palabra.</p>` },
 
+ { id:'vigia', t:'Vigía: versiones nuevas', busca:'version nueva actualizar actualizacion descargar github release aviso notificacion al dia buscar version dmg zip no avisar mas tarde',
+   h:`<p><b>Vigía</b> avisa cuando se publica una versión nueva de DAWning. Al abrir el programa pregunta a GitHub, sin cuenta, cuál es la última versión publicada, y si es más nueva que la tuya enseña un diálogo con sus novedades.</p>
+   <ul>
+     <li><b>Descargar</b> baja lo que corresponde a la manera en que usas DAWning: el <code>.dmg</code> en DAWning para Mac, el <code>.zip</code> de DAWning.app en DAWning.app, y <code>dawning.html</code> en un navegador. Se instala como siempre, encima de la que tienes; los proyectos, presets y ajustes se quedan como están.</li>
+     <li><b>Ver en GitHub</b> abre la página de la versión, con todas sus descargas y sus notas enteras.</li>
+     <li><b>No avisar de esta versión</b> la deja pasar: Vigía no vuelve a decir nada hasta la siguiente.</li>
+     <li><b>Más tarde</b> cierra el aviso; vuelve a salir la próxima vez que abras DAWning.</li>
+   </ul>
+   <p>En <b>Archivo ▸ Vigía</b>, <b>Buscar versión nueva…</b> pregunta en ese momento y dice siempre el resultado, y <b>Avisar de versiones nuevas al abrir</b> lo enciende y lo apaga.</p>
+   <p>Vigía no instala nada por su cuenta ni manda ningún dato tuyo: sólo lee la página pública de versiones. Sin red no dice nada, y no pregunta más de una vez al día.</p>` },
+
  { id:'ventana', t:'La ventana', busca:'interfaz layout paneles vistas',
    h:`<p>De arriba abajo:</p>
    <h3>Barra de menús</h3>

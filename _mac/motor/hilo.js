@@ -61,9 +61,29 @@ const OCIOSOS = MULTI && !D.offline && process.env.DAWNING_OCIOSOS !== '0', SIN_
    mucho al 70 % del periodo, y no espera a nadie al final. */
 const ADEL = MULTI && !D.offline ? (D.adelanto | 0) : 0;
 const despierta = h => 2 * N + 1 + h;
+/* (15-dic-2026) HILOS QUE DUERMEN DE VERDAD. Con el adelanto, el hilo 0
+   despertaba en cada bloque a TODOS los hilos de trabajo (`notify` de
+   ctl[0]), también a los que no tenían nada que hacer: un hilo sin pistas, o
+   uno que espera a tener sitio para su bloque grande (8 bloques a búfer 64),
+   se despertaba 1.500 veces por segundo para volver a dormirse. Medido en la
+   app (40 Softube, 96 kHz/64): el motor, 63 % parado y 107 % sonando, frente
+   a 27 % en el banco con lo mismo; con un proyecto casi vacío, 58 % con los
+   hilos de fábrica y 17 % con uno. Ahora esos dos duermen en su AVISO
+   (`aviso(h)`, ver lanzar.js) y sólo se les despierta cuando les llegan
+   órdenes, cuando cambia su modo o cuando llega el bloque que pidieron
+   (`pide(h)`). Los demás, como antes. DAWNING_DORMIR_HILOS=0, como antes. */
+const aviso = h => 3 * N + 1 + h, pide = h => 4 * N + 1 + h;
+const DORMIR_HILOS = MULTI && !D.offline && process.env.DAWNING_DORMIR_HILOS !== '0';
+function avisar(h) { if (DORMIR_HILOS) { Atomics.add(ctl, aviso(h), 1); Atomics.notify(ctl, aviso(h)); } }
+function avisarTodos() { if (DORMIR_HILOS) for (let h = 1; h < N; h++) avisar(h); }
+/* Tras publicar el bloque kB: los que pidieron llegar a él (o antes). */
+function despertarPedidos() {
+  if (!DORMIR_HILOS) return;
+  for (let h = 1; h < N; h++) { const q = Atomics.load(ctl, pide(h)); if (q > 0 && kB >= q) { Atomics.store(ctl, pide(h), 0); avisar(h); } }
+}
 /* (6f, paso 2) Cuántos bloques por delante va cada hilo: 0 (al paso) o ADEL;
    (6j) `freno` menos mientras hay algo `luego` (ver aLuego()). */
-function ponerModos() { for (let h = 1; h < N; h++) Atomics.store(ctl, despierta(h), rep && rep.directo[h] ? 0 : Math.max(0, ADEL - freno)); }
+function ponerModos() { for (let h = 1; h < N; h++) Atomics.store(ctl, despierta(h), rep && rep.directo[h] ? 0 : Math.max(0, ADEL - freno)); avisarTodos(); }
 /* (6f) CAMBIAR DE GRAFO EN EL MISMO BLOQUE. Con el adelanto, un hilo que va
    por delante tiene calculados, con el grafo de antes, hasta L bloques más
    de los que suenan. Si al reconstruir cada hilo cambiaba al grafo nuevo
@@ -85,13 +105,13 @@ const pend0 = [];      // las órdenes del hilo 0 guardadas: [{ k, l }]
    solo mensaje (`{o:'lote'}`) al acabar de leer las órdenes (`vaciar()`),
    en el mismo orden: obrero.js los abre uno a uno. */
 const salen = OB.map(() => []), JUNTAR = process.env.DAWNING_JUNTAR !== '0';   // =0, como antes (para medir)
-const aObrero = (h, m) => { if (JUNTAR) salen[h - 1].push(m); else OB[h - 1].postMessage(m); };
+const aObrero = (h, m) => { if (JUNTAR) salen[h - 1].push(m); else { OB[h - 1].postMessage(m); avisar(h); } };
 /* (6-dic-2026) Si un lote no se puede copiar (un objeto con funciones
    dentro), se manda uno a uno y sólo se pierde lo que no se puede copiar, con
    su nombre en el registro. Antes se perdía el lote entero, y con él lo que
    llevara detrás (así se perdió el lector del disco en los hilos de trabajo:
    ver conFichas en grafo.js). */
-function vaciar() { const t = MEDIR_CREAR_H ? now() : 0; for (let i = 0; i < salen.length; i++) { const l = salen[i]; if (!l.length) continue; salen[i] = []; try { OB[i].postMessage(l.length === 1 ? l[0] : { o: 'lote', l }); } catch (e) { sueltos(i, l, e); } } if (MEDIR_CREAR_H) DES.vac += now() - t; }
+function vaciar() { const t = MEDIR_CREAR_H ? now() : 0; for (let i = 0; i < salen.length; i++) { const l = salen[i]; if (!l.length) continue; salen[i] = []; try { OB[i].postMessage(l.length === 1 ? l[0] : { o: 'lote', l }); } catch (e) { sueltos(i, l, e); } avisar(i + 1); } if (MEDIR_CREAR_H) DES.vac += now() - t; }
 function sueltos(i, l, e0) {
   if (l.length === 1) { log('hilo: no se puede mandar al hilo ' + (i + 1) + ' «' + queEs(l[0]) + '»: ' + (e0 && e0.message || e0)); return; }
   for (const m of l) { try { OB[i].postMessage(m); } catch (e) { log('hilo: no se puede mandar al hilo ' + (i + 1) + ' «' + queEs(m) + '»: ' + (e && e.message || e)); } }
@@ -259,7 +279,7 @@ function grafoBloque(plazo) {
   if (!MULTI) return g.render();
   entC.set(ent.subarray(0, entC.length));
   if (ADEL) {
-    kB++; Atomics.store(ctl, 0, kB); Atomics.notify(ctl, 0);
+    kB++; Atomics.store(ctl, 0, kB); Atomics.notify(ctl, 0); despertarPedidos();
     const tR = now(), eR = g.espera;
     g.limite = plazo ? tR + plazo : 0;
     const o = g.renderHilo(kB, true);
@@ -410,7 +430,7 @@ function empezar() {
     if (MULTI && ADEL && rep && process.env.DAWNING_PREVIO !== '0') {
       const t3 = now();
       if (rep.cambioModo) { rep.cambioModo = false; ponerModos(); }
-      Atomics.store(ctl, N, 1); Atomics.notify(ctl, 0);
+      Atomics.store(ctl, N, 1); Atomics.notify(ctl, 0); avisarTodos();
       let n = 0;
       for (let h = 1; h < N; h++) { if (!rep.activos[h] || rep.directo[h]) continue; n++; let v; while ((v = Atomics.load(ctl, h)) < ADEL && now() - t3 < 2000) Atomics.wait(ctl, h, v, 5); }
       if (n) log('hilo: ' + n + ' hilos de trabajo con sus ' + ADEL + ' bloques por delante antes de sonar, en ' + (now() - t3).toFixed(0) + ' ms');
@@ -470,7 +490,7 @@ function aLuego(m) {
   abrirLuego(); luego.push(m);
 }
 function procesarLuego() { const l = luego; luego = []; kAplazar = kLuego; try { for (const x of l) { try { orden(x); } catch (e) { log('hilo: ' + (e && e.stack || e)); } } } finally { kAplazar = 0; } }
-function cerrarLuego() { abierto = false; faltaGrande = false; if (freno) { freno = 0; if (rep) rep.cambioModo = false; ponerModos(); Atomics.notify(ctl, 0); } }
+function cerrarLuego() { abierto = false; faltaGrande = false; if (freno) { freno = 0; if (rep) rep.cambioModo = false; ponerModos(); Atomics.notify(ctl, 0); avisarTodos(); } }
 /* Los pasos que falten, hasta gastar `tope` ms (desde t0); true si ha acabado. */
 function seguirLuego(tope, t0 = now()) {
   try {
@@ -516,7 +536,7 @@ function bucle() {
        siguiente (grafo.js, mirarHueco): hasta el 60 % del periodo. */
     if (g && g.aMirar && g.aMirar.length) try { g.mirarHueco(tG + 0.6 * PER); } catch (e) { log('hilo: ' + (e && e.stack || e)); }
   }
-  if (MULTI) { Atomics.store(ctl, 0, -1); Atomics.notify(ctl, 0); if (OCIOSOS) for (let h = 1; h < N; h++) { Atomics.store(ctl, despierta(h), -1); Atomics.notify(ctl, despierta(h)); } if (rep) log('reparto: ' + JSON.stringify(rep.resumen())); log('hilo 0: ocupado ' + ocupado0.toFixed(0) + ' ms, esperando a otros ' + (g ? g.espera : 0).toFixed(0) + ' ms y en la barrera ' + barrera0.toFixed(0) + ' ms en ' + kB + ' bloques' + (g ? ' · ranuras calladas: ' + g.huecos + ' sin el bloque, ' + g.tardias + ' tarde' + (g.propias ? ' (' + g.propias + ' propias)' : '') + (g.plTarde ? ' · bloques de plugin perdidos ' + g.plTarde : '') + (g.huecosSueno ? ' · miradas en el hueco ' + g.huecosSueno + ' (' + g.msHueco.toFixed(0) + ' ms)' : '') : '')); }
+  if (MULTI) { Atomics.store(ctl, 0, -1); Atomics.notify(ctl, 0); avisarTodos(); if (OCIOSOS) for (let h = 1; h < N; h++) { Atomics.store(ctl, despierta(h), -1); Atomics.notify(ctl, despierta(h)); } if (rep) log('reparto: ' + JSON.stringify(rep.resumen())); log('hilo 0: ocupado ' + ocupado0.toFixed(0) + ' ms, esperando a otros ' + (g ? g.espera : 0).toFixed(0) + ' ms y en la barrera ' + barrera0.toFixed(0) + ' ms en ' + kB + ' bloques' + (g ? ' · ranuras calladas: ' + g.huecos + ' sin el bloque, ' + g.tardias + ' tarde' + (g.propias ? ' (' + g.propias + ' propias)' : '') + (g.plTarde ? ' · bloques de plugin perdidos ' + g.plTarde : '') + (g.huecosSueno ? ' · miradas en el hueco ' + g.huecosSueno + ' (' + g.msHueco.toFixed(0) + ' ms)' : '') : '')); }
   if (g && resumenCrear) { const t = resumenCrear(g); if (t) log('hilo 0 · ' + t + ' · bloque más lento por órdenes ' + (MAXORD.t).toFixed(2) + ' ms (bloque ' + MAXORD.k + ')'); }
   if (MEDIR_CREAR_H && LENTAS.length) log('hilo 0 · bloques con órdenes de más de ' + UMBRAL + ' ms: ' + LENTAS.slice(0, 40).join(' · '));
   if (midi) log('hilo 0 · MIDI de entrada: ' + JSON.stringify(midi.resumen()));     // (6y)

@@ -1,6 +1,6 @@
 # Features
 
-A tour of what DAWning 0.8 does. Every device and feature has its own article, in much more detail, inside the app: **Reference guide** in the menu bar.
+A tour of what DAWning 0.9 does. Every device and feature has its own article, in much more detail, inside the app: **Reference guide** in the menu bar.
 
 ![The reference guide](images/reference-guide.png)
 

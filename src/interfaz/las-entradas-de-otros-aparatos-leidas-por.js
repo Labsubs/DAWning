@@ -160,7 +160,7 @@ async function natAbrirEntradaDefecto() {
 }
 /* El rótulo de la entrada por omisión en los menús IN y de ExtInsert. */
 function entradaDefectoRotulo() {
-  const conf = ctx && ctx.__nativo ? AUD.motorEntrada : AUD.inputId;
+  const conf = ctx && ctx.__nativo && !ctx.motorWeb ? AUD.motorEntrada : AUD.inputId;
   if (!conf) return T('Predeterminada del sistema');
   const o = INPUTS.get('default');
   return T('Dispositivo de entrada') + (o && o.label ? ' · ' + o.label : '');
@@ -169,7 +169,9 @@ async function openInput(devId) {
   const key = devId || 'default';
   if (INPUTS.has(key)) return INPUTS.get(key);
   if (key.startsWith('ca:')) return caAbrirEntrada(key);   // ENTRADAS DE DAWNING.APP
-  if (ctx && ctx.__nativo) {
+  /* Chrome en varios hilos (motor-web-pagina.js) abre las entradas como el
+     motor de Chrome, con getUserMedia: no hay Core Audio. */
+  if (ctx && ctx.__nativo && !ctx.motorWeb) {
     if (key === 'default' && AUD.motorEntrada) {
       try { return await natAbrirEntradaDefecto(); }
       catch (e) { console.warn('dispositivo de entrada ' + AUD.motorEntrada + ': ' + (e && e.message || e) + ' · se usa la del sistema'); }
@@ -468,6 +470,17 @@ async function initAudio() {
       setTimeout(() => toast(T('El motor nativo no ha arrancado: ') + (e.message || e) + '. ' + T('Suena el de Chrome.'), 8000), 1200);
     }
   }
+  /* EL MOTOR EN VARIOS HILOS (16-dic-2026, motor-web-pagina.js): en Chrome,
+     con la página aislada; si no arranca, el de siempre, avisando. */
+  if (!ctx && AUD.motor === 'hilos' && !window.dawningNativo && globalThis.crossOriginIsolated && abrirContextoNativo.web) {
+    try {
+      ctx = await abrirContextoNativo.web({ sampleRate: opts.sampleRate, sinkId: opts.sinkId });
+      SINK_TRAZA.push('motor en varios hilos → ' + ctx.motorInfo.hilos + ' hilos · ' + ctx.motorInfo.sr + ' Hz · anillo ' + ctx.motorInfo.anillo);
+    } catch (e) {
+      ctx = null;
+      setTimeout(() => toast(T('El motor en varios hilos no ha arrancado: ') + (e.message || e) + '. ' + T('Suena el de Chrome.'), 8000), 1200);
+    }
+  }
   if (!ctx) try {
     ctx = new Ctor(opts);
     SINK_TRAZA.push('constructor' + (opts.sinkId ? ' CON sinkId' : ' sin sinkId')
@@ -621,8 +634,13 @@ async function medidorCarga() {
     const q = c.carga, pico = Math.max(c.cargaPico || 0, q.p), tarde = c.cargaTarde || 0;
     c.cargaPico = 0; c.cargaTarde = 0;
     const hilos = q.h && q.h.length > 1 ? ' · ' + T('hilos') + ': ' + q.h.map(x => x + ' %').join(' · ') : '';
-    mcFila('Cpu', Math.round(q.m) + ' %', q.m / 100, pico / 100, mcNivel(q.m / 100, tarde > 0 || pico >= 100),
-      T('Carga del motor de audio: lo que tarda en calcularse cada bloque respecto de lo que dura') + ' · ' + T('media') + ' ' + mcNum(q.m, 0) + ' %, ' + T('pico') + ' ' + mcNum(pico, 0) + ' %'
+    /* (16-dic-2026) En Chrome con varios hilos el hilo que entrega los bloques
+       va holgado (lo pesado se calcula por delante en los otros): el número es
+       el del hilo más ocupado, que es el que dice cuánto queda. */
+    const m = c.motorInfo && c.motorInfo.web && q.h && q.h.length > 1 ? Math.max(q.m, ...q.h) : q.m;
+    mcFila('Cpu', Math.round(m) + ' %', m / 100, Math.max(pico, m) / 100, mcNivel(m / 100, tarde > 0 || pico >= 100),
+      (m !== q.m ? T('El hilo del motor más ocupado') + ': ' + mcNum(m, 0) + ' % · ' : '')
+      + T('Carga del motor de audio: lo que tarda en calcularse cada bloque respecto de lo que dura') + ' · ' + T('media') + ' ' + mcNum(q.m, 0) + ' %, ' + T('pico') + ' ' + mcNum(pico, 0) + ' %'
       + (tarde ? ' · ' + tarde + ' ' + T('bloques tarde') : '') + hilos + deMac);
   } else if (MC.rc && ahora - MC.rc.t < 3000) {
     const q = MC.rc;

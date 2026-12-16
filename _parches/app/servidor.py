@@ -38,7 +38,7 @@ Sin dependencias: la biblioteca de Python 3 y nada mas.
 """
 import base64, hashlib, http.server, json, os, queue, re, socket, struct, subprocess, sys, threading, urllib.parse
 
-VERSION = '6'
+VERSION = '7'
 RAIZ = os.path.realpath(sys.argv[1])
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 PUERTO = int(sys.argv[2])
@@ -310,6 +310,12 @@ class Manejador(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
         # Un dawning.html recien commiteado se tiene que ver al recargar.
         self.send_header('Cache-Control', 'no-cache')
+        # (16-dic-2026, version 7) LA PAGINA AISLADA (crossOriginIsolated): memoria
+        # compartida y Atomics para el motor en varios hilos de Chrome
+        # (motor-web-pagina.js). 'credentialless': lo de otros sitios se sigue
+        # cargando (sin cookies), sin pedirles nada.
+        self.send_header('Cross-Origin-Opener-Policy', 'same-origin')
+        self.send_header('Cross-Origin-Embedder-Policy', 'credentialless')
         super().end_headers()
 
     def log_message(self, fmt, *args):

@@ -2,7 +2,12 @@
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { makeDrag, ppbMin, zoomH, zoomV, lzNodos, lzAsegurar, lzCompas0, lzNuevoMidi, lzPonerAudio, lzSeleccionar, lzPararPista, lzLanzarEscena, lzPararTodo, lzSobreConmutar, lzTomasModoConmutar, lzSobreBotones, lzSobreRep, lzSobreCerrarTodas, lzTomaPoner, lzTomasItems, lzTomasDialogo, lzSoltarHueco, lzSgReloj, lzSgDialogo, lzSgDialogoEscena, lzSgEncadenar, lzItemsLanzamiento, lzGrabandoEn, lzRecAbrirAudio, lzRecNatEmpezar, lzRecNatCerrar, lzRecNota, lzRecMeter, lzRecFin, lzRecDescartar, lzRecClip, lzRecPararTodo, lzRecCorrer, lzVolverAlArreglo, lzHayLanzador, lzInsertarEscena, lzBorrarEscena, lzBorrarSel, volcarDesde, lzHuecoLibre, volcarClip, lzGrabarEmpezar, lzGrabarFin, lzGrabarAviso, lzVolverTrasGrabar, lzGrabPlan, lzGrabCerrar, lzGrabVivo, lzSelClips, lzEscenaAlFinal, lzSeleccionarTodo, lzDuplicarSel, lzCopiar, lzPegar, lzRenombrar, lzMuestras, lzMenuClip, lzPonerTempoEscena, lzTempoAhora, lzCampoTempo, lzSoltar, renderLanzador, lzPintar, lzPintarUnaVez });
 Object.defineProperties(globalThis, { LZ_ARRASTRE: { get: () => LZ_ARRASTRE, set: v => { LZ_ARRASTRE = v; }, enumerable: true, configurable: true }, lzLanzar: { get: () => lzLanzar, set: v => { lzLanzar = v; }, enumerable: true, configurable: true }, LZSOB: { get: () => LZSOB, enumerable: true, configurable: true }, lzTomasModo: { get: () => lzTomasModo, enumerable: true, configurable: true }, LZREC: { get: () => LZREC, enumerable: true, configurable: true }, lzGrabable: { get: () => lzGrabable, enumerable: true, configurable: true }, lzGrabarHueco: { get: () => lzGrabarHueco, set: v => { lzGrabarHueco = v; }, enumerable: true, configurable: true }, lzRecComp: { get: () => lzRecComp, enumerable: true, configurable: true }, LZ_PORTA: { get: () => LZ_PORTA, set: v => { LZ_PORTA = v; }, enumerable: true, configurable: true }, lzClonar: { get: () => lzClonar, enumerable: true, configurable: true } });
-function makeDrag(input, onset, defecto) {
+/* `alEmpezar` (15-dic-2026): se llama UNA vez, al primer movimiento de cada
+   arrastre —donde va el H.push() de un campo del proyecto—, y el `change` que
+   se manda al soltar lleva `deArrastre` para que su `onchange` no apile otra
+   vez. Antes un `onpointerdown = H.push` puesto a mano se perdía: esta función
+   asigna `onpointerdown` y lo pisaba. */
+function makeDrag(input, onset, defecto, alEmpezar) {
   /* El detector va en fase de captura sobre el propio campo y ANTES de asignar
      `onpointerdown`, para que el segundo toque no arranque un arrastre.
      Con el `dblclick` a secas no bastaba: al arrastrar se captura el puntero
@@ -21,13 +26,14 @@ function makeDrag(input, onset, defecto) {
     arrastre(e, {
       umbral: 2,
       onMove: ev => {
+        if (!moved && alEmpezar) alEmpezar();
         moved = true; ev.preventDefault();
         const step = ev.shiftKey ? 0.01 : 1;
         const v = v0 + (y0 - ev.clientY) * step * 0.5;
         input.value = step < 1 ? v.toFixed(2) : Math.round(v);
         onset && onset(parseFloat(input.value));
       },
-      onEnd: () => { if (moved) input.dispatchEvent(new Event('change')); }
+      onEnd: () => { if (moved) { const ch = new Event('change'); ch.deArrastre = true; input.dispatchEvent(ch); } }
     });
   };
 }

@@ -134,6 +134,9 @@ function play() {
   E.play(from, typeof linkT0 === 'function' ? linkT0(from) : undefined); $('#bPlay').classList.add('on');
   if (typeof linkArrancado === 'function') linkArrancado();
   midiClockArranque(from, E.t0);
+  /* PATCHCALLER: el banco y el programa de las pistas que tocan un aparato,
+     2 ms antes del arranque, para que lleguen delante de la primera nota. */
+  E.nodes.forEach(h => { if (h.inst && h.inst._midiOut && h.inst.programa) h.inst.programa(E.t0 - 0.002); });
   metLB = 0; relojArrancar();
   pulso();   // primera ventana ya, sin esperar al primer tic
 }

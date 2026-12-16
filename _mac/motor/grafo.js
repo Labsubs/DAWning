@@ -1674,10 +1674,12 @@ class Destino extends Nodo {
 /* Las entradas del aparato del motor (fase 3d): los canales que el hilo deja
    en `g.entradas` en cada bloque, desde el primero. */
 class Entrada extends Fuente {
-  constructor(g, id, o) { super(g, id, o); this.k = (o && o.canales) || 2; }
+  /* `desde`: el primer canal (en Chrome con varios hilos, cada entrada de
+     getUserMedia ocupa dos canales de las del motor; ver motor-web-pagina.js). */
+  constructor(g, id, o) { super(g, id, o); this.k = (o && o.canales) || 2; this.d = (o && o.desde) | 0; }
   procesar(f0, n) {
-    const e = this.g.entradas || [], k = Math.max(1, Math.min(this.k, e.length || 1)), s = this.ponerSalida(0, k, n);
-    for (let c = 0; c < k && c < e.length; c++) s[c].set(e[c]);
+    const e = this.g.entradas || [], d = this.d, k = Math.max(1, Math.min(this.k, (e.length - d) || 1)), s = this.ponerSalida(0, k, n);
+    for (let c = 0; c < k && c + d < e.length; c++) s[c].set(e[c + d]);
   }
 }
 /* (6k) LAS ENTRADAS DE OTRO APARATO (entrada-aparato.js, 5-dic-2026): las

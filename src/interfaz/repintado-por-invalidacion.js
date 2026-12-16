@@ -117,7 +117,9 @@ function wire() {
   $('#bStop').onclick = stop;
   $('#bRec').onclick = toggleRec;
   $('#bAutoRec').onclick = arecConmutar;
-  $('#bLoop').onclick = () => { P.loop.on = !P.loop.on; $('#bLoop').classList.toggle('on', P.loop.on); renderRuler(); };
+  /* El bucle va en el proyecto (se guarda con él): conmutarlo es un paso del
+     historial, como crearlo arrastrando en la regla (15-dic-2026). */
+  $('#bLoop').onclick = () => { H.push(); P.loop.on = !P.loop.on; $('#bLoop').classList.toggle('on', P.loop.on); renderRuler(); };
   $('#bPIn').onclick = () => pinchazoConmutar('ent');
   $('#bPOut').onclick = () => pinchazoConmutar('sal');
   $('#bUndo').onclick = () => H.undo();
@@ -136,7 +138,6 @@ function wire() {
     $('#bMet').classList.toggle('on', on); P._met = on;
     if (on && !P.tracks.some(t => t.name === 'Metrónomo')) toast('El metrónomo suena en el clic del compás');
   };
-  $('#bpm').onpointerdown = () => H.push();
   /* Los campos de tempo y compás editan el PUNTO DEL MAPA vigente en la posición
      del cursor, no un escalar global. Con un solo punto —el caso de siempre—
      eso es exactamente el tempo del proyecto, así que nada cambia hasta que se
@@ -173,8 +174,20 @@ function wire() {
     E.reanclar();
     syncTempo();
   };
-  makeDrag($('#bpm'), ponerTempo, () => deFabrica('bpm'));
-  $('#bpm').onchange = () => ponerTempo(parseFloat($('#bpm').value) || 120);
+  /* HISTORIAL DE TEMPO Y COMPÁS (15-dic-2026, de una auditoría de fuera). Aquí
+     había un `#bpm.onpointerdown = H.push`, pero `makeDrag` asigna después su
+     propio `onpointerdown` y lo pisaba: ni arrastrar ni escribir el tempo, ni
+     el compás, entraban en el historial ni marcaban el proyecto. Ahora el
+     arrastre apila UNA vez al empezar a moverse (`alEmpezar`) y escribir a mano
+     apila en el `change` sólo si el valor cambia; el `change` que manda el
+     propio arrastre al soltar no vuelve a apilar. */
+  makeDrag($('#bpm'), ponerTempo, () => deFabrica('bpm'), () => H.push());
+  $('#bpm').onchange = e => {
+    if (e && e.deArrastre) return;
+    const v = clamp(parseFloat($('#bpm').value) || 120, 20, 300);
+    if (Math.abs(v - tempoVigente(posActual())) > 1e-9) H.push();
+    ponerTempo(v);
+  };
   const syncTempo = () => {
     $('#bpm').value = tempoVigente(posActual()).toFixed(2);
     E.masterDevs && E.masterDevs.forEach(d => d.retune && d.retune());
@@ -186,12 +199,12 @@ function wire() {
     const q = puntoCompas(); q.n = clamp(v | 0, 1, 16);
     if (q.b < 1e-9) P.sigN = q.n;
     renderAll();
-  }, () => deFabrica('sigN'));
+  }, () => deFabrica('sigN'), () => H.push());
   makeDrag($('#sigD'), v => {
     const q = puntoCompas(); q.d = clamp(v | 0, 1, 16);
     if (q.b < 1e-9) P.sigD = q.d;
     renderAll();
-  }, () => deFabrica('sigD'));
+  }, () => deFabrica('sigD'), () => H.push());
   cablearGroove();
   $('#grid').onchange = e => { V.snap = +e.target.value; renderAll(); };
   restaurable($('#grid'), 0.25, v => { $('#grid').value = v; V.snap = v; renderAll(); });
@@ -330,6 +343,7 @@ function wire() {
     $('#ruler').style.cursor =
       zone === 'a' || zone === 'b' || zone === 'pin' || zone === 'pout' ? 'ew-resize' : zone === 'move' ? 'grab' : zone === 'new' ? 'crosshair' : 'text';
   };
+  let reglaToque = -1e9;          // el último `pointerdown` de la franja del bucle (ver más abajo)
   $('#ruler').onpointerdown = e => {
     const hit = rulerHit(e);
     /* Marcadores: clic en la banda vacía crea uno, arrastrar el suyo lo mueve,
@@ -407,7 +421,13 @@ function wire() {
       if (E.playing) play(); else setPlayhead();
       return;
     }
-    H.push();
+    /* Un doble clic en la franja del bucle son dos `pointerdown`, y cada uno
+       apilaba su paso: hacían falta dos ⌘Z para deshacer un solo gesto. El
+       segundo toque, si llega enseguida, sigue en el paso del primero
+       (15-dic-2026). */
+    const ahora = performance.now(), segundo = ahora - reglaToque < 400;
+    reglaToque = ahora;
+    if (!segundo) H.push();
     const L = P.loop;
     const a0 = L.a, b0 = L.b, start = hit.beat;
     if (hit.zone === 'new') { L.a = snap(hit.beat); L.b = L.a + P.sigN; }
@@ -436,6 +456,9 @@ function wire() {
     if (hit0.zone === 'marca') return;   // el doble clic de un marcador lo cuenta onpointerdown
     if (hit0.zone === 'marcaNueva' || hit0.zone === 'pin' || hit0.zone === 'pout') return;
     if (rulerHit(e).zone === 'play') return;
+    /* Sus dos clics ya apilaron (uno, ver `reglaToque`): conmutar va en ese
+       mismo paso, sin otro. Si el doble clic llega sin clics delante, apila. */
+    if (performance.now() - reglaToque > 600) H.push();
     P.loop.on = !P.loop.on; $('#bLoop').classList.toggle('on', P.loop.on); renderRuler();
   };
   $('#ruler').oncontextmenu = e => e.preventDefault();

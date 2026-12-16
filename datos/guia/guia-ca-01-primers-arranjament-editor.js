@@ -58,6 +58,17 @@ Object.assign(GUIA_CA, {
    </ul>
    <p><kbd>F1</kbd> obre aquesta guia en qualsevol moment, i el seu cercador troba per qualsevol paraula.</p>` },
 
+  'vigia': { t: 'Vigia: versions noves', busca: 'versio nova actualitzar actualitzacio descarregar github release avis notificacio al dia cercar versio dmg zip no avisar mes tard',
+    h: `<p><b>Vigia</b> avisa quan es publica una versió nova de DAWning. En obrir el programa pregunta a GitHub, sense compte, quina és l’última versió publicada, i si és més nova que la teva mostra un diàleg amb les novetats.</p>
+   <ul>
+     <li><b>Descarregar</b> baixa el que correspon a la manera com fas servir DAWning: el <code>.dmg</code> a DAWning per a Mac, el <code>.zip</code> de DAWning.app a DAWning.app, i <code>dawning.html</code> en un navegador. S’instal·la com sempre, a sobre de la que tens; els projectes, presets i ajustaments es queden com estan.</li>
+     <li><b>Veure-la a GitHub</b> obre la pàgina de la versió, amb totes les descàrregues i les notes senceres.</li>
+     <li><b>No avisar d’aquesta versió</b> la deixa passar: Vigia no torna a dir res fins a la següent.</li>
+     <li><b>Més tard</b> tanca l’avís; torna a sortir la propera vegada que obris DAWning.</li>
+   </ul>
+   <p>A <b>Fitxer ▸ Vigia</b>, <b>Cercar una versió nova…</b> pregunta en aquell moment i sempre diu el resultat, i <b>Avisar de versions noves en obrir</b> l’encén i l’apaga.</p>
+   <p>Vigia no instal·la res pel seu compte ni envia cap dada teva: només llegeix la pàgina pública de versions. Sense xarxa no diu res, i no pregunta més d’una vegada al dia.</p>` },
+
   'ventana': { t: 'La finestra', busca: 'interficie layout panells vistes',
    h: `<p>De dalt a baix:</p>
    <h3>Barra de menús</h3>
@@ -568,7 +579,7 @@ Object.assign(GUIA_CA, {
    <p>Plegat a notes, arrossegar una nota amunt o avall la porta <b>de fila en fila</b>, i el llapis escriu a les files que es veuen, sense que <b>Només escala</b> les corregeixi. Una altura que es queda sense notes desapareix, i una de nova —transposant amb les fletxes, per exemple— apareix. Un clip buit no té res a plegar: es veuen les 128 files fins que escrius la primera nota.</p>
    <div class="gnota">Les dues maneres de plegar no van alhora: marcar <b>Plegar a notes</b> desmarca <b>Plegar escala</b> (o <b>Plegar als pads</b>), i al revés.</div>` },
 
-  'midi-externo': { t: 'Instruments MIDI externs', busca: 'midi extern sortida port canal sintetitzador hardware web midi menu notes fora panic rellotge clock mestre esclau sincronitzar sync start stop',
+  'midi-externo': { t: 'Instruments MIDI externs', busca: 'midi extern sortida port banc programa program change midibay patchcaller canal sintetitzador hardware web midi menu notes fora panic rellotge clock mestre esclau sincronitzar sync start stop',
    h: `<p>Una pista MIDI <b>sense instrument</b> pot tocar un <b>instrument extern</b>: un sintetitzador, una caixa de ritme o qualsevol aparell amb entrada MIDI. Les seves notes —les dels clips, les que passen pels dispositius MIDI i les que entren en directe per un teclat— surten per un <b>port</b> i un <b>canal</b> en comptes de sonar dins de DAWning.</p>
    <h3>Abans de res: activar el port</h3>
    <p>Un port ha d'estar <b>activat</b> al menú <b>MIDI</b> de la barra perquè se li pugui enviar res, i només els activats s'ofereixen a les pistes. El menú sencer —el permís del navegador, els ports, les entrades, el rellotge i el pànic— està explicat a <b>El menú MIDI</b>, a Referència.</p>
@@ -576,6 +587,16 @@ Object.assign(GUIA_CA, {
    <p>Una pista MIDI <b>neix sense àudio</b>: sense instrument ni res a la seva cadena d'àudio no sona, així que no té res per mesclar. La seva tira del <b>mesclador</b> no ensenya fader, mesurador, panoràmica ni enviaments —on van els enviaments diu <b>SENSE ÀUDIO</b>—, i la seva capçalera de l'arranjament no ensenya el fader; <b>M</b>, <b>S</b> i <b>●</b> es queden, perquè silenciar i armar valen també per al que surt per MIDI. Tan bon punt s'hi posa un instrument —o un efecte o un generador— apareixen.</p>
    <p>Al <b>mesclador</b>, el botó de sortida d'una pista MIDI sense instrument no ensenya un bus d'àudio —no hi ha àudio per enrutar— sinó <b>→ MIDI</b>: prement-lo surten els ports activats, i dins de cadascun els seus <b>setze canals</b>. Triat, el botó diu el port i el canal, i s'encén en cian. Si el port està apagat al menú o no està connectat, ho diu amb <b>⚠</b> al davant i la pista calla. Si no hi ha cap port activat, el menú del botó ho diu i porta al menú MIDI; <b>Sense sortida MIDI</b> desconnecta la pista.</p>
    <p>Tan bon punt es <b>posa un instrument</b> a la pista, aquest mateix botó torna a ser la <b>sortida d'àudio</b> —de fàbrica, el màster— perquè el que surt de la pista torna a ser so. En treure'l, torna el MIDI amb el port i el canal que tenia.</p>
+   <h3>Banc i programa: MIDIBay</h3>
+   <p>Mentre la pista no té instrument, a la vista <b>Dispositius</b> el seu lloc l'ocupa <b>MIDIBay</b>: la caixa que diu a l'aparell <b>quin so</b> ha de posar. Porta a dalt el mateix botó de <b>sortida</b> que la tira del mesclador —port i canal— i, al costat, tres desplegables, amb els seus valors en grups de setze:</p>
+   <ul>
+     <li><b>BANC MSB</b> i <b>BANC LSB</b>, el canvi de banc (CC 0 i CC 32), de 0 a 127.</li>
+     <li><b>PROGRAMA</b>, el canvi de programa, de l'<b>1 al 128</b>, com el numeren gairebé tots els aparells (pel cable viatja del 0 al 127).</li>
+   </ul>
+   <p>El que està a <b>—</b> no s'envia, i així és com neixen: molts aparells no tenen bancs, i un canvi de banc que no esperen els pot moure el so. Doble clic sobre un desplegable el torna a <b>—</b>. El que es tria surt <b>a l'acte</b>, per anar provant sons amb l'aparell al davant; <b>ENVIAR</b> el torna a enviar, i amb <b>EN TOCAR</b> a <b>SÍ</b> —de fàbrica— surt a més cada cop que es prem <b>Play</b>, just abans de la primera nota, així que el projecte obre l'aparell en el seu so. En MPE va pel canal 1, el de la zona.</p>
+   <p>Tots tres s'<b>automatitzen</b> com els comandaments de qualsevol instrument: al selector de carrils de la pista surten al grup <b>MIDIBay</b>, i també a l'automatització d'un <b>clip</b>, així que un clip pot portar el seu propi so i canviar-lo a la meitat. Són esglaons: el valor salta a cada punt, sense rampa, i l'aparell rep el banc i el programa només quan canvien. En aturar, l'aparell torna al que diuen els desplegables. Es poden mapar a un controlador, gravar amb la gravació d'automatització i moure des d'un agent, com qualsevol altre paràmetre. Si el programa està automatitzat, <b>EN TOCAR</b> deixa que el posi el carril al primer pols en comptes d'enviar-lo dues vegades.</p>
+   <p>Els valors són de la pista i es desen amb el projecte. Tan bon punt s'hi posa un <b>sintetitzador</b>, una <b>caixa de ritmes</b> o un <b>plugin d'instrument</b> —arrossegant-lo a sobre o amb el botó dret—, MIDIBay se'n va, amb els seus carrils, perquè la pista ja no toca un aparell; en treure l'instrument torna amb els valors que tenia.</p>
+   <div class="gnota">Alguns aparells triguen a canviar de so. Si la primera nota del projecte surt tallada o amb el so anterior, deixa un pols lliure al principi.</div>
    <h3>El que surt, i quan</h3>
    <ul>
      <li><b>Notes</b>, amb la seva velocitat, i els <b>continus</b> del clip —modulació, expressió, volum, panoràmica, brillantor i <i>pitch bend</i>— com els seus controladors de sempre (CC 1, 11, 7, 10, 74 i bend).</li>

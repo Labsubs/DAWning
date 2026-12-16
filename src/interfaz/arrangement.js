@@ -458,7 +458,7 @@ function renderHeads() {
     d.style.height = TH(t) + 'px';
     d.innerHTML = `<div class="cc" style="background:${colPista(t.color)}"></div>
       <div class="r1">
-        <input class="nm" value="${t.name.replace(/"/g, '&quot;')}">
+        <input class="nm">
         <button class="mb a${t.arm ? ' on' : ''}" title="${T(esGrupo ? 'Armar: graba en clips lo que llega al grupo' : 'Armar')}">●</button>
         <button class="mb m${t.mute ? ' on' : ''}" title="${T('Silenciar')}">M</button>
         <button class="mb s${t.solo ? ' on' : ''}" title="Solo">S</button>
@@ -504,7 +504,15 @@ function renderHeads() {
     /* Congelada: el ❄ dice si está al día y abre lo que se puede hacer. */
     const cngB = d.querySelector('.cng');
     if (cngB) congBoton(cngB, t);
-    d.querySelector('.nm').onchange = e => { t.name = e.target.value; renderAll(); };
+    d.querySelector('.nm').value = t.name;   // por el DOM, no dentro del HTML: un nombre es texto, nunca marcado
+    /* Renombrar es un cambio del proyecto: sin H.push() no se podía deshacer,
+       no salía el «modificado» ni entraba en la copia automática (15-dic-2026,
+       de una auditoría de fuera; el mezclador ya lo hacía). */
+    d.querySelector('.nm').onchange = e => {
+      const v = e.target.value;
+      if (v === t.name) return;
+      H.push(); t.name = v; renderAll();
+    };
     /* TABULADOR en el nombre: guarda éste y pasa al de la pista de al lado
        (⇧ a la anterior), para nombrar una tras otra sin tocar el ratón. Guardar
        es soltar el campo —`blur` dispara el `change` de arriba—, y como

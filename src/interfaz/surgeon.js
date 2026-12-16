@@ -1,6 +1,6 @@
 /* ============================ SURGEON ============================ */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { botonAnchoFijo, surgeonPanel, huecoInstrumento, compPanel, limiterPanel });
+Object.assign(globalThis, { botonAnchoFijo, surgeonPanel, compPanel, limiterPanel });
 Object.defineProperties(globalThis, { manejadorDe: { get: () => manejadorDe, set: v => { manejadorDe = v; }, enumerable: true, configurable: true } });
 /* Posiciones de los operadores en el diagrama: C abajo, A encima, B1 y B2 arriba */
 const SG_POS = [[66, 92], [66, 64], [30, 26], [102, 26]];
@@ -325,19 +325,8 @@ function surgeonPanel(dev, apply) {
   return wrap;
 }
 
-/* Hueco del instrumento en una pista MIDI que todavía no tiene ninguno.
-   Es una zona de soltar más un desplegable: las dos vías por las que ya se
-   asigna instrumento en el resto de la aplicación. */
-function huecoInstrumento(t) {
-  const p = el('div', 'dpanel narrow inst hueco');
-  p.appendChild(el('div', 'dhead', '<span class="ttl">' + T('Instrumento') + '</span>'));
-  const body = el('div', 'dbody');
-  const c = el('div', 'sinInst');
-  c.appendChild(el('div', 'silk', 'Sin instrumento'));
-  c.appendChild(el('div', 'nota', 'Arrástralo desde el navegador, o pulsa aquí con el botón derecho. Sin instrumento, la pista no suena.'));
-  body.appendChild(c); p.appendChild(body);
-  return p;
-}
+/* El hueco del instrumento de una pista MIDI que no tiene ninguno es
+   PatchCaller, y vive con la salida MIDI (`salida-midi.js`). */
 
 /* Panel del limitador: los cuatro mandos más un medidor de reducción de ganancia.
    Sin él no hay forma de saber cuánto le estás pidiendo, que es justo lo que

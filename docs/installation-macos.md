@@ -7,7 +7,7 @@ There are two Mac apps. Both are the same DAWning (same interface, devices and `
 | **DAWning (Mac)**, recommended | Apple silicon (M1 or later), macOS 13 Ventura or later | Its own audio engine with small buffers and all the cores; every input and output of your interface; VST3, AU and CLAP plugins; double-clicking a `.dawning` or `.dawnpack` opens it |
 | **DAWning (Chrome)** | Google Chrome (or Chromium, Edge, Brave), macOS 11 or later, Intel or Apple silicon | All of DAWning with the browser's audio engine, in an app window |
 
-`DAWning-0.8-macOS.dmg` carries both. `DAWning-0.8-Chrome-macOS.zip` carries only DAWning (Chrome), for Intel Macs. Don't open both apps at the same time.
+`DAWning-0.9.1-macOS.dmg` carries both. `DAWning-0.9.1-Chrome-macOS.zip` carries only DAWning (Chrome), for Intel Macs. Don't open both apps at the same time.
 
 ## Install
 

@@ -25,6 +25,10 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 HTML = 'dawning.html'
 ORDEN = 'src/orden.txt'
 CARPETAS = ('src', 'datos')
+# (16-dic-2026) Partes que viven fuera de src/ y datos/: el motor del Mac, que la página
+# también lleva (motor-web-pagina.js, Chrome en varios hilos). En un commit cuentan como
+# partes; en la carpeta no se mira si sobra alguna (hay más archivos que no van).
+FUERA = ('_mac/motor',)
 
 def git(*a, entrada=None, ok=(0,), env=None):
     r = subprocess.run(('git', '-C', RAIZ) + a, input=entrada, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
@@ -48,7 +52,7 @@ def revisar(orden, dame, existentes):
     mal = []; partes = {}
     for r in orden:
         if r in partes: continue
-        if not re.match(r'^(src|datos)/[a-z0-9_./-]+$', r) or '..' in r:
+        if not re.match(r'^(src|datos|_mac/motor)/[a-z0-9_./-]+$', r) or '..' in r:      # _mac/motor: el motor del Mac, también en la página (motor-web-pagina.js)
             mal.append('ruta rara en el manifiesto: ' + r); continue
         b = dame(r)
         if b is None:
@@ -105,17 +109,17 @@ def ruta_base():
 def de_commit(rev, indice=False):
     """(orden, partes, sha del blob de dawning.html) de un commit, o del índice."""
     if indice:
-        ls = git('ls-files', '-s', '--', HTML, *CARPETAS).decode().split('\n')
+        ls = git('ls-files', '-s', '--', HTML, *CARPETAS, *FUERA).decode().split('\n')
         m = {l.split('\t', 1)[1]: l.split()[1] for l in ls if l}
     else:
-        ls = git('ls-tree', '-r', rev, '--', HTML, *CARPETAS).decode().split('\n')
+        ls = git('ls-tree', '-r', rev, '--', HTML, *CARPETAS, *FUERA).decode().split('\n')
         m = {l.split('\t', 1)[1]: l.split()[2] for l in ls if l}
     if ORDEN not in m: return None, None, m.get(HTML), m
     orden = leer_orden(blob(m[ORDEN]))
     quiero = [r for r in dict.fromkeys(orden) if r in m]
     datos = blobs([m[r] for r in quiero])
     d = dict(zip(quiero, datos))
-    partes = revisar(orden, lambda r: d.get(r), [r for r in m if r != HTML])
+    partes = revisar(orden, lambda r: d.get(r), [r for r in m if r != HTML and not r.startswith(tuple(f + '/' for f in FUERA))])
     return orden, partes, m.get(HTML), m
 
 def blob(sha):
@@ -301,7 +305,7 @@ def cuadrar_indice():
     A = pegar(orden, partes)
     if sha_blob(A) == sha:
         return 0
-    hl = git('ls-tree', '-r', 'HEAD', '--', HTML, *CARPETAS).decode().split('\n')
+    hl = git('ls-tree', '-r', 'HEAD', '--', HTML, *CARPETAS, *FUERA).decode().split('\n')
     h = {l.split('\t', 1)[1]: l.split()[2] for l in hl if l}
     html_cambia = m.get(HTML) != h.get(HTML)
     partes_cambian = any(m.get(r) != h.get(r) for r in set(m) | set(h) if r != HTML)

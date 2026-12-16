@@ -29,7 +29,7 @@ const partes = new Map();
 for (const r of orden) {
   if (partes.has(r)) continue;
   const p = path.join(raiz, r);
-  if (!/^(src|datos)\/[a-z0-9_.\/-]+$/.test(r) || !fs.existsSync(p)) { mal.push('falta o es rara la parte ' + r); continue; }
+  if (!/^(src|datos|_mac\/motor)\/[a-z0-9_.\/-]+$/.test(r) || !fs.existsSync(p)) { mal.push('falta o es rara la parte ' + r); continue; }
   const b = fs.readFileSync(p); partes.set(r, b);
   if (b.includes(13)) mal.push(r + ': retornos de carro');
   if (b.length && b[b.length - 1] !== 10) mal.push(r + ': no acaba en salto de línea');

@@ -387,6 +387,14 @@ async function renderRangoEn(OAC, sr, a, b, cola, soloPista, onProg, cancelado, 
      estaba. Un stem no pasa por la cadena del máster y su S es la entrada del
      máster, así que los stems siguen sumando la mezcla muestra a muestra. */
   Pr = exportarSinMudas(Pr);
+  /* El render no toca el proyecto vivo (15-dic-2026, de una auditoría de
+     fuera). Antes apagaba `P.loop.on` durante todo el render y lo devolvía en
+     el `finally`: el motor en vivo lee ese mismo objeto, así que, sonando
+     mientras se exportaba, el bucle se paraba; y el botón Loop pulsado a mitad
+     se perdía al restaurar. El motor offline lee SU proyecto (`this.P`): basta
+     con darle, antes de crearlo, un bucle propio y apagado. */
+  if (Pr === P) Pr = Object.assign({}, P);
+  Pr.loop = Object.assign({}, P.loop, { on: false });
   await medirLatWS(sr);
   const nLat = calcularPDC(Pr, sr).S;
   const oc = new OAC(2, Math.max(128, Math.ceil(dur * sr) + nLat), sr);
@@ -395,9 +403,6 @@ async function renderRangoEn(OAC, sr, a, b, cola, soloPista, onProg, cancelado, 
   if (cancelado && cancelado()) throw new Error('cancelado');
   oe.setBitDepth(32);                                  // sin cuantizar aquí
   BUFFERS.forEach((buf, id) => oe.registerBuffer(id, buf));
-  const guardaLoop = P.loop.on;
-  P.loop.on = false;
-  if (Pr !== P) Pr.loop = Object.assign({}, P.loop, { on: false });
   let r;
   try {
     oe.playing = true; oe.startBeat = a; oe.t0 = 0; oe.sAncla = tempoB2S(a); oe.schedLB = 0;
@@ -541,9 +546,7 @@ async function renderRangoEn(OAC, sr, a, b, cola, soloPista, onProg, cancelado, 
        (PL_LAT_SR), con el largo y la compensación buenos. */
     if (oe._pdcCambioFuera && !repite) return await renderRangoEn(OAC, sr, a, b, cola, soloPista, onProg, cancelado, crudo, true);
     if (rmpDisco && RMP_TARDE_EXP) toast(T('Romplakt · {n} lecturas del disco llegaron tarde al exportar').replace('{n}', RMP_TARDE_EXP), 8000);
-  } finally {
-    P.loop.on = guardaLoop;   // si startRendering lanza, el bucle no se queda apagado
-  }
+  } finally { /* nada que devolver: el proyecto vivo no se ha tocado */ }
   // se descartan las primeras nLat muestras —la latencia del sistema— y se
   // copia a la página: el buffer del marco se va con él
   return bufferDePagina(r, nLat);
@@ -647,34 +650,6 @@ async function exportar(op) {
     const be = $('#expLanzar'); if (be) be.disabled = false;
   };
 
-  const objetivos = op.stems ? P.tracks.slice() : [null];
-  const hechos = [];
-  try {
-    for (let k = 0; k < objetivos.length; k++) {
-      if (cancelado()) { estado('Cancelado'); barra(0); terminar(); return; }
-      const t = objetivos[k];
-      const etq = op.stems ? `${k + 1}/${objetivos.length} · ${t.name}` : T('mezcla');
-      estado(`${T('Renderizando')} ${etq}…`); barra(0);
-      await new Promise(r => setTimeout(r, 20));      // deja repintar
-      /* (13-dic-2026) Cada fase con su barra, su porcentaje y lo que queda:
-         renderizar y, si hace falta, convertir la frecuencia. */
-      const qR = expQueda(); let qC = null;
-      const r = await renderRangoA(op.sr, !!op.directa, a, b, op.cola, t,
-        f => { estado(`${T('Renderizando')} ${etq}… ${Math.round(f * 100)} %${qR(f)}`); barra(f); },
-        cancelado,
-        f => { if (!qC) qC = expQueda(); estado(`${T('Convirtiendo a {sr} Hz').replace('{sr}', op.sr)} · ${etq}… ${Math.round(f * 100)} %${qC(f)}`); barra(f); });
-      const chans = [r.getChannelData(0), r.getChannelData(1)];
-      const pico = picoDe(chans);
-      if (op.norm && pico > 1e-6) aplicarGanancia(chans, Math.pow(10, -0.3 / 20) / pico);
-      const nombre = base + (t ? ' - ' + safeName(t.name) : '') + ext;
-      hechos.push({ nombre, chans, pico });
-    }
-  } catch (e) {
-    estado(cancelado() ? 'Cancelado' : 'Error: ' + e.message);
-    barra(0); terminar(); return;
-  }
-  if (cancelado()) { estado('Cancelado'); barra(0); terminar(); return; }
-
   /* Codificación: por trozos, y directamente al stream del archivo cuando el
      navegador lo permite (WAV y AIFF). Así no hace falta tener el archivo
      entero en un ArrayBuffer antes de empezar a escribirlo. FLAC y MP3 se
@@ -693,22 +668,63 @@ async function exportar(op) {
   const verbo = () => T(comprime ? 'Codificando' : 'Escribiendo') + (comprime ? ' ' + expFmt(op.fmt).nom : '');
   const cancelar = async w => { if (w) try { await w.abort(); } catch (e) { globalThis.calla?.(e) } estado('Cancelado'); barra(0); terminar(); };
 
-  estado('Guardando…'); barra(0);
-  if (op.stems && destino && destino.dir) {
-    try {
-      const dir = destino.dir;
-      for (let i = 0; i < hechos.length; i++) {
-        if (cancelado()) { estado('Cancelado'); terminar(); return; }
-        const f = hechos[i];
-        const fh = await dir.getFileHandle(f.nombre, { create: true });
-        const w = await fh.createWritable();
-        if (!await aStream(f, w, faseE(`${verbo()} ${i + 1}/${hechos.length}: ${f.nombre}`)) || cancelado()) { await cancelar(w); return; }
-        await w.close();
+  /* STEMS UNO A UNO (15-dic-2026, de una auditoría de fuera). Se renderizaban
+     TODOS y se guardaban sus canales en `hechos` antes de escribir el primero:
+     una hora estéreo a 48 kHz son 1,3 GB por stem, así que diez pistas largas
+     no cabían. Con carpeta elegida, cada stem se escribe en cuanto sale del
+     render y se suelta; `hechos` sólo guarda lo que va a descargarse (sin
+     carpeta, o si escribir en ella falla: entonces lo que queda se descarga). */
+  const objetivos = op.stems ? P.tracks.slice() : [null];
+  const hechos = [];
+  let aCarpeta = !!(op.stems && destino && destino.dir), escritos = 0;
+  try {
+    for (let k = 0; k < objetivos.length; k++) {
+      if (cancelado()) { estado('Cancelado'); barra(0); terminar(); return; }
+      const t = objetivos[k];
+      const etq = op.stems ? `${k + 1}/${objetivos.length} · ${t.name}` : T('mezcla');
+      estado(`${T('Renderizando')} ${etq}…`); barra(0);
+      await new Promise(r => setTimeout(r, 20));      // deja repintar
+      /* (13-dic-2026) Cada fase con su barra, su porcentaje y lo que queda:
+         renderizar y, si hace falta, convertir la frecuencia. */
+      const qR = expQueda(); let qC = null;
+      let r = await renderRangoA(op.sr, !!op.directa, a, b, op.cola, t,
+        f => { estado(`${T('Renderizando')} ${etq}… ${Math.round(f * 100)} %${qR(f)}`); barra(f); },
+        cancelado,
+        f => { if (!qC) qC = expQueda(); estado(`${T('Convirtiendo a {sr} Hz').replace('{sr}', op.sr)} · ${etq}… ${Math.round(f * 100)} %${qC(f)}`); barra(f); });
+      const chans = [r.getChannelData(0), r.getChannelData(1)];
+      r = null;
+      const pico = picoDe(chans);
+      if (op.norm && pico > 1e-6) aplicarGanancia(chans, Math.pow(10, -0.3 / 20) / pico);
+      const nombre = base + (t ? ' - ' + safeName(t.name) : '') + ext;
+      const f = { nombre, chans, pico };
+      if (aCarpeta) {
+        let w = null;
+        try {
+          const fh = await destino.dir.getFileHandle(nombre, { create: true });
+          w = await fh.createWritable();
+          if (!await aStream(f, w, faseE(`${verbo()} ${k + 1}/${objetivos.length}: ${nombre}`)) || cancelado()) { await cancelar(w); return; }
+          await w.close();
+          escritos++;
+          continue;                     // sus canales ya no hacen falta: se sueltan aquí
+        } catch (e) {
+          if (e.name === 'AbortError') { estado('Cancelado'); terminar(); return; }
+          if (w) try { await w.abort(); } catch (e2) { globalThis.calla?.(e2) }
+          aCarpeta = false;             // la carpeta falla: éste y los que quedan, a descargar
+        }
       }
-      closeModal(); terminar();
-      toast(`${hechos.length} ${T('pistas exportadas a')} «${dir.name}»`, 6000);
-      return;
-    } catch (e) { if (e.name === 'AbortError') { estado('Cancelado'); terminar(); return; } }
+      hechos.push(f);
+    }
+  } catch (e) {
+    estado(cancelado() ? 'Cancelado' : 'Error: ' + e.message);
+    barra(0); terminar(); return;
+  }
+  if (cancelado()) { estado('Cancelado'); barra(0); terminar(); return; }
+
+  estado('Guardando…'); barra(0);
+  if (op.stems && escritos && !hechos.length) {
+    closeModal(); terminar();
+    toast(`${escritos} ${T('pistas exportadas a')} «${destino.dir.name}»`, 6000);
+    return;
   }
   if (!op.stems && destino && destino.h) {
     try {

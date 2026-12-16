@@ -2719,7 +2719,9 @@ class Engine {
         escalon: true
       };
     }
-    const meta = DEVICES[dev.type] || INSTS[dev.type];
+    /* `_meta`: un asa que no es de ninguna tabla trae su ficha —MIDIBay, el
+       hueco del instrumento de una pista que toca un aparato externo—. */
+    const meta = DEVICES[dev.type] || INSTS[dev.type] || b._meta;
     /* Un parámetro de pad viaja con la nota delante —«36/tim»— y NO está en la
        tabla del dispositivo: vive dentro del objeto `pads`. Su definición sale
        de AUTO_PADS y se aplica con `setPad`, que escribe en la copia viva del
@@ -4334,21 +4336,38 @@ async function zipIndice(file) {
     if (lh.byteLength < 30 || lh.getUint32(0, true) !== 0x04034b50) return null;
     const o = lho + 30 + lh.getUint16(26, true) + lh.getUint16(28, true);
     if (o + csz > tam) return null;
+    if (out.has(nombre)) throw new Error('El paquete tiene dos entradas con el mismo nombre: «' + nombre + '»');
     out.set(nombre, { o, n: csz });
   }
   return out.size ? out : null;
 }
+/* LECTURA ENTERA, CON LÍMITES (15-dic-2026, de una auditoría de fuera). Sólo
+   STORE y cada entrada es una vista del propio archivo (`subarray`, sin
+   copias), así que no hay bomba de descompresión; pero una entrada que dijera
+   medir más de lo que queda se cortaba sin avisar, dos con el mismo nombre se
+   pisaban y nadie miraba el CRC. Ahora un paquete cortado, repetido o dañado
+   no abre a medias: dice qué le pasa. */
+const ZIP_MAX_ENTRADAS = 65535;
 function zipRead(ab) {
   const dv = new DataView(ab), u8 = new Uint8Array(ab), out = new Map(), dec = new TextDecoder();
   let p = 0;
   while (p + 30 <= ab.byteLength && dv.getUint32(p, true) === 0x04034b50) {
+    const flags = dv.getUint16(p + 6, true);
     const method = dv.getUint16(p + 8, true);
+    const crc = dv.getUint32(p + 14, true);
     const size = dv.getUint32(p + 18, true);
     const nl = dv.getUint16(p + 26, true), el = dv.getUint16(p + 28, true);
+    if (p + 30 + nl + el > ab.byteLength) throw new Error('El paquete está cortado');
     const name = dec.decode(u8.subarray(p + 30, p + 30 + nl));
     const start = p + 30 + nl + el;
     if (method !== 0) throw new Error('El paquete contiene entradas comprimidas y este lector solo admite STORE');
-    out.set(name, u8.subarray(start, start + size));
+    if (flags & 8) throw new Error('El paquete no dice el tamaño de sus entradas y este lector no lo admite');
+    if (start + size > ab.byteLength) throw new Error('El paquete está cortado: «' + name + '» no está entero');
+    if (out.has(name)) throw new Error('El paquete tiene dos entradas con el mismo nombre: «' + name + '»');
+    if (out.size >= ZIP_MAX_ENTRADAS) throw new Error('El paquete tiene demasiadas entradas');
+    const datos = u8.subarray(start, start + size);
+    if (crc32(datos) !== crc) throw new Error('El paquete está dañado: «' + name + '» no coincide con su CRC');
+    out.set(name, datos);
     p = start + size;
   }
   if (!out.size) throw new Error('El archivo no parece un paquete DAWning');

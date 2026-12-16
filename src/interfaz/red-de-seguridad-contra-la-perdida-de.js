@@ -643,6 +643,19 @@ async function nativoAbrir(x) {
   EN['Hay cambios sin guardar. ¿Abrir «{x}» de todos modos?'] = 'There are unsaved changes. Open «{x}» anyway?';
   CATALA['Hay cambios sin guardar. ¿Abrir «{x}» de todos modos?'] = 'Hi ha canvis sense desar. Obrir «{x}» igualment?';
   EN['no se puede leer'] = 'cannot read'; CATALA['no se puede leer'] = 'no es pot llegir';
+  /* (16-dic-2026) el motor en varios hilos de Chrome (motor-web-pagina.js) */
+  EN['Chrome en varios hilos'] = 'Chrome on several threads'; CATALA['Chrome en varios hilos'] = 'Chrome en diversos fils';
+  EN['En varios hilos, el audio se reparte entre los núcleos del ordenador; suena unos 20 ms más tarde'] = 'On several threads, the audio is spread across the computer\'s cores; it sounds about 20 ms later'; CATALA['En varios hilos, el audio se reparte entre los núcleos del ordenador; suena unos 20 ms más tarde'] = 'En diversos fils, l\'àudio es reparteix entre els nuclis de l\'ordinador; sona uns 20 ms més tard';
+  EN['El motor en varios hilos no ha arrancado: '] = 'The multi-threaded engine did not start: '; CATALA['El motor en varios hilos no ha arrancado: '] = 'El motor en diversos fils no ha arrencat: ';
+  EN['la página no está aislada (hacen falta las cabeceras COOP/COEP del servidor de DAWning)'] = 'the page is not isolated (it needs the COOP/COEP headers of the DAWning server)'; CATALA['la página no está aislada (hacen falta las cabeceras COOP/COEP del servidor de DAWning)'] = 'la pàgina no està aïllada (calen les capçaleres COOP/COEP del servidor del DAWning)';
+  EN['falta una parte del motor: '] = 'a part of the engine is missing: '; CATALA['falta una parte del motor: '] = 'falta una part del motor: ';
+  EN['el motor ha cambiado y no casa: '] = 'the engine has changed and does not fit: '; CATALA['el motor ha cambiado y no casa: '] = 'el motor ha canviat i no encaixa: ';
+  EN['el hilo del motor se ha caído: '] = 'the engine thread crashed: '; CATALA['el hilo del motor se ha caído: '] = 'el fil del motor ha caigut: ';
+  EN['un hilo de trabajo del motor se ha caído: '] = 'an engine worker thread crashed: '; CATALA['un hilo de trabajo del motor se ha caído: '] = 'un fil de treball del motor ha caigut: ';
+  EN['el motor de Chrome no lee el MIDI por su cuenta'] = 'the Chrome engine does not read MIDI on its own'; CATALA['el motor de Chrome no lee el MIDI por su cuenta'] = 'el motor de Chrome no llegeix el MIDI pel seu compte';
+  EN['el motor en varios hilos no abre más de cuatro entradas a la vez'] = 'the multi-threaded engine does not open more than four inputs at once'; CATALA['el motor en varios hilos no abre más de cuatro entradas a la vez'] = 'el motor en diversos fils no obre més de quatre entrades alhora';
+  EN['El hilo del motor más ocupado'] = 'The busiest engine thread'; CATALA['El hilo del motor más ocupado'] = 'El fil del motor més ocupat';
+  EN['los plugins del Mac sólo están en DAWning para Mac'] = 'Mac plugins are only in DAWning for Mac'; CATALA['los plugins del Mac sólo están en DAWning para Mac'] = 'els plugins del Mac només són al DAWning per a Mac';
   const en = {
     'Motor de audio': 'Audio engine', 'Chrome (Web Audio)': 'Chrome (Web Audio)', 'Nativo': 'Native', 'nativo': 'native',
     'El nativo es el de DAWning para Mac: abre el aparato directamente y el bloque de proceso es su buffer': 'The native one is DAWning for Mac\'s: it opens the device directly and the processing block is its buffer',

@@ -31,6 +31,25 @@
 'use strict';
 const v8 = require('v8');
 for (const f of ['--single-threaded-gc', '--max-inlined-bytecode-size-cumulative=20000', '--max-inlined-bytecode-size=2000', '--max-inlined-bytecode-size-absolute=20000']) v8.setFlagsFromString(f);
+/* (15-dic-2026) PARA MEDIR EN LA APP SIN RELANZARLA DESDE UNA TERMINAL: las
+   líneas `DAWNING_…=valor` de ~/.dawning/motor-env.txt se ponen en el entorno
+   de este motor (y de sus hilos, que lo heredan) al arrancarlo, como si la app
+   se hubiera abierto con ellas: DAWNING_PERFIL=1, DAWNING_GIRO_MS=0… Lo lee
+   cada motor nuevo (abrir DAWning, cambiar de aparato, de buffer o de hilos).
+   DAWNING_TRAZA_V8=1: cada función que V8 optimiza o desoptimiza sale por
+   stdout, y la carcasa la apunta en mac.log (cola 470). */
+try {
+  const f = require('path').join(require('os').homedir(), '.dawning', 'motor-env.txt');
+  if (require('fs').existsSync(f)) for (const l of require('fs').readFileSync(f, 'utf8').split('\n')) { const m = /^\s*(DAWNING_[A-Z0-9_]+)\s*=\s*(.*?)\s*$/.exec(l); if (m) process.env[m[1]] = m[2]; }
+} catch (e) { globalThis.calla?.(e) }   // sin el archivo, como siempre
+if (process.env.DAWNING_TRAZA_V8 === '1') for (const f of ['--trace-opt', '--trace-deopt']) v8.setFlagsFromString(f);
+/* (15-dic-2026, punto 3 del plan de rendimiento) El wasm de los worklets se
+   compila ENTERO al crear el módulo, no función a función la primera vez que
+   suena: sin esto, la primera llamada de una clase sin calentar paga de 0,3 a
+   1 ms más (Obi 1,5 → 0,4 ms; Tapelab 5,4 → 2,7). Memoria y tiempo de carga,
+   iguales (medido en el contenedor); el sonido, idéntico nodo a nodo.
+   DAWNING_WASM_PEREZOSO=1 (también en motor-env.txt) lo deja como antes. */
+if (process.env.DAWNING_WASM_PEREZOSO !== '1') v8.setFlagsFromString('--no-wasm-lazy-compilation');
 const path = require('path');
 const { lanzarHilos, compartir, mandar } = require(path.join(__dirname, 'lanzar.js'));
 const { Grabador } = require(path.join(__dirname, 'grabador.js'));
