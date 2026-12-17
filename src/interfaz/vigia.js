@@ -1,5 +1,7 @@
 /* ============================================================================
    VIGÍA: AVISO DE VERSIONES NUEVAS (16-dic-2026)
+   (17-dic-2026: para quien la usa ya no se llama Vigía sino Versión —Archivo ▸
+   Versión, con Acerca de DAWning dentro—; por dentro sigue siendo VIGIA.)
    Lo pidió Lord Labsubs: que quien tenga DAWning instalado se entere cuando se
    publica una versión nueva en GitHub, para descargarla. Se acordó así:
    · Al abrir DAWning se pregunta a la API pública de GitHub por la última
@@ -15,7 +17,7 @@
      pide firmar la app con Apple.
    · «No avisar de esta versión» la apunta y no vuelve a salir hasta la
      siguiente; «Más tarde», hasta la próxima vez que se abra DAWning. Y en
-     Archivo ▸ Vigía se apaga del todo o se pregunta a mano.
+     Archivo ▸ Versión se apaga del todo o se pregunta a mano.
    · Sin red, con GitHub caído o con el límite de la API agotado (60 por hora
      y dirección), al abrir no dice nada: lo apunta en la consola y ya. La
      respuesta se guarda 20 horas, para no preguntar en cada apertura.
@@ -27,10 +29,11 @@
    ============================================================================ */
 (() => { // ── nombres propios (16-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 /* Un solo nombre hacia fuera (el tope de `probar_globales`): `VIGIA.version`,
-   `.buscar(aMano)`, `.menu()` y `.comparar(a, b)`. */
+   `.buscar(aMano)`, `.menu()` y `.comparar(a, b)`; para Acerca de DAWning
+   (acerca.js), `.estado()`, `.avisar(u)` y `.donde()`. */
 Object.defineProperties(globalThis, { VIGIA: { get: () => VIGIA, enumerable: true, configurable: true } });
 
-const DAWNING_VERSION = '0.9.1';
+const DAWNING_VERSION = '0.9.2';
 const CFG = {
   api: 'https://api.github.com/repos/Labsubs/DAWning/releases/latest',
   claveOn: 'dawning.vigia', claveSalta: 'dawning.vigia.salta', claveUltima: 'dawning.vigia.ultima',
@@ -41,9 +44,9 @@ const CFG = {
 };
 
 Object.assign(EN, {
-  'Vigía': 'Lookout', 'Buscar versión nueva…': 'Look for a new version…',
+  'Buscar versión nueva…': 'Look for a new version…',
   'Avisar de versiones nuevas al abrir': 'Tell me about new versions on opening',
-  'Vigía · versión nueva': 'Lookout · new version',
+  'Versión nueva de DAWning': 'New version of DAWning',
   'Hay una versión nueva de DAWning:': 'There is a new version of DAWning:', 'Tienes la': 'You have',
   'Descargar': 'Download', 'Ver en GitHub': 'See it on GitHub', 'No avisar de esta versión': 'Don’t tell me about this version',
   'Se instala como siempre: abre el .dmg y arrastra la aplicación a Aplicaciones, encima de la que tienes. Tus proyectos, presets y ajustes se quedan como están.':
@@ -52,16 +55,16 @@ Object.assign(EN, {
     'It installs as usual: unzip the .zip and drag DAWning.app to Applications, over the one you have. Your projects, presets and settings stay as they are.',
   'Sustituye tu dawning.html por el nuevo. Tus proyectos, presets y ajustes se quedan como están.':
     'Replace your dawning.html with the new one. Your projects, presets and settings stay as they are.',
-  'Vigía · al día': 'Lookout · up to date', 'Tienes la última versión de DAWning:': 'You have the latest version of DAWning:',
-  'Vigía · sin respuesta': 'Lookout · no answer',
+  'DAWning está al día': 'DAWning is up to date', 'Tienes la última versión de DAWning:': 'You have the latest version of DAWning:',
+  'GitHub no contesta': 'GitHub does not answer',
   'GitHub no ha contestado. Puede que no haya red, o que se haya preguntado demasiadas veces en la última hora: prueba más tarde.':
     'GitHub did not answer. There may be no network, or it has been asked too many times in the last hour: try again later.',
   'Buscando versión nueva…': 'Looking for a new version…',
 });
 Object.assign(CATALA, {
-  'Vigía': 'Vigia', 'Buscar versión nueva…': 'Cercar una versió nova…',
+  'Buscar versión nueva…': 'Cercar una versió nova…',
   'Avisar de versiones nuevas al abrir': 'Avisar de versions noves en obrir',
-  'Vigía · versión nueva': 'Vigia · versió nova',
+  'Versión nueva de DAWning': 'Versió nova de DAWning',
   'Hay una versión nueva de DAWning:': 'Hi ha una versió nova de DAWning:', 'Tienes la': 'Tens la',
   'Descargar': 'Descarregar', 'Ver en GitHub': 'Veure-la a GitHub', 'No avisar de esta versión': 'No avisar d’aquesta versió',
   'Entendido': 'Entesos',
@@ -71,8 +74,8 @@ Object.assign(CATALA, {
     'S’instal·la com sempre: descomprimeix el .zip i arrossega DAWning.app a Aplicacions, a sobre de la que tens. Els teus projectes, presets i ajustaments es queden com estan.',
   'Sustituye tu dawning.html por el nuevo. Tus proyectos, presets y ajustes se quedan como están.':
     'Substitueix el teu dawning.html pel nou. Els teus projectes, presets i ajustaments es queden com estan.',
-  'Vigía · al día': 'Vigia · al dia', 'Tienes la última versión de DAWning:': 'Tens l’última versió de DAWning:',
-  'Vigía · sin respuesta': 'Vigia · sense resposta',
+  'DAWning está al día': 'DAWning està al dia', 'Tienes la última versión de DAWning:': 'Tens l’última versió de DAWning:',
+  'GitHub no contesta': 'GitHub no contesta',
   'GitHub no ha contestado. Puede que no haya red, o que se haya preguntado demasiadas veces en la última hora: prueba más tarde.':
     'GitHub no ha contestat. Potser no hi ha xarxa, o s’hi ha preguntat massa vegades en l’última hora: torna-ho a provar més tard.',
   'Buscando versión nueva…': 'Cercant una versió nova…',
@@ -162,7 +165,7 @@ function avisar(u) {
     html: 'Sustituye tu dawning.html por el nuevo. Tus proyectos, presets y ajustes se quedan como están.' }[donde];
   const notas = notasCortas(u.notas);
   CFG.sesion = u.tag;
-  modal(T('Vigía · versión nueva'), `<div class="iomsg" style="margin:0">
+  modal(T('Versión nueva de DAWning'), `<div class="iomsg" style="margin:0">
     <p style="margin:0 0 8px"><b>Hay una versión nueva de DAWning:</b> <b translate="no">${escHtml(u.nombre)}</b>.
       <span>Tienes la</span> <span translate="no">${escHtml(DAWNING_VERSION)}</span>.</p>
     ${notas ? `<div translate="no" style="white-space:pre-wrap;max-width:520px;padding:8px 10px;margin:0 0 8px;background:var(--n3);border-radius:6px;font-size:12px;line-height:1.45">${escHtml(notas)}</div>` : ''}
@@ -183,14 +186,14 @@ async function vigiaBuscar(aMano) {
   if (!u) {
     try { u = await preguntar(); }
     catch (e) {
-      console.info('[Vigía] sin respuesta de GitHub:', e && (e.name === 'AbortError' ? 'tiempo agotado' : e.message));
-      if (aMano) modal(T('Vigía · sin respuesta'), `<div class="iomsg" style="margin:0">GitHub no ha contestado. Puede que no haya red, o que se haya preguntado demasiadas veces en la última hora: prueba más tarde.</div>`, [['Entendido', closeModal, true]]);
+      console.info('[Versión] sin respuesta de GitHub:', e && (e.name === 'AbortError' ? 'tiempo agotado' : e.message));
+      if (aMano) modal(T('GitHub no contesta'), `<div class="iomsg" style="margin:0">GitHub no ha contestado. Puede que no haya red, o que se haya preguntado demasiadas veces en la última hora: prueba más tarde.</div>`, [['Entendido', closeModal, true]]);
       return;
     }
   }
   const nueva = vigiaComparar(u.tag, DAWNING_VERSION) > 0;
   if (!nueva) {
-    if (aMano) modal(T('Vigía · al día'), `<div class="iomsg" style="margin:0"><span>Tienes la última versión de DAWning:</span> <b translate="no">${escHtml(DAWNING_VERSION)}</b>.</div>`, [['Entendido', closeModal, true]]);
+    if (aMano) modal(T('DAWning está al día'), `<div class="iomsg" style="margin:0"><span>Tienes la última versión de DAWning:</span> <b translate="no">${escHtml(DAWNING_VERSION)}</b>.</div>`, [['Entendido', closeModal, true]]);
     return;
   }
   if (!aMano && leer(CFG.claveSalta) === u.tag) return;
@@ -200,7 +203,7 @@ async function vigiaBuscar(aMano) {
   avisar(u);
 }
 
-/* Las dos opciones de Archivo ▸ Vigía. */
+/* Las dos opciones de Archivo ▸ Versión (Acerca de DAWning va delante, en el menú). */
 function vigiaMenu() {
   return [
     ['Buscar versión nueva…', () => vigiaBuscar(true)],
@@ -208,7 +211,17 @@ function vigiaMenu() {
   ];
 }
 
-const VIGIA = { version: DAWNING_VERSION, buscar: vigiaBuscar, menu: vigiaMenu, comparar: vigiaComparar, cfg: CFG };
+/* Lo que sabe Vigía sin preguntar (para Acerca de DAWning): la última
+   respuesta guardada, aunque tenga más de 20 horas. */
+function vigiaEstado() {
+  let u = null;
+  try { u = JSON.parse(leer(CFG.claveUltima) || 'null'); } catch (e) { u = null; }
+  if (!u || !u.tag) u = null;
+  return { encendida: encendida(), u, nueva: !!u && vigiaComparar(u.tag, DAWNING_VERSION) > 0 };
+}
+
+const VIGIA = { version: DAWNING_VERSION, buscar: vigiaBuscar, menu: vigiaMenu, comparar: vigiaComparar, cfg: CFG,
+  estado: vigiaEstado, avisar: avisar, donde: dondeSoy };
 
 if (typeof window !== 'undefined' && !navigator.webdriver)
   window.addEventListener('load', () => setTimeout(() => vigiaBuscar(false), CFG.espera), { once: true });

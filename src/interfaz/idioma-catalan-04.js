@@ -907,3 +907,11 @@ Object.assign(CATALA, { "Audio": "Àudio", "AUDIO": "ÀUDIO" });
   nuevo(EN, en); nuevo(CATALA, ca);
 })();
 
+/* AutoPan · el modo Doppler (17-dic-2026). Sólo lo que falta; «Distancia» y
+   «Aire» ya estaban. Doppler es un apellido y se queda igual. */
+(() => {
+  const nuevo = (D, o) => Object.keys(o).forEach(k => { if (!(k in D)) D[k] = o[k]; });
+  const en = { 'DOPPLER': 'DOPPLER', 'Doppler': 'Doppler', 'Trayecto': 'Path' };
+  const ca = { 'DOPPLER': 'DOPPLER', 'Doppler': 'Doppler', 'Trayecto': 'Trajecte', 'Distancia': 'Distància', 'Aire': 'Aire' };
+  nuevo(EN, en); nuevo(CATALA, ca);
+})();

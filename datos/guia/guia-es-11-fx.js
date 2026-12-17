@@ -1433,7 +1433,7 @@
      shape:'Deforma la onda sin cambiarla de familia: sesgo en el seno y el triángulo, curvatura en la sierra, anchura de pulso en la cuadrada.',
      rate:'Velocidad del modulador cuando va libre. Llega a 140 Hz: por encima de unos 20 deja de ser trémolo y es modulación en anillo.',
      sync:'AL TEMPO cuenta en divisiones del compás en vez de en hercios. El original no puede; aquí sí.',
-     div:'División del compás cuando va sincronizado.',
+     div:'División del compás cuando va sincronizado. Detrás de 1/16 de tresillo vienen 2, 4 y 8 compases, para movimientos lentos.',
      depth:'Cuánto muerde el modulador. En 0 el efecto es transparente.',
      dest:'Qué modula: el VCA (trémolo y, a velocidad alta, anillo), el filtro (barrido), o los dos a la vez.',
      freq:'Centro del filtro. Sólo actúa si el destino incluye el filtro —FILTRO o LOS DOS—. El segundo pico va siempre 2,4 veces por encima, y su resonancia no se toca.',
@@ -1443,7 +1443,7 @@
      nivel:'Nivel de salida del efecto.'
    } },
 
- { id:'fx-apan', t:'AutoPan', reg:'fx', clave:'apan', busca:'audio pan paneo panorama balance autopan lfo estereo colocar',
+ { id:'fx-apan', t:'AutoPan', reg:'fx', clave:'apan', busca:'audio pan paneo panorama balance autopan lfo estereo colocar doppler efecto doppler paso coche tono distancia giratorio',
    h:`<p>Un paneo estático ya lo tiene cada canal, así que este efecto es para lo que el canal <b>no</b> puede hacer: colocarse en cualquier punto de la cadena —antes o después de otro efecto—, moverse solo, y elegir cómo reparte.</p>
    <h3>Los dos modos, que no son lo mismo</h3>
    <ul>
@@ -1455,7 +1455,18 @@
    <p>Se enciende con el conmutador <b>Auto-pan</b> de la sección LFO; apagado, el efecto se queda quieto en su posición. Es un LFO propio con tres formas —seno, triángulo y cuadrada—, <b>sincronizado al tempo</b> por divisiones o libre en hercios, con cantidad y fase. La fase sirve para que dos pistas se muevan en oposición sin tener que dibujar nada.</p>
    <h3>Regla de panorama propia</h3>
    <p>La misma familia que la del proyecto —0, −3 y −6 dB en los topes— pero de este efecto. Así puedes tener un auto-pan que no bombee el nivel dentro de un proyecto que no use regla, o al revés.</p>
-   <div class="gnota">Medido: con la regla en 0 dB el tope sube <b>+3,01 dB</b>; con −3 dB se queda en <b>+0,01</b> y con −6 dB en <b>−2,99</b>. Y con los valores de fábrica el efecto es <b>transparente bit a bit</b>: misma firma y mismo pico que sin insertarlo.</div>`,
+   <div class="gnota">Medido: con la regla en 0 dB el tope sube <b>+3,01 dB</b>; con −3 dB se queda en <b>+0,01</b> y con −6 dB en <b>−2,99</b>. Y con los valores de fábrica el efecto es <b>transparente bit a bit</b>: misma firma y mismo pico que sin insertarlo.</div>
+   <h3>Doppler</h3>
+   <p>Con el conmutador <b>Doppler</b> encendido, la posición deja de ser un reparto entre altavoces y pasa a ser un <b>sitio</b>: la fuente recorre una recta que pasa por delante de ti a <b>Distancia</b> metros, y el mando de posición —o el LFO, o una automatización— la lleva de un extremo al otro de un <b>Trayecto</b> de metros. Todo lo demás sale de la física del camino que hace el sonido:</p>
+   <ul>
+     <li><b>El tono.</b> El sonido tarda en llegar lo que tarda en recorrer el camino, y como el camino cambia, el retraso cambia: al acercarse sube de tono y al alejarse baja. No hay ningún desafinador: es una línea de retardo que se lee más deprisa o más despacio, que es lo que hace el aire. El cambio es mayor cuanto más deprisa va y cuanto más cerca pasa, porque de cerca el paso de «viene hacia ti» a «se va» es más brusco.</li>
+     <li><b>El nivel</b>, que baja con la distancia.</li>
+     <li><b>El brillo</b>: de lejos se pierden los agudos.</li>
+     <li><b>El lado</b>, que es el ángulo desde el que llega y no la posición: lejos casi no se mueve y el cruce por delante es rápido.</li>
+   </ul>
+   <p>La velocidad la deciden el LFO y el trayecto: con el <b>triángulo</b> va a velocidad constante, 2 × Trayecto × Frecuencia metros por segundo —80 m a 0,12 Hz son unos 70 km/h—, y con el <b>seno</b> frena en los extremos y corre en el centro. La <b>cuadrada</b>, que sin Doppler salta de un altavoz al otro, con Doppler cruza disparada y deja una estela de tono que cae. Mover el mando de posición a mano también la hace pasar, con su cambio de tono.</p>
+   <div class="gnota">Medido con un seno de 1 kHz, triángulo a 0,25 Hz, 60 m de trayecto (30 m/s) y 3 m de distancia: llega a <b>1.087 Hz</b> acercándose y baja a <b>913 Hz</b> alejándose; la física de una fuente a 30 m/s da 1.096 y 920, y la diferencia es que no viene de frente sino de lado. En el centro, con el Doppler encendido, el efecto no retrasa nada y sale a nivel: el retraso que se cuenta es el de más sobre la distancia más corta. Para que no suene a chasquido, el tono nunca pasa de ×1,5 ni baja de ×0,5, y la posición se suaviza en 30 ms.</div>
+   <p>Con un trayecto de medio metro a dos metros, poca distancia y el seno, es un <b>altavoz giratorio</b>: el vaivén de tono y de lado de su bocina. Los presets de fábrica que lo usan —<b>Coche que pasa</b>, <b>Tren lejano</b>, <b>Moscardón</b>, <b>Avioneta a lo lejos</b>, <b>Pasada de compás</b>, <b>Zumbido a negras</b>, <b>Salto con estela</b> y los dos <b>Altavoz giratorio</b>— son puntos de partida.</p>`,
    notas:{
      pos:'Posición o balance, de un extremo al otro. Con el auto-pan puesto, es el centro sobre el que oscila.',
      modo:'BALANCE baja el canal contrario sin mover nada de sitio; PANEO suma a mono y coloca la señal.',
@@ -1463,10 +1474,14 @@
      lfo:'Enciende el auto-pan.',
      forma:'Forma de la oscilación. La cuadrada salta de lado sin pasar por el centro; el salto dura 4 ms, lo justo para que no chasquee.',
      sync:'AL TEMPO usa divisiones del compás; LIBRE, hercios.',
-     div:'División del compás cuando va sincronizado.',
+     div:'División cuando va sincronizado: de 1/16 de tresillo a 1 compás, y detrás 2, 4 y 8 compases para movimientos lentos.',
      rate:'Velocidad en hercios cuando va libre.',
      depth:'Cuánto se aleja del centro la oscilación.',
-     fase:'Desfase del LFO. A 180° dos pistas se mueven en oposición.'
+     fase:'Desfase del LFO. A 180° dos pistas se mueven en oposición.',
+     doppler:'Enciende el Doppler: la posición pasa a ser un sitio en una recta delante del oyente, y el tono, el nivel, el brillo y el lado salen del camino del sonido.',
+     dist:'A cuántos metros pasa la recta por delante del oyente. Cerca, el cambio de tono es brusco al cruzar; lejos, suave y casi sin cambio de lado.',
+     tramo:'Metros de un extremo al otro de la recta. Con el LFO puesto, más trayecto es más velocidad y más cambio de tono.',
+     aire:'Cuánto bajan el nivel y los agudos con la distancia. Al máximo, el nivel cae como en el aire libre: la mitad cada vez que se dobla la distancia.'
    } },
 
  { id:'fx-desphas', t:'Desphas', reg:'fx', clave:'desphas', busca:'phaser fase muescas etapas barrido resonancia moog moogerfooger mf-103 desfase',
@@ -1489,7 +1504,7 @@
      sweep:'Dónde se sitúa el peine, en un recorrido de seis octavas (40 Hz a 2.560 Hz).',
      res:'Realimentación de la cadena sobre sí misma: afila las muescas y levanta los picos.',
      sync:'AL TEMPO usa divisiones del compás; LIBRE, hercios.',
-     div:'División del compás cuando va sincronizado.',
+     div:'División del compás cuando va sincronizado. Detrás de 1/16 de tresillo vienen 2, 4 y 8 compases, para movimientos lentos.',
      rate:'Frecuencia del LFO cuando va libre. Pasando de unos 20 Hz deja de ser barrido y se vuelve modulación.',
      amt:'Cuánto mueve el LFO al barrido.',
      drive:'Saturación de entrada, antes de la cadena. Compensada: no sube el nivel.',
@@ -1515,7 +1530,7 @@
      range:'Límite grave del barrido: cuánto se mete el peine en los graves. En MATRIZ, dónde se queda.',
      color:'Regeneración. Sube la intensidad y, muy arriba, se auto-oscila. En MATRIZ, cuánto filtra.',
      sync:'AL TEMPO usa divisiones del compás; LIBRE, hercios.',
-     div:'División del compás cuando va sincronizado.',
+     div:'División del compás cuando va sincronizado. Detrás de 1/16 de tresillo vienen 2, 4 y 8 compases, para movimientos lentos.',
      rate:'Frecuencia del barrido cuando va libre. En MATRIZ no hace nada, igual que en el original.',
      ancho:'Desfase del LFO entre los dos canales. A 180° el peine cruza de un lado al otro.',
      mix:'Cuánto del peine llega a la salida. A 1 es la suma 50/50 de seco y retardado.',

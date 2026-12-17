@@ -5,8 +5,8 @@
 | You have | Use |
 |---|---|
 | Any computer with Chrome (or Edge, Brave, Arc) | `dawning.html` |
-| A Mac with Apple silicon | `DAWning-0.9.1-macOS.dmg` → **DAWning (Mac)**, the native app |
-| An Intel Mac, or DAWning (Mac) gives you trouble | **DAWning (Chrome)**, in the `.dmg` or in `DAWning-0.9.1-Chrome-macOS.zip` |
+| A Mac with Apple silicon | `DAWning-0.9.2-macOS.dmg` → **DAWning (Mac)**, the native app |
+| An Intel Mac, or DAWning (Mac) gives you trouble | **DAWning (Chrome)**, in the `.dmg` or in `DAWning-0.9.2-Chrome-macOS.zip` |
 
 All three are the same DAWning: same interface, same devices, same `.dawning` projects. What changes is the audio engine.
 

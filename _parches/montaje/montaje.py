@@ -11,6 +11,7 @@
 #   montaje.py donde N             línea N de dawning.html -> parte:línea
 #   montaje.py cuadrar-indice      lo llama commit_blobs.sh sobre su índice propio (y el pre-commit)
 #   montaje.py gancho              instala el pre-commit, para los `git commit` a secas
+#   montaje.py sellar ARCHIVO [REV] pone en ese dawning.html el sello de REV (HEAD): el reparto
 #
 # `montar` vale en los dos sentidos. Lo normal es editar una parte: se pega y
 # sale el HTML. Pero si alguien —un guion viejo de _parches/, un generador—
@@ -19,7 +20,7 @@
 # montaje (guardado en .git/dawning-montado.html); si chocan, no escribe nada
 # y lo dice.
 # ============================================================================
-import os, re, sys, subprocess, hashlib, tempfile
+import os, re, sys, subprocess, hashlib, tempfile, json, datetime
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HTML = 'dawning.html'
@@ -29,6 +30,19 @@ CARPETAS = ('src', 'datos')
 # también lleva (motor-web-pagina.js, Chrome en varios hilos). En un commit cuentan como
 # partes; en la carpeta no se mira si sobra alguna (hay más archivos que no van).
 FUERA = ('_mac/motor',)
+# (17-dic-2026) EL SELLO: la parte que dice de qué commit sale dawning.html y cuándo se montó
+# (Archivo ▸ Acerca de DAWning, src/interfaz/acerca.js). La escribe `montar` en la carpeta y NO
+# va en git (.gitignore): en un commit vale SELLO_VACIO, y el commit lleva el dawning.html con el
+# sello vacío (cuadrar-indice lo vacía si llega lleno). El reparto (_mac/reparto/al-commit.sh)
+# sella su copia con `montaje.py sellar`.
+SELLO = 'datos/generado/sello.js'
+SELLO_CAB = b'/* SELLO DEL MONTAJE (Acerca de DAWning): lo escribe montar.sh en cada montaje; no se edita ni va en git */\n'
+SELLO_RE = re.compile(rb'^globalThis\.DAWNING_SELLO = .*\n', re.M)
+def sello_linea(commit='', fecha='', sucio=False):
+    return b'globalThis.DAWNING_SELLO = ' + json.dumps({'commit': commit, 'fecha': fecha, 'sucio': bool(sucio)}, separators=(',', ':')).encode() + b';\n'
+SELLO_VACIO = SELLO_CAB + sello_linea()
+def ahora():
+    return datetime.datetime.now().astimezone().isoformat(timespec='seconds')
 
 def git(*a, entrada=None, ok=(0,), env=None):
     r = subprocess.run(('git', '-C', RAIZ) + a, input=entrada, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
@@ -88,7 +102,7 @@ def carpeta():
     o = dame(ORDEN)
     if o is None: fallo('no hay ' + ORDEN)
     orden = leer_orden(o)
-    return orden, revisar(orden, dame, ex)
+    return orden, revisar(orden, lambda r: SELLO_VACIO if r == SELLO and dame(r) is None else dame(r), ex)
 
 def escribir(r, b):
     p = os.path.join(RAIZ, r)
@@ -119,6 +133,7 @@ def de_commit(rev, indice=False):
     quiero = [r for r in dict.fromkeys(orden) if r in m]
     datos = blobs([m[r] for r in quiero])
     d = dict(zip(quiero, datos))
+    if SELLO in orden: d.setdefault(SELLO, SELLO_VACIO)          # no va en git: en un commit, vacío
     partes = revisar(orden, lambda r: d.get(r), [r for r in m if r != HTML and not r.startswith(tuple(f + '/' for f in FUERA))])
     return orden, partes, m.get(HTML), m
 
@@ -208,6 +223,53 @@ def fundir(A, base, B):
 
 # -------------------------------------------------------------- órdenes
 def montar(callado=False):
+    H = os.path.join(RAIZ, HTML)
+    antes = open(H, 'rb').read() if os.path.exists(H) else None
+    r = montar_partes(callado)
+    if r: return r
+    return sellar_carpeta(antes != (open(H, 'rb').read() if os.path.exists(H) else None), callado)
+
+def sellar_carpeta(cambio, callado=False):
+    """El sello de la carpeta: el commit de HEAD, si hay partes sin commitear y la hora. Se
+    rehace si el montaje ha escrito algo o si el commit o lo de sin commitear han cambiado."""
+    orden, partes = carpeta()
+    if SELLO not in orden: return 0
+    c = subprocess.run(('git', '-C', RAIZ, 'rev-parse', '--short', 'HEAD'), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    commit = c.stdout.decode().strip() if c.returncode == 0 else ''
+    rutas = [r for r in dict.fromkeys(orden) if r != SELLO]
+    d = subprocess.run(('git', '-C', RAIZ, 'status', '--porcelain', '--') + tuple(rutas) + (ORDEN,), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    sucio = d.returncode != 0 or bool(d.stdout.strip())        # también una parte nueva sin commitear
+    try: viejo = json.loads(SELLO_RE.search(partes[SELLO]).group(0)[len(b'globalThis.DAWNING_SELLO = '):].rstrip(b';\n'))
+    except Exception: viejo = {}
+    if not cambio and viejo.get('commit') == commit and bool(viejo.get('sucio')) == sucio and viejo.get('fecha'):
+        return 0
+    nuevo = SELLO_CAB + sello_linea(commit, ahora(), sucio)
+    escribir(SELLO, nuevo)
+    A = pegar(orden, dict(partes, **{SELLO: nuevo}))
+    escribir(HTML, A); guardar_base(A)
+    if not callado: print('montaje: sello %s%s' % (commit or '(sin commit)', ' + cambios sin commitear' if sucio else ''))
+    return 0
+
+def guardar_base(M):
+    fb = ruta_base()
+    try:
+        if not os.path.exists(fb) or os.path.getsize(fb) != len(M) or open(fb, 'rb').read() != M:
+            with open(fb, 'wb') as f: f.write(M)
+    except OSError as e:
+        sys.stderr.write('MONTAJE · aviso: no se ha podido guardar %s (%s)\n' % (fb, e))
+
+def sellar(archivo, rev='HEAD'):
+    """Pone en una copia de dawning.html (la del reparto) el sello de REV: el commit y ahora."""
+    b = open(archivo, 'rb').read()
+    if not SELLO_RE.search(b):
+        print('montaje: %s no tiene sello (anterior al 17-dic-2026): se deja como está' % archivo); return 0
+    commit = git('rev-parse', '--short', rev).decode().strip()
+    b2 = SELLO_RE.sub(lambda m: sello_linea(commit, ahora(), False), b, count=1)
+    with open(archivo + '.sellando', 'wb') as f: f.write(b2)
+    os.replace(archivo + '.sellando', archivo)
+    print('montaje: %s sellado con %s' % (archivo, commit)); return 0
+
+def montar_partes(callado=False):
     orden, partes = carpeta()
     A = pegar(orden, partes)
     try:
@@ -305,6 +367,13 @@ def cuadrar_indice():
     A = pegar(orden, partes)
     if sha_blob(A) == sha:
         return 0
+    if SELLO in orden and sha:                               # el sello no va en git: vacío en el commit
+        B0 = blob(sha); B = SELLO_RE.sub(lambda x: sello_linea(), B0, count=1)
+        if B != B0:
+            s = git('hash-object', '-w', '--stdin', entrada=B).decode().strip()
+            git('update-index', '--add', '--cacheinfo', '100644,%s,%s' % (s, HTML))
+            sha = m[HTML] = s
+            if sha_blob(A) == sha: return 0
     hl = git('ls-tree', '-r', 'HEAD', '--', HTML, *CARPETAS, *FUERA).decode().split('\n')
     h = {l.split('\t', 1)[1]: l.split()[2] for l in hl if l}
     html_cambia = m.get(HTML) != h.get(HTML)
@@ -351,4 +420,5 @@ if __name__ == '__main__':
     if a[0] == 'donde': print(donde(int(a[1]))); sys.exit(0)
     if a[0] == 'cuadrar-indice': sys.exit(cuadrar_indice())
     if a[0] == 'gancho': sys.exit(gancho())
-    sys.exit('uso: montaje.py montar | comprobar [REV] | donde N | cuadrar-indice | gancho')
+    if a[0] == 'sellar' and len(a) > 1: sys.exit(sellar(a[1], a[2] if len(a) > 2 else 'HEAD'))
+    sys.exit('uso: montaje.py montar | comprobar [REV] | donde N | cuadrar-indice | gancho | sellar ARCHIVO [REV]')

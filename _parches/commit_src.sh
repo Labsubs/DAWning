@@ -21,3 +21,5 @@ bash _parches/commit_blobs.sh "$MSG" "$@"
 [ "$(git rev-parse HEAD~1)" = "$P" ] || { echo "OJO: HEAD~1 no es $P: otro hilo ha commiteado entre medias. Revisa."; exit 1; }
 git reset -q -- "${R[@]}" 2>/dev/null || true
 python3 _parches/montaje/montaje.py comprobar HEAD
+# El sello de la carpeta (Acerca de DAWning) pasa a decir el commit nuevo.
+python3 _parches/montaje/montaje.py montar >/dev/null || true

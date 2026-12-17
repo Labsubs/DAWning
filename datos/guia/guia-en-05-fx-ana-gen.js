@@ -199,7 +199,7 @@
       shape: 'Deforms the wave without changing its family: skew on the sine and the triangle, curvature on the saw, pulse width on the square.',
       rate: 'The modulator’s rate when running free. It reaches 140 Hz: above about 20 it stops being tremolo and becomes ring modulation.',
       sync: 'TO TEMPO counts in divisions of the bar instead of hertz. The original cannot; here it can.',
-      div: 'Division of the bar when synced.',
+      div: 'Division of the bar when synced. After the 1/16 triplet come 2, 4 and 8 bars, for slow movements.',
       depth: 'How hard the modulator bites. At 0 the effect is transparent.',
       dest: 'What it modulates: the VCA (tremolo and, at high rates, ring), the filter (sweep), or both at once.',
       freq: 'The filter’s centre. It only acts if the destination includes the filter —FILTER or BOTH—. The second peak always sits 2.4 times above it, and its resonance cannot be touched.',
@@ -254,7 +254,7 @@
       freeze: 'Freezes what is on screen so you can look at it at leisure.'
     } },
 
-  'fx-apan': { t: 'AutoPan', busca: 'pan panning balance autopan lfo stereo placement',
+  'fx-apan': { t: 'AutoPan', busca: 'pan panning balance autopan lfo stereo placement doppler effect pass-by car pitch distance rotary',
     h: `<p>Every channel already has a static pan, so this effect is for what the channel <b>cannot</b> do: sitting at any point of the chain —before or after another effect—, moving by itself, and choosing how it shares out.</p>
    <h3>The two modes, which are not the same</h3>
    <ul>
@@ -266,7 +266,18 @@
    <p>It is switched on with the <b>Auto-pan</b> switch in the LFO section; off, the effect stays still at its position. It is an LFO of its own with three shapes —sine, triangle and square—, <b>synced to the tempo</b> by divisions or free in hertz, with amount and phase. The phase serves to make two tracks move in opposition without having to draw anything.</p>
    <h3>Its own pan law</h3>
    <p>The same family as the project's —0, −3 and −6 dB at the extremes— but belonging to this effect. So you can have an auto-pan that does not pump the level inside a project that uses no law, or the other way round.</p>
-   <div class="gnota">Measured: with the law at 0 dB the extreme rises <b>+3.01 dB</b>; with −3 dB it stays at <b>+0.01</b> and with −6 dB at <b>−2.99</b>. And with the factory values the effect is <b>bit-for-bit transparent</b>: same signature and same peak as not inserting it.</div>`,
+   <div class="gnota">Measured: with the law at 0 dB the extreme rises <b>+3.01 dB</b>; with −3 dB it stays at <b>+0.01</b> and with −6 dB at <b>−2.99</b>. And with the factory values the effect is <b>bit-for-bit transparent</b>: same signature and same peak as not inserting it.</div>
+   <h3>Doppler</h3>
+   <p>With the <b>Doppler</b> switch on, the position stops being a share between speakers and becomes a <b>place</b>: the source travels along a straight line that passes in front of you at <b>Distance</b> metres, and the position control —or the LFO, or automation— takes it from one end to the other of a <b>Path</b> of so many metres. Everything else comes from the physics of the route the sound takes:</p>
+   <ul>
+     <li><b>The pitch.</b> The sound takes as long to arrive as it takes to cover the route, and since the route changes, the delay changes: coming closer the pitch rises and moving away it falls. There is no pitch shifter: it is a delay line read faster or slower, which is what the air does. The shift is bigger the faster it goes and the closer it passes, because up close the turn from «coming at you» to «going away» is sharper.</li>
+     <li><b>The level</b>, which drops with distance.</li>
+     <li><b>The brightness</b>: from far away the highs are lost.</li>
+     <li><b>The side</b>, which is the angle it arrives from and not the position: far off it barely moves and the crossing in front is quick.</li>
+   </ul>
+   <p>The speed is set by the LFO and the path: with the <b>triangle</b> it goes at a constant speed, 2 × Path × Rate metres per second —80 m at 0.12 Hz is about 70 km/h—, and with the <b>sine</b> it slows down at the ends and rushes through the centre. The <b>square</b>, which without Doppler jumps from one speaker to the other, with Doppler shoots across and leaves a trail of falling pitch. Moving the position control by hand also makes it pass, with its pitch change.</p>
+   <div class="gnota">Measured with a 1 kHz sine, triangle at 0.25 Hz, a 60 m path (30 m/s) and 3 m distance: it reaches <b>1,087 Hz</b> on approach and drops to <b>913 Hz</b> moving away; the physics of a source at 30 m/s gives 1,096 and 920, and the difference is that it does not come head-on but from the side. At the centre, with Doppler on, the effect adds no delay and comes out at unity level: the delay counted is the extra over the shortest distance. So that it does not click, the pitch never goes above ×1.5 or below ×0.5, and the position is smoothed over 30 ms.</div>
+   <p>With a path of half a metre to two metres, little distance and the sine, it is a <b>rotary speaker</b>: the pitch and side sway of its horn. The factory presets that use it —<b>Passing Car</b>, <b>Distant Train</b>, <b>Buzzing Fly</b>, <b>Faraway Plane</b>, <b>Bar Fly-by</b>, <b>Quarter-note Whoosh</b>, <b>Jump With A Trail</b> and the two <b>Rotary Speaker</b> ones— are starting points.</p>`,
     notas: {
       pos: 'Position or balance, from one extreme to the other. With the auto-pan on, it is the centre it oscillates around.',
       modo: 'BALANCE turns the opposite channel down without moving anything; PAN sums to mono and places the signal.',
@@ -274,10 +285,14 @@
       lfo: 'Switches the auto-pan on.',
       forma: 'The oscillation’s shape. The square jumps from side to side without passing through the centre; the jump takes 4 ms, just enough not to click.',
       sync: 'TO TEMPO uses divisions of the bar; FREE, hertz.',
-      div: 'Division of the bar when synced.',
+      div: 'Division when synced: from a 1/16 triplet to 1 bar, followed by 2, 4 and 8 bars for slow movements.',
       rate: 'Rate in hertz when running free.',
       depth: 'How far from the centre the oscillation goes.',
-      fase: 'The LFO’s phase offset. At 180° two tracks move in opposition.'
+      fase: 'The LFO’s phase offset. At 180° two tracks move in opposition.',
+      doppler: 'Switches the Doppler on: the position becomes a place on a line in front of the listener, and pitch, level, brightness and side come from the route of the sound.',
+      dist: 'How many metres in front of the listener the line passes. Close, the pitch change is sharp at the crossing; far, gentle and with hardly any change of side.',
+      tramo: 'Metres from one end of the line to the other. With the LFO on, a longer path means more speed and more pitch change.',
+      aire: 'How much the level and the highs drop with distance. At maximum, the level falls as in open air: half each time the distance doubles.'
     } },
 
   'fx-desphas': { t: 'Desphas', busca: 'phaser phase notches stages sweep resonance moog moogerfooger mf-103',
@@ -300,7 +315,7 @@
       sweep: 'Where the comb sits, over a six-octave range (40 Hz to 2,560 Hz).',
       res: 'Feedback of the chain onto itself: it sharpens the notches and raises the peaks.',
       sync: 'TO TEMPO uses bar divisions; FREE uses hertz.',
-      div: 'Bar division when it is synced.',
+      div: 'Bar division when it is synced. After the 1/16 triplet come 2, 4 and 8 bars, for slow movements.',
       rate: 'LFO frequency when it runs free. Past about 20 Hz it stops being a sweep and becomes modulation.',
       amt: 'How far the LFO moves the sweep.',
       drive: 'Input saturation, before the chain. Compensated: it does not raise the level.',
@@ -325,7 +340,7 @@
       range: 'Lower limit of the sweep: how far the comb reaches into the bass. On MATRIX, where it stays.',
       color: 'Regeneration. It raises the intensity and, very high, it self-oscillates. On MATRIX, how much it filters.',
       sync: 'TO TEMPO uses bar divisions; FREE uses hertz.',
-      div: 'Bar division when it is synced.',
+      div: 'Bar division when it is synced. After the 1/16 triplet come 2, 4 and 8 bars, for slow movements.',
       rate: 'Sweep frequency when it runs free. On MATRIX it does nothing, as in the original.',
       ancho: 'LFO offset between the two channels. At 180\u00b0 the comb crosses from one side to the other.',
       mix: 'How much of the comb reaches the output. At 1 it is the 50/50 sum of dry and delayed.',

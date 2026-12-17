@@ -11,3 +11,5 @@ DAWning.app/Contents/Resources/dawning.html
 # Written by the MCP server when DAWning connects
 mcp/catalogo.cache.json
 *.dmg
+# Written by montar.sh on every build (commit and time, shown in About DAWning); empty in a commit
+datos/generado/sello.js

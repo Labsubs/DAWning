@@ -2306,6 +2306,7 @@ const TIPOS = {
 /* Los que no se calientan: Pd (su estado vive en WebAssembly, que llega
    aparte), y lo que graba o lee el disco. */
 const SIN_CALENTAR = new Set(['pd-proc', 'rec-proc', 'entradas-proc']);
+const CAL_NOTAS_B = 48;   // (16-dic-2026) bloques con notas al calentar cada clase: ver calentar()
 const MEDIR_CREAR = typeof process !== 'undefined' && process.env && process.env.DAWNING_CREAR_MEDIR === '1';
 function resumenCrear(g) {
   if (!MEDIR_CREAR) return '';
@@ -2527,8 +2528,20 @@ class Grafo {
     let tiempo = 0;
     Object.defineProperty(W, 'currentFrame', { get() { tiempo++; return 0; }, set() { }, configurable: true, enumerable: true });
     Object.defineProperty(W, 'currentTime', { get() { tiempo++; return 0; }, set() { }, configurable: true, enumerable: true });
-    const nada = () => { }, puerto = { postMessage: nada, addEventListener: nada, removeEventListener: nada, start: nada, close: nada, onmessage: null };
+    const nada = () => { }, oyentes = [], puerto = { postMessage: nada, addEventListener: (t, f) => { if (t === 'message') oyentes.push(f); }, removeEventListener: nada, start: nada, close: nada, onmessage: null };
     const ins = [[new Float32Array(B), new Float32Array(B)]], outs = [[new Float32Array(B), new Float32Array(B)]];
+    /* (16-dic-2026) CON NOTAS. Con sólo ruido, lo que hace un instrumento al
+       tocar (disparar voces, envolventes, robar una voz, las salidas Drum Aux)
+       se compilaba en frío en el primer play, en cada hilo: a 96 kHz/64,
+       peakproject sonaba roto unos segundos la primera vez y bien después.
+       Ahora, tras el ruido, a cada clase con puerto se le mandan notas como
+       las del motor ({t:'on'|'off', f, p, v, id}), las rutas de Drum Aux
+       encendidas, y se calcula CAL_NOTAS_B bloques. Un mensaje que una clase no
+       entiende lo ignora; es un objeto que se tira, como el del ruido.
+       DAWNING_CALENTAR=sinnotas: como antes. */
+    const outsN = [outs[0]]; for (let i = 0; i < 32; i++) outsN.push([new Float32Array(B), new Float32Array(B)]);
+    const mandar = (p, d) => { const e = { data: d }; try { if (typeof p.port.onmessage === 'function') p.port.onmessage(e); for (const f of oyentes) f(e); } catch (e) { } };
+    const PITCH = [36, 38, 42, 46, 49, 51, 60, 64, 67, 72];
     let s = 22222; const ruido = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 2147483648 - 1) * 0.3;
     this.alCrear = new Map(); let n = 0, lentos = [];
     /* (6j, para medir) DAWNING_CALENTAR=construir: sólo construir; =silencio: las tres llamadas con la entrada a cero. */
@@ -2537,7 +2550,7 @@ class Grafo {
       for (const [nombre, C] of this.procs) {
         if (SIN_CALENTAR.has(nombre)) continue;
         const tc = performance.now(), a0 = azar, t0c = tiempo;
-        let p = null;
+        let p = null; oyentes.length = 0; puerto.onmessage = null;
         W.__puertoNuevo = puerto;
         try { p = new C({ numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: {}, parameterData: {} }); } catch (e) { p = null; }
         finally { W.__puertoNuevo = null; }
@@ -2547,6 +2560,17 @@ class Grafo {
           for (let k = 0; k < 3; k++) {
             for (const c of ins[0]) for (let i = 0; i < B; i++) c[i] = RUIDO ? ruido() : 0;
             try { p.process(ins, outs, pv); } catch (e) { break; }
+          }
+          if (MODO !== 'sinnotas' && (typeof puerto.onmessage === 'function' || oyentes.length)) {
+            for (let i = 0; i < 32; i++) mandar(p, { t: 'ruta', i, on: 1 });
+            let id = 0; const tn = performance.now();
+            for (let k = 0; k < CAL_NOTAS_B; k++) {
+              if (k % 12 === 0) for (const q of PITCH) mandar(p, { t: 'on', f: 0, p: q, v: 70 + (k % 48), id: 'cal' + (++id) });
+              if (k % 12 === 8) for (let j = id - PITCH.length + 1; j <= id; j++) mandar(p, { t: 'off', f: 0, id: 'cal' + j });
+              for (const c of ins[0]) for (let i = 0; i < B; i++) c[i] = RUIDO ? ruido() : 0;
+              try { p.process(ins, outsN, pv); } catch (e) { break; }
+              if (performance.now() - tn > 40) break;            // una clase cara no alarga el arranque
+            }
           }
         }
         n++; const d = performance.now() - tc; if (d > 5) lentos.push(nombre + ' ' + d.toFixed(0));

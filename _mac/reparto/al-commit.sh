@@ -50,7 +50,7 @@ montar) ;;   # el trabajo de verdad, ya en segundo plano (abajo)
   CAMBIOS="$(git -C "$CARPETA" diff-tree --no-commit-id --name-only -r --root HEAD 2>/dev/null)"
   if printf '%s\n' "$CAMBIOS" | grep -qx 'dawning.html'; then
     D="$CARPETA/DAWning.app/Contents/Resources/dawning.html"
-    [ -d "$(dirname "$D")" ] && git -C "$CARPETA" show HEAD:dawning.html > "$D.nuevo" 2>/dev/null && mv -f "$D.nuevo" "$D"
+    [ -d "$(dirname "$D")" ] && git -C "$CARPETA" show HEAD:dawning.html > "$D.nuevo" 2>/dev/null && { python3 "$CARPETA/_parches/montaje/montaje.py" sellar "$D.nuevo" >/dev/null 2>&1; mv -f "$D.nuevo" "$D"; }
   fi
   printf '%s\n' "$CAMBIOS" | grep -qE '^(dawning\.html|_mac/app/|_mac/motor/[^/]+\.js|_parches/app/(servidor|entradas)\.py|_mac/reparto/|_mac/repartir\.sh)' || exit 0
   touch "$MARCA" 2>/dev/null
@@ -82,6 +82,8 @@ while [ -f "$FALTA" ] || [ -f "$MARCA" ]; do
   if git -C "$CARPETA" cat-file -e HEAD:src/orden.txt 2>/dev/null && command -v python3 >/dev/null 2>&1; then
     python3 "$CARPETA/_parches/montaje/montaje.py" comprobar HEAD || { echo "==== MAL ($H): las partes de src/ y datos/ no pegan el dawning.html del commit; no se reparte"; continue; }
   fi
+  # El sello (Acerca de DAWning, 17-dic-2026): en git va vacío; la copia que se reparte lleva su commit.
+  python3 "$CARPETA/_parches/montaje/montaje.py" sellar "$OBRA/dawning-commit.html" || true
   if DAWNING_HTML="$OBRA/dawning-commit.html" RAPIDO=1 /bin/bash "$CARPETA/_mac/repartir.sh"; then echo "==== bien ($H)"
   else echo "==== MAL ($H): mira arriba"; fi
 done

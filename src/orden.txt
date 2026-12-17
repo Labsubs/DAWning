@@ -489,5 +489,8 @@ src/interfaz/mezclador-en-su-propia-ventana.js
 src/interfaz/el-lanzador-en-su-propia-ventana.js
 src/interfaz/red-de-seguridad-contra-la-perdida-de.js
 src/interfaz/vigia.js
+# el sello del montaje (commit y fecha): lo escribe montar.sh en cada montaje; no se edita ni va en git
+datos/generado/sello.js
+src/interfaz/acerca.js
 
 src/costuras/cierre.html

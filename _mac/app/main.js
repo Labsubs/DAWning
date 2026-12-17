@@ -181,7 +181,8 @@ const TX = {
   registro: { es: 'Abrir el registro', en: 'Open the log', ca: 'Obrir el registre' },
   carpeta: { es: 'Mostrar la carpeta de DAWning', en: 'Show the DAWning folder', ca: 'Mostrar la carpeta de DAWning' },
   recargar: { es: 'Recargar', en: 'Reload', ca: 'Recarregar' },
-  herramientas: { es: 'Herramientas de desarrollo', en: 'Developer tools', ca: 'Eines de desenvolupament' }
+  herramientas: { es: 'Herramientas de desarrollo', en: 'Developer tools', ca: 'Eines de desenvolupament' },
+  acerca: { es: 'Acerca de DAWning', en: 'About DAWning', ca: 'Quant a DAWning' }
 };
 const tx = (k, v) => (TX[k][IDIOMA] || TX[k].es).replace(/\{(\w+)\}/g, (m, n) => v && n in v ? v[n] : m);
 
@@ -758,14 +759,25 @@ app.on('before-quit', () => cerrarPdGui(null, 'salir', true));
 /* ---------------------------------------------------------------- menú ------ */
 function menu() {
   const t = [];
-  if (ES_MAC) t.push({ role: 'appMenu' });
+  const orden = que => (m, w) => { if (w && !w.isDestroyed()) w.webContents.send('menu', que); };
+  /* EL MENÚ DE LA APLICACIÓN (17-dic-2026): el de macOS de siempre, con
+     «Acerca de DAWning» arriba. No es el panel de Electron (role 'about'):
+     abre la ventana de la página (acerca.js), que sabe el commit, el motor
+     que suena y lo que dice Vigía. Sin ventana delante, la primera. */
+  if (ES_MAC) t.push({
+    label: app.name, submenu: [
+      { label: tx('acerca'), click: (m, w) => { w = w || BrowserWindow.getAllWindows()[0]; if (w) { w.show(); orden('acerca')(m, w); } } },
+      { type: 'separator' }, { role: 'services' },
+      { type: 'separator' }, { role: 'hide' }, { role: 'hideOthers' }, { role: 'unhide' },
+      { type: 'separator' }, { role: 'quit' }
+    ]
+  });
   /* ARCHIVO (12-dic-2026): lo de siempre en un Mac, con sus teclas a la
      vista. Las teclas NO se registran (registerAccelerator: false): siguen
      llegando a la página, a su tabla ATAJOS, que es la que sabe si hay un
      diálogo abierto o un campo con el foco; registradas aquí se harían dos
      veces o se saltarían esas guardas. El clic manda la orden a la página
      (preload.js, alMenu). */
-  const orden = que => (m, w) => { if (w && !w.isDestroyed()) w.webContents.send('menu', que); };
   t.push({
     label: tx('archivo'), submenu: [
       { label: tx('nuevo'), accelerator: 'CmdOrCtrl+N', registerAccelerator: false, click: orden('nuevo') },

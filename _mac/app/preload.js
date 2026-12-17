@@ -91,7 +91,8 @@ contextBridge.exposeInMainWorld('dawningNativo', {
     abrir: () => ipcRenderer.send('carpeta-abrir')
   },
   /* alMenu(fn): fn('nuevo' | 'abrir' | 'guardar' | 'paquete') con cada clic
-     en el menú Archivo de la carcasa (main.js; las teclas van por la
+     en el menú Archivo de la carcasa, y fn('acerca') con DAWning ▸ Acerca de
+     DAWning (main.js; las teclas van por la
      página, no por aquí). */
   alMenu(fn) { if (typeof fn === 'function') alMenu = fn; },
   alAbrirArchivo(fn) {

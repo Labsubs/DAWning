@@ -2,6 +2,25 @@
 
 All notable changes to DAWning are listed here. Versions follow `MAJOR.MINOR` (with a `.PATCH` for smaller releases); before 1.0, a minor version can change anything.
 
+## [0.9.2] — 2026-12-17
+
+### New
+
+- **About DAWning**, in File ▸ Version (and in the DAWning menu of DAWning (Mac)): the version, the commit and when this copy was built, whether it had uncommitted changes, the program, the engine that is playing (native, several threads or the browser's) and the latest published version, with a Copy button.
+- **Lookout is now called Version**: File ▸ Version holds About DAWning…, Look for a new version… and Tell me about new versions on opening.
+- **AutoPan: Doppler mode**. With Doppler on, the position becomes a place on a line in front of the listener (Distance, Path, Air): pitch comes from a delay line read at a varying speed, level and brightness from the distance, and the side from the angle. Off, AutoPan sounds bit-for-bit as before. Nine factory presets use it, from Passing Car to two Rotary Speaker ones.
+- **Divisions of 2, 4 and 8 bars** for the synced LFO of AutoPan, Desphas, Flangelico and Gristleler, for slow movements. They go at the end of the list, so saved projects and presets keep their values.
+- **MIDIBay: eight assignable CCs**, each with a knob for the value and a menu for the number, automatable on the track and in clips, sent with SEND and on play.
+- **TouchDAWn**: a new icon, DAWning's moon with a knob in its shadow.
+
+### Fixes
+
+- No glitches on the first play: when loading, instruments are also warmed up with notes and Drum Aux routes, so voices and envelopes are no longer compiled cold the first time (heard at 96 kHz with 64-sample buffers).
+
+### Code
+
+- `montar.sh` writes a build stamp (`datos/generado/sello.js`, commit and time) that About DAWning shows. It is not in git: in a commit it is empty, and the release files are stamped with their commit.
+
 ## [0.9.1] — 2026-12-16
 
 ### New

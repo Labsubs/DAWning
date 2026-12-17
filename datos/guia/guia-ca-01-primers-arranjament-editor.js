@@ -58,16 +58,18 @@ Object.assign(GUIA_CA, {
    </ul>
    <p><kbd>F1</kbd> obre aquesta guia en qualsevol moment, i el seu cercador troba per qualsevol paraula.</p>` },
 
-  'vigia': { t: 'Vigia: versions noves', busca: 'versio nova actualitzar actualitzacio descarregar github release avis notificacio al dia cercar versio dmg zip no avisar mes tard',
-    h: `<p><b>Vigia</b> avisa quan es publica una versió nova de DAWning. En obrir el programa pregunta a GitHub, sense compte, quina és l’última versió publicada, i si és més nova que la teva mostra un diàleg amb les novetats.</p>
+  'vigia': { t: 'Versió: Quant a DAWning i versions noves', busca: 'versio nova actualitzar actualitzacio descarregar github release avis notificacio al dia cercar versio dmg zip no avisar mes tard quant a commit muntat motor quina versio tinc',
+    h: `<p>A <b>Fitxer ▸ Versió</b> hi ha el que té a veure amb la versió de DAWning que fas servir.</p>
+   <p><b>Quant a DAWning…</b> diu quin DAWning tens obert: la versió, el commit d’on surt i quan es va muntar (i si porta canvis sense fer commit), el programa (DAWning per a Mac, DAWning.app o <code>dawning.html</code> en un navegador), el motor que sona i l’últim que se sap de GitHub, sense tornar a preguntar. Si hi ha una versió nova, <b>Veure la versió nova</b> obre el seu avís. <b>Copiar</b> ho copia en text, per enganxar-ho en un avís d’error. A DAWning per a Mac també és al menú <b>DAWning</b>, a dalt a l’esquerra.</p>
+   <p>DAWning també avisa quan es publica una versió nova. En obrir el programa pregunta a GitHub, sense compte, quina és l’última versió publicada, i si és més nova que la teva mostra un diàleg amb les novetats.</p>
    <ul>
      <li><b>Descarregar</b> baixa el que correspon a la manera com fas servir DAWning: el <code>.dmg</code> a DAWning per a Mac, el <code>.zip</code> de DAWning.app a DAWning.app, i <code>dawning.html</code> en un navegador. S’instal·la com sempre, a sobre de la que tens; els projectes, presets i ajustaments es queden com estan.</li>
      <li><b>Veure-la a GitHub</b> obre la pàgina de la versió, amb totes les descàrregues i les notes senceres.</li>
-     <li><b>No avisar d’aquesta versió</b> la deixa passar: Vigia no torna a dir res fins a la següent.</li>
+     <li><b>No avisar d’aquesta versió</b> la deixa passar: no es torna a avisar fins a la següent.</li>
      <li><b>Més tard</b> tanca l’avís; torna a sortir la propera vegada que obris DAWning.</li>
    </ul>
-   <p>A <b>Fitxer ▸ Vigia</b>, <b>Cercar una versió nova…</b> pregunta en aquell moment i sempre diu el resultat, i <b>Avisar de versions noves en obrir</b> l’encén i l’apaga.</p>
-   <p>Vigia no instal·la res pel seu compte ni envia cap dada teva: només llegeix la pàgina pública de versions. Sense xarxa no diu res, i no pregunta més d’una vegada al dia.</p>` },
+   <p><b>Cercar una versió nova…</b> pregunta en aquell moment i sempre diu el resultat, i <b>Avisar de versions noves en obrir</b> encén i apaga l’avís.</p>
+   <p>L’avís no instal·la res pel seu compte ni envia cap dada teva: només llegeix la pàgina pública de versions. Sense xarxa no diu res, i no pregunta més d’una vegada al dia.</p>` },
 
   'ventana': { t: 'La finestra', busca: 'interficie layout panells vistes',
    h: `<p>De dalt a baix:</p>
@@ -579,7 +581,7 @@ Object.assign(GUIA_CA, {
    <p>Plegat a notes, arrossegar una nota amunt o avall la porta <b>de fila en fila</b>, i el llapis escriu a les files que es veuen, sense que <b>Només escala</b> les corregeixi. Una altura que es queda sense notes desapareix, i una de nova —transposant amb les fletxes, per exemple— apareix. Un clip buit no té res a plegar: es veuen les 128 files fins que escrius la primera nota.</p>
    <div class="gnota">Les dues maneres de plegar no van alhora: marcar <b>Plegar a notes</b> desmarca <b>Plegar escala</b> (o <b>Plegar als pads</b>), i al revés.</div>` },
 
-  'midi-externo': { t: 'Instruments MIDI externs', busca: 'midi extern sortida port banc programa program change midibay patchcaller canal sintetitzador hardware web midi menu notes fora panic rellotge clock mestre esclau sincronitzar sync start stop',
+  'midi-externo': { t: 'Instruments MIDI externs', busca: 'midi extern sortida port banc programa program change cc controlador assignable midibay patchcaller canal sintetitzador hardware web midi menu notes fora panic rellotge clock mestre esclau sincronitzar sync start stop',
    h: `<p>Una pista MIDI <b>sense instrument</b> pot tocar un <b>instrument extern</b>: un sintetitzador, una caixa de ritme o qualsevol aparell amb entrada MIDI. Les seves notes —les dels clips, les que passen pels dispositius MIDI i les que entren en directe per un teclat— surten per un <b>port</b> i un <b>canal</b> en comptes de sonar dins de DAWning.</p>
    <h3>Abans de res: activar el port</h3>
    <p>Un port ha d'estar <b>activat</b> al menú <b>MIDI</b> de la barra perquè se li pugui enviar res, i només els activats s'ofereixen a les pistes. El menú sencer —el permís del navegador, els ports, les entrades, el rellotge i el pànic— està explicat a <b>El menú MIDI</b>, a Referència.</p>
@@ -595,6 +597,9 @@ Object.assign(GUIA_CA, {
    </ul>
    <p>El que està a <b>—</b> no s'envia, i així és com neixen: molts aparells no tenen bancs, i un canvi de banc que no esperen els pot moure el so. Doble clic sobre un desplegable el torna a <b>—</b>. El que es tria surt <b>a l'acte</b>, per anar provant sons amb l'aparell al davant; <b>ENVIAR</b> el torna a enviar, i amb <b>EN TOCAR</b> a <b>SÍ</b> —de fàbrica— surt a més cada cop que es prem <b>Play</b>, just abans de la primera nota, així que el projecte obre l'aparell en el seu so. En MPE va pel canal 1, el de la zona.</p>
    <p>Tots tres s'<b>automatitzen</b> com els comandaments de qualsevol instrument: al selector de carrils de la pista surten al grup <b>MIDIBay</b>, i també a l'automatització d'un <b>clip</b>, així que un clip pot portar el seu propi so i canviar-lo a la meitat. Són esglaons: el valor salta a cada punt, sense rampa, i l'aparell rep el banc i el programa només quan canvien. En aturar, l'aparell torna al que diuen els desplegables. Es poden mapar a un controlador, gravar amb la gravació d'automatització i moure des d'un agent, com qualsevol altre paràmetre. Si el programa està automatitzat, <b>EN TOCAR</b> deixa que el posi el carril al primer pols en comptes d'enviar-lo dues vegades.</p>
+   <h3>Els CC assignables</h3>
+   <p>A la dreta, la secció <b>CC</b> té <b>vuit comandaments</b>, cadascun amb un desplegable a sota per triar quin controlador mou (<b>CC 0</b> a <b>CC 127</b>): el tall del filtre, la ressonància o el que l'aparell tingui assignat a cada número. Amb <b>—</b> el comandament no envia res i es veu apagat. El que es gira surt a l'acte pel canal de la pista; en triar el número surt també el valor que tingui el comandament, i <b>ENVIAR</b> i <b>EN TOCAR</b> envien els vuit juntament amb el banc i el programa.</p>
+   <p>El <b>valor</b> s'automatitza, a la pista i als clips, i el seu carril es diu pel número que tingui, per exemple <b>CC 74</b>. A diferència del banc i el programa, aquest carril fa <b>rampes</b>: un escombratge de filtre puja suau entre dos punts. El número no s'automatitza, i un comandament sense número no ofereix carril.</p>
    <p>Els valors són de la pista i es desen amb el projecte. Tan bon punt s'hi posa un <b>sintetitzador</b>, una <b>caixa de ritmes</b> o un <b>plugin d'instrument</b> —arrossegant-lo a sobre o amb el botó dret—, MIDIBay se'n va, amb els seus carrils, perquè la pista ja no toca un aparell; en treure l'instrument torna amb els valors que tenia.</p>
    <div class="gnota">Alguns aparells triguen a canviar de so. Si la primera nota del projecte surt tallada o amb el so anterior, deixa un pols lliure al principi.</div>
    <h3>El que surt, i quan</h3>

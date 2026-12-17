@@ -51,16 +51,18 @@
    </ul>
    <p><kbd>F1</kbd> opens this guide at any moment, and its search box finds by any word.</p>` },
 
-  'vigia': { t: 'Lookout: new versions', busca: 'new version update download github release notice notification up to date look for version dmg zip do not tell later',
-    h: `<p><b>Lookout</b> tells you when a new version of DAWning is published. When the program opens it asks GitHub, with no account, which is the latest published version, and if it is newer than yours it shows a dialog with what is new.</p>
+  'vigia': { t: 'Version: About DAWning and new versions', busca: 'new version update download github release notice notification up to date look for version dmg zip do not tell later about commit built engine which version',
+    h: `<p><b>File ▸ Version</b> holds everything about the version of DAWning you use.</p>
+   <p><b>About DAWning…</b> tells you which DAWning you have open: the version, the commit it comes from and when it was built (and whether it has uncommitted changes), the program (DAWning for Mac, DAWning.app or <code>dawning.html</code> in a browser), the engine that is playing and the last thing known from GitHub, without asking again. If there is a new version, <b>See the new version</b> opens its notice. <b>Copy</b> copies it as text, to paste into a bug report. In DAWning for Mac it is also in the <b>DAWning</b> menu, top left.</p>
+   <p>DAWning also tells you when a new version is published. When the program opens it asks GitHub, with no account, which is the latest published version, and if it is newer than yours it shows a dialog with what is new.</p>
    <ul>
      <li><b>Download</b> gets what matches the way you use DAWning: the <code>.dmg</code> in DAWning for Mac, the DAWning.app <code>.zip</code> in DAWning.app, and <code>dawning.html</code> in a browser. It installs as usual, over the one you have; projects, presets and settings stay as they are.</li>
      <li><b>See it on GitHub</b> opens the version's page, with all its downloads and its full notes.</li>
-     <li><b>Don’t tell me about this version</b> lets it go by: Lookout says nothing more until the next one.</li>
+     <li><b>Don’t tell me about this version</b> lets it go by: you are not told again until the next one.</li>
      <li><b>Later</b> closes the notice; it comes back the next time you open DAWning.</li>
    </ul>
-   <p>In <b>File ▸ Lookout</b>, <b>Look for a new version…</b> asks right then and always tells you the result, and <b>Tell me about new versions on opening</b> turns it on and off.</p>
-   <p>Lookout installs nothing by itself and sends no data of yours: it only reads the public releases page. With no network it says nothing, and it asks at most once a day.</p>` },
+   <p><b>Look for a new version…</b> asks right then and always tells you the result, and <b>Tell me about new versions on opening</b> turns the notice on and off.</p>
+   <p>The notice installs nothing by itself and sends no data of yours: it only reads the public releases page. With no network it says nothing, and it asks at most once a day.</p>` },
 
   'ventana': { t: 'The window', busca: 'interface layout panels views',
     h: `<p>From top to bottom:</p>

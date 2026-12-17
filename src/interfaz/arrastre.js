@@ -332,6 +332,8 @@ const autoAutomatizable = p => !!p && !!p.k && !p.noauto && !(p.d && typeof p.d 
 function rackNomParam(dev, p) {
   /* (la ranura de un plugin: el nombre de su parámetro) */
   if (dev && p && (dev.type === 'plugin' || dev.type === 'plugininst') && /^ra\d+$/.test(p.k)) { const x = plRanuras(dev)[+p.k.slice(2) - 1]; return x ? x.n || null : null; }
+  /* (un CC asignable de MIDIBay: su número, «CC 74»; sin número, «CC 1») */
+  if (dev && p && dev.type === 'patchc' && /^cc\dv$/.test(p.k)) { const nn = Math.round(+(dev.params || {})[p.k.slice(0, 3) + 'n'] || 0); return nn > 0 ? 'CC ' + (nn - 1) : null; }
   if (!dev || !p || !esRack(dev.type) || !/^m\d+$/.test(p.k) || +p.k.slice(1) > RACK_MACROS || !Array.isArray(dev.macNom)) return null;
   const x = String(dev.macNom[+p.k.slice(1) - 1] || '').trim();
   return x || null;

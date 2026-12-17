@@ -168,6 +168,7 @@ function midiOutInst(ctx, t) {
          cualquier otra clave que un instrumento de verdad entendería, aquí no
          significan nada. */
       if (k === 'msb' || k === 'lsb' || k === 'pc') { inst.patchcSet(k, v); return; }   // PATCHCALLER
+      if (/^cc\dv$/.test(k)) { inst.patchcCC(k, v); return; }                          // y sus CC
       if (k === 'bend') { const b = Math.round(clamp((+v + 1) / 2, 0, 1) * 16383); manda([0xE0 | ch(), b & 127, b >> 7], tt); return; }
       const cc = MIDI_CC_DE[k]; if (cc == null) return;
       manda([0xB0 | ch(), cc, Math.round(clamp(+v, 0, 1) * 127)], tt);
@@ -305,13 +306,25 @@ function midiOutInst(ctx, t) {
    ENVIAR, con la automatización y, si AL TOCAR está en SÍ, al pulsar Play
    (`programa`), con marca de tiempo y por delante de la primera nota. */
 const PATCHC_BANCOS = ['—'].concat(Array.from({ length: 128 }, (_, i) => String(i)));
+const PATCHC_NCC = 8;   // eran cuatro; ocho a petición suya (16-dic-2026)
 const PATCHC_PROGS = ['—'].concat(Array.from({ length: 128 }, (_, i) => String(i + 1)));
 const PATCHC = { n: 'MIDIBay', p: [
   { k: 'msb', n: 'Banco MSB', sw: PATCHC_BANCOS, min: 0, max: 128, step: 1, d: 0 },
   { k: 'lsb', n: 'Banco LSB', sw: PATCHC_BANCOS, min: 0, max: 128, step: 1, d: 0 },
   { k: 'pc', n: 'Programa', sw: PATCHC_PROGS, min: 0, max: 128, step: 1, d: 0 },
   { k: 'play', n: 'Al tocar', sw: ['NO', 'SÍ'], min: 0, max: 1, step: 1, d: 1, noauto: 1 }
-] };
+].concat(...Array.from({ length: PATCHC_NCC }, (_, j) => [
+  /* LOS CC ASIGNABLES (16-dic-2026, también a petición suya): en cada uno,
+     el NÚMERO se elige en un desplegable —es un dato que se busca por su
+     número— y el VALOR es un mando, porque un corte o una resonancia se buscan
+     de oído (ver «Un control que se teclea ocupa menos que uno que se gira»).
+     El número no se automatiza; el valor sí, y sin escalón: un barrido de
+     filtro es una rampa, y lo que viaja se redondea al entero. El carril se
+     llama por su CC («CC 74»), ver `rackNomParam`. */
+  { k: 'cc' + (j + 1) + 'n', n: 'Número del CC ' + (j + 1), sw: PATCHC_BANCOS, min: 0, max: 128, step: 1, d: 0, noauto: 1 },
+  /* `siDev`: sin número no hay carril que ofrecer. */
+  { k: 'cc' + (j + 1) + 'v', n: 'CC ' + (j + 1), min: 0, max: 127, d: 0, siDev: dv => Math.round(+(dv.params || {})['cc' + (j + 1) + 'n'] || 0) > 0 }
+])) };
 huecoInstrumento.ficha = PATCHC;      // para `autoDispositivos`, sin un global más
 /* El de la pista, con su forma de dispositivo. `crear`: si no lo tiene, nace
    (lo hace el panel al pintarse). La forma de la primera entrega
@@ -323,6 +336,8 @@ function patchcDe(t, crear) {
     g = t.midiPrg = { id: uid('d'), type: 'patchc', on: true, params: { msb: a(g.msb), lsb: a(g.lsb), pc: a(g.pc), play: g.play ? 1 : 0 } };
   }
   if (!g && crear && t) g = t.midiPrg = { id: uid('d'), type: 'patchc', on: true, params: { msb: 0, lsb: 0, pc: 0, play: 1 } };
+  /* Lo que la ficha tiene y el proyecto no (los CC llegaron después): de fábrica. */
+  if (g) PATCHC.p.forEach(x => { if (g.params[x.k] == null) g.params[x.k] = x.d; });
   return g || null;
 }
 /* Los mensajes de unos valores (los del panel, o los vivos), en el canal de la
@@ -375,7 +390,31 @@ function patchcEnInst(inst, t, manda) {
     pendiente = false;
     sale();
   };
-  inst.patchcAhora = () => { if (!midiPuertoDe(t.midiOut)) return false; return sale() !== false && ult !== ''; };
+  /* LOS CC: uno por ranura con número puesto. Se manda cuando cambia el
+     entero que viaja —un mando que se arrastra o un carril con rampa llaman
+     muchas veces con el mismo—. `ccUlt` arranca, como `ult`, en lo del panel. */
+  const ccCanal = () => t.midiOut && t.midiOut.mpe ? 0 : (Math.round((t.midiOut && t.midiOut.ch) || 0) & 15);
+  const ccMsg = (j, x) => { const nn = Math.round(+x['cc' + j + 'n'] || 0); return nn > 0 ? [0xB0 | ccCanal(), (nn - 1) & 127, clamp(Math.round(+x['cc' + j + 'v'] || 0), 0, 127)] : null; };
+  const ccUlt = [];
+  { const x = valores() || {}; for (let j = 1; j <= PATCHC_NCC; j++) { const m = ccMsg(j, x); ccUlt[j] = m ? m.join(',') : ''; } }
+  const ccSale = (j, tt, siempre) => {
+    const m = ccMsg(j, valores() || {}), s2 = m ? m.join(',') : '';
+    if (!m || (s2 === ccUlt[j] && !siempre)) return false;
+    ccUlt[j] = s2; manda(m, tt); return true;
+  };
+  inst.patchcCC = (k, v) => {
+    const g = t.midiPrg; if (!g || !g.params) return;
+    if (+v === +g.params[k]) delete vivo[k]; else vivo[k] = +v;
+    ccSale(+k[2]);
+  };
+  /* Desde el panel: cambia el número o el valor de una ranura. */
+  inst.patchcCCPanel = j => { delete vivo['cc' + j + 'v']; ccSale(j); };
+  inst.patchcAhora = () => {
+    if (!midiPuertoDe(t.midiOut)) return false;
+    let algo = sale() !== false && ult !== '';
+    for (let j = 1; j <= PATCHC_NCC; j++) algo = ccSale(j, undefined, true) || algo;
+    return algo;
+  };
   /* Play, con AL TOCAR en SÍ: lo del panel, con la marca del arranque. Si
      alguno de los tres está automatizado —en la pista o en un clip—, lo pone
      el carril en su primer pulso, y no se manda dos veces: se deja pendiente
@@ -384,8 +423,14 @@ function patchcEnInst(inst, t, manda) {
     const g = t.midiPrg; if (!g || g.type !== 'patchc' || !g.params || !g.params.play) return;
     const cla = acClaves(t);
     const auto = ['msb', 'lsb', 'pc'].some(k => { const c = 'd:' + g.id + ':' + k; return !!((t.auto && t.auto[c] && t.auto[c].length) || (cla && cla.has(c))); });
-    if (auto) { pendiente = true; return; }
-    sale(tt);
+    if (auto) pendiente = true; else sale(tt);
+    /* Y los CC con número: los automatizados los pone su carril (su primer
+       valor sale aunque sea el del panel). */
+    for (let j = 1; j <= PATCHC_NCC; j++) {
+      const c = 'd:' + g.id + ':cc' + j + 'v';
+      if ((t.auto && t.auto[c] && t.auto[c].length) || (cla && cla.has(c))) ccUlt[j] = '';
+      else ccSale(j, tt, true);
+    }
   };
 }
 function huecoInstrumento(t) {
@@ -456,6 +501,49 @@ function huecoInstrumento(t) {
   sp.appendChild(bar);
   wrap.appendChild(sp);
 
+  /* CC: ocho ranuras en cuatro columnas y dos filas —la altura de antes—, el mando del valor
+     encima y el desplegable del número debajo. El mando lleva su destino a mano (`mapDest`): MIDIBay no es un
+     panel de `renderChain`, así que `DEV_EN_PANEL` no dice que sea suyo. */
+  const sc = sect('CC');
+  const filaCC = el('div', 'row pccfila');
+  const mandaCC = j => {
+    const h = typeof E !== 'undefined' && E && E.nodes && E.nodes.get(t.id);
+    if (h && h.inst && h.inst._midiOut && h.inst.patchcCCPanel) { h.inst.patchcCCPanel(j); return; }
+    const p2 = midiPuertoDe(t.midiOut), nn = Math.round(+g.params['cc' + j + 'n'] || 0);
+    if (!p2 || nn < 1) return;
+    const c = t.midiOut && t.midiOut.mpe ? 0 : (Math.round((t.midiOut && t.midiOut.ch) || 0) & 15);
+    try { p2.send([0xB0 | c, (nn - 1) & 127, clamp(Math.round(+g.params['cc' + j + 'v'] || 0), 0, 127)]); } catch (e) { globalThis.calla?.(e) }
+  };
+  for (let j = 1; j <= PATCHC_NCC; j++) {
+    const kv = 'cc' + j + 'v', kn = 'cc' + j + 'n';
+    const cel = el('div', 'chvoz pccel');
+    const dv = PATCHC.p.find(x => x.k === kv);
+    const kb = makeKnob(Object.assign({}, dv, { n: '', size: 30, aria: T('Valor del CC ') + j,
+      mapDest: ref ? 'param|' + ref + '|d:' + g.id + ':' + kv : '', format: v => String(Math.round(v)) }),
+      +g.params[kv] || 0, v => { g.params[kv] = v; mandaCC(j); }, () => H.push());
+    const sel = el('select', 'num pcsel');
+    sel.title = T('Qué CC mueve este mando. Con «—», no manda nada.');
+    sel.appendChild(Object.assign(el('option', '', '—'), { value: 0 }));
+    for (let a = 1; a <= 128; a += 16) {
+      const og = el('optgroup'); og.label = PATCHC_BANCOS[a] + '–' + PATCHC_BANCOS[a + 15];
+      for (let i = a; i < a + 16; i++) og.appendChild(Object.assign(el('option', '', 'CC ' + PATCHC_BANCOS[i]), { value: i }));
+      sel.appendChild(og);
+    }
+    sel.value = Math.round(+g.params[kn] || 0);
+    /* Sin número el mando no mueve nada: se ve apagado, en su sitio. */
+    const apagar = () => kb.classList.toggle('pcoff', !(Math.round(+g.params[kn] || 0) > 0));
+    apagar();
+    const ponerN = v => { g.params[kn] = v; sel.value = v; apagar(); mandaCC(j); if (typeof renderHeads === 'function') renderHeads(); };
+    sel.onpointerdown = () => H.push();
+    sel.onkeydown = () => H.push();
+    sel.onchange = () => ponerN(+sel.value);
+    restaurable(sel, () => 0, v => { H.push(); ponerN(v); });
+    cel.append(kb, sel);
+    filaCC.appendChild(cel);
+  }
+  sc.appendChild(filaCC);
+  wrap.appendChild(sc);
+
   body.appendChild(wrap); p.appendChild(body);
   return p;
 }
@@ -465,6 +553,9 @@ function huecoInstrumento(t) {
 Object.assign(EN, {
   'PROGRAMA': 'PROGRAM', 'BANCO MSB': 'BANK MSB', 'BANCO LSB': 'BANK LSB', 'ENVIAR': 'SEND', 'AL TOCAR': 'ON PLAY',
   'Banco MSB': 'Bank MSB', 'Banco LSB': 'Bank LSB', 'Programa': 'Program', 'Al tocar': 'On play',
+  'Número del CC 1': 'CC 1 number', 'Número del CC 2': 'CC 2 number', 'Número del CC 3': 'CC 3 number', 'Número del CC 4': 'CC 4 number',
+  'Número del CC 5': 'CC 5 number', 'Número del CC 6': 'CC 6 number', 'Número del CC 7': 'CC 7 number', 'Número del CC 8': 'CC 8 number',
+  'Valor del CC ': 'Value of CC ', 'Qué CC mueve este mando. Con «—», no manda nada.': 'Which CC this knob moves. With “—”, it sends nothing.',
   'Sin instrumento, la pista toca un aparato externo. Arrastra un instrumento desde el navegador y esta caja se va.': 'With no instrument, the track plays an external device. Drag an instrument from the browser and this box goes away.',
   'Cambio de banco, byte alto (CC 0), de 0 a 127. Con «—», no se manda.': 'Bank select, high byte (CC 0), 0 to 127. With “—”, it is not sent.',
   'Cambio de banco, byte bajo (CC 32), de 0 a 127. Con «—», no se manda.': 'Bank select, low byte (CC 32), 0 to 127. With “—”, it is not sent.',
@@ -477,6 +568,9 @@ Object.assign(EN, {
 Object.assign(CATALA, {
   'PROGRAMA': 'PROGRAMA', 'BANCO MSB': 'BANC MSB', 'BANCO LSB': 'BANC LSB', 'ENVIAR': 'ENVIAR', 'AL TOCAR': 'EN TOCAR',
   'Banco MSB': 'Banc MSB', 'Banco LSB': 'Banc LSB', 'Programa': 'Programa', 'Al tocar': 'En tocar',
+  'Número del CC 1': 'Número del CC 1', 'Número del CC 2': 'Número del CC 2', 'Número del CC 3': 'Número del CC 3', 'Número del CC 4': 'Número del CC 4',
+  'Número del CC 5': 'Número del CC 5', 'Número del CC 6': 'Número del CC 6', 'Número del CC 7': 'Número del CC 7', 'Número del CC 8': 'Número del CC 8',
+  'Valor del CC ': 'Valor del CC ', 'Qué CC mueve este mando. Con «—», no manda nada.': "Quin CC mou aquest comandament. Amb «—», no envia res.",
   'Sin instrumento, la pista toca un aparato externo. Arrastra un instrumento desde el navegador y esta caja se va.': "Sense instrument, la pista toca un aparell extern. Arrossega un instrument des del navegador i aquesta caixa se'n va.",
   'Cambio de banco, byte alto (CC 0), de 0 a 127. Con «—», no se manda.': "Canvi de banc, byte alt (CC 0), de 0 a 127. Amb «—», no s'envia.",
   'Cambio de banco, byte bajo (CC 32), de 0 a 127. Con «—», no se manda.': "Canvi de banc, byte baix (CC 32), de 0 a 127. Amb «—», no s'envia.",

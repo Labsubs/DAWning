@@ -311,7 +311,7 @@ Object.assign(GUIA_CA, {
      shape: 'Deforma l\'ona sense canviar-la de família: biaix al sinus i al triangle, curvatura a la serra, amplada de pols a la quadrada.',
      rate: 'Velocitat del modulador quan va lliure. Arriba a 140 Hz: per sobre d\'uns 20 deixa de ser trèmol i és modulació en anell.',
      sync: 'AL TEMPO compta en divisions del compàs en lloc de hertzs. L\'original no pot; aquí sí.',
-     div: 'Divisió del compàs quan va sincronitzat.',
+     div: 'Divisió del compàs quan va sincronitzat. Després de l\'1/16 de treset venen 2, 4 i 8 compassos, per a moviments lents.',
      depth: 'Quant mossega el modulador. A 0 l\'efecte és transparent.',
      dest: 'Què modula: el VCA (trèmol i, a velocitat alta, anell), el filtre (escombrat), o els dos alhora.',
      freq: 'Centre del filtre. Només actua si la destinació inclou el filtre —FILTRE o ELS DOS—. El segon pic va sempre 2,4 vegades per sobre, i la seva ressonància no es toca.',
@@ -321,7 +321,7 @@ Object.assign(GUIA_CA, {
      nivel: 'Nivell de sortida de l\'efecte.'
    } },
 
-  'fx-apan': { t: 'AutoPan', reg: 'fx', clave: 'apan', busca: 'audio pan panoramica panorama balanç autopan lfo estereo col·locar',
+  'fx-apan': { t: 'AutoPan', reg: 'fx', clave: 'apan', busca: 'audio pan panoramica panorama balanç autopan lfo estereo col·locar doppler efecte doppler passada cotxe to distancia giratori',
    h: `<p>Una panoràmica estàtica ja la té cada canal, de manera que aquest efecte és per al que el canal <b>no</b> pot fer: col·locar-se a qualsevol punt de la cadena —abans o després d'un altre efecte—, moure's sol, i triar com reparteix.</p>
    <h3>Els dos modes, que no són el mateix</h3>
    <ul>
@@ -333,7 +333,18 @@ Object.assign(GUIA_CA, {
    <p>S'encén amb el commutador <b>Auto-pan</b> de la secció LFO; apagat, l'efecte es queda quiet a la seva posició. És un LFO propi amb tres formes —sinus, triangle i quadrada—, <b>sincronitzat al tempo</b> per divisions o lliure en hertzs, amb quantitat i fase. La fase serveix perquè dues pistes es moguin en oposició sense haver de dibuixar res.</p>
    <h3>Regla de panoràmica pròpia</h3>
    <p>La mateixa família que la del projecte —0, −3 i −6 dB als topalls— però d'aquest efecte. Així pots tenir un auto-pan que no bombegi el nivell dins d'un projecte que no faci servir regla, o a l'inrevés.</p>
-   <div class="gnota">Mesurat: amb la regla a 0 dB el topall puja <b>+3,01 dB</b>; amb −3 dB es queda a <b>+0,01</b> i amb −6 dB a <b>−2,99</b>. I amb els valors de fàbrica l'efecte és <b>transparent bit a bit</b>: mateixa signatura i mateix pic que sense inserir-lo.</div>`,
+   <div class="gnota">Mesurat: amb la regla a 0 dB el topall puja <b>+3,01 dB</b>; amb −3 dB es queda a <b>+0,01</b> i amb −6 dB a <b>−2,99</b>. I amb els valors de fàbrica l'efecte és <b>transparent bit a bit</b>: mateixa signatura i mateix pic que sense inserir-lo.</div>
+   <h3>Doppler</h3>
+   <p>Amb el commutador <b>Doppler</b> encès, la posició deixa de ser un repartiment entre altaveus i passa a ser un <b>lloc</b>: la font recorre una recta que passa per davant teu a <b>Distància</b> metres, i el control de posició —o l'LFO, o una automatització— la porta d'un extrem a l'altre d'un <b>Trajecte</b> de metres. Tota la resta surt de la física del camí que fa el so:</p>
+   <ul>
+     <li><b>El to.</b> El so triga a arribar el que triga a recórrer el camí, i com que el camí canvia, el retard canvia: en acostar-se puja de to i en allunyar-se baixa. No hi ha cap desafinador: és una línia de retard que es llegeix més de pressa o més a poc a poc, que és el que fa l'aire. El canvi és més gran com més de pressa va i com més a prop passa, perquè de prop el pas de «ve cap a tu» a «se'n va» és més brusc.</li>
+     <li><b>El nivell</b>, que baixa amb la distància.</li>
+     <li><b>La brillantor</b>: de lluny es perden els aguts.</li>
+     <li><b>El costat</b>, que és l'angle des del qual arriba i no la posició: lluny gairebé no es mou i el creuament per davant és ràpid.</li>
+   </ul>
+   <p>La velocitat la decideixen l'LFO i el trajecte: amb el <b>triangle</b> va a velocitat constant, 2 × Trajecte × Freqüència metres per segon —80 m a 0,12 Hz són uns 70 km/h—, i amb el <b>sinus</b> frena als extrems i corre al centre. La <b>quadrada</b>, que sense Doppler salta d'un altaveu a l'altre, amb Doppler travessa disparada i deixa una estela de to que cau. Moure el control de posició a mà també la fa passar, amb el seu canvi de to.</p>
+   <div class="gnota">Mesurat amb un sinus d'1 kHz, triangle a 0,25 Hz, 60 m de trajecte (30 m/s) i 3 m de distància: arriba a <b>1.087 Hz</b> acostant-se i baixa a <b>913 Hz</b> allunyant-se; la física d'una font a 30 m/s dona 1.096 i 920, i la diferència és que no ve de cara sinó de costat. Al centre, amb el Doppler encès, l'efecte no retarda res i surt a nivell: el retard que es compta és el de més sobre la distància més curta. Perquè no soni a espetec, el to mai no passa de ×1,5 ni baixa de ×0,5, i la posició se suavitza en 30 ms.</div>
+   <p>Amb un trajecte de mig metre a dos metres, poca distància i el sinus, és un <b>altaveu giratori</b>: el vaivé de to i de costat de la seva botzina. Els presets de fàbrica que el fan servir —<b>Cotxe que passa</b>, <b>Tren llunyà</b>, <b>Borinot</b>, <b>Avioneta a la llunyania</b>, <b>Passada de compàs</b>, <b>Brunzit a negres</b>, <b>Salt amb estela</b> i els dos <b>Altaveu giratori</b>— són punts de partida.</p>`,
    notas: {
      pos: 'Posició o balanç, d\'un extrem a l\'altre. Amb l\'auto-pan posat, és el centre sobre el qual oscil·la.',
      modo: 'BALANÇ baixa el canal contrari sense moure res de lloc; PANORÀMICA suma a mono i col·loca el senyal.',
@@ -341,10 +352,14 @@ Object.assign(GUIA_CA, {
      lfo: 'Encén l\'auto-pan.',
      forma: 'Forma de l\'oscil·lació. La quadrada salta de costat sense passar pel centre; el salt dura 4 ms, el just perquè no faci espetec.',
      sync: 'AL TEMPO fa servir divisions del compàs; LLIURE, hertzs.',
-     div: 'Divisió del compàs quan va sincronitzat.',
+     div: 'Divisió quan va sincronitzat: d\'1/16 de treset a 1 compàs, i darrere 2, 4 i 8 compassos per a moviments lents.',
      rate: 'Velocitat en hertzs quan va lliure.',
      depth: 'Quant s\'allunya del centre l\'oscil·lació.',
-     fase: 'Desfasament de l\'LFO. A 180° dues pistes es mouen en oposició.'
+     fase: 'Desfasament de l\'LFO. A 180° dues pistes es mouen en oposició.',
+     doppler: 'Encén el Doppler: la posició passa a ser un lloc en una recta davant de l\'oient, i el to, el nivell, la brillantor i el costat surten del camí del so.',
+     dist: 'A quants metres passa la recta per davant de l\'oient. A prop, el canvi de to és brusc en creuar; lluny, suau i gairebé sense canvi de costat.',
+     tramo: 'Metres d\'un extrem a l\'altre de la recta. Amb l\'LFO posat, més trajecte és més velocitat i més canvi de to.',
+     aire: 'Quant baixen el nivell i els aguts amb la distància. Al màxim, el nivell cau com a l\'aire lliure: la meitat cada vegada que es dobla la distància.'
    } },
 
   'fx-desphas': { t: 'Desphas', reg: 'fx', clave: 'desphas', busca: 'phaser fase osques etapes escombrat ressonancia moog moogerfooger mf-103 desfasament',
@@ -367,7 +382,7 @@ Object.assign(GUIA_CA, {
      sweep: 'On se situa el rastell, en un recorregut de sis octaves (40 Hz a 2.560 Hz).',
      res: 'Realimentació de la cadena sobre si mateixa: esmola les osques i aixeca els pics.',
      sync: 'AL TEMPO fa servir divisions del compàs; LLIURE, hertzs.',
-     div: 'Divisió del compàs quan va sincronitzat.',
+     div: 'Divisió del compàs quan va sincronitzat. Després de l\'1/16 de treset venen 2, 4 i 8 compassos, per a moviments lents.',
      rate: 'Freqüència de l\'LFO quan va lliure. Passant d\'uns 20 Hz deixa de ser escombrat i es torna modulació.',
      amt: 'Quant mou l\'LFO l\'escombrat.',
      drive: 'Saturació d\'entrada, abans de la cadena. Compensada: no puja el nivell.',
@@ -393,7 +408,7 @@ Object.assign(GUIA_CA, {
      range: 'Límit greu de l\'escombrat: quant es fica el rastell als greus. A MATRIU, on es queda.',
      color: 'Regeneració. Puja la intensitat i, molt a dalt, s\'autooscil·la. A MATRIU, quant filtra.',
      sync: 'AL TEMPO fa servir divisions del compàs; LLIURE, hertzs.',
-     div: 'Divisió del compàs quan va sincronitzat.',
+     div: 'Divisió del compàs quan va sincronitzat. Després de l\'1/16 de treset venen 2, 4 i 8 compassos, per a moviments lents.',
      rate: 'Freqüència de l\'escombrat quan va lliure. A MATRIU no fa res, igual que a l\'original.',
      ancho: 'Desfasament de l\'LFO entre els dos canals. A 180° el rastell creua d\'un costat a l\'altre.',
      mix: 'Quant del rastell arriba a la sortida. A 1 és la suma 50/50 de sec i endarrerit.',

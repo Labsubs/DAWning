@@ -121,6 +121,7 @@ try {
     else if (que === 'abrir') filesModal();
     else if (que === 'guardar') guardarDondeEsta();
     else if (que === 'paquete') savePack(null);
+    else if (que === 'acerca') ACERCA.abrir();              // DAWning ▸ Acerca de DAWning
   });
 } catch (e) { globalThis.calla?.(e) }
 /* GUARDAR UN PROYECTO NUEVO · su inglés y su catalán */

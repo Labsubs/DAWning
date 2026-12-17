@@ -1683,7 +1683,7 @@ const DEVICES = {
       { k: 'shape', n: 'Shape', min: 0, max: 1, d: 0.5 },
       { k: 'rate', n: 'Frecuencia', min: 0.02, max: 140, d: 5, u: ' Hz', log: 1 },
       { k: 'sync', n: 'Sincronía', min: 0, max: 1, d: 0, step: 1, sw: ['LIBRE', 'AL TEMPO'] },
-      { k: 'div', n: 'División', min: 0, max: 6, d: 2, step: 1, sw: ['1/1', '1/2', '1/4', '1/8', '1/8T', '1/16', '1/16T'] },
+      { k: 'div', n: 'División', min: 0, max: 9, d: 2, step: 1, sw: ['1/1', '1/2', '1/4', '1/8', '1/8T', '1/16', '1/16T', '2 comp.', '4 comp.', '8 comp.'] },
       { k: 'depth', n: 'Profundidad', min: 0, max: 1, d: 0 },
       { k: 'dest', n: 'Destino', min: 0, max: 2, d: 0, step: 1, sw: ['VCA', 'FILTRO', 'LOS DOS'] },
       { k: 'freq', n: 'Frecuencia', min: 60, max: 8000, d: 900, u: ' Hz', log: 1 },
@@ -1768,11 +1768,21 @@ const DEVICES = {
       { k: 'lfo', n: 'Auto-pan', min: 0, max: 1, d: 0, step: 1, sw: ['OFF', 'ON'], sec: 'LFO' },
       { k: 'forma', n: 'Forma', min: 0, max: 2, d: 0, step: 1, sw: ['SENO', 'TRIÁNGULO', 'CUADRADA'], sec: 'LFO' },
       { k: 'sync', n: 'Sincronizar', min: 0, max: 1, d: 1, step: 1, sw: ['LIBRE', 'AL TEMPO'], sec: 'LFO' },
-      { k: 'div', n: 'División', min: 0, max: 6, d: 2, step: 1,
-        sw: ['1 comp.', '1/2', '1/4', '1/8', '1/8T', '1/16', '1/16T'], sec: 'LFO' },
+      /* 2, 4 y 8 compases (17-dic-2026, Lord Labsubs) van DETRÁS: la posición
+         en la lista es lo que guardan proyectos, presets y carriles, y
+         ponerlos delante cambiaría la división de todo lo guardado. */
+      { k: 'div', n: 'División', min: 0, max: 9, d: 2, step: 1,
+        sw: ['1 comp.', '1/2', '1/4', '1/8', '1/8T', '1/16', '1/16T', '2 comp.', '4 comp.', '8 comp.'], sec: 'LFO' },
       { k: 'rate', n: 'Frecuencia', min: 0.02, max: 20, d: 1, u: ' Hz', log: 1, sec: 'LFO' },
       { k: 'depth', n: 'Cantidad', min: 0, max: 1, d: 0.8, sec: 'LFO' },
-      { k: 'fase', n: 'Fase', min: 0, max: 360, d: 0, u: '°', step: 1, sec: 'LFO' }],
+      { k: 'fase', n: 'Fase', min: 0, max: 360, d: 0, u: '°', step: 1, sec: 'LFO' },
+      /* DOPPLER (17-dic-2026, Lord Labsubs): la posición pasa a ser un sitio en
+         una recta delante del oyente, y el tono, el nivel, el brillo y el lado
+         salen del camino que recorre el sonido. El cálculo, en el worklet. */
+      { k: 'doppler', n: 'Doppler', min: 0, max: 1, d: 0, step: 1, sw: ['OFF', 'ON'], sec: 'DOPPLER' },
+      { k: 'dist', n: 'Distancia', min: 0.5, max: 50, d: 3, u: ' m', log: 1, sec: 'DOPPLER' },
+      { k: 'tramo', n: 'Trayecto', min: 0.5, max: 200, d: 40, u: ' m', log: 1, sec: 'DOPPLER' },
+      { k: 'aire', n: 'Aire', min: 0, max: 1, d: 0.5, sec: 'DOPPLER' }],
     /* `rows` es como se llaman las filas de mandos en este esquema; con `k`
        —que me inventé— la sección salía sin un solo mando y sólo lo cazó la
        prueba de doble clic, que echó en falta exactamente esos cuatro. */
@@ -1780,7 +1790,10 @@ const DEVICES = {
       /* Los conmutadores en dos filas y los mandos en dos (11-nov-2026, Lord
          Labsubs): Frecuencia y Fase arriba, Cantidad debajo. */
       { t: 'PAN', sw: ['modo', 'ley'], swRejilla: 1, rows: [['pos']] },
-      { t: 'LFO', sw: ['lfo', 'forma', 'sync', 'div'], swRejilla: 2, rows: [['rate', 'fase'], ['depth']] }
+      { t: 'LFO', sw: ['lfo', 'forma', 'sync', 'div'], swRejilla: 2, rows: [['rate', 'fase'], ['depth']] },
+      /* `swAlto`: un solo conmutador junto a barras de dos filas; sin él, sus
+         mandos arrancaban 25 px más arriba que los de PAN y LFO. */
+      { t: 'DOPPLER', sw: ['doppler'], swAlto: 1, rows: [['dist', 'tramo'], ['aire']] }
     ],
     build(ctx, host) { return buildWorkletEstereo(ctx, 'apan-proc', host); }
   },
@@ -1800,7 +1813,7 @@ const DEVICES = {
       { k: 'sweep', n: 'Barrido', min: 0, max: 1, d: 0.35, sec: 'BARRIDO' },
       { k: 'res', n: 'Resonancia', min: 0, max: 1, d: 0.4, sec: 'BARRIDO' },
       { k: 'sync', n: 'Sincronizar', min: 0, max: 1, d: 0, step: 1, sw: ['LIBRE', 'AL TEMPO'], sec: 'LFO' },
-      { k: 'div', n: 'División', min: 0, max: 6, d: 2, step: 1, sw: ['1 comp.', '1/2', '1/4', '1/8', '1/8T', '1/16', '1/16T'], sec: 'LFO' },
+      { k: 'div', n: 'División', min: 0, max: 9, d: 2, step: 1, sw: ['1 comp.', '1/2', '1/4', '1/8', '1/8T', '1/16', '1/16T', '2 comp.', '4 comp.', '8 comp.'], sec: 'LFO' },
       { k: 'rate', n: 'Frecuencia', min: 0.01, max: 250, d: 0.5, u: ' Hz', log: 1, sec: 'LFO' },
       { k: 'amt', n: 'Cantidad', min: 0, max: 1, d: 0.6, sec: 'LFO' },
       { k: 'drive', n: 'Drive', min: 0, max: 1, d: 0.25, sec: 'SALIDA' },
@@ -1831,7 +1844,7 @@ const DEVICES = {
       { k: 'range', n: 'Recorrido', min: 0, max: 1, d: 0.5, sec: 'PEINE' },
       { k: 'color', n: 'Color', min: 0, max: 1, d: 0.6, sec: 'PEINE' },
       { k: 'sync', n: 'Sincronizar', min: 0, max: 1, d: 0, step: 1, sw: ['LIBRE', 'AL TEMPO'], sec: 'LFO' },
-      { k: 'div', n: 'División', min: 0, max: 6, d: 2, step: 1, sw: ['1 comp.', '1/2', '1/4', '1/8', '1/8T', '1/16', '1/16T'], sec: 'LFO' },
+      { k: 'div', n: 'División', min: 0, max: 9, d: 2, step: 1, sw: ['1 comp.', '1/2', '1/4', '1/8', '1/8T', '1/16', '1/16T', '2 comp.', '4 comp.', '8 comp.'], sec: 'LFO' },
       { k: 'rate', n: 'Frecuencia', min: 0.02, max: 10, d: 0.35, u: ' Hz', log: 1, sec: 'LFO' },
       { k: 'ancho', n: 'Ancho', min: 0, max: 180, d: 0, u: '\u00b0', step: 1, sec: 'LFO' },
       { k: 'mix', n: 'Mezcla', min: 0, max: 1, d: 1, sec: 'SALIDA' },

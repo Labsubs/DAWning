@@ -46,7 +46,7 @@ class DesphasProcessor extends AudioWorkletProcessor {
     if (!iL) { L.fill(0); R.fill(0); return true; }
 
     const p = this.p;
-    const DIV = [4, 2, 1, 0.5, 1 / 3, 0.25, 1 / 6];
+    const DIV = [4, 2, 1, 0.5, 1 / 3, 0.25, 1 / 6, 8, 16, 32];   // en negras; 2, 4 y 8 compases, al final
     const hz = p.sync > 0.5
       ? (p.bpm / 60) / Math.max(1e-6, DIV[Math.round(p.div)] || 1)
       : Math.max(0.01, p.rate);
@@ -178,7 +178,7 @@ class FlangelicoProcessor extends AudioWorkletProcessor {
     if (!iL) { L.fill(0); R.fill(0); return true; }
 
     const p = this.p;
-    const DIV = [4, 2, 1, 0.5, 1 / 3, 0.25, 1 / 6];
+    const DIV = [4, 2, 1, 0.5, 1 / 3, 0.25, 1 / 6, 8, 16, 32];   // en negras; 2, 4 y 8 compases, al final
     const hz = p.sync > 0.5
       ? (p.bpm / 60) / Math.max(1e-6, DIV[Math.round(p.div)] || 1)
       : Math.max(0.02, p.rate);
