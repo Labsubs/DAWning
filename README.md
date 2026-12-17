@@ -51,7 +51,7 @@ DAWning is a complete digital audio workstation that lives in **a single HTML fi
 
 ## Watch it grow
 
-[![DAWning, week by week (video)](docs/images/video-poster.png)](https://github.com/Labsubs/DAWning/releases/download/v0.8/DAWning_evolution_graphite.mp4)
+[![DAWning, week by week (video)](docs/images/video-poster.png)](https://github.com/Labsubs/DAWning/releases/download/v0.9.1/DAWning_evolution_graphite.mp4)
 
 *From the first commit on 8 September 2026 to version 0.8 on 13 December 2026, week by week.*
 
