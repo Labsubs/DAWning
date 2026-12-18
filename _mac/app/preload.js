@@ -34,6 +34,11 @@ ipcRenderer.on('pdgui', (e, x) => { for (const f of alPdGui) try { f(x); } catch
 contextBridge.exposeInMainWorld('dawningNativo', {
   app: 'mac',
   version: '2026.12.04',
+  /* El sistema, la arquitectura y el paquete (Linux: appimage, deb o
+     carpeta), para que Archivo ▸ Versión baje lo que toca (fase 6 de Linux). */
+  so: process.platform === 'darwin' ? 'mac' : process.platform === 'win32' ? 'windows' : 'linux',
+  arq: process.arch,
+  paquete: (process.argv.find(a => a.startsWith('--dawning-paquete=')) || '').slice(18),
   /* El motor nativo (fase 3): el puerto llega a la página por un
      postMessage de la ventana ({ dawningMotor: 1 }, con el puerto), porque
      un MessagePort no cruza el contextBridge. abrirMotor({ aparte: true }):

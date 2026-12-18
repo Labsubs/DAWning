@@ -25,6 +25,7 @@ Object.assign(EN, {
   'con cambios sin commitear': 'with uncommitted changes',
   'sin sello: este dawning.html no lo ha montado montar.sh': 'no stamp: this dawning.html was not built by montar.sh',
   'DAWning (Mac)': 'DAWning (Mac)', 'DAWning (Chrome)': 'DAWning (Chrome)', 'dawning.html en el navegador': 'dawning.html in the browser',
+  'DAWning (Chrome) en Linux': 'DAWning (Chrome) on Linux', 'DAWning (Chrome) en Windows': 'DAWning (Chrome) on Windows',
   'nativo': 'native', 'varios hilos': 'several threads', 'el del navegador (Web Audio)': 'the browser’s (Web Audio)',
   'todavía no ha arrancado': 'not started yet', 'hilos': 'threads', 'muestras': 'samples',
   'Última versión': 'Latest version', 'el aviso al abrir está apagado': 'the notice on opening is off', 'todavía no se ha preguntado a GitHub': 'GitHub has not been asked yet',
@@ -38,6 +39,7 @@ Object.assign(CATALA, {
   'con cambios sin commitear': 'amb canvis sense fer commit',
   'sin sello: este dawning.html no lo ha montado montar.sh': 'sense segell: aquest dawning.html no l’ha muntat montar.sh',
   'DAWning (Mac)': 'DAWning (Mac)', 'DAWning (Chrome)': 'DAWning (Chrome)', 'dawning.html en el navegador': 'dawning.html al navegador',
+  'DAWning (Chrome) en Linux': 'DAWning (Chrome) a Linux', 'DAWning (Chrome) en Windows': 'DAWning (Chrome) a Windows',
   'nativo': 'natiu', 'varios hilos': 'diversos fils', 'el del navegador (Web Audio)': 'el del navegador (Web Audio)',
   'todavía no ha arrancado': 'encara no ha arrencat', 'hilos': 'fils', 'muestras': 'mostres',
   'Última versión': 'Última versió', 'el aviso al abrir está apagado': 'l’avís en obrir està apagat', 'todavía no se ha preguntado a GitHub': 'encara no s’ha preguntat a GitHub',
@@ -73,7 +75,9 @@ function motor() {
   return [T('el del navegador (Web Audio)'), [sr, lat].filter(Boolean).join(' · ')];
 }
 
-const PROGRAMA = { mac: 'DAWning (Mac)', chrome: 'DAWning (Chrome)', html: 'dawning.html en el navegador' };
+const PROGRAMA = { mac: 'DAWning (Mac)', chrome: 'DAWning (Chrome)', html: 'dawning.html en el navegador',
+  'linux-appimage': 'DAWning (Linux) · AppImage', 'linux-deb': 'DAWning (Linux) · .deb', 'linux-carpeta': 'DAWning (Linux)',
+  'chrome-linux': 'DAWning (Chrome) en Linux', windows: 'DAWning (Windows)', 'chrome-windows': 'DAWning (Chrome) en Windows' };
 
 /* Lo que sabe Vigía: [texto, hay versión nueva, lo guardado]. */
 function vigia() {

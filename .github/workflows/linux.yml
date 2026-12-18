@@ -183,3 +183,45 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ableton-linux, path: "*.log\nestado.json", if-no-files-found: ignore }
+  paquetes:
+    # Fase 6: el AppImage y el .deb de DAWning (Linux), en x64 y arm64. El
+    # .deb se instala con apt (menú, icono, tipos .dawning y .dawnpack,
+    # chrome-sandbox con setuid) y se abre por /usr/bin/dawning; el AppImage,
+    # tal cual. En los dos, la página sabe qué paquete es y Archivo ▸ Versión
+    # bajaría el suyo.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { maquina: ubuntu-latest, arq: x64 }
+          - { maquina: ubuntu-24.04-arm, arq: arm64 }
+    runs-on: ${{ matrix.maquina }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Montar DAWning (Linux) y sus paquetes
+        run: |
+          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q cmake desktop-file-utils xvfb >/dev/null
+          PAQUETES="$PWD/paquetes" bash _mac/linux/hacer.sh "$PWD/DAWning-linux-${{ matrix.arq }}"
+          ls -la paquetes
+      - name: El .deb se instala con apt
+        run: |
+          sudo apt-get install -y -q ./paquetes/dawning_*.deb >/dev/null
+          test "$(stat -c %u:%a /opt/DAWning/chrome-sandbox)" = 0:4755
+          desktop-file-validate /usr/share/applications/dawning.desktop
+          echo x > /tmp/p.dawning
+          test "$(xdg-mime query filetype /tmp/p.dawning)" = application/x-dawning
+          test "$(xdg-mime query default application/x-dawning)" = dawning.desktop
+      - name: Abren, y saben qué paquete son
+        run: |
+          npm i --no-save --silent playwright@1.63.0
+          xvfb-run -a node _mac/linux/prueba-paquete.js /usr/bin/dawning deb
+          chmod +x paquetes/*.AppImage
+          xvfb-run -a node _mac/linux/prueba-paquete.js "$(ls "$PWD"/paquetes/*.AppImage)" appimage
+      - name: Y el .deb se quita
+        run: |
+          sudo apt-get remove -y -q dawning >/dev/null
+          test ! -e /opt/DAWning && test ! -e /usr/bin/dawning
+      - uses: actions/upload-artifact@v4
+        with: { name: "DAWning-linux-paquetes-${{ matrix.arq }}", path: "paquetes/*.AppImage\npaquetes/*.deb", compression-level: 0 }
