@@ -63,9 +63,11 @@ cp "$AQUI/motor/motor1.node" "$A/motor/"
 cp "$CARPETA/dawning.html" "$A/"
 touch "$A/autonoma"
 cp "$W"/iconos/*.ico "$DEST/"
-# el icono y los datos del ejecutable (rcedit, de Electron)
+# el icono y los datos del ejecutable (rcedit, de Electron; se baja a la caché)
 if [ -z "${SIN_RCEDIT:-}" ]; then
-  npx --yes rcedit@4 "$(cygpath -w "$DEST/DAWning.exe")" --set-icon "$(cygpath -w "$W/iconos/DAWning.ico")" \
+  RC="$CACHE/rcedit-x64.exe"
+  [ -f "$RC" ] || curl -fsL -o "$RC" https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe || true
+  "$RC" "$(cygpath -w "$DEST/DAWning.exe")" --set-icon "$(cygpath -w "$W/iconos/DAWning.ico")" \
     --set-version-string ProductName DAWning --set-version-string FileDescription DAWning \
     --set-version-string CompanyName Labsubs --set-file-version "$VERSION" --set-product-version "$VERSION" \
     && echo "icono puesto" || echo "AVISO: sin icono (rcedit)"
