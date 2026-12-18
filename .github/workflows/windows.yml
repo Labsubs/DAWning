@@ -1,5 +1,5 @@
 # DAWning para Windows · compilar y probar en las máquinas Windows de GitHub
-# (el plan: fases 1 a 6; hoy la 1). Lo lleva el hilo «Portar DAWning a Windows».
+# (el plan: fases 1 a 6). Lo lleva el hilo «Portar DAWning a Windows».
 name: Windows
 on:
   push:
@@ -45,6 +45,43 @@ jobs:
           cargo check --release --target x86_64-unknown-linux-gnu
       - uses: actions/upload-artifact@v4
         with: { name: motor1-windows-x64, path: _mac/addon/motor1.node }
+  plugins:
+    name: Ayudante de plugins (VST3 y CLAP) en Windows
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - name: rack 0.4.8 parcheado (como _mac/plugins.sh)
+        working-directory: _mac/ayudante
+        shell: bash
+        run: |
+          cargo fetch
+          ORIG=$(ls -d "$HOME"/.cargo/registry/src/*/rack-0.4.8 | head -1)
+          RP="$(cygpath -u "$RUNNER_TEMP")/rack-parche"
+          bash rack/parche.sh "$ORIG" "$RP"
+          echo "RP=$(cygpath -m "$RP")" >> "$GITHUB_ENV"
+      - name: Compilar el ayudante (Rust + C++ de rack con MSVC)
+        working-directory: _mac/ayudante
+        shell: bash
+        run: cargo build --release --config "patch.crates-io.rack.path=\"$RP\""
+      - name: Escanear un plugin libre (Surge XT, VST3 y CLAP)
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p "$RUNNER_TEMP/surge" && cd "$RUNNER_TEMP/surge"
+          gh release download -R surge-synthesizer/releases-xt -p '*win64*pluginsonly*.zip' || gh release download -R surge-synthesizer/releases-xt -p '*win*x64*.zip'
+          unzip -q -o *.zip
+          EXE="$GITHUB_WORKSPACE/_mac/ayudante/target/release/dawning-plugin.exe"
+          V=$(find . -maxdepth 4 -name '*.vst3' | grep -i 'surge xt\.vst3' | head -1)
+          C=$(find . -maxdepth 4 -name '*.clap' | grep -i 'surge xt\.clap' | head -1)
+          echo "VST3: $V · CLAP: $C"
+          "$EXE" escanear vst3 "$(cygpath -w "$V")" | tee vst3.txt
+          "$EXE" escanear clap "$(cygpath -w "$C")" | tee clap.txt
+          grep -q '"f":"VST3"' vst3.txt && grep -q '"f":"CLAP"' clap.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: dawning-plugin-windows-x64, path: _mac/ayudante/target/release/dawning-plugin.exe, if-no-files-found: ignore }
   pagina:
     name: Página, lanzador y servidor en Windows
     runs-on: windows-latest

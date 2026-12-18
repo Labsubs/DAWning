@@ -4,11 +4,14 @@
 //! `Compartido` tiene que ser IGUAL que el de `_mac/addon/src/plugins.rs`:
 //! lo crea el motor (el addon) y el ayudante lo abre.
 #![allow(dead_code)]
+#[cfg(not(windows))]
 use std::ffi::CString;
 use std::sync::atomic::{AtomicI64, AtomicU32, AtomicU64, Ordering};
 
+#[cfg(not(windows))]
 #[repr(C)] #[derive(Default)]
 pub struct Timebase { pub numer: u32, pub denom: u32 }
+#[cfg(not(windows))]
 extern "C" {
     pub fn mach_absolute_time() -> u64;
     pub fn mach_timebase_info(info: *mut Timebase) -> i32;
@@ -17,6 +20,7 @@ extern "C" {
 }
 
 pub struct Reloj { pub n: u64, pub d: u64 }
+#[cfg(not(windows))]
 impl Reloj {
     pub fn nuevo() -> Self { let mut t = Timebase::default(); unsafe { mach_timebase_info(&mut t) }; Reloj { n: t.numer.max(1) as u64, d: t.denom.max(1) as u64 } }
     pub fn ahora(&self) -> u64 { unsafe { mach_absolute_time() } }
@@ -24,8 +28,36 @@ impl Reloj {
     pub fn de_ns(&self, ns: u64) -> u64 { (ns as u128 * self.d as u128 / self.n as u128) as u64 }
 }
 
+/// WINDOWS (18-dic-2026): el reloj es QueryPerformanceCounter (n/d: 1e9 entre
+/// su frecuencia) y el tiempo real, MMCSS («Pro Audio», prioridad alta), como
+/// el hilo de audio del motor (`_mac/addon/src/plataforma/windows.rs`).
+#[cfg(windows)]
+impl Reloj {
+    pub fn nuevo() -> Self {
+        let mut f = 0i64;
+        unsafe { windows_sys::Win32::System::Performance::QueryPerformanceFrequency(&mut f) };
+        Reloj { n: 1_000_000_000, d: (f.max(1)) as u64 }
+    }
+    pub fn ahora(&self) -> u64 { let mut t = 0i64; unsafe { windows_sys::Win32::System::Performance::QueryPerformanceCounter(&mut t) }; t as u64 }
+    pub fn a_ns(&self, a: u64) -> u64 { (a as u128 * self.n as u128 / self.d as u128) as u64 }
+    pub fn de_ns(&self, ns: u64) -> u64 { (ns as u128 * self.d as u128 / self.n as u128) as u64 }
+}
+#[cfg(windows)]
+pub fn tiempo_real(_r: &Reloj, _periodo_ns: u64) -> i32 {
+    use windows_sys::Win32::System::Threading::{AvSetMmThreadCharacteristicsW, AvSetMmThreadPriority, AVRT_PRIORITY_HIGH};
+    let tarea: Vec<u16> = "Pro Audio".encode_utf16().chain(std::iter::once(0)).collect();
+    let mut i = 0u32;
+    unsafe {
+        let h = AvSetMmThreadCharacteristicsW(tarea.as_ptr(), &mut i);
+        if h.is_null() { return windows_sys::Win32::Foundation::GetLastError() as i32; }
+        AvSetMmThreadPriority(h, AVRT_PRIORITY_HIGH);
+    }
+    0
+}
+
 /// Política de tiempo real de Mach para el hilo actual (periodo, cómputo la
 /// mitad, plazo). 0 = sí.
+#[cfg(not(windows))]
 pub fn tiempo_real(r: &Reloj, periodo_ns: u64) -> i32 {
     let p = r.de_ns(periodo_ns) as u32;
     let pol = [p, p / 2, p, 1u32];
@@ -92,11 +124,17 @@ pub struct Compartido {
     pub seq_pend: AtomicU64,
 }
 
-pub struct Memoria { pub p: *mut Compartido, sem: *mut libc::sem_t }
+#[cfg(not(windows))]
+type Sem = *mut libc::sem_t;
+/// (Windows) el semáforo con nombre de «Local\» que creó el motor
+#[cfg(windows)]
+type Sem = windows_sys::Win32::Foundation::HANDLE;
+pub struct Memoria { pub p: *mut Compartido, sem: Sem }
 unsafe impl Send for Memoria {}
 unsafe impl Sync for Memoria {}
 impl Memoria {
     /// La abre el ayudante: la creó el motor con estos nombres.
+    #[cfg(not(windows))]
     pub fn abrir(etiqueta: &str) -> Result<Memoria, String> {
         let nombre = CString::new(format!("/dwnpm_{etiqueta}")).unwrap();
         let sem_nombre = CString::new(format!("/dwnps_{etiqueta}")).unwrap();
@@ -119,11 +157,40 @@ impl Memoria {
             Ok(Memoria { p: p as *mut Compartido, sem: s })
         }
     }
+    /// WINDOWS (18-dic-2026): la memoria es un mapeo del archivo de paginación
+    /// y el semáforo, uno con nombre, los dos en «Local\dwnpm_…» y
+    /// «Local\dwnps_…» (`plataforma/compartida.rs` del addon). La vista
+    /// abierta mantiene vivo el mapeo aunque el motor cierre el suyo.
+    #[cfg(windows)]
+    pub fn abrir(etiqueta: &str) -> Result<Memoria, String> {
+        use windows_sys::Win32::Foundation::CloseHandle;
+        use windows_sys::Win32::System::Memory::{MapViewOfFile, OpenFileMappingW, UnmapViewOfFile, VirtualQuery, FILE_MAP_ALL_ACCESS, MEMORY_BASIC_INFORMATION};
+        use windows_sys::Win32::System::Threading::{OpenSemaphoreW, SEMAPHORE_MODIFY_STATE, SYNCHRONIZATION_SYNCHRONIZE};
+        let w = |t: String| -> Vec<u16> { t.encode_utf16().chain(std::iter::once(0)).collect() };
+        let (nombre, sem_nombre) = (w(format!("Local\\dwnpm_{etiqueta}")), w(format!("Local\\dwnps_{etiqueta}")));
+        let tam = std::mem::size_of::<Compartido>();
+        unsafe {
+            let h = OpenFileMappingW(FILE_MAP_ALL_ACCESS, 0, nombre.as_ptr());
+            if h.is_null() { return Err(format!("OpenFileMapping: {}", std::io::Error::last_os_error())); }
+            let v = MapViewOfFile(h, FILE_MAP_ALL_ACCESS, 0, 0, 0);
+            CloseHandle(h);
+            if v.Value.is_null() { return Err(format!("MapViewOfFile: {}", std::io::Error::last_os_error())); }
+            let mut mi: MEMORY_BASIC_INFORMATION = std::mem::zeroed();
+            if VirtualQuery(v.Value, &mut mi, std::mem::size_of::<MEMORY_BASIC_INFORMATION>()) == 0 || mi.RegionSize < tam {
+                UnmapViewOfFile(v);
+                return Err(format!("la memoria compartida mide {} bytes y este ayudante espera {tam}: el motor y el ayudante no son de la misma versión", mi.RegionSize));
+            }
+            let s = OpenSemaphoreW(SEMAPHORE_MODIFY_STATE | SYNCHRONIZATION_SYNCHRONIZE, 0, sem_nombre.as_ptr());
+            if s.is_null() { UnmapViewOfFile(v); return Err(format!("OpenSemaphore: {}", std::io::Error::last_os_error())); }
+            Ok(Memoria { p: v.Value as *mut Compartido, sem: s })
+        }
+    }
     pub fn c(&self) -> &Compartido { unsafe { &*self.p } }
     /// (A4) La entrada del siguiente de la cadena (la escribe el hilo de
     /// audio del de antes, con el siguiente parado esperándola).
     pub fn ent_mut(&self, c: usize) -> &mut [f32; MAXB] { unsafe { &mut (*self.p).ent[c] } }
     /// (A4) Suelta la memoria y el semáforo de otro (el siguiente de la cadena).
+    #[cfg(not(windows))]
     pub fn cerrar(self) { unsafe { libc::munmap(self.p as *mut libc::c_void, std::mem::size_of::<Compartido>()); libc::sem_close(self.sem); } }
     /// (A4) Apunta `hecho` sin despertar a nadie: el motor espera al último de la cadena.
     pub fn hecho_callado(&self, k: u64) { self.c().hecho.store(k, Ordering::Release); }
@@ -147,8 +214,19 @@ impl Memoria {
         let n = (self.c().nmidi.load(Ordering::Acquire) as usize).min(MAXMIDI);
         unsafe { &(&(*self.p).midi)[..n] }
     }
+    #[cfg(windows)]
+    pub fn cerrar(self) {
+        use windows_sys::Win32::System::Memory::{UnmapViewOfFile, MEMORY_MAPPED_VIEW_ADDRESS};
+        unsafe { UnmapViewOfFile(MEMORY_MAPPED_VIEW_ADDRESS { Value: self.p as *mut std::ffi::c_void }); windows_sys::Win32::Foundation::CloseHandle(self.sem); }
+    }
+    #[cfg(not(windows))]
     pub fn esperar(&self) { unsafe { while libc::sem_wait(self.sem) != 0 {} } }
+    #[cfg(not(windows))]
     pub fn avisar(&self) { unsafe { libc::sem_post(self.sem); } }
+    #[cfg(windows)]
+    pub fn esperar(&self) { unsafe { windows_sys::Win32::System::Threading::WaitForSingleObject(self.sem, windows_sys::Win32::System::Threading::INFINITE); } }
+    #[cfg(windows)]
+    pub fn avisar(&self) { unsafe { windows_sys::Win32::System::Threading::ReleaseSemaphore(self.sem, 1, std::ptr::null_mut()); } }
     /// (rendimiento A1, 9-dic-2026) Apunta `hecho` y despierta al motor, que
     /// duerme en esa palabra (`espera` en `_mac/addon/src/plugins.rs`). Sin
     /// nadie esperando, la llamada no hace nada (y cuesta menos de un µs).
@@ -161,11 +239,16 @@ impl Memoria {
 
 /// (A4) Quita los nombres de la memoria y del semáforo de esta etiqueta (lo
 /// abierto sigue valiendo). Si ya no estaban, nada.
+#[cfg(not(windows))]
 pub fn desligar(etiqueta: &str) {
     let nombre = CString::new(format!("/dwnpm_{etiqueta}")).unwrap();
     let sem_nombre = CString::new(format!("/dwnps_{etiqueta}")).unwrap();
     unsafe { libc::shm_unlink(nombre.as_ptr()); libc::sem_unlink(sem_nombre.as_ptr()); }
 }
+
+/// (Windows) los nombres se van solos con el último que los tiene abiertos.
+#[cfg(windows)]
+pub fn desligar(_etiqueta: &str) {}
 
 type OsWake = unsafe extern "C" fn(*mut libc::c_void, usize, u32) -> i32;
 type UlWake = unsafe extern "C" fn(u32, *mut libc::c_void, u64) -> i32;
@@ -174,6 +257,11 @@ enum Despertador { Nada, Os(OsWake), Ul(UlWake) }
 static DESPERTADOR: std::sync::OnceLock<Despertador> = std::sync::OnceLock::new();
 /// `os_sync_wake_by_address_any` (macOS 14.4) o `__ulock_wake` (antes), con la
 /// marca de memoria compartida entre procesos.
+#[cfg(windows)]
+/// (Windows) WakeByAddress no cruza procesos: el motor gira mientras espera
+/// (`espera` en `plugins.rs`), así que no hay a quién despertar.
+fn despertar(_a: &AtomicU64) {}
+#[cfg(not(windows))]
 fn despertar(a: &AtomicU64) {
     let d = *DESPERTADOR.get_or_init(|| unsafe {
         let a = libc::dlsym(libc::RTLD_DEFAULT, b"os_sync_wake_by_address_any\0".as_ptr() as *const libc::c_char);

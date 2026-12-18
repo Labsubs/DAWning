@@ -5,6 +5,8 @@
 //! como antes, y el motor sigue viendo la señal (`fin`). Sin los informes de
 //! macOS a mano, es lo que dice qué ha caído y dónde (3-dic-2026: Console 1).
 //! En el registro de los ayudantes: `~/Library/Logs/DAWning/plugins.log`.
+#[cfg(not(windows))]
+mod sistema_caida {
 use std::os::raw::{c_char, c_int, c_void};
 
 extern "C" {
@@ -101,3 +103,57 @@ pub fn haciendo(t: &str) {
         QUE_N = n;
     }
 }
+}
+#[cfg(not(windows))]
+pub use sistema_caida::{haciendo, vigilar};
+
+/* WINDOWS (18-dic-2026): no hay señales; un filtro de excepciones sin
+   atender cuenta el código, la dirección, el módulo donde ha caído y lo que
+   hacía el hilo principal, y deja que el proceso caiga como siempre (el motor
+   ve su código de salida). */
+#[cfg(windows)]
+mod sistema_caida {
+    use windows_sys::Win32::Foundation::HMODULE;
+    const EXCEPTION_CONTINUE_SEARCH: i32 = 0;
+    use windows_sys::Win32::System::Diagnostics::Debug::{SetUnhandledExceptionFilter, EXCEPTION_POINTERS};
+    use windows_sys::Win32::System::LibraryLoader::{GetModuleFileNameA, GetModuleHandleExW, GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT};
+    use windows_sys::Win32::System::Threading::GetCurrentThreadId;
+    use std::sync::atomic::{AtomicU32, Ordering};
+
+    static mut QUE: [u8; 160] = [0; 160];
+    static mut QUE_N: usize = 0;
+    static PRINCIPAL: AtomicU32 = AtomicU32::new(0);
+
+    fn escribir(b: &[u8]) { use std::io::Write; let _ = std::io::stderr().write_all(b); }
+    fn hex(v: u64) { escribir(format!("0x{v:016x}").as_bytes()); }
+
+    unsafe extern "system" fn al_caer(e: *const EXCEPTION_POINTERS) -> i32 {
+        let r = if e.is_null() { std::ptr::null_mut() } else { (*e).ExceptionRecord };
+        escribir(b"[dawning-plugin] CAE con la excepcion ");
+        if !r.is_null() { hex((*r).ExceptionCode as u32 as u64); escribir(b" en "); hex((*r).ExceptionAddress as u64); }
+        let qn = QUE_N; if qn > 0 { escribir(" · ".as_bytes()); let q = &*std::ptr::addr_of!(QUE); escribir(&q[..qn]); }
+        escribir(if GetCurrentThreadId() == PRINCIPAL.load(Ordering::Relaxed) { b"\n[dawning-plugin]   hilo: el principal\n" } else { b"\n[dawning-plugin]   hilo: otro\n" });
+        if !r.is_null() {
+            let mut m: HMODULE = std::ptr::null_mut();
+            if GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (*r).ExceptionAddress as *const u16, &mut m) != 0 {
+                let mut b = [0u8; 520];
+                let n = GetModuleFileNameA(m, b.as_mut_ptr(), b.len() as u32) as usize;
+                escribir(b"[dawning-plugin]   modulo: "); escribir(&b[..n.min(b.len())]);
+                escribir(b" +"); hex(((*r).ExceptionAddress as u64).wrapping_sub(m as u64)); escribir(b"\n");
+            }
+        }
+        EXCEPTION_CONTINUE_SEARCH
+    }
+    pub fn vigilar() { PRINCIPAL.store(unsafe { GetCurrentThreadId() }, Ordering::Relaxed); unsafe { SetUnhandledExceptionFilter(Some(al_caer)); } }
+    pub fn haciendo(t: &str) {
+        unsafe {
+            let b = t.as_bytes(); let n = b.len().min(159);
+            QUE_N = 0;
+            let q = &mut *std::ptr::addr_of_mut!(QUE);
+            q[..n].copy_from_slice(&b[..n]);
+            QUE_N = n;
+        }
+    }
+}
+#[cfg(windows)]
+pub use sistema_caida::{haciendo, vigilar};

@@ -28,6 +28,9 @@ perl "$F0/parche_rack_buffers.pl" < "$ORIG/rack-sys/src/vst3_instance.cpp" \
 # fase 2 (11-dic-2026): la ficha de DAWning de cada instancia (varios plugins por ayudante)
 perl -0pi -e 's/struct RackVST3Plugin \{\n/struct RackVST3Plugin {\n    void* dwn = nullptr; \/\/ parche DAWning (fase 2): su ficha (dwn_vst3.cpp)\n/ or die "no encaja RackVST3Plugin\n"' "$RP/rack-sys/src/vst3_instance.cpp"
 perl -0pi -e 's/struct RackAUPlugin \{\n/struct RackAUPlugin {\n    void* dwn = nullptr; \/\/ parche DAWning (fase 2): su ficha (dwn_au.cpp)\n/ or die "no encaja RackAUPlugin\n"' "$RP/rack-sys/src/au_instance.cpp"
+# Windows (18-dic-2026): una ruta que acaba en .vst3 es el módulo mismo (allí no
+# hay enlaces sin permisos para la carpeta temporal de un solo paquete)
+perl -0pi -e 's/auto found_bundles = scan_directory_for_vst3\(search_path\);/auto found_bundles = (search_path.size() > 5 \&\& search_path.compare(search_path.size() - 5, 5, ".vst3") == 0) ? std::vector<std::string>{ search_path } : scan_directory_for_vst3(search_path); \/\/ parche DAWning: un .vst3 es el módulo/ or die "no encaja el módulo suelto\n"' "$RP/rack-sys/src/vst3_scanner.cpp"
 cat "$AQUI/dwn_vst3.cpp" >> "$RP/rack-sys/src/vst3_instance.cpp"
 cat "$AQUI/dwn_au.cpp" >> "$RP/rack-sys/src/au_instance.cpp"
 perl "$AQUI/parche_au_gui.pl" "$RP/rack-sys/src/au_gui.mm"     # la ventana de AU: la vista AUv2 de la misma instancia primero
@@ -38,7 +41,7 @@ for f in "$RP/src/vst3/instance.rs" "$RP/src/au/instance.rs"; do
   perl -0pi -e 's/if inputs\.is_empty\(\) \|\| outputs\.is_empty\(\) \{/if outputs.is_empty() { \/\/ parche DAWning (fase 5b): un instrumento no tiene entradas/ or die "no encaja la comprobación de canales\n"' "$f"
 done
 grep -q "rack_dwn_vst3_antes(plugin); // parche" "$RP/rack-sys/src/vst3_instance.cpp" && grep -q "rack_dwn_au_latencia" "$RP/rack-sys/src/au_instance.cpp" \
-  && grep -q "parche DAWning" "$RP/rack-sys/src/vst3_scanner.cpp" && grep -q "guardaE" "$RP/rack-sys/src/vst3_instance.cpp" \
+  && grep -q "parche DAWning" "$RP/rack-sys/src/vst3_scanner.cpp" && grep -q "un .vst3 es el módulo" "$RP/rack-sys/src/vst3_scanner.cpp" && grep -q "guardaE" "$RP/rack-sys/src/vst3_instance.cpp" \
   && grep -q "parche DAWning: primero la vista AUv2" "$RP/rack-sys/src/au_gui.mm" && grep -q "fase 5b: las notas" "$RP/rack-sys/src/vst3_instance.cpp" \
   && grep -q "fase 5b): un instrumento" "$RP/src/vst3/instance.rs" && grep -q "fase 5b): un instrumento" "$RP/src/au/instance.rs" \
   && [ "$(grep -c puntero_crudo "$RP/src/vst3/instance.rs")" -ge 1 ] && [ "$(grep -c puntero_crudo "$RP/src/au/instance.rs")" -ge 1 ]

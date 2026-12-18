@@ -42,6 +42,12 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 #ifdef __APPLE__
 #include <objc/message.h>
 #include <objc/runtime.h>
@@ -102,6 +108,14 @@ public:
         if (!vista || !r) return Steinberg::kInvalidArgument;
 #ifdef __APPLE__
         if (d && d->ventana) ((void (*)(void*, SEL, Tam))objc_msgSend)(d->ventana, sel_registerName("setContentSize:"), Tam{ (double)r->getWidth(), (double)r->getHeight() });
+#elif defined(_WIN32)
+        // Windows (18-dic-2026): la ventana del ayudante (HWND) crece con su borde y su título
+        if (d && d->ventana) {
+            HWND w = (HWND)d->ventana;
+            RECT rc = { 0, 0, (LONG)r->getWidth(), (LONG)r->getHeight() };
+            AdjustWindowRectEx(&rc, (DWORD)GetWindowLongW(w, GWL_STYLE), FALSE, (DWORD)GetWindowLongW(w, GWL_EXSTYLE));
+            SetWindowPos(w, nullptr, 0, 0, rc.right - rc.left, rc.bottom - rc.top, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+        }
 #endif
         return vista->onSize(r);
     }
@@ -151,12 +165,21 @@ DwnV3* dwn3(RackVST3Plugin* p) {
 }
 }
 
+/* El tipo de ventana del sistema donde se mete la vista: NSView en el Mac,
+   HWND en Windows (18-dic-2026), la ventana de X11 en Linux. */
+#if defined(_WIN32)
+#define DWN_VISTA Steinberg::kPlatformTypeHWND
+#elif defined(__APPLE__)
+#define DWN_VISTA Steinberg::kPlatformTypeNSView
+#else
+#define DWN_VISTA Steinberg::kPlatformTypeX11EmbedWindowID
+#endif
 /// Crea la vista de editor; devuelve la vista (o nullptr) y su tamaño en puntos.
 extern "C" void* rack_dwn_vst3_crear_vista(RackVST3Plugin* p, int* ancho, int* alto) {
     if (!p || !p->controller) return nullptr;
     Steinberg::IPlugView* v = p->controller->createView(Steinberg::Vst::ViewType::kEditor);
     if (!v) return nullptr;
-    if (v->isPlatformTypeSupported(Steinberg::kPlatformTypeNSView) != Steinberg::kResultTrue) { v->release(); return nullptr; }
+    if (v->isPlatformTypeSupported(DWN_VISTA) != Steinberg::kResultTrue) { v->release(); return nullptr; }
     v->setFrame(new MarcoDAWning(dwn3(p)));
     Steinberg::ViewRect r;
     if (v->getSize(&r) == Steinberg::kResultOk) { *ancho = r.getWidth(); *alto = r.getHeight(); } else { *ancho = 800; *alto = 500; }
@@ -167,7 +190,7 @@ extern "C" int rack_dwn_vst3_adjuntar(RackVST3Plugin* p, void* vista, void* nsvi
     auto* v = static_cast<Steinberg::IPlugView*>(vista);
     if (!v || !nsview || !p) return -1;
     dwn3(p)->ventana = nswindow;
-    return v->attached(nsview, Steinberg::kPlatformTypeNSView) == Steinberg::kResultOk ? 0 : -2;
+    return v->attached(nsview, DWN_VISTA) == Steinberg::kResultOk ? 0 : -2;
 }
 /// La quita (antes de cerrar la ventana).
 extern "C" void rack_dwn_vst3_quitar(RackVST3Plugin* p, void* vista) {

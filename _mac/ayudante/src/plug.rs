@@ -208,6 +208,7 @@ pub fn escanear_clap(ruta: &Path) -> Result<Vec<(String, String, String, &'stati
 
 /// El escáner de VST3 de rack busca paquetes DENTRO de la carpeta que se le
 /// da: una temporal con un enlace sólo a éste (si no, abriría todos).
+#[cfg(not(windows))]
 fn enlace_solo(ruta: &Path) -> Result<std::path::PathBuf, String> {
     let carpeta = std::env::temp_dir().join(format!("dwn-vst3-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&carpeta);
@@ -217,6 +218,16 @@ fn enlace_solo(ruta: &Path) -> Result<std::path::PathBuf, String> {
     }
     Ok(carpeta)
 }
+/// (Windows, 18-dic-2026) Sin permisos no se pueden hacer enlaces: el rack
+/// parcheado toma una ruta que acaba en .vst3 como el módulo mismo (rack/parche.sh).
+#[cfg(windows)]
+fn enlace_solo(ruta: &Path) -> Result<std::path::PathBuf, String> { Ok(ruta.to_path_buf()) }
+
+/// El sistema, para los mensajes de la ventana.
+#[cfg(windows)]
+const SISTEMA: &str = "Windows";
+#[cfg(not(windows))]
+const SISTEMA: &str = "macOS";
 
 // ───────────────────────────── VST3 (rack) ─────────────────────────────
 
@@ -328,7 +339,7 @@ impl Instancia for Vst3Inst {
         if !self.vista.is_null() { cocoa::delante(self.ventana); return Ok("ya abierta".into()); }
         let (mut w, mut h) = (0i32, 0i32);
         let vista = unsafe { rack_dwn_vst3_crear_vista((*self.p).puntero_crudo(), &mut w, &mut h) };
-        if vista.is_null() { return Err("el plugin no tiene ventana para macOS".into()); }
+        if vista.is_null() { return Err(format!("el plugin no tiene ventana para {SISTEMA}")); }
         if self.ventana.is_null() { let (win, _) = cocoa::ventana(titulo, w as f64, h as f64); self.ventana = win; } else { cocoa::tamano(self.ventana, w as f64, h as f64); }
         let contenido = cocoa::contenido(self.ventana);
         match unsafe { rack_dwn_vst3_adjuntar((*self.p).puntero_crudo(), vista, contenido, self.ventana) } {
@@ -797,6 +808,17 @@ impl Procesa for ClapProc {
 }
 
 /// Algo tocado en el plugin CLAP (sus eventos de salida), para el historial.
+/* La ventana del sistema donde se mete un CLAP (18-dic-2026): Cocoa en el
+   Mac, Win32 en Windows. */
+#[cfg(not(windows))]
+const API_VENTANA: GuiApiType<'static> = GuiApiType::COCOA;
+#[cfg(windows)]
+const API_VENTANA: GuiApiType<'static> = GuiApiType::WIN32;
+#[cfg(not(windows))]
+unsafe fn ventana_clap(v: cocoa::Id) -> Window<'static, 'static> { Window::from_cocoa_nsview(v) }
+#[cfg(windows)]
+unsafe fn ventana_clap(v: cocoa::Id) -> Window<'static, 'static> { Window::from_win32_hwnd(v) }
+
 /* (fase 2) De cada plugin: lo comparten su procesador (audio) y su instancia (hilo principal). */
 #[derive(Default)]
 struct ClapComun { tocado: AtomicBool, ult_id: std::sync::atomic::AtomicU32, ult_v: std::sync::atomic::AtomicU64, ult_hay: AtomicBool, puestos: std::sync::Mutex<Vec<(u32, f64)>> }
@@ -829,12 +851,12 @@ impl Instancia for ClapInst {
         if self.creada { cocoa::delante(self.ventana); return Ok("ya abierta".into()); }
         let h = self.inst.plugin_handle();
         let g = h.get_extension::<PluginGui>().ok_or("el plugin no tiene ventana")?;
-        let cfg = || GuiConfiguration { api_type: GuiApiType::COCOA, is_floating: false };
-        if !g.is_api_supported(&h, cfg()) { return Err("no admite una ventana de Cocoa incrustada".into()); }
+        let cfg = || GuiConfiguration { api_type: API_VENTANA, is_floating: false };
+        if !g.is_api_supported(&h, cfg()) { return Err(format!("no admite una ventana de {SISTEMA} incrustada")); }
         g.create(&h, cfg()).map_err(|e| format!("create {e:?}"))?;
         let t = g.get_size(&h).unwrap_or(GuiSize { width: 800, height: 500 });
         if self.ventana.is_null() { let (w, _) = cocoa::ventana(titulo, t.width as f64, t.height as f64); self.ventana = w; } else { cocoa::tamano(self.ventana, t.width as f64, t.height as f64); }
-        unsafe { g.set_parent(&h, Window::from_cocoa_nsview(cocoa::contenido(self.ventana))) }.map_err(|e| format!("set_parent {e:?}"))?;
+        unsafe { g.set_parent(&h, ventana_clap(cocoa::contenido(self.ventana))) }.map_err(|e| format!("set_parent {e:?}"))?;
         let _ = g.show(&h);
         cocoa::delante(self.ventana); self.creada = true;
         Ok(format!("{}×{}", t.width, t.height))

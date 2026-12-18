@@ -56,6 +56,8 @@
 //! `Siguiente`): el motor manda el bloque al primero y sólo espera al último.
 mod ara;
 mod caida;
+// la ventana del plugin: Cocoa en el Mac; en Windows (18-dic-2026) la de Win32, con los mismos nombres
+#[cfg_attr(windows, path = "ventana_win.rs")]
 mod cocoa;
 mod plug;
 mod sistema;
@@ -116,6 +118,7 @@ fn huella_de(c: &mut plug::Cargado, d: &[u8]) -> u64 {
    cadena, si el siguiente vive en este mismo proceso, el hilo del de delante
    lo calcula ahí mismo (`Audio::hacer`), sin despertar a nadie. */
 const AISLAR: &str = "(aislar)";
+#[cfg(not(windows))]
 fn huerfano(etiquetas: Arc<std::sync::Mutex<Vec<String>>>) {
     /* HUÉRFANO (11-dic-2026): si el motor (su padre) desaparece, fuera, también
        mientras carga el plugin. Antes sólo se salía al cerrarse stdin, que no
@@ -128,6 +131,36 @@ fn huerfano(etiquetas: Arc<std::sync::Mutex<Vec<String>>>) {
             if let Ok(l) = etiquetas.lock() { for e in l.iter() { desligar(e); } }
             unsafe { libc::_exit(0) }
         }
+    });
+}
+
+/// (Windows, 18-dic-2026) Lo mismo esperando al proceso del padre (su pid, de
+/// la lista de procesos): cuando acaba, fuera.
+#[cfg(windows)]
+fn huerfano(etiquetas: Arc<std::sync::Mutex<Vec<String>>>) {
+    use windows_sys::Win32::Foundation::{CloseHandle, INVALID_HANDLE_VALUE};
+    use windows_sys::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS};
+    use windows_sys::Win32::System::Threading::{OpenProcess, WaitForSingleObject, INFINITE, PROCESS_SYNCHRONIZE};
+    let yo = std::process::id();
+    let padre = unsafe {
+        let f = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if f == INVALID_HANDLE_VALUE { return; }
+        let mut e: PROCESSENTRY32W = std::mem::zeroed();
+        e.dwSize = std::mem::size_of::<PROCESSENTRY32W>() as u32;
+        let mut p = 0u32;
+        let mut ok = Process32FirstW(f, &mut e) != 0;
+        while ok { if e.th32ProcessID == yo { p = e.th32ParentProcessID; break; } ok = Process32NextW(f, &mut e) != 0; }
+        CloseHandle(f);
+        p
+    };
+    if padre == 0 { return; }
+    let h = unsafe { OpenProcess(PROCESS_SYNCHRONIZE, 0, padre) };
+    if h.is_null() { return; }
+    let h = h as usize;
+    std::thread::spawn(move || {
+        unsafe { WaitForSingleObject(h as _, INFINITE) };
+        if let Ok(l) = etiquetas.lock() { for e in l.iter() { desligar(e); } }
+        unsafe { libc::_exit(0) }
     });
 }
 
