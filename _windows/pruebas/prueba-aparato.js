@@ -12,7 +12,7 @@ if (isMainThread) {
   console.log('aparatos:\n  ' + ap.map(a => `${a.id.toString(16)} ${a.transporte} «${a.nombre}» ${a.entradas}/${a.salidas} ${a.frecuencia} Hz${a.defecto ? ' (defecto)' : ''}`).join('\n  '));
   const tr = process.argv[4] || 'wasapi';
   const el = ap.filter(a => a.transporte === tr).sort((a, b) => b.defecto - a.defecto)[0];
-  if (!el) { console.log(`SIN APARATO: no hay ninguno de ${tr} en esta máquina; no se prueba el sonido`); process.exit(0); }
+  if (!el) { console.log(`SIN APARATO: no hay ninguno de ${tr} en esta máquina; no se prueba el sonido`); process.exit(process.env.DAWNING_EXIGIR_APARATO ? 1 : 0); }
   const H = 3, B = +(process.argv[3] || 128);
   const ab = m.abrir(el.id, B, 0, H, 0);
   console.log(`abierto «${el.nombre}»:`, ab.buffer, ab.frecuencia, 'Hz', ab.entradas, 'entradas', ab.salidas, 'salidas · latencia sal', ab.latAparatoSal, 'ent', ab.latAparatoEnt, '· ida y vuelta', ab.idaVueltaMs.toFixed(2), 'ms');
