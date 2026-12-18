@@ -178,6 +178,10 @@ jobs:
           npm i --no-save --silent playwright@1.63.0
           python3 -m venv /tmp/ws && /tmp/ws/bin/pip -q install websockets
           CHROME="$(command -v google-chrome)" PY=/tmp/ws/bin/python node _pruebas/probar_loopai_linux.mjs "$PWD/dawning.html"
+      - name: EDITAR de Pd con la interfaz de Pd de Linux (puredata-gui)
+        run: |
+          sudo apt-get install -y -q puredata-gui xvfb >/dev/null
+          CHROME="$(command -v google-chrome)" xvfb-run -a node _mac/banco/prueba-pdgui-pagina.js "$PWD/dawning.html"
       - if: failure()
         run: cp "$HOME/.local/share/DAWning/Ableton/ableton.log" . 2>/dev/null || true
       - uses: actions/upload-artifact@v4

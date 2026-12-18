@@ -39,10 +39,17 @@ const { StringDecoder } = require('string_decoder');
 const { EventEmitter } = require('events');
 
 /* El Pd de escritorio más nuevo de /Applications o ~/Applications
-   (Pd-0.57-0.app…), o el de DAWNING_PD. */
+   (Pd-0.57-0.app…), o el de DAWNING_PD. En Linux (18-dic-2026, port a
+   Linux), el pd-gui del paquete puredata-gui o de un Pd compilado a mano
+   (/usr/local); acepta igual `127.0.0.1:<puerto>`. */
 function buscarPd() {
   const e = process.env.DAWNING_PD;
   if (e) return fs.existsSync(e) ? e : null;
+  if (process.platform === 'linux') {
+    for (const x of [path.join(os.homedir(), '.local', 'bin', 'pd-gui'), '/usr/local/bin/pd-gui', '/usr/bin/pd-gui', '/usr/local/lib/pd/tcl/pd-gui.tcl', '/usr/lib/puredata/tcl/pd-gui.tcl'])
+      if (fs.existsSync(x)) return x;
+    return null;
+  }
   const c = [];
   for (const d of ['/Applications', path.join(os.homedir(), 'Applications')]) {
     let l = [];

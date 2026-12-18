@@ -135,7 +135,7 @@ Section: sound
 Priority: optional
 Homepage: https://github.com/Labsubs/DAWning
 Depends: libgtk-3-0t64 | libgtk-3-0, libnss3, libxss1, libxtst6, libatspi2.0-0t64 | libatspi2.0-0, libgbm1, libasound2t64 | libasound2, libdrm2, libxkbcommon0, libxrandr2, libxdamage1, libxcomposite1, libcups2t64 | libcups2, xdg-utils
-Recommends: pipewire-jack | jackd2, zenity | kdialog, python3
+Recommends: pipewire-jack | jackd2, zenity | kdialog, python3, puredata-gui
 Description: DAWning, a digital audio workstation
  DAWning (Linux): the DAWning DAW with its native audio engine (JACK or
  PipeWire, MIDI through ALSA) and VST3 and CLAP plugins with their own
