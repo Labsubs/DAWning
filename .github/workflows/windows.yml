@@ -83,10 +83,18 @@ jobs:
           RP="$(cygpath -u "$RUNNER_TEMP")/rack-parche"
           bash rack/parche.sh "$ORIG" "$RP"
           echo "RP=$(cygpath -m "$RP")" >> "$GITHUB_ENV"
-      - name: Compilar el ayudante (Rust + C++ de rack con MSVC)
+      - name: ARA SDK 2.3.0 (Celemony, Apache 2.0), como _mac/plugins.sh
+        shell: bash
+        run: |
+          git clone -q --depth 1 --branch releases/2.3.0 --recursive --shallow-submodules https://github.com/Celemony/ARA_SDK.git "$RUNNER_TEMP/ARA_SDK"
+          echo "DAWNING_ARA_SDK=$(cygpath -m "$RUNNER_TEMP/ARA_SDK")" >> "$GITHUB_ENV"
+      - name: Compilar el ayudante (Rust + C++ de rack y de ARA con MSVC)
         working-directory: _mac/ayudante
         shell: bash
-        run: cargo build --release --config "patch.crates-io.rack.path=\"$RP\""
+        run: |
+          cargo build --release -vv --config "patch.crates-io.rack.path=\"$RP\"" 2>&1 | tee "$RUNNER_TEMP/build.txt" | grep -E "warning=|error|Finished" | grep -v "^\s*$" | tail -20
+          if grep -q "sin ARA" "$RUNNER_TEMP/build.txt"; then echo "el ayudante ha salido sin ARA"; exit 1; fi
+          test -f target/release/dawning-plugin.exe
       - name: Escanear un plugin libre (Surge XT, VST3 y CLAP)
         shell: bash
         env: { GH_TOKEN: "${{ github.token }}" }
