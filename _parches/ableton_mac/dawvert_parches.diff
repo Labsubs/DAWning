@@ -1,0 +1,723 @@
+diff --git a/functions/xtramath.py b/functions/xtramath.py
+index fc60dc58..022f7fd7 100644
+--- a/functions/xtramath.py
++++ b/functions/xtramath.py
+@@ -64,8 +64,8 @@ def do_math(inputv, mathtype, val1, val2, val3, val4):
+ 	elif mathtype == 'log_r': return math.log(val1,inputv)
+ 	elif mathtype == 'note2freq': return note_data.note_to_freq(inputv)
+ 	elif mathtype == 'freq2note': return note_data.freq_to_note(inputv)
+-	elif mathtype == 'from_db': return note_data.from_db(inputv)
+-	elif mathtype == 'to_db': return note_data.to_db(inputv)
++	elif mathtype == 'from_db': return from_db(inputv)
++	elif mathtype == 'to_db': return to_db(max(inputv, 1e-9))
+ 	elif mathtype == 'floatbyteint2float': return struct.unpack("<f", struct.pack("<I", int(inputv)))[0]
+ 	elif mathtype == 'freq_20k_to_one': return (math.log(max(20, inputv)/20) / math.log(1000)) if inputv != 0 else 0
+ 	elif mathtype == 'freq_20k_from_one': return 20 * 1000**inputv
+diff --git a/objects/convproj/automation.py b/objects/convproj/automation.py
+index 1759df63..7e8ecb86 100644
+--- a/objects/convproj/automation.py
++++ b/objects/convproj/automation.py
+@@ -53,18 +53,19 @@ class cvpj_s_automation:
+ 			self.u_pl_ticks = other.u_pl_ticks
+ 			self.pl_ticks = other.pl_ticks
+ 
++		# DAWning: la rama de los puntos marcaba `u_nopl_ticks` en vez de
++		# `u_nopl_points`, y luego se mezclaban unos ticks que no había (None);
++		# y sólo se mezcla lo que el otro trae (11-oct-2026).
+ 		if not self.u_nopl_points:
+ 			self.u_nopl_points = other.u_nopl_points
+ 			self.nopl_points = other.nopl_points
+-		else:
+-			self.u_nopl_ticks = True
++		elif other.u_nopl_points and other.nopl_points is not None:
+ 			self.nopl_points.merge(other.nopl_points)
+ 
+ 		if not self.u_nopl_ticks:
+ 			self.u_nopl_ticks = other.u_nopl_ticks
+ 			self.nopl_ticks = other.nopl_ticks
+-		else:
+-			self.u_nopl_ticks = True
++		elif other.u_nopl_ticks and other.nopl_ticks is not None:
+ 			self.nopl_ticks.merge(other.nopl_ticks)
+ 
+ 
+@@ -297,7 +298,8 @@ class cvpj_autoloc:
+ 		else: return False
+ 
+ 	def __str__(self):
+-		return ';'.join(self.autoloc)
++		# DAWning: un destino sin id (None) rompía al escribir el mensaje de depuración (11-oct-2026)
++		return ';'.join(str(x) for x in self.autoloc)
+ 
+ 	def __repr__(self):
+ 		return ';'.join(self.autoloc)
+diff --git a/objects/convproj/autopoints.py b/objects/convproj/autopoints.py
+index 34636405..21883d5b 100644
+--- a/objects/convproj/autopoints.py
++++ b/objects/convproj/autopoints.py
+@@ -5,6 +5,7 @@ from functions import xtramath
+ from objects.convproj import time
+ import bisect
+ import math
++import copy  # DAWning: `merge` usa copy.deepcopy y no se importaba (11-oct-2026)
+ 
+ class cvpj_s_autopoint:
+ 	__slots__ = ['pos','pos_real','value','type','tension','extra']
+diff --git a/objects/convproj/project.py b/objects/convproj/project.py
+index 875d4144..b272e9e4 100644
+--- a/objects/convproj/project.py
++++ b/objects/convproj/project.py
+@@ -116,6 +116,7 @@ class cvpj_fxchannel:
+ class cvpj_scene:
+ 	def __init__(self):
+ 		self.visual = visual.cvpj_visual()
++		self.tempo = None  # el tempo de la escena, en negras por minuto (parche DAWning)
+ 
+ class cvpj_scenepl:
+ 	def __init__(self):
+diff --git a/objects/convproj/tracks.py b/objects/convproj/tracks.py
+index c0af8474..f2cfc83b 100644
+--- a/objects/convproj/tracks.py
++++ b/objects/convproj/tracks.py
+@@ -327,6 +327,10 @@ class cvpj_track:
+ 		self.placements.change_timings(time_ppq, time_float)
+ 		for laneid, lane_obj in self.lanes.items():
+ 			lane_obj.placements.change_timings(time_ppq, time_float)
++		# las escenas también (parche DAWning)
++		for sceneid, scene_lanes in self.scenes.items():
++			for laneid, scene_pl in scene_lanes.items():
++				scene_pl.change_timings(time_ppq, time_float)
+ 		self.time_float = time_float
+ 		self.time_ppq = time_ppq
+ 		self.timemarkers.change_timings(time_ppq, time_float)
+diff --git a/objects/file_proj/_ableton/midiclip.py b/objects/file_proj/_ableton/midiclip.py
+index 1f38b02e..2bbf489c 100644
+--- a/objects/file_proj/_ableton/midiclip.py
++++ b/objects/file_proj/_ableton/midiclip.py
+@@ -145,9 +145,9 @@ class ableton_x_MidiNoteEvent:
+ 			self.Velocity = float(xmltag.get('Velocity'))
+ 			if VelocityDeviation != None: self.VelocityDeviation = float(VelocityDeviation)
+ 			if Probability != None: self.Probability = float(Probability)
+-			self.OffVelocity = int(xmltag.get('OffVelocity'))
+-			self.IsEnabled = bool(['false','true'].index(xmltag.get('IsEnabled')))
+-			self.NoteId = int(xmltag.get('NoteId'))
++			self.OffVelocity = int(float(xmltag.get('OffVelocity', 64)))
++			self.IsEnabled = xmltag.get('IsEnabled', 'true') != 'false'
++			self.NoteId = int(xmltag.get('NoteId', 0))
+ 
+ 	def write(self, xmltag):
+ 		x_MidiNoteEvent = ET.SubElement(xmltag, "MidiNoteEvent")
+@@ -208,7 +208,7 @@ class ableton_PerNoteEventList:
+ 	__slots__ = ['NoteId','CC','Events']
+ 	def __init__(self, xmltag):
+ 		if xmltag:
+-			self.NoteId = int(xmltag.get('NoteId'))
++			self.NoteId = int(xmltag.get('NoteId', 0))
+ 			self.CC = int(xmltag.get('CC'))
+ 			x_Events = xmltag.findall('Events')[0]
+ 			self.Events = [ableton_x_PerNoteEvent(x) for x in x_Events.findall('PerNoteEvent')]
+diff --git a/objects/file_proj/_ableton/samplepart.py b/objects/file_proj/_ableton/samplepart.py
+index 1b4286b4..8fc42392 100644
+--- a/objects/file_proj/_ableton/samplepart.py
++++ b/objects/file_proj/_ableton/samplepart.py
+@@ -77,7 +77,7 @@ class ableton_SampleWarpProperties:
+ 		self.FluctuationTexture = float(get_value(xmltag, 'FluctuationTexture', 25))
+ 		self.TransientResolution = int(get_value(xmltag, 'TransientResolution', 6))
+ 		self.TransientLoopMode = int(get_value(xmltag, 'TransientLoopMode', 2))
+-		self.TransientEnvelope = int(get_value(xmltag, 'TransientEnvelope', 100))
++		self.TransientEnvelope = int(float(get_value(xmltag, 'TransientEnvelope', 100)))  # DAWning: Live lo guarda con decimales (11-oct-2026)
+ 		self.ComplexProFormants = float(get_value(xmltag, 'ComplexProFormants', 100))
+ 		self.ComplexProEnvelope = int(get_value(xmltag, 'ComplexProEnvelope', 128))
+ 		self.IsWarped = get_bool(xmltag, 'IsWarped', False)
+diff --git a/objects/file_proj/_ableton/tracks.py b/objects/file_proj/_ableton/tracks.py
+index 349ed2df..5eb68e75 100644
+--- a/objects/file_proj/_ableton/tracks.py
++++ b/objects/file_proj/_ableton/tracks.py
+@@ -10,6 +10,9 @@ from objects.file_proj import proj_ableton
+ 
+ import xml.etree.ElementTree as ET
+ 
++# cuántas escenas tiene el set: lo cambia la salida de Live (parche DAWning)
++ESCENAS = [8]
++
+ class ableton_MainSequencer:
+ 	def __init__(self, xmltag, tracktype):
+ 		self.tracktype = tracktype
+@@ -187,15 +190,29 @@ class ableton_Recorder:
+ 		add_value(x_Recorder, 'TakeCounter', self.TakeCounter)
+ 
+ class ableton_ClipSlot:
+-	__slots__ = ['HasStop','NeedRefreeze']
++	# la ranura lleva su clip, si lo tiene (parche DAWning)
++	__slots__ = ['HasStop','NeedRefreeze','Clip','ClipType']
+ 	def __init__(self, xmltag):
+ 		self.HasStop = get_bool(xmltag, 'HasStop', True)
+ 		self.NeedRefreeze = get_bool(xmltag, 'NeedRefreeze', True)
++		self.Clip = None
++		self.ClipType = None
++		if xmltag is not None:
++			x_Value = xmltag.find('ClipSlot/Value')
++			if x_Value is not None:
++				for x_Clip in x_Value:
++					if x_Clip.tag == 'MidiClip': self.Clip, self.ClipType = ableton_MidiClip(x_Clip), 'MidiClip'
++					if x_Clip.tag == 'AudioClip': self.Clip, self.ClipType = ableton_AudioClip(x_Clip), 'AudioClip'
++					break
+ 
+ 	def write(self, xmltag):
+ 		add_value(xmltag, 'LomId', 0)
+ 		x_ClipSlot = ET.SubElement(xmltag, "ClipSlot")
+-		ET.SubElement(x_ClipSlot, "Value")
++		x_Value = ET.SubElement(x_ClipSlot, "Value")
++		if self.Clip is not None:
++			x_Clip = ET.SubElement(x_Value, self.ClipType)
++			x_Clip.set('Id', '0')
++			self.Clip.write(x_Clip)
+ 		add_bool(xmltag, 'HasStop', self.HasStop)
+ 		add_bool(xmltag, 'NeedRefreeze', self.NeedRefreeze)
+ 
+@@ -612,7 +629,7 @@ class ableton_GroupTrack:
+ 		add_value(x_AudioTrack, 'LinkedTrackGroupId', self.LinkedTrackGroupId)
+ 
+ 		x_Slots = ET.SubElement(x_AudioTrack, "Slots")
+-		for n in range(8):
++		for n in range(ESCENAS[0]):
+ 			x_GroupTrackSlot = ET.SubElement(x_Slots, "GroupTrackSlot")
+ 			x_GroupTrackSlot.set('Id', str(n))
+ 			add_value(x_GroupTrackSlot, 'LomId', 0)
+diff --git a/objects/file_proj/proj_ableton.py b/objects/file_proj/proj_ableton.py
+index 8a7e1259..9c2280a4 100644
+--- a/objects/file_proj/proj_ableton.py
++++ b/objects/file_proj/proj_ableton.py
+@@ -27,7 +27,7 @@ class ableton_Scene:
+ 		self.Name = get_value(xmltag, 'Name', '')
+ 		self.Annotation = get_value(xmltag, 'Annotation', '')
+ 		self.Color = int(get_value(xmltag, 'Color', -1))
+-		self.Tempo = int(get_value(xmltag, 'Tempo', 120))
++		self.Tempo = float(get_value(xmltag, 'Tempo', 120))  # con decimales (parche DAWning)
+ 		self.IsTempoEnabled = get_bool(xmltag, 'IsTempoEnabled', False)
+ 		self.TimeSignatureId = int(get_value(xmltag, 'TimeSignatureId', 201))
+ 		self.IsTimeSignatureEnabled = get_bool(xmltag, 'IsTimeSignatureEnabled', False)
+@@ -38,7 +38,7 @@ class ableton_Scene:
+ 		add_value(xmltag, 'Name', self.Name)
+ 		add_value(xmltag, 'Annotation', self.Annotation)
+ 		add_value(xmltag, 'Color', self.Color)
+-		add_value(xmltag, 'Tempo', self.Tempo)
++		add_value(xmltag, 'Tempo', int(self.Tempo) if float(self.Tempo).is_integer() else self.Tempo)
+ 		add_bool(xmltag, 'IsTempoEnabled', self.IsTempoEnabled)
+ 		add_value(xmltag, 'TimeSignatureId', self.TimeSignatureId)
+ 		add_bool(xmltag, 'IsTimeSignatureEnabled', self.IsTimeSignatureEnabled)
+diff --git a/objects/file_proj/proj_dawproject.py b/objects/file_proj/proj_dawproject.py
+index f5000be8..cdc6ced8 100644
+--- a/objects/file_proj/proj_dawproject.py
++++ b/objects/file_proj/proj_dawproject.py
+@@ -134,12 +134,84 @@ class dawproject_arrangement:
+ 		if self.timesignatureautomation: self.timesignatureautomation.write(tempxml, 'TimeSignatureAutomation')
+ 		if self.markers: self.markers.write(tempxml)
+ 
++# ----------------------------------------- SCENES (parche DAWning) -----------------------------------------
++
++class dawproject_clipslot:
++	def __init__(self):
++		self.id = ''
++		self.track = ''
++		self.hasStop = None
++		self.clip = None
++
++	def read(self, xml_data, track=''):
++		self.id = xml_data.attrib.get('id', '')
++		self.track = xml_data.attrib.get('track', track)
++		if 'hasStop' in xml_data.attrib: self.hasStop = xml_data.attrib['hasStop'] == 'true'
++		for x_part in xml_data:
++			if x_part.tag == 'Clip':
++				self.clip = clips.dawproject_clip()
++				self.clip.read(x_part)
++
++	def write(self, xmltag):
++		tempxml = ET.SubElement(xmltag, 'ClipSlot')
++		if self.id: tempxml.set('id', self.id)
++		if self.track: tempxml.set('track', self.track)
++		if self.hasStop != None: tempxml.set('hasStop', 'true' if self.hasStop else 'false')
++		if self.clip: self.clip.write(tempxml)
++
++class dawproject_scene:
++	def __init__(self):
++		self.id = ''
++		self.name = None
++		self.slots = []
++		self.tempo = None
++		self.tempo_param = None
++		self.puntos = []  # (parámetro, primer valor) de cada envolvente de la escena
++
++	def read(self, xml_data):
++		self.id = xml_data.attrib.get('id', '')
++		self.name = xml_data.attrib.get('name', None)
++		def baja(x, track):
++			for x_part in x:
++				if x_part.tag == 'Lanes': baja(x_part, x_part.attrib.get('track', track))
++				if x_part.tag == 'ClipSlot':
++					slot_obj = dawproject_clipslot()
++					slot_obj.read(x_part, track)
++					self.slots.append(slot_obj)
++				if x_part.tag == 'Points':
++					param, valor = None, None
++					for x_p in x_part:
++						if x_p.tag == 'Target': param = x_p.attrib.get('parameter')
++						if x_p.tag == 'RealPoint' and valor == None: valor = float(x_p.attrib.get('value', 'nan'))
++					if param and valor != None: self.puntos.append((param, valor))
++		baja(xml_data, '')
++
++	def write(self, xmltag):
++		tempxml = ET.SubElement(xmltag, 'Scene')
++		if self.id: tempxml.set('id', self.id)
++		if self.name: tempxml.set('name', self.name)
++		x_lanes = ET.SubElement(tempxml, 'Lanes')
++		if self.id: x_lanes.set('id', self.id+'__lanes')
++		x_lanes.set('timeUnit', 'beats')
++		if self.tempo and self.tempo_param:
++			x_pts = ET.SubElement(x_lanes, 'Points')
++			if self.id: x_pts.set('id', self.id+'__tempo')
++			x_pts.set('unit', 'bpm')
++			x_tg = ET.SubElement(x_pts, 'Target')
++			x_tg.set('parameter', self.tempo_param)
++			x_rp = ET.SubElement(x_pts, 'RealPoint')
++			x_rp.set('time', '0')
++			x_rp.set('value', str(self.tempo))
++			x_rp.set('interpolation', 'hold')
++		for x in self.slots: x.write(x_lanes)
++
+ class dawproject_song:
+ 	def __init__(self):
+ 		self.tracks = []
+ 		self.application = dawproject_application()
+ 		self.transport = dawproject_transport()
+ 		self.arrangement = dawproject_arrangement()
++		self.scenes = []
+ 		self.metadata = {}
+ 
+ 	def load_from_data(self, input_data):
+@@ -148,6 +220,12 @@ class dawproject_song:
+ 			if x_part.tag == 'Application': self.application.read(x_part)
+ 			if x_part.tag == 'Transport': self.transport.read(x_part)
+ 			if x_part.tag == 'Arrangement': self.arrangement.read(x_part)
++			if x_part.tag == 'Scenes':
++				for x_scene in x_part:
++					if x_scene.tag == 'Scene':
++						scene_obj = dawproject_scene()
++						scene_obj.read(x_scene)
++						self.scenes.append(scene_obj)
+ 			if x_part.tag == 'Structure': 
+ 				for x_trackpart in x_part:
+ 					if x_trackpart.tag == 'Track': 
+@@ -184,6 +262,9 @@ class dawproject_song:
+ 		xstructure = ET.SubElement(x_root, 'Structure')
+ 		for t in self.tracks: t.write(xstructure)
+ 		self.arrangement.write(x_root)
++		if self.scenes:
++			x_scenes = ET.SubElement(x_root, 'Scenes')
++			for x in self.scenes: x.write(x_scenes)
+ 
+ 		xmlstr = minidom.parseString(ET.tostring(x_root)).toprettyxml(indent="\t")
+ 		return xmlstr.encode("UTF-8")
+diff --git a/plugins/input/r_ableton.py b/plugins/input/r_ableton.py
+index b09211c2..3835b321 100644
+--- a/plugins/input/r_ableton.py
++++ b/plugins/input/r_ableton.py
+@@ -16,13 +16,20 @@ DEBUG_DISABLE_SAMPLER = False
+ 	
+ def sampleref__get(convproj_obj, alssampleref_obj):
+ 	filename = alssampleref_obj.FileRef.Path
+-	sampleref_obj = convproj_obj.sampleref__add(filename, filename, 'win')
++	sampleref_obj = convproj_obj.sampleref__add(filename, filename, 'unix' if filename.startswith('/') else 'win')
+ 	sampleref_obj.dur_samples = alssampleref_obj.DefaultDuration
+ 	sampleref_obj.hz = alssampleref_obj.DefaultSampleRate
+ 	sampleref_obj.timebase = sampleref_obj.hz
+ 	sampleref_obj.dur_sec = sampleref_obj.dur_samples / sampleref_obj.hz
+ 	return filename
+ 
++def con_ranuras(track_obj, mainseq, cliptype):
++	# el arreglo y, detrás, los clips de la vista Session (parche DAWning)
++	for ev in mainseq.ClipTimeable.Events: yield track_obj.placements, ev
++	for n, slot in (mainseq.ClipSlotList or {}).items():
++		if getattr(slot, 'Clip', None) is not None and slot.ClipType == cliptype:
++			yield track_obj.scene__add(str(n), 'main'), (0, slot.ClipType, slot.Clip)
++
+ def doparam(alsparam, varname, vartype, i_fallback, i_loc, i_addmul): 
+ 	global autoid_assoc
+ 	out_value = alsparam.Manual if alsparam.exists else i_fallback
+@@ -481,8 +488,8 @@ class input_ableton(plugins.base):
+ 
+ 				if not DEBUG_DISABLE_PLACEMENTS:
+ 					
+-					for clipid, cliptype, clipobj in mainseq.ClipTimeable.Events:
+-						placement_obj = track_obj.placements.add_audio()
++					for pls_obj, (clipid, cliptype, clipobj) in con_ranuras(track_obj, mainseq, 'AudioClip'):
++						placement_obj = pls_obj.add_audio()
+ 						placement_obj.time.set_startend(clipobj.CurrentStart*4, clipobj.CurrentEnd*4)
+ 						placement_obj.visual.name = clipobj.Name
+ 						placement_obj.visual.color.from_colorset_num(colordata, clipobj.Color)
+@@ -642,8 +649,8 @@ class input_ableton(plugins.base):
+ 
+ 				if not DEBUG_DISABLE_PLACEMENTS:
+ 					
+-					for clipid, cliptype, clipobj in als_track.DeviceChain.MainSequencer.ClipTimeable.Events:
+-						placement_obj = track_obj.placements.add_notes()
++					for pls_obj, (clipid, cliptype, clipobj) in con_ranuras(track_obj, als_track.DeviceChain.MainSequencer, 'MidiClip'):
++						placement_obj = pls_obj.add_notes()
+ 						placement_obj.time.set_startend(clipobj.CurrentStart*4, clipobj.CurrentEnd*4)
+ 						placement_obj.visual.name = clipobj.Name
+ 						placement_obj.visual.color.from_colorset_num(colordata, clipobj.Color)
+@@ -653,6 +660,9 @@ class input_ableton(plugins.base):
+ 							placement_obj.timesig_auto.add_point(t.Time, [t.Numerator, t.Denominator])
+ 
+ 						for _, e in clipobj.Envelopes.items():
++							# DAWning: una envolvente de clip que no es de un controlador MIDI
++							# (la de un parámetro de un dispositivo) dejaba `mpetype` sin definir (11-oct-2026)
++							mpetype = None
+ 							if int(e.PointeeId) in midictrls: 
+ 								ccnum = midictrls[int(e.PointeeId)]
+ 
+@@ -710,4 +720,18 @@ class input_ableton(plugins.base):
+ 												autopoint_obj.value = autopoints[1]/autodiv
+ 
+ 
++		# la vista Session: cada clip desde 0, y las escenas con su nombre (parche DAWning)
++		hay_escenas = False
++		for _, track_obj in convproj_obj.track__iter():
++			for _, scene_lanes in track_obj.scenes.items():
++				for _, scene_pl in scene_lanes.items():
++					for pl in list(scene_pl.pl_notes) + list(scene_pl.pl_audio):
++						pl.time.position = 0
++						hay_escenas = True
++		if hay_escenas or any(s.IsTempoEnabled for s in (project_obj.Scenes or {}).values()):
++			for n, als_scene in sorted((project_obj.Scenes or {}).items()):
++				scene_obj = convproj_obj.scene__add(str(n))
++				if als_scene.Name: scene_obj.visual.name = als_scene.Name
++				if als_scene.IsTempoEnabled: scene_obj.tempo = float(als_scene.Tempo)
++
+ 		autoid_assoc.output(convproj_obj)
+\ No newline at end of file
+diff --git a/plugins/input/r_dawproject.py b/plugins/input/r_dawproject.py
+index 687ec370..2ee7d251 100644
+--- a/plugins/input/r_dawproject.py
++++ b/plugins/input/r_dawproject.py
+@@ -55,9 +55,16 @@ def do_masterparams(convproj_obj, dp_channel, paramset):
+ 	do_param(convproj_obj, paramset, dp_channel.pan, 'pan', None, 'float', ['master', 'pan'])
+ 	do_param(convproj_obj, paramset, dp_channel.volume, 'vol', None, 'float', ['master', 'vol'])
+ 
++# los envíos apuntan al CANAL del retorno y los retornos se guardan por PISTA (parche DAWning)
++CANAL_A_PISTA = {}
++def mapa_canales(dp_tracks):
++	for dp_track in dp_tracks:
++		if dp_track.channel is not None and dp_track.channel.id: CANAL_A_PISTA[dp_track.channel.id] = dp_track.id
++		if getattr(dp_track, 'tracks', None): mapa_canales(dp_track.tracks)
++
+ def do_sends(convproj_obj, track_obj, dp_channel):
+ 	for send in dp_channel.sends:
+-		send_obj = track_obj.sends.add(send.destination, send.id, 1)
++		send_obj = track_obj.sends.add(CANAL_A_PISTA.get(send.destination, send.destination), send.id, 1)
+ 		do_param(convproj_obj, send_obj.params, send.volume, 'amount', None, 'float', ['send', send.id, 'amount'])
+ 
+ def do_devices(convproj_obj, track_obj, ismaster, dp_devices):
+@@ -140,7 +147,8 @@ def do_tracks(convproj_obj, dp_tracks, groupid):
+ 			if groupid: track_obj.group = groupid
+ 			if dp_channel.solo: track_obj.params.add('solo', dp_channel.solo=='true', 'bool')
+ 
+-		if dp_track.contentType == 'tracks' and dp_channel.role == 'master': 
++		# un grupo es «submix» en el esquema de DAWproject; DawVert sólo leía «master» (parche DAWning, 1.5)
++		if dp_track.contentType == 'tracks' and dp_channel.role in ('master', 'submix'): 
+ 			track_obj = convproj_obj.fx__group__add(dp_track.id)
+ 			do_visual(track_obj, dp_track)
+ 			do_groupparams(convproj_obj, dp_channel, track_obj.params, dp_track.id)
+@@ -224,13 +232,21 @@ def do_audio(convproj_obj, npa_obj, audio_obj):
+ 	npa_obj.sample.sampleref = filepath
+ 	return sampleref_obj
+ 
++# DAWning: el tempo del proyecto, para los clips de audio sin warp (11-oct-2026)
++TEMPO_PROYECTO = [120.0]
++
+ def do_audioclip(convproj_obj, npa_obj, inclip):
+ 	if inclip.fadeTimeUnit == 'beats':
+-		if inclip.fadeInTime: npa_obj.fade_in.set_dur(inclip.FadeInLength, 'beats')
+-		if inclip.fadeOutTime: npa_obj.fade_out.set_dur(inclip.FadeInLength, 'beats')
++		if inclip.fadeInTime: npa_obj.fade_in.set_dur(inclip.fadeInTime, 'beats')
++		if inclip.fadeOutTime: npa_obj.fade_out.set_dur(inclip.fadeOutTime, 'beats')
+ 
+ 	if inclip.audio: 
+ 		sampleref_obj = do_audio(convproj_obj, npa_obj, inclip.audio)
++		# DAWning: un clip de audio sin Warps suena a su velocidad. Sin decirle
++		# el tempo, la salida de Live ponía los marcadores como si el proyecto
++		# fuera a 120 y en Live sonaba a tempo/120 (11-oct-2026).
++		if not inclip.warps:
++			npa_obj.sample.stretch.set_rate_speed(TEMPO_PROYECTO[0], 1.0, False)
+ 	if inclip.warps:
+ 		if inclip.warps.audio:
+ 			stretch_algo = inclip.warps.audio.algorithm
+@@ -267,6 +283,8 @@ def do_audioauto(npa_obj, mpepoints):
+ 			if mpetype == 'pitch': 
+ 				npa_obj.sample.pitch = outval
+ 			if mpetype == 'gain': 
++				# DAWning: una ganancia en decibelios también vale (11-oct-2026)
++				if mpepoints.unit == 'decibel': outval = 10**(outval/20)
+ 				npa_obj.sample.vol = outval
+ 			if mpetype == 'formant': 
+ 				npa_obj.sample.stretch.params['formant'] = outval
+@@ -299,6 +317,19 @@ def do_clips(convproj_obj, track_obj, clip, clips):
+ 			for points in inclip.lanes.points:
+ 				do_audioauto(npa_obj, points)
+ 
++def do_clip(convproj_obj, track_obj, clip):
++	if clip.notes: do_notes(track_obj, clip, clip.notes)
++	if clip.clips: do_clips(convproj_obj, track_obj, clip, clip.clips)
++	# DAWning: un clip de audio con ganancia o transposición lleva su Audio o
++	# sus Warps dentro de un Lanes, junto a los Points (11-oct-2026)
++	elif clip.warps or clip.audio or (clip.lanes and (clip.lanes.warps or clip.lanes.audio)):
++		import copy
++		dentro = copy.copy(clip); dentro.time = 0
++		fuera = copy.copy(clip); fuera.playStart = 0
++		class _cs: pass
++		cs = _cs(); cs.clips = [dentro]
++		do_clips(convproj_obj, track_obj, fuera, cs)
++
+ class input_dawproject(plugins.base):
+ 	def __init__(self): pass
+ 	def is_dawvert_plugin(self): return 'input'
+@@ -368,15 +399,16 @@ class input_dawproject(plugins.base):
+ 		convproj_obj.timesig[1] = int(dp_timesig.denominator)
+ 
+ 		do_param(convproj_obj, convproj_obj.params, project_obj.transport.Tempo, 'bpm', None, 'float', ['main', 'bpm'])
++		try: TEMPO_PROYECTO[0] = float(project_obj.transport.Tempo.value) or 120.0
++		except (TypeError, ValueError): TEMPO_PROYECTO[0] = 120.0
++		CANAL_A_PISTA.clear(); mapa_canales(project_obj.tracks)
+ 		do_tracks(convproj_obj, project_obj.tracks, None)
+ 
+ 		for lane in project_obj.arrangement.lanes.lanes:
+ 			if lane.track in trackdata:
+ 				track_obj = trackdata[lane.track]
+ 				if track_obj:
+-					for clip in lane.clips.clips:
+-						if clip.notes: do_notes(track_obj, clip, clip.notes)
+-						if clip.clips: do_clips(convproj_obj, track_obj, clip, clip.clips)
++					for clip in lane.clips.clips: do_clip(convproj_obj, track_obj, clip)
+ 				for points in lane.points:
+ 					target_obj = points.target
+ 					if target_obj.parameter:
+@@ -386,6 +418,24 @@ class input_dawproject(plugins.base):
+ 						for point in points.points_bool: 
+ 							convproj_obj.automation.add_autopoint(autoloc, 'bool', point.time, point.value, 'instant')
+ 
++		# las escenas, a la vista Session: cada clip en su pista y su escena (parche DAWning)
++		id_tempo = project_obj.transport.Tempo.id
++		tempos = [next((v for p, v in scene.puntos if id_tempo and p == id_tempo), None) for scene in project_obj.scenes]
++		if any(slot.clip for scene in project_obj.scenes for slot in scene.slots) or any(tempos):
++			for n, scene in enumerate(project_obj.scenes):
++				scene_obj = convproj_obj.scene__add(str(n))
++				if scene.name: scene_obj.visual.name = scene.name
++				if tempos[n]: scene_obj.tempo = tempos[n]
++			for n, scene in enumerate(project_obj.scenes):
++				for slot in scene.slots:
++					if slot.clip == None: continue
++					track_obj = trackdata.get(CANAL_A_PISTA.get(slot.track, slot.track))
++					if not track_obj: continue
++					class _pista: pass
++					de_paso = _pista()
++					de_paso.placements = track_obj.scene__add(str(n), 'main')
++					do_clip(convproj_obj, de_paso, slot.clip)
++
+ 		timesigauto = project_obj.arrangement.timesignatureautomation
+ 		if timesigauto:
+ 			for point in timesigauto.points:
+diff --git a/plugins/output/ableton.py b/plugins/output/ableton.py
+index e9a044af..34bb37f0 100644
+--- a/plugins/output/ableton.py
++++ b/plugins/output/ableton.py
+@@ -13,6 +13,7 @@ from objects.file_proj._ableton.param import ableton_parampart
+ from objects.file_proj._ableton.samplepart import ableton_MultiSamplePart
+ from objects.file_proj._ableton.automation import ableton_AutomationEnvelope
+ from objects.file_proj._ableton.automation import ableton_ReceiveTarget
++from objects.file_proj._ableton import tracks as als_tracks
+ from objects import counter
+ from objects import globalstore
+ import numpy as np
+@@ -448,6 +449,26 @@ def do_effects(convproj_obj, als_track, fxslots_audio):
+ 
+ TIMESIGVALS = [1,2,4,8,16]
+ 
++# ---- la vista Session: track.scenes, a las ranuras (parche DAWning) ----
++def escenas_de(convproj_obj, track_obj, cual):
++	orden = {sid: n for n, sid in enumerate(convproj_obj.scenes)}
++	for sid, scene_lanes in track_obj.scenes.items():
++		if sid not in orden: continue
++		for _, scene_pl in scene_lanes.items():
++			if cual == 'pl_audio': scene_pl.remove_nested()
++			for pl in getattr(scene_pl, cual):
++				yield orden[sid], pl
++				break
++			break
++
++def a_ranura(als_track, n):
++	mainseq = als_track.DeviceChain.MainSequencer
++	_, cliptype, clip = mainseq.ClipTimeable.Events.pop()
++	slots = mainseq.ClipSlotList
++	while n not in slots: slots[len(slots)] = als_tracks.ableton_ClipSlot(None)
++	slots[n].Clip = clip
++	slots[n].ClipType = cliptype
++
+ def get_timesig(timesig):
+ 	timesig_numerator = timesig[0]-3
+ 	timesig_denominator = (TIMESIGVALS.index(timesig[1]) if timesig[1] in TIMESIGVALS else 1)
+@@ -625,7 +646,8 @@ def do_audioclips(convproj_obj, pls_audio, track_color, als_track):
+ 
+ 			warpmarker_obj = proj_ableton.ableton_WarpMarker(None)
+ 			warpmarker_obj.BeatTime = lastpoint.beat+0.03125
+-			warpmarker_obj.SecTime = lastpoint.second+((0.03125/2)/lastpoint.speed)
++			# DAWning: con un solo punto de warp no hay velocidad (None) (11-oct-2026)
++			warpmarker_obj.SecTime = lastpoint.second+((0.03125/2)/(lastpoint.speed or 1))
+ 			als_audioclip.WarpMarkers[len(stretch_obj.warppoints)+1] = warpmarker_obj
+ 
+ 			if AUDWARPVERBOSE: print(str(warpmarker_obj.BeatTime).ljust(18), warpmarker_obj.SecTime)
+@@ -746,8 +768,9 @@ def add_track(convproj_obj, project_obj, trackid, track_obj):
+ 
+ 		if not DEBUG_IGNORE_PLACEMENTS:
+ 			track_obj.placements.pl_notes.remove_overlaps()
+-			for clipid, notespl_obj in enumerate(track_obj.placements.pl_notes):
++			for clipid, notespl_obj, ranura in [(c, p, None) for c, p in enumerate(track_obj.placements.pl_notes)] + [(0, p, n) for n, p in escenas_de(convproj_obj, track_obj, 'pl_notes')]:
+ 				als_midiclip = als_track.add_midiclip(clipid)
++				if ranura is not None: a_ranura(als_track, ranura)
+ 				als_midiclip.Color = notespl_obj.visual.color.closest_color_index(colordata, track_color)
+ 				if notespl_obj.visual.name: als_midiclip.Name = fixtxt(notespl_obj.visual.name)
+ 				als_midiclip.Time = notespl_obj.time.position
+@@ -1089,6 +1112,9 @@ def add_track(convproj_obj, project_obj, trackid, track_obj):
+ 		if not DEBUG_IGNORE_PLACEMENTS:
+ 			track_obj.placements.pl_audio.sort()
+ 			do_audioclips(convproj_obj, track_obj.placements.pl_audio, track_color, als_track)
++			for ranura, audiopl_obj in escenas_de(convproj_obj, track_obj, 'pl_audio'):
++				do_audioclips(convproj_obj, [audiopl_obj], track_color, als_track)
++				a_ranura(als_track, ranura)
+ 
+ 	if track_obj.type in ['instrument', 'audio']:
+ 		do_effects(convproj_obj, als_track, track_obj.plugslots.slots_audio)
+@@ -1261,6 +1287,26 @@ class output_ableton(plugins.base):
+ 			returnid, return_obj = alsdata
+ 			project_obj.SendsPre[num] = False
+ 
++		# las escenas: su nombre, y tantas como haga falta (parche DAWning)
++		if convproj_obj.scenes:
++			total = max(8, len(convproj_obj.scenes))
++			als_tracks.ESCENAS[0] = total
++			for n in range(total):
++				if n not in project_obj.Scenes: project_obj.Scenes[n] = proj_ableton.ableton_Scene(None)
++			for n, sid in enumerate(convproj_obj.scenes):
++				nombre = convproj_obj.scenes[sid].visual.name
++				if nombre: project_obj.Scenes[n].Name = fixtxt(nombre)
++				tempo = getattr(convproj_obj.scenes[sid], 'tempo', None)
++				if tempo:
++					project_obj.Scenes[n].Tempo = float(tempo)
++					project_obj.Scenes[n].IsTempoEnabled = True
++			for tipo, als_track in project_obj.Tracks:
++				if tipo in ['midi', 'audio']:
++					for seq in [als_track.DeviceChain.MainSequencer, als_track.DeviceChain.FreezeSequencer]:
++						if seq.ClipSlotList:
++							for n in range(total):
++								if n not in seq.ClipSlotList: seq.ClipSlotList[n] = als_tracks.ableton_ClipSlot(None)
++
+ 		project_obj.Transport.LoopOn = convproj_obj.loop_active
+ 		project_obj.Transport.LoopStart = convproj_obj.loop_start
+ 		project_obj.Transport.LoopLength = convproj_obj.loop_end-convproj_obj.loop_start
+diff --git a/plugins/output/dawproject.py b/plugins/output/dawproject.py
+index 33d791f9..492e1624 100644
+--- a/plugins/output/dawproject.py
++++ b/plugins/output/dawproject.py
+@@ -175,6 +175,31 @@ def make_dp_audio(convproj_obj, samplepart_obj):
+ 				dp_warps.points.append(dp_warppoint)
+ 				maxlen = warppoint.beat
+ 
++			# DAWning: el clip sigue hasta el final del audio a la velocidad del
++			# último tramo. Live guarda esa velocidad en un marcador de más, 1/32
++			# de pulso detrás del último, que el lector de Live quita después de
++			# calcularla: sin este punto, un clip con un solo marcador llegaba sin
++			# velocidad y con el clip de dentro de duración 0 (12-oct-2026).
++			pts = stretch_obj.warppoints
++			dur = sampleref_obj.dur_sec
++			if pts and dur:
++				ult = pts[-1]
++				vel = ult.speed
++				if not vel and len(pts) > 1 and pts[-1].second != pts[-2].second:
++					vel = ((pts[-1].beat - pts[-2].beat) / 2) / (pts[-1].second - pts[-2].second)
++				if vel and vel > 0 and dur > ult.second + 1e-6:
++					dp_warppoint = clips.dawproject_warppoint()
++					dp_warppoint.time = ult.beat + (dur - ult.second) * 2 * vel
++					dp_warppoint.contentTime = dur
++					dp_warps.points.append(dp_warppoint)
++					maxlen = dp_warppoint.time
++		elif sampleref_obj.dur_sec:
++			# DAWning: sin warp el audio suena a su velocidad (y a la del tono, si
++			# es un clip de Live transportado): dura sus segundos al tempo del
++			# proyecto. Antes salía 0 y el clip de dentro no duraba nada (12-oct-2026).
++			tam = stretch_obj.calc_tempo_size if stretch_obj.calc_tempo_size != 1 or stretch_obj.bpm != 120 else bpm / 120
++			maxlen = sampleref_obj.dur_sec * 2 * tam
++
+ 		zip_filepath = 'audio/'+basename
+ 		dp_audio.file.set(zip_filepath)
+ 
+@@ -563,13 +588,16 @@ class output_dawproject(plugins.base):
+ 						send_obj = track_obj.sends.data[returnid]
+ 						dp_send = make_send(send_obj, returnid)
+ 						dp_track.channel.sends.append(dp_send)
++						# la automatización del envío iba al convproj y no salía (parche DAWning)
++						if send_obj.sendautoid:
++							from_cvpj_auto(convproj_obj, lane_obj.points, ['send', send_obj.sendautoid, 'amount'], 'float', dp_send.volume.id, None)
+ 
+ 		for returnid, return_obj in master_returns.items():
+ 			dp_track = maketrack_return(convproj_obj, return_obj, returnid)
+ 			for ireturnid, x in master_returns.items():
+ 				if ireturnid in return_obj.sends.data:
+ 					send_obj = return_obj.sends.data[ireturnid]
+-					dp_send = make_send(send_obj, returnid)
++					dp_send = make_send(send_obj, ireturnid)
+ 					dp_track.channel.sends.append(dp_send)
+ 			project_obj.tracks.append(dp_track)
+ 
+@@ -603,6 +631,43 @@ class output_dawproject(plugins.base):
+ 				point_obj.denominator = value[1]
+ 				dp_timesig.points.append(point_obj)
+ 
++		# la vista Session, como escenas (parche DAWning)
++		if convproj_obj.scenes:
++			orden = {sid: n for n, sid in enumerate(convproj_obj.scenes)}
++			escenas = []
++			for n, sid in enumerate(convproj_obj.scenes):
++				scene_obj = proj_dawproject.dawproject_scene()
++				scene_obj.id = 'scene__'+str(n)
++				nombre = convproj_obj.scenes[sid].visual.name
++				if nombre: scene_obj.name = nombre
++				tempo = getattr(convproj_obj.scenes[sid], 'tempo', None)
++				if tempo:
++					scene_obj.tempo = tempo
++					scene_obj.tempo_param = dp_tempo.id
++				escenas.append(scene_obj)
++			hay = False
++			for trackid, track_obj in convproj_obj.track__iter():
++				if track_obj.type not in ['instrument', 'audio', 'hybrid']: continue
++				for sid, scene_lanes in track_obj.scenes.items():
++					if sid not in orden: continue
++					for _, scene_pl in scene_lanes.items():
++						class _pista: pass
++						de_paso = _pista()
++						de_paso.placements = scene_pl
++						carril = _pista()
++						carril.clips = clips.dawproject_clips()
++						make_clips('track__'+trackid, convproj_obj, de_paso, carril, trackid)
++						if carril.clips.clips:
++							slot_obj = proj_dawproject.dawproject_clipslot()
++							slot_obj.id = 'slot__'+trackid+'__'+str(orden[sid])
++							slot_obj.track = 'track__'+trackid
++							slot_obj.hasStop = True
++							slot_obj.clip = carril.clips.clips[0]
++							escenas[orden[sid]].slots.append(slot_obj)
++							hay = True
++						break
++			if hay or any(x.tempo for x in escenas): project_obj.scenes = escenas
++
+ 		dp_obj = project_obj.metadata
+ 		meta_obj = convproj_obj.metadata
+ 

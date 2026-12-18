@@ -272,7 +272,7 @@ function linkMenu() {
   it.push([(LINK.ss ? '● ' : '   ') + T('Arrancar y parar con la sesión'), () => linkSS(!LINK.ss)]);
   if (LINK.quiere) {
     const e = LINK.est;
-    it.push('   ' + (!ablVivo() ? T('esperando a Ableton para Mac…') : !e || !e.on ? T('entrando en la sesión…')
+    it.push('   ' + (!ablVivo() ? laiTL('esperando a Ableton para Mac…') : !e || !e.on ? T('entrando en la sesión…')
       : e.peers + ' ' + T(e.peers === 1 ? 'participante' : 'participantes') + ' · ' + e.bpm.toFixed(2) + ' BPM'));
   }
   return it;

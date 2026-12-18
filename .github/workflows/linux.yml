@@ -141,3 +141,45 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "loopai-linux-${{ matrix.nombre }}", path: "loopai-*.wav\nloopai.log", if-no-files-found: ignore }
+  ableton:
+    # Ableton para Linux (fase 5): DawVert y Link fuera del Mac. El instalador
+    # de verdad (uv, DawVert de GitHub, Python 3.10 con aalink) con
+    # systemd --user, y luego el programa con diálogos de zenity y kdialog de
+    # mentira y DawVert de verdad. Y la página: el diálogo de LoopAI y el de
+    # Ableton fuera del Mac, en Chrome.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: El instalador de Linux, de verdad
+        run: |
+          python3 _parches/_ableton_linux_bloque.py --fabricar "$RUNNER_TEMP/instalar-ableton.sh"
+          bash "$RUNNER_TEMP/instalar-ableton.sh"
+      - name: Arrancado por systemd --user, con Link
+        run: |
+          for i in $(seq 60); do curl -fs http://127.0.0.1:9913/estado > estado.json && break; sleep 1; done
+          cat estado.json; systemctl --user is-active dawning-ableton
+          python3 -c "import json; e = json.load(open('estado.json')); assert e['sistema'] == 'linux' and e['link'] and not e['simulado'], e"
+      - name: Diálogos, DawVert y el gestor de archivos
+        run: |
+          D="$HOME/.local/share/DAWning/Ableton"
+          ln -sfn "$D/.venv" "$D/DawVert/.venv"
+          ABLETON_DAWVERT="$D/DawVert" "$D/.venv/bin/python" _pruebas/probar_ableton_linux.py _parches/ableton_mac/servidor.py
+          ABLETON_DAWVERT="$D/DawVert" "$D/.venv/bin/python" _pruebas/probar_ableton_linux.py dawning.html
+      - name: Desinstalar
+        run: |
+          D="$HOME/.local/share/DAWning/Ableton"
+          cp "$D/ableton.log" . || true
+          bash "$D/desinstalar.sh"
+          test ! -d "$D" && ! curl -fs http://127.0.0.1:9913/estado
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: La página fuera del Mac (LoopAI y Ableton)
+        run: |
+          npm i --no-save --silent playwright@1.63.0
+          python3 -m venv /tmp/ws && /tmp/ws/bin/pip -q install websockets
+          CHROME="$(command -v google-chrome)" PY=/tmp/ws/bin/python node _pruebas/probar_loopai_linux.mjs "$PWD/dawning.html"
+      - if: failure()
+        run: cp "$HOME/.local/share/DAWning/Ableton/ableton.log" . 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ableton-linux, path: "*.log\nestado.json", if-no-files-found: ignore }

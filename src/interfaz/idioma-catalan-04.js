@@ -915,3 +915,78 @@ Object.assign(CATALA, { "Audio": "Àudio", "AUDIO": "ÀUDIO" });
   const ca = { 'DOPPLER': 'DOPPLER', 'Doppler': 'Doppler', 'Trayecto': 'Trajecte', 'Distancia': 'Distància', 'Aire': 'Aire' };
   nuevo(EN, en); nuevo(CATALA, ca);
 })();
+
+/* Loop Kreaitor fuera del Mac (18-dic-2026, port a Linux, fase 5): los textos
+   del instalador de Linux y de los estilos sin entrenar. Lo que dice «para
+   Mac» lo cambia `laiTL` por el sistema de este ordenador. */
+(() => {
+  const nuevo = (D, o) => Object.keys(o).forEach(k => { if (!(k in D)) D[k] = o[k]; });
+  const en = {
+    'Loop Kreaitor para Mac no pudo cargar LiteRT: vuelve a instalarlo': 'Loop Kreaitor for Mac could not load LiteRT: install it again',
+    'Entrenar estilos sólo se puede en un Mac con chip Apple (MLX); aquí se usan los ya entrenados': 'Styles can only be trained on a Mac with Apple silicon (MLX); here you use the ones already trained',
+    'Todavía no hay instalador para este sistema': 'There is no installer for this system yet',
+    'Abre un terminal, pega esta línea y pulsa Intro:': 'Open a terminal, paste this line and press Enter:',
+    'DAWning está abierto como archivo: el programa sólo atiende a DAWning servido desde este ordenador (el lanzador de DAWning o la aplicación).': 'DAWning is open as a file: the program only answers DAWning served from this computer (the DAWning launcher or the app).',
+    'Loop Kreaitor para Mac es un programa pequeño que corre Stable Audio 3 en la CPU con LiteRT, el motor oficial de Stability AI para ordenadores sin chip Apple: Small sin la compresión del navegador, y Medium, el modelo grande, que en el navegador no cabe.':
+      'Loop Kreaitor for Mac is a small program that runs Stable Audio 3 on the CPU with LiteRT, Stability AI’s official engine for computers without Apple silicon: Small without the browser’s compression, and Medium, the big model, which does not fit in the browser.',
+    'Hace falta Linux en un procesador x86-64 o ARM64, curl y 8 GB de memoria o más para Medium. Todo se queda en el ordenador: la primera vez se bajan el código de Stability de GitHub y los modelos de Hugging Face.':
+      'It needs Linux on an x86-64 or ARM64 processor, curl, and 8 GB of memory or more for Medium. Everything stays on the computer: the first time, Stability’s code is downloaded from GitHub and the models from Hugging Face.',
+    'Si el navegador lo guardó en otra carpeta, escribe «bash » y arrastra el archivo al terminal.': 'If the browser saved it in another folder, type “bash ” and drag the file into the terminal.',
+    'Tarda unos minutos, casi todo en bajar el modelo. Cuando termine, DAWning lo encuentra solo y arranca con la sesión.': 'It takes a few minutes, mostly downloading the model. When it finishes, DAWning finds it by itself and it starts with your session.',
+    'Los modelos, en la caché de Hugging Face (Medium 2,3 GB; Small 1,2 GB):': 'The models, in the Hugging Face cache (Medium 2.3 GB; Small 1.2 GB):',
+    'Las dos carpetas están ocultas (empiezan por punto): en el gestor de archivos, Ctrl+H las enseña. No hay una aplicación con icono: es un programa sin ventana que arranca solo con la sesión.':
+      'Both folders are hidden (they start with a dot): in the file manager, Ctrl+H shows them. There is no app with an icon: it is a program without a window that starts by itself with your session.',
+    'Entrenar estilos necesita un Mac con chip Apple: Underfit, el panel de Dadabots, entrena con el entrenador MLX de Stability, que sólo hay para el Mac.':
+      'Training styles needs a Mac with Apple silicon: Underfit, the Dadabots dashboard, trains with Stability’s MLX trainer, which only exists for the Mac.',
+    'Un estilo entrenado en un Mac vale igual aquí: copia su .safetensors a la carpeta de estilos de este ordenador. Al usarlo se baja una vez Medium sin comprimir (unos 7 GB), que es el que admite estilos.':
+      'A style trained on a Mac works the same here: copy its .safetensors to the styles folder on this computer. Using it downloads, once, the uncompressed Medium (about 7 GB), which is the one that accepts styles.'
+  };
+  const ca = {
+    'Loop Kreaitor para Mac no pudo cargar LiteRT: vuelve a instalarlo': 'Loop Kreaitor per a Mac no ha pogut carregar LiteRT: torna a instal·lar-lo',
+    'Entrenar estilos sólo se puede en un Mac con chip Apple (MLX); aquí se usan los ya entrenados': 'Entrenar estils només es pot fer en un Mac amb xip Apple (MLX); aquí s’usen els ja entrenats',
+    'Todavía no hay instalador para este sistema': 'Encara no hi ha instal·lador per a aquest sistema',
+    'Abre un terminal, pega esta línea y pulsa Intro:': 'Obre un terminal, enganxa aquesta línia i prem Retorn:',
+    'DAWning está abierto como archivo: el programa sólo atiende a DAWning servido desde este ordenador (el lanzador de DAWning o la aplicación).': 'DAWning està obert com a fitxer: el programa només atén DAWning servit des d’aquest ordinador (el llançador de DAWning o l’aplicació).',
+    'Loop Kreaitor para Mac es un programa pequeño que corre Stable Audio 3 en la CPU con LiteRT, el motor oficial de Stability AI para ordenadores sin chip Apple: Small sin la compresión del navegador, y Medium, el modelo grande, que en el navegador no cabe.':
+      'Loop Kreaitor per a Mac és un programa petit que fa córrer Stable Audio 3 a la CPU amb LiteRT, el motor oficial de Stability AI per a ordinadors sense xip Apple: Small sense la compressió del navegador, i Medium, el model gran, que al navegador no hi cap.',
+    'Hace falta Linux en un procesador x86-64 o ARM64, curl y 8 GB de memoria o más para Medium. Todo se queda en el ordenador: la primera vez se bajan el código de Stability de GitHub y los modelos de Hugging Face.':
+      'Cal Linux en un processador x86-64 o ARM64, curl i 8 GB de memòria o més per a Medium. Tot es queda a l’ordinador: la primera vegada es baixen el codi de Stability de GitHub i els models de Hugging Face.',
+    'Si el navegador lo guardó en otra carpeta, escribe «bash » y arrastra el archivo al terminal.': 'Si el navegador el va desar en una altra carpeta, escriu «bash » i arrossega el fitxer al terminal.',
+    'Tarda unos minutos, casi todo en bajar el modelo. Cuando termine, DAWning lo encuentra solo y arranca con la sesión.': 'Triga uns minuts, gairebé tot a baixar el model. Quan acabi, DAWning el troba sol i s’engega amb la sessió.',
+    'Los modelos, en la caché de Hugging Face (Medium 2,3 GB; Small 1,2 GB):': 'Els models, a la memòria cau de Hugging Face (Medium 2,3 GB; Small 1,2 GB):',
+    'Las dos carpetas están ocultas (empiezan por punto): en el gestor de archivos, Ctrl+H las enseña. No hay una aplicación con icono: es un programa sin ventana que arranca solo con la sesión.':
+      'Les dues carpetes estan amagades (comencen per punt): al gestor de fitxers, Ctrl+H les mostra. No hi ha cap aplicació amb icona: és un programa sense finestra que s’engega sol amb la sessió.',
+    'Entrenar estilos necesita un Mac con chip Apple: Underfit, el panel de Dadabots, entrena con el entrenador MLX de Stability, que sólo hay para el Mac.':
+      'Entrenar estils necessita un Mac amb xip Apple: Underfit, el tauler de Dadabots, entrena amb l’entrenador MLX de Stability, que només hi és per al Mac.',
+    'Un estilo entrenado en un Mac vale igual aquí: copia su .safetensors a la carpeta de estilos de este ordenador. Al usarlo se baja una vez Medium sin comprimir (unos 7 GB), que es el que admite estilos.':
+      'Un estil entrenat en un Mac val igual aquí: copia’n el .safetensors a la carpeta d’estils d’aquest ordinador. En fer-lo servir es baixa una vegada Medium sense comprimir (uns 7 GB), que és el que admet estils.'
+  };
+  nuevo(EN, en); nuevo(CATALA, ca);
+})();
+
+/* Ableton para Linux (18-dic-2026, port a Linux, fase 5): los textos de su
+   instalador. «Ableton para Mac» lo cambia `laiTL` por el sistema. */
+(() => {
+  const nuevo = (D, o) => Object.keys(o).forEach(k => { if (!(k in D)) D[k] = o[k]; });
+  const en = {
+    'Ableton para Linux es un programa pequeño que pasa sets de Ableton Live a DAWning y proyectos de DAWning a Live, con DawVert, el conversor libre de SatyrDiamond, y sincroniza el tempo con Ableton Link. Live no tiene versión para Linux: los sets van y vienen de quien lo use en otro ordenador. Los diálogos para elegir el set y la carpeta son los de zenity o kdialog.':
+      'Ableton for Linux is a small program that brings Ableton Live sets into DAWning and DAWning projects into Live, with DawVert, SatyrDiamond’s free converter, and syncs the tempo with Ableton Link. Live has no Linux version: sets come and go from whoever uses it on another computer. The dialogs to choose the set and the folder are zenity’s or kdialog’s.',
+    'Hace falta Linux con curl, tar y patch, y zenity o kdialog para los diálogos. No es un programa de Ableton: es de DAWning. Todo se queda en el ordenador: la primera vez se bajan DawVert de GitHub y su Python, unos 250 MB.':
+      'It needs Linux with curl, tar and patch, and zenity or kdialog for the dialogs. It is not an Ableton program: it is DAWning’s. Everything stays on the computer: the first time, DawVert is downloaded from GitHub with its Python, about 250 MB.',
+    'Tarda un par de minutos. Cuando termine, DAWning lo encuentra solo y arranca con la sesión.': 'It takes a couple of minutes. When it finishes, DAWning finds it by itself and it starts with your session.',
+    'Es una carpeta oculta (empieza por punto): en el gestor de archivos, Ctrl+H la enseña. No hay una aplicación con icono: es un programa sin ventana que arranca solo con la sesión.':
+      'It is a hidden folder (it starts with a dot): in the file manager, Ctrl+H shows it. There is no app with an icon: it is a program without a window that starts by itself with your session.',
+    'Mostrar en el gestor de archivos': 'Show in the file manager'
+  };
+  const ca = {
+    'Ableton para Linux es un programa pequeño que pasa sets de Ableton Live a DAWning y proyectos de DAWning a Live, con DawVert, el conversor libre de SatyrDiamond, y sincroniza el tempo con Ableton Link. Live no tiene versión para Linux: los sets van y vienen de quien lo use en otro ordenador. Los diálogos para elegir el set y la carpeta son los de zenity o kdialog.':
+      'Ableton per a Linux és un programa petit que passa sets d’Ableton Live a DAWning i projectes de DAWning a Live, amb DawVert, el convertidor lliure de SatyrDiamond, i sincronitza el tempo amb Ableton Link. Live no té versió per a Linux: els sets van i vénen de qui el faci servir en un altre ordinador. Els diàlegs per triar el set i la carpeta són els de zenity o kdialog.',
+    'Hace falta Linux con curl, tar y patch, y zenity o kdialog para los diálogos. No es un programa de Ableton: es de DAWning. Todo se queda en el ordenador: la primera vez se bajan DawVert de GitHub y su Python, unos 250 MB.':
+      'Cal Linux amb curl, tar i patch, i zenity o kdialog per als diàlegs. No és un programa d’Ableton: és de DAWning. Tot es queda a l’ordinador: la primera vegada es baixen DawVert de GitHub i el seu Python, uns 250 MB.',
+    'Tarda un par de minutos. Cuando termine, DAWning lo encuentra solo y arranca con la sesión.': 'Triga un parell de minuts. Quan acabi, DAWning el troba sol i s’engega amb la sessió.',
+    'Es una carpeta oculta (empieza por punto): en el gestor de archivos, Ctrl+H la enseña. No hay una aplicación con icono: es un programa sin ventana que arranca solo con la sesión.':
+      'És una carpeta amagada (comença per punt): al gestor de fitxers, Ctrl+H la mostra. No hi ha cap aplicació amb icona: és un programa sense finestra que s’engega sol amb la sessió.',
+    'Mostrar en el gestor de archivos': 'Mostra al gestor de fitxers'
+  };
+  nuevo(EN, en); nuevo(CATALA, ca);
+})();

@@ -61,7 +61,7 @@
    El análisis y la colocación son los mismos: el Worker los hace sin modelo.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { huellaDe, huellaMal, traerConHuella, laiWorker, laiReiniciar, laiModeloGuardado, laiMotorGuardado, laiMotor, laiMacConocido, laiMacConectar, laiMacHola, laiMacGenerar, laiMacLinea, laiMacInstalador, laiMacPintar, laiMacDialogo, laiEstilos, laiEstiloNombre, laiTextoMaterial, laiMacOrden, laiMaterialMandar, laiMaterialClips, laiMaterialPista, laiLanzClips, laiMaterialLanzador, laiLanzOpciones, laiMaterialArchivos, laiEstEsc, laiEstPintar, laiEstilosDialogo, laiPanelEstilo, laiPista, laiPeticion, laiEstado, laiGenerar, laiCancelar, laiVolcadoVivo, laiSitioLibre, laiVolcar, laiRetono, laiResumen, laiEscuchar, laiPararPrevia, laiPanelPeticion, laiPanelResultado, laiPanelMotor });
+Object.assign(globalThis, { laiTL, huellaDe, huellaMal, traerConHuella, laiWorker, laiReiniciar, laiModeloGuardado, laiMotorGuardado, laiMotor, laiMacConocido, laiMacConectar, laiMacHola, laiMacGenerar, laiMacLinea, laiMacInstalador, laiMacPintar, laiMacDialogo, laiEstilos, laiEstiloNombre, laiTextoMaterial, laiMacOrden, laiMaterialMandar, laiMaterialClips, laiMaterialPista, laiLanzClips, laiMaterialLanzador, laiLanzOpciones, laiMaterialArchivos, laiEstEsc, laiEstPintar, laiEstilosDialogo, laiPanelEstilo, laiPista, laiPeticion, laiEstado, laiGenerar, laiCancelar, laiVolcadoVivo, laiSitioLibre, laiVolcar, laiRetono, laiResumen, laiEscuchar, laiPararPrevia, laiPanelPeticion, laiPanelResultado, laiPanelMotor });
 Object.defineProperties(globalThis, { HUELLAS: { get: () => HUELLAS, enumerable: true, configurable: true }, ORT_MJS: { get: () => ORT_MJS, enumerable: true, configurable: true }, ORT_WASM: { get: () => ORT_WASM, enumerable: true, configurable: true }, urlDeBytes: { get: () => urlDeBytes, enumerable: true, configurable: true }, LAI: { get: () => LAI, enumerable: true, configurable: true }, LAI_CANCELADO: { get: () => LAI_CANCELADO, enumerable: true, configurable: true }, LAI_ESCALA_EN: { get: () => LAI_ESCALA_EN, enumerable: true, configurable: true }, LAI_NOMBRE_MOTOR: { get: () => LAI_NOMBRE_MOTOR, enumerable: true, configurable: true }, laiNativo: { get: () => laiNativo, enumerable: true, configurable: true }, laiPedir: { get: () => laiPedir, set: v => { laiPedir = v; }, enumerable: true, configurable: true }, LAI_MAC: { get: () => LAI_MAC, enumerable: true, configurable: true }, LAI_MODELO_NOMBRE: { get: () => LAI_MODELO_NOMBRE, enumerable: true, configurable: true }, laiMacVivo: { get: () => laiMacVivo, enumerable: true, configurable: true }, LAI_MAC_VISTO: { get: () => LAI_MAC_VISTO, enumerable: true, configurable: true }, laiGB: { get: () => laiGB, enumerable: true, configurable: true }, LAI_MAC_PESOS: { get: () => LAI_MAC_PESOS, enumerable: true, configurable: true }, LAI_MAC_V_SOLTAR: { get: () => LAI_MAC_V_SOLTAR, enumerable: true, configurable: true }, laiMacPuedeSoltar: { get: () => laiMacPuedeSoltar, enumerable: true, configurable: true }, LAI_EST: { get: () => LAI_EST, enumerable: true, configurable: true }, laiMacConEstilos: { get: () => laiMacConEstilos, enumerable: true, configurable: true }, LAI_SILENCIO: { get: () => LAI_SILENCIO, enumerable: true, configurable: true }, LAI_MAX_ARCHIVO: { get: () => LAI_MAX_ARCHIVO, enumerable: true, configurable: true }, laiRms: { get: () => laiRms, enumerable: true, configurable: true }, LAI_CAND: { get: () => LAI_CAND, enumerable: true, configurable: true }, laiEsCandidato: { get: () => laiEsCandidato, enumerable: true, configurable: true }, LAI_PREVIA: { get: () => LAI_PREVIA, enumerable: true, configurable: true }, laiSuena: { get: () => laiSuena, enumerable: true, configurable: true }, LAI_DEF: { get: () => LAI_DEF, enumerable: true, configurable: true } });
 /* ============================================================================
    LO QUE SE DESCARGA, FIJADO Y COMPROBADO (15-nov-2026, de una auditoría de fuera)
@@ -279,10 +279,10 @@ async function laiMotor(m, modelo) {
   if (modelo === 'medium') {
     if (laiNativo()) return 'nativo';
     if (await laiMacConectar(1200)) return 'mac';
-    throw new Error(T('Medium corre en Loop Kreaitor para Mac, que no está funcionando en este ordenador: instálalo con «Loop Kreaitor para Mac…»'));
+    throw new Error(laiTL('Medium corre en Loop Kreaitor para Mac, que no está funcionando en este ordenador: instálalo con «Loop Kreaitor para Mac…»'));
   }
   if (m === 'nativo' && !laiNativo()) throw new Error(T('No hay motor nativo: DAWning no corre dentro de una aplicación que lo ofrezca'));
-  if (m === 'mac') { if (await laiMacConectar(1200)) return 'mac'; throw new Error(T('Loop Kreaitor para Mac no está funcionando en este ordenador')); }
+  if (m === 'mac') { if (await laiMacConectar(1200)) return 'mac'; throw new Error(laiTL('Loop Kreaitor para Mac no está funcionando en este ordenador')); }
   if (m !== 'auto') return m;
   if (laiNativo()) return 'nativo';
   if (laiMacConocido() && await laiMacConectar(600)) return 'mac';
@@ -324,6 +324,39 @@ const LAI_MAC = {
   PUERTO: 9912, VERSION: '1.3', COMMIT: 'ed82872dbf6038dc1bf65b80329fcb19fd1de579',
   ws: null, est: null, conectando: null, esperas: new Map(), n: 0, audio: null, mirado: 0, sec: 'instalar'
 };
+/* FUERA DEL MAC (18-dic-2026, port a Linux, fase 5): el mismo programa, con
+   el mismo protocolo y el mismo puerto, pero con Stable Audio 3 en la CPU
+   (LiteRT, el runtime de Stability para CPU; `_parches/loopai_cpu/`). En
+   Linux el instalador es el bloque `laicpu` (un .sh que deja el programa
+   arrancando con systemd --user). Windows tendrá el suyo con el mismo
+   programa. Los textos se escriben como en el Mac y `laiTL` cambia «para Mac»,
+   «en el Mac»… por el sistema de este ordenador, en los tres idiomas. Para
+   probarlo desde el Mac: localStorage['dawning.loopaiSO'] = 'linux'. */
+const LAI_SO = (() => {
+  let f = '';
+  try { f = localStorage.getItem('dawning.loopaiSO') || ''; } catch (e) { globalThis.calla?.(e) }
+  if (f === 'mac' || f === 'linux' || f === 'windows') return f;
+  const p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  return /Win/i.test(p) ? 'windows' : /Mac|iPhone|iPad|iPod/i.test(p) ? 'mac' : 'linux';
+})();
+const LAI_FUERA = LAI_SO !== 'mac';
+const LAI_SO_NOMBRE = { mac: 'Mac', linux: 'Linux', windows: 'Windows' }[LAI_SO];
+const LAI_CPU = {
+  COMMIT: '4007b6f2987bcb760626c2b4ae3e3541753984e9',          // Stability-AI/stable-audio-3, optimized/tflite
+  BLOQUE: { linux: 'laicpu' }, ARCHIVO: { linux: 'instalar-loopai.sh' },
+  BYTES: { medium: 2325619288, small: 1197260984 }
+};
+const LAI_TL = {
+  es: [[/\b(para) Mac\b/g, '$1 ' + LAI_SO_NOMBRE], [/ (en el|al) Mac\b/g, ' $1 ordenador'], [/ este Mac\b/g, ' este ordenador']],
+  en: [[/\b(for) Mac\b/g, '$1 ' + LAI_SO_NOMBRE], [/ (on|to|in) the Mac\b/g, ' $1 this computer'], [/ this Mac\b/g, ' this computer']],
+  ca: [[/\b(per a) Mac\b/g, '$1 ' + LAI_SO_NOMBRE], [/ (al|en el) Mac\b/g, ' a l’ordinador'], [/ aquest Mac\b/g, ' aquest ordinador']]
+};
+function laiTL(s) {
+  const t = T(s);
+  if (!LAI_FUERA) return t;
+  if (t === 'Mac') return LAI_SO_NOMBRE;
+  return (LAI_TL[IDIOMA] || LAI_TL.es).reduce((a, [re, b]) => a.replace(re, b), t);
+}
 const LAI_MODELO_NOMBRE = { small: 'Small', medium: 'Medium' };
 const laiModelo = dev => (+dev.params.mod ? 'medium' : 'small');
 const laiMacVivo = () => !!(LAI_MAC.ws && LAI_MAC.ws.readyState === 1 && LAI_MAC.est);
@@ -352,7 +385,7 @@ function laiMacConectar(espera) {
     ws.onerror = () => fin(false);
     ws.onclose = () => {
       if (LAI_MAC.ws === ws) { LAI_MAC.ws = null; LAI_MAC.est = null; LAI_MAC.audio = null; }
-      const err = new Error(T('Se ha perdido la conexión con Loop Kreaitor para Mac'));
+      const err = new Error(laiTL('Se ha perdido la conexión con Loop Kreaitor para Mac'));
       LAI_MAC.esperas.forEach(e => e.ko(err)); LAI_MAC.esperas.clear();
       fin(false);
     };
@@ -389,12 +422,13 @@ function laiMacTextoFallo(m) {
     ocupado: 'Loop Kreaitor para Mac está generando un loop: espera a que acabe',
     modelo: 'Loop Kreaitor para Mac no conoce ese modelo: actualízalo',
     mlx: 'Loop Kreaitor para Mac no pudo cargar MLX: vuelve a instalarlo',
+    litert: 'Loop Kreaitor para Mac no pudo cargar LiteRT: vuelve a instalarlo',
     red: 'Loop Kreaitor para Mac no pudo bajar el modelo de Hugging Face: ¿hay conexión?',
     estilo: 'El estilo ya no está en el Mac, o no es de Medium',
-    underfit: /no está instalado/.test(m.msg || '') ? 'Underfit no está instalado: pasa el instalador con «Estilos» marcado' : 'Underfit no ha arrancado: mira underfit.log en la carpeta de Loop Kreaitor para Mac',
+    underfit: LAI_FUERA ? 'Entrenar estilos sólo se puede en un Mac con chip Apple (MLX); aquí se usan los ya entrenados' : /no está instalado/.test(m.msg || '') ? 'Underfit no está instalado: pasa el instalador con «Estilos» marcado' : 'Underfit no ha arrancado: mira underfit.log en la carpeta de Loop Kreaitor para Mac',
     material: 'Loop Kreaitor para Mac no pudo guardar el material'
   }[m.codigo];
-  return tx ? T(tx) : T('Loop Kreaitor para Mac: ') + (m.msg || m.codigo || T('Error'));
+  return tx ? laiTL(tx) : laiTL('Loop Kreaitor para Mac: ') + (m.msg || m.codigo || T('Error'));
 }
 /* Una petición con su id; `cancelado()` se mira cada 150 ms y lo que pide se
    lo dice al programa, que para al final del paso. */
@@ -409,7 +443,7 @@ function laiMacPedir(m, aviso, cancelado) {
   });
 }
 async function laiMacGenerar(q) {
-  if (!(await laiMacConectar(1500))) throw new Error(T('Loop Kreaitor para Mac no está funcionando en este ordenador'));
+  if (!(await laiMacConectar(1500))) throw new Error(laiTL('Loop Kreaitor para Mac no está funcionando en este ordenador'));
   try {
     return await laiMacPedir(Object.assign({ t: 'generar', prompt: q.prompt, segundos: q.segundos, semilla: q.semilla, pasos: q.pasos, modelo: q.modelo || 'small' },
       q.estilo ? { estilo: q.estilo, fuerza: q.fuerza } : {}),
@@ -417,17 +451,17 @@ async function laiMacGenerar(q) {
   } finally { laiMacHola(); }
 }
 async function laiMacBajar(modelo, aviso) {
-  if (!(await laiMacConectar(1500))) throw new Error(T('Loop Kreaitor para Mac no está funcionando en este ordenador'));
+  if (!(await laiMacConectar(1500))) throw new Error(laiTL('Loop Kreaitor para Mac no está funcionando en este ordenador'));
   try { return await laiMacPedir({ t: 'bajar', modelo }, aviso); } finally { laiMacHola(); }
 }
 /* Lo que se dice del programa en el panel, en una línea. */
 function laiMacLinea(modelo) {
   const e = LAI_MAC.est;
-  if (!e) return T('Loop Kreaitor para Mac: no está en este ordenador');
+  if (!e) return laiTL('Loop Kreaitor para Mac: no está en este ordenador');
   const m = e.modelos && e.modelos[modelo];
   const viejo = e.version !== LAI_MAC.VERSION ? ' · ' + T('hay una versión nueva') : '';
-  if (!m) return T('Loop Kreaitor para Mac: funcionando') + viejo;
-  return T('Loop Kreaitor para Mac: funcionando') + ' · ' + LAI_MODELO_NOMBRE[modelo] + ' '
+  if (!m) return laiTL('Loop Kreaitor para Mac: funcionando') + viejo;
+  return laiTL('Loop Kreaitor para Mac: funcionando') + ' · ' + LAI_MODELO_NOMBRE[modelo] + ' '
     + (m.bajado ? T('bajado') : T('se baja la primera vez ({g})').replace('{g}', laiGB(m.bytes))) + viejo;
 }
 
@@ -438,23 +472,30 @@ function laiMacLinea(modelo) {
    archivo bajado de una página no lleva permiso de ejecución, así que el
    doble clic no serviría. */
 function laiMacInstalador(modelos) {
-  const crudo = document.getElementById('laimac').textContent;
+  const nodo = document.getElementById(LAI_FUERA ? LAI_CPU.BLOQUE[LAI_SO] || '' : 'laimac');
+  if (!nodo) return null;
+  const crudo = nodo.textContent;
   const txt = crudo.slice(crudo.indexOf('/*') + 2, crudo.lastIndexOf('*/')).replace(/^\n/, '');
   return txt.split('__PUERTO__').join(String(LAI_MAC.PUERTO)).split('__MODELOS__').join(modelos.join(' '))
-    .split('__COMMIT__').join(LAI_MAC.COMMIT).split('__VERSION__').join(LAI_MAC.VERSION);
+    .split('__COMMIT__').join(LAI_FUERA ? LAI_CPU.COMMIT : LAI_MAC.COMMIT).split('__VERSION__').join(LAI_MAC.VERSION);
 }
+/* Fuera del Mac: ¿hay instalador para este sistema? (Windows, todavía no.) */
+const laiHayInstalador = () => !LAI_FUERA || !!LAI_CPU.BLOQUE[LAI_SO];
 function laiMacDescargar(modelos) {
-  dl(new Blob([laiMacInstalador(modelos)], { type: 'application/x-sh' }), 'instalar-loopai.command');
+  const txt = laiMacInstalador(modelos);
+  if (!txt) { toast(T('Todavía no hay instalador para este sistema')); return; }
+  dl(new Blob([txt], { type: 'application/x-sh' }), LAI_FUERA ? LAI_CPU.ARCHIVO[LAI_SO] : 'instalar-loopai.command');
 }
-const LAI_MAC_ORDEN = 'bash ~/Downloads/instalar-loopai.command';
-const LAI_MAC_QUITAR = 'bash "$HOME/Library/Application Support/DAWning/LoopAI/desinstalar.command"';
+const LAI_MAC_ORDEN = LAI_FUERA ? 'bash "$(xdg-user-dir DOWNLOAD 2>/dev/null || echo ~/Downloads)/instalar-loopai.sh"' : 'bash ~/Downloads/instalar-loopai.command';
+const LAI_MAC_QUITAR = LAI_FUERA ? 'bash "${XDG_DATA_HOME:-$HOME/.local/share}/DAWning/LoopAI/desinstalar.sh"' : 'bash "$HOME/Library/Application Support/DAWning/LoopAI/desinstalar.command"';
+const laiTerminal = () => LAI_FUERA ? T('Abre un terminal, pega esta línea y pulsa Intro:') : T('Abre Terminal (Aplicaciones ▸ Utilidades), pega esta línea y pulsa Intro:');
 
 /* EL DIÁLOGO: en acordeón, como el del puente MCP (y con sus piezas):
    Instalar, Estado y Quitar. Mientras está abierto mira cada dos segundos si
    el programa ha aparecido. */
 function laiMacCuerpo() {
   const e = LAI_MAC.est, s = LAI_MAC.sec;
-  const sec = (k, titulo, html) => `<div class="mcpsec${s === k ? ' on' : ''}" data-sec="${k}"><button class="mcpcab" aria-expanded="${s === k}">${T(titulo)}</button><div class="mcpcue">${html}</div></div>`;
+  const sec = (k, titulo, html) => `<div class="mcpsec${s === k ? ' on' : ''}" data-sec="${k}"><button class="mcpcab" aria-expanded="${s === k}">${laiTL(titulo)}</button><div class="mcpcue">${html}</div></div>`;
   const chk = (k, n, g) => `<label class="mcpfila"><input type="checkbox" data-laimod="${k}"${(LAI_MAC.elegidos || ['medium']).includes(k) ? ' checked' : ''}> ${n} <span class="mcpnota">${g}</span></label>`;
   const estado = e
     ? `<p class="mcpest">✓ ${T('Funcionando')} · ${T('versión')} ${e.version}${e.simulado ? ' · simulado' : ''}</p>
@@ -462,20 +503,36 @@ function laiMacCuerpo() {
        <ul class="mcplista">${Object.keys(e.modelos || {}).map(k => `<li>${LAI_MODELO_NOMBRE[k] || k}: ${e.modelos[k].bajado ? T('bajado') : T('sin bajar') + ' (' + laiGB(e.modelos[k].bytes) + ') <button class="pill" data-laibajar="' + k + '">' + T('Bajar') + '</button>'}${e.cargado === k ? ' · ' + T('cargado') : ''}</li>`).join('')}</ul>
        ${laiMacMemoriaHtml(e)}
        ${e.version !== LAI_MAC.VERSION ? `<p class="mcpnota">${T('Hay una versión nueva del programa: vuelve a pasar el instalador; lo bajado se conserva.')}</p>` : ''}`
-    : `<p class="mcpest">${T('No está funcionando en este ordenador. Si acabas de instalarlo, espera unos segundos.')}</p>${location.protocol === 'file:' ? `<p class="mcpnota">${T('DAWning está abierto como archivo: el programa sólo atiende a DAWning servido desde este ordenador (DAWning.app o DAWning (Mac)).')}</p>` : ''}`;
+    : `<p class="mcpest">${T('No está funcionando en este ordenador. Si acabas de instalarlo, espera unos segundos.')}</p>${location.protocol === 'file:' ? `<p class="mcpnota">${LAI_FUERA ? T('DAWning está abierto como archivo: el programa sólo atiende a DAWning servido desde este ordenador (el lanzador de DAWning o la aplicación).') : laiTL('DAWning está abierto como archivo: el programa sólo atiende a DAWning servido desde este ordenador (DAWning.app o DAWning (Mac)).')}</p>` : ''}`;
+  if (LAI_FUERA) return laiCpuInstalarHtml(sec, chk) + sec('estado', 'Estado', estado) + sec('quitar', 'Dónde está y cómo quitarlo', laiMacQuitarHtml(e));
   return sec('instalar', 'Instalar en este Mac', `
-      <p>${T('Loop Kreaitor para Mac es un programa pequeño que corre Stable Audio 3 en la tarjeta gráfica del Mac con MLX, el motor oficial de Stability AI: Small sin la compresión del navegador, y Medium, el modelo grande, que en el navegador no cabe.')} ${T('Lo usan Loop Kreaitor y Kit Kreaitor.')}</p>
-      <p class="mcpnota">${T('Hace falta un Mac con chip Apple (M1 o posterior) y macOS 13.5 o posterior. Todo se queda en el ordenador: la primera vez se bajan el código de Stability de GitHub y los modelos de Hugging Face.')}</p>
+      <p>${laiTL('Loop Kreaitor para Mac es un programa pequeño que corre Stable Audio 3 en la tarjeta gráfica del Mac con MLX, el motor oficial de Stability AI: Small sin la compresión del navegador, y Medium, el modelo grande, que en el navegador no cabe.')} ${T('Lo usan Loop Kreaitor y Kit Kreaitor.')}</p>
+      <p class="mcpnota">${laiTL('Hace falta un Mac con chip Apple (M1 o posterior) y macOS 13.5 o posterior. Todo se queda en el ordenador: la primera vez se bajan el código de Stability de GitHub y los modelos de Hugging Face.')}</p>
       <p>${T('Modelos que se bajan al instalar (el otro se puede bajar después):')}</p>
       ${chk('medium', 'Medium', laiGB(5179055990))}${chk('small', 'Small', laiGB(1704727702))}
       <ol class="mcplista">
         <li>${T('Descarga el instalador:')} <button class="pill on" data-laidesc>${T('Descargar el instalador')}</button></li>
         <li>${T('Abre Terminal (Aplicaciones ▸ Utilidades), pega esta línea y pulsa Intro:')}<br><code translate="no">${LAI_MAC_ORDEN}</code> <button class="pill" data-laicopiar>${T('Copiar')}</button>
           <br><span class="mcpnota">${T('Si el navegador lo guardó en otra carpeta, escribe «bash » y arrastra el archivo a la ventana de Terminal.')}</span></li>
-        <li>${T('Tarda unos minutos, casi todo en bajar el modelo. Cuando termine, DAWning lo encuentra solo y arranca con el Mac.')}</li>
+        <li>${laiTL('Tarda unos minutos, casi todo en bajar el modelo. Cuando termine, DAWning lo encuentra solo y arranca con el Mac.')}</li>
       </ol>`)
     + sec('estado', 'Estado', estado)
     + sec('quitar', 'Dónde está y cómo quitarlo', laiMacQuitarHtml(e));
+}
+/* Instalar fuera del Mac: lo mismo que en el Mac, con lo que pide Linux. */
+function laiCpuInstalarHtml(sec, chk) {
+  if (!laiHayInstalador()) return sec('instalar', 'Instalar en este Mac', `<p>${T('Todavía no hay instalador para este sistema')}.</p>`);
+  return sec('instalar', 'Instalar en este Mac', `
+      <p>${laiTL('Loop Kreaitor para Mac es un programa pequeño que corre Stable Audio 3 en la CPU con LiteRT, el motor oficial de Stability AI para ordenadores sin chip Apple: Small sin la compresión del navegador, y Medium, el modelo grande, que en el navegador no cabe.')} ${T('Lo usan Loop Kreaitor y Kit Kreaitor.')}</p>
+      <p class="mcpnota">${T('Hace falta Linux en un procesador x86-64 o ARM64, curl y 8 GB de memoria o más para Medium. Todo se queda en el ordenador: la primera vez se bajan el código de Stability de GitHub y los modelos de Hugging Face.')}</p>
+      <p>${T('Modelos que se bajan al instalar (el otro se puede bajar después):')}</p>
+      ${chk('medium', 'Medium', laiGB(LAI_CPU.BYTES.medium))}${chk('small', 'Small', laiGB(LAI_CPU.BYTES.small))}
+      <ol class="mcplista">
+        <li>${T('Descarga el instalador:')} <button class="pill on" data-laidesc>${T('Descargar el instalador')}</button></li>
+        <li>${laiTerminal()}<br><code translate="no">${LAI_MAC_ORDEN.replace(/</g, '&lt;')}</code> <button class="pill" data-laicopiar>${T('Copiar')}</button>
+          <br><span class="mcpnota">${T('Si el navegador lo guardó en otra carpeta, escribe «bash » y arrastra el archivo al terminal.')}</span></li>
+        <li>${T('Tarda unos minutos, casi todo en bajar el modelo. Cuando termine, DAWning lo encuentra solo y arranca con la sesión.')}</li>
+      </ol>`);
 }
 /* DÓNDE ESTÁ Y CÓMO QUITARLO (10-oct-2026, pedido por Lord Labsubs: «¿dónde
    se encuentra…?», «¿podrías incluir alguna indicación para desinstalarlo
@@ -484,7 +541,7 @@ function laiMacCuerpo() {
    donde `ensure_local` de Stability los baja y de donde los enlaza. Con el
    programa ya parado, «Olvidar» quita la marca de que se ha visto: sin ella
    Automático deja de buscarlo y la consola no se llena de intentos fallidos. */
-const LAI_MAC_CARPETA = '~/Library/Application Support/DAWning/LoopAI';
+const LAI_MAC_CARPETA = LAI_FUERA ? '~/.local/share/DAWning/LoopAI' : '~/Library/Application Support/DAWning/LoopAI';
 const LAI_MAC_PESOS = '~/.cache/huggingface/hub/models--stabilityai--stable-audio-3-optimized';
 function laiMacOlvidar() {
   try { localStorage.removeItem(LAI_MAC_VISTO); } catch (e) { globalThis.calla?.(e) }
@@ -497,16 +554,16 @@ function laiMacQuitarHtml(e) {
   const ahora = e
     ? `<p class="mcpest">${T('Ahora mismo sigue funcionando.')}</p>`
     : `<p class="mcpest">${T('Ahora mismo no está funcionando en este ordenador.')}</p>`
-      + (laiMacConocido() ? `<p>${T('Si ya lo has quitado, que DAWning deje de buscarlo:')} <button class="pill" data-laiolvidar>${T('Olvidar Loop Kreaitor para Mac')}</button></p>` : '');
+      + (laiMacConocido() ? `<p>${T('Si ya lo has quitado, que DAWning deje de buscarlo:')} <button class="pill" data-laiolvidar>${laiTL('Olvidar Loop Kreaitor para Mac')}</button></p>` : '');
   return `<p><b>${T('Dónde está')}</b></p>
       <ul class="mcplista">
         <li>${T('El programa:')}<br>${cod(LAI_MAC_CARPETA)}</li>
-        <li>${T('Los modelos, en la caché de Hugging Face (Medium 5,2 GB; Small 1,7 GB):')}<br>${cod(LAI_MAC_PESOS)}</li>
+        <li>${LAI_FUERA ? T('Los modelos, en la caché de Hugging Face (Medium 2,3 GB; Small 1,2 GB):') : T('Los modelos, en la caché de Hugging Face (Medium 5,2 GB; Small 1,7 GB):')}<br>${cod(LAI_MAC_PESOS)}</li>
       </ul>
-      <p class="mcpnota">${T('Las dos carpetas están ocultas: en el Finder, ⌘⇧G y pega la ruta. No hay una aplicación con icono: es un programa sin ventana que arranca solo con la sesión.')}</p>
+      <p class="mcpnota">${LAI_FUERA ? T('Las dos carpetas están ocultas (empiezan por punto): en el gestor de archivos, Ctrl+H las enseña. No hay una aplicación con icono: es un programa sin ventana que arranca solo con la sesión.') : T('Las dos carpetas están ocultas: en el Finder, ⌘⇧G y pega la ruta. No hay una aplicación con icono: es un programa sin ventana que arranca solo con la sesión.')}</p>
       <p><b>${T('Cómo quitarlo')}</b></p>
       <ol class="mcplista">
-        <li>${T('Abre Terminal (Aplicaciones ▸ Utilidades), pega esta línea y pulsa Intro:')}<br>${cod(LAI_MAC_QUITAR)} <button class="pill" data-laicopiar2>${T('Copiar')}</button></li>
+        <li>${laiTerminal()}<br>${cod(LAI_MAC_QUITAR)} <button class="pill" data-laicopiar2>${T('Copiar')}</button></li>
         <li>${T('Pregunta si borra también los modelos: con «s» se libera el espacio; con «n» se quedan, y si vuelves a instalarlo no se bajan otra vez.')}</li>
         <li>${T('Si hay material o estilos entrenados, pregunta también por ellos: si no los borras, se guardan en Documentos.')}</li>
         <li>${T('Para el programa, quita su arranque con la sesión y borra su carpeta. DAWning sigue funcionando igual, con Small en el navegador.')}</li>
@@ -530,7 +587,7 @@ function laiMacPintar() {
   const copiar = (t, b) => { try { navigator.clipboard.writeText(t); toast(T('Copiado')); } catch (er) { globalThis.calla?.(er) } };
   if (q('[data-laicopiar]')) q('[data-laicopiar]').onclick = () => copiar(LAI_MAC_ORDEN);
   if (q('[data-laicopiar2]')) q('[data-laicopiar2]').onclick = () => copiar(LAI_MAC_QUITAR);
-  if (q('[data-laiolvidar]')) q('[data-laiolvidar]').onclick = () => { laiMacOlvidar(); toast(T('DAWning ha olvidado Loop Kreaitor para Mac')); laiMacPintar(); };
+  if (q('[data-laiolvidar]')) q('[data-laiolvidar]').onclick = () => { laiMacOlvidar(); toast(laiTL('DAWning ha olvidado Loop Kreaitor para Mac')); laiMacPintar(); };
   if (q('[data-laisoltar]')) q('[data-laisoltar]').onclick = async ev => {
     const b = ev.currentTarget; b.disabled = true;
     try {
@@ -544,7 +601,7 @@ function laiMacPintar() {
     b.disabled = true;
     try {
       await laiMacBajar(k, m => { if (m.total) b.textContent = Math.round(100 * m.n / m.total) + ' %'; });
-      toast(T('{m} bajado en Loop Kreaitor para Mac').replace('{m}', LAI_MODELO_NOMBRE[k]));
+      toast(laiTL('{m} bajado en Loop Kreaitor para Mac').replace('{m}', LAI_MODELO_NOMBRE[k]));
     } catch (er) { toast(er.message); }
     setTimeout(laiMacPintar, 300);
   });
@@ -559,7 +616,7 @@ function laiMacPintar() {
 const LAI_MAC_V_SOLTAR = 3;
 const laiMacPuedeSoltar = () => !!(LAI_MAC.est && LAI_MAC.est.v >= LAI_MAC_V_SOLTAR);
 async function laiMacSoltar() {
-  if (!(await laiMacConectar(1500))) throw new Error(T('Loop Kreaitor para Mac no está funcionando en este ordenador'));
+  if (!(await laiMacConectar(1500))) throw new Error(laiTL('Loop Kreaitor para Mac no está funcionando en este ordenador'));
   try { return await laiMacPedir({ t: 'soltar' }); } finally { laiMacHola(); }
 }
 function laiMacMemoriaHtml(e) {
@@ -571,7 +628,7 @@ function laiMacMemoriaHtml(e) {
 }
 function laiMacDialogo(sec) {
   if (sec) LAI_MAC.sec = sec;
-  modal(T('Loop Kreaitor para Mac'), '<div data-laimacdlg></div>', []);
+  modal(laiTL('Loop Kreaitor para Mac'), '<div data-laimacdlg></div>', []);
   laiMacPintar();
   let firma = '';
   const mira = async () => {
@@ -654,13 +711,13 @@ function laiMacMaterial(conjunto, archivo, texto, datos) {
   });
 }
 async function laiMacOrden(m) {
-  if (!(await laiMacConectar(1500))) throw new Error(T('Loop Kreaitor para Mac no está funcionando en este ordenador'));
+  if (!(await laiMacConectar(1500))) throw new Error(laiTL('Loop Kreaitor para Mac no está funcionando en este ordenador'));
   try { return await laiMacPedir(m); } finally { laiMacHola(); }
 }
 /* Una lista de {nombre, texto, datos} al conjunto, una detrás de otra. */
 async function laiMaterialMandar(conjunto, lista, aviso) {
-  if (!(await laiMacConectar(1500))) throw new Error(T('Loop Kreaitor para Mac no está funcionando en este ordenador'));
-  if (!laiMacConEstilos()) throw new Error(T('Este Loop Kreaitor para Mac no sabe de estilos: vuelve a pasar el instalador'));
+  if (!(await laiMacConectar(1500))) throw new Error(laiTL('Loop Kreaitor para Mac no está funcionando en este ordenador'));
+  if (!laiMacConEstilos()) throw new Error(laiTL('Este Loop Kreaitor para Mac no sabe de estilos: vuelve a pasar el instalador'));
   let hechos = 0;
   for (const x of lista) {
     if (aviso) aviso(hechos, lista.length);
@@ -849,7 +906,7 @@ function laiEstListas() {
   const total = conj.reduce((s, c) => s + (c.segundos || 0), 0);
   const material = !conj.length ? `<p class="mcpnota">${T('Todavía no hay material.')}</p>`
     : `<ul class="mcplista laiconj">${conj.map(c => `<li><b translate="no">${laiEstEsc(c.nombre)}</b> · ${c.archivos} ${T('audios')} · ${laiMinutos(c.segundos || 0)}
-        <button class="pill" data-laifinder="${laiEstEsc(c.nombre)}">${T('Ver en el Finder')}</button>
+        <button class="pill" data-laifinder="${laiEstEsc(c.nombre)}">${(LAI_FUERA ? T('Ver la carpeta') : T('Ver en el Finder'))}</button>
         <button class="pill" data-laiborrar="${laiEstEsc(c.nombre)}">${T('Borrar')}</button></li>`).join('')}</ul>`
       + (total < 600 ? `<p class="mcpnota">${T('Dadabots aconseja 10 minutos como mínimo, y 30 o más mejor.')}</p>` : '');
   const est = laiEstilos(), otros = ((e && e.estilos) || []).length - est.length;
@@ -864,10 +921,10 @@ function laiEstListas() {
 function laiEstCuerpo() {
   const e = LAI_MAC.est, s = LAI_EST.sec;
   const sec = (k, titulo, html) => `<div class="mcpsec${s === k ? ' on' : ''}" data-sec="${k}"><button class="mcpcab" aria-expanded="${s === k}">${T(titulo)}</button><div class="mcpcue">${html}</div></div>`;
-  if (!e) return `<p class="mcpest">${T('Loop Kreaitor para Mac no está funcionando en este ordenador.')}</p>
-    <p class="mcpnota">${T('Los estilos se entrenan y se usan con Loop Kreaitor para Mac: instálalo primero desde «Loop Kreaitor para Mac…».')}</p>
-    <p><button class="pill on" data-laiamac>${T('Loop Kreaitor para Mac…')}</button></p>`;
-  if (!laiMacConEstilos()) return `<p class="mcpest">${T('Este Loop Kreaitor para Mac no sabe de estilos: vuelve a pasar el instalador con «Estilos» marcado.')}</p>
+  if (!e) return `<p class="mcpest">${laiTL('Loop Kreaitor para Mac no está funcionando en este ordenador.')}</p>
+    <p class="mcpnota">${laiTL('Los estilos se entrenan y se usan con Loop Kreaitor para Mac: instálalo primero desde «Loop Kreaitor para Mac…».')}</p>
+    <p><button class="pill on" data-laiamac>${laiTL('Loop Kreaitor para Mac…')}</button></p>`;
+  if (!laiMacConEstilos()) return `<p class="mcpest">${laiTL('Este Loop Kreaitor para Mac no sabe de estilos: vuelve a pasar el instalador con «Estilos» marcado.')}</p>
     <p><button class="pill on" data-laidescest>${T('Descargar el instalador')}</button> <code translate="no">${LAI_MAC_ORDEN}</code> <button class="pill" data-laicopiar>${T('Copiar')}</button></p>
     <p class="mcpnota">${T('Lo bajado se conserva: sólo se añade lo nuevo.')}</p>`;
   const L = laiEstListas();
@@ -897,8 +954,11 @@ function laiEstCuerpo() {
       <p class="mcpnota">${T('Del Lanzador va una vuelta de cada clip, y su descripción empieza por el nombre de su pista: que diga qué lleva, «slap bass», «dub chords».')}</p>
       <p class="mcpest" data-laitrab role="status">${laiEstEsc(LAI_EST.ultimo)}</p>`;
   const uf = e.underfit || {};
-  const entrenar = !uf.instalado ? `
-      <p>${T('Underfit es el panel de Dadabots para entrenar estilos de Stable Audio 3, con el entrenador MLX de Stability. Se instala junto a Loop Kreaitor para Mac con su instalador, marcando «Estilos».')}</p>
+  const entrenar = LAI_FUERA ? `
+      <p>${laiTL('Entrenar estilos necesita un Mac con chip Apple: Underfit, el panel de Dadabots, entrena con el entrenador MLX de Stability, que sólo hay para el Mac.')}</p>
+      <p class="mcpnota">${laiTL('Un estilo entrenado en un Mac vale igual aquí: copia su .safetensors a la carpeta de estilos de este ordenador. Al usarlo se baja una vez Medium sin comprimir (unos 7 GB), que es el que admite estilos.')}</p>`
+    : !uf.instalado ? `
+      <p>${laiTL('Underfit es el panel de Dadabots para entrenar estilos de Stable Audio 3, con el entrenador MLX de Stability. Se instala junto a Loop Kreaitor para Mac con su instalador, marcando «Estilos».')}</p>
       <p class="mcpnota">${T('Ocupa unos 6 GB más: el modelo base de Medium (2,9 GB), el codificador de audio (1,7 GB) y Underfit con su Python. Dadabots recomienda 16 GB de memoria o más.')}</p>
       <ol class="mcplista"><li>${T('Descarga el instalador:')} <button class="pill on" data-laidescest>${T('Descargar el instalador')}</button></li>
         <li>${T('Abre Terminal (Aplicaciones ▸ Utilidades), pega esta línea y pulsa Intro:')}<br><code translate="no">${LAI_MAC_ORDEN}</code> <button class="pill" data-laicopiar>${T('Copiar')}</button></li></ol>`
@@ -917,6 +977,7 @@ function laiEstCuerpo() {
       <div data-laiests>${L.estilos}</div>
       <p class="mcpnota">${T('Se eligen en la sección ESTILO del Loop Kreaitor, con su fuerza: por debajo del 100 % se mezcla con el Medium de siempre. Sólo con MEDIUM.')}</p>
       <p class="mcpnota">${T('Un .safetensors de Stable Audio 3 Medium que dejes en la carpeta de estilos también aparece.')} <button class="pill" data-laifinder="__estilos">${T('Ver la carpeta')}</button></p>`;
+  if (LAI_FUERA) return sec('estilos', 'Estilos', estilos) + sec('entrenar', 'Entrenar en Underfit', entrenar);
   return sec('material', 'Material para entrenar', material) + sec('entrenar', 'Entrenar en Underfit', entrenar) + sec('estilos', 'Estilos', estilos);
 }
 function laiEstPintar() {
@@ -950,7 +1011,7 @@ function laiEstPintar() {
     try {
       const lista = await sacar(o);
       if (!lista.length) { laiEstAviso(T('No hay nada que mandar: está en silencio o no hay audios')); return; }
-      const n = await laiMaterialMandar(conjunto, lista, (i, t) => laiEstAviso(T('Mandando al Mac… {i} de {n}').replace('{i}', i).replace('{n}', t)));
+      const n = await laiMaterialMandar(conjunto, lista, (i, t) => laiEstAviso(laiTL('Mandando al Mac… {i} de {n}').replace('{i}', i).replace('{n}', t)));
       laiEstAviso(T('{n} audios añadidos a «{c}»').replace('{n}', n).replace('{c}', conjunto)
         + (lista.grandes && lista.grandes.length ? ' · ' + T('{n} pasan de 60 MB y no van').replace('{n}', lista.grandes.length) : ''));
     } catch (er) {
@@ -1085,9 +1146,9 @@ function laiPanelEstilo(dev, apply) {
     const medium = laiModelo(dev) === 'medium', est = laiEstilos(), id = String(dev.params.est || '');
     const conocido = !id || est.some(x => x.id === id);
     const tx = !medium ? T('Los estilos son de MEDIUM')
-      : !LAI_MAC.est ? T('Con Loop Kreaitor para Mac')
-        : !laiMacConEstilos() ? T('Actualiza Loop Kreaitor para Mac')
-          : id && !conocido ? T('Ese estilo ya no está en el Mac')
+      : !LAI_MAC.est ? laiTL('Con Loop Kreaitor para Mac')
+        : !laiMacConEstilos() ? laiTL('Actualiza Loop Kreaitor para Mac')
+          : id && !conocido ? laiTL('Ese estilo ya no está en el Mac')
             : !est.length ? T('Todavía no hay estilos: Estilos…') : '';
     const clave = [medium, id, tx, est.map(x => x.id + ':' + x.paso).join('|'), IDIOMA].join('#');
     if (clave === ant) return;
@@ -1173,15 +1234,15 @@ async function laiGenerar(dev, hueco) {
       const gen = motor === 'mac' ? laiMacGenerar : q => window.dawningNativo.generarLoop(q);
       /* El estilo, sólo al Mac y sólo con Medium (`laiEstiloPedido`). */
       const est = motor === 'mac' ? laiEstiloPedido(dev, modelo) : null;
-      const txGen = motor === 'mac' ? T('Generando {m} en el Mac…').replace('{m}', nomMod) : T('Generando con el motor nativo…');
+      const txGen = motor === 'mac' ? laiTL('Generando {m} en el Mac…').replace('{m}', nomMod) : T('Generando con el motor nativo…');
       laiEstado(dev.id, txGen, null);
       const x = await gen({
         prompt: p.prompt, segundos: p.segundos, semilla: sem, pasos: LAI.PASOS, modelo,
         estilo: est ? est.estilo : null, fuerza: est ? est.fuerza : null,
-        progreso: (f, m) => laiEstado(dev.id, m ? T('Generando {m} en el Mac… paso {i} de {n}').replace('{m}', nomMod).replace('{i}', m.i).replace('{n}', m.n) : txGen, f),
+        progreso: (f, m) => laiEstado(dev.id, m ? laiTL('Generando {m} en el Mac… paso {i} de {n}').replace('{m}', nomMod).replace('{i}', m.i).replace('{n}', m.n) : txGen, f),
         fase: m => laiEstado(dev.id, m.f === 'bajando'
-          ? T('Bajando {m} al Mac… {n} de {t}').replace('{m}', nomMod).replace('{n}', laiGB(m.n || 0)).replace('{t}', laiGB(m.total || 0))
-          : T('Cargando {m} en el Mac…').replace('{m}', nomMod), m.f === 'bajando' && m.total ? m.n / m.total : null),
+          ? laiTL('Bajando {m} al Mac… {n} de {t}').replace('{m}', nomMod).replace('{n}', laiGB(m.n || 0)).replace('{t}', laiGB(m.total || 0))
+          : laiTL('Cargando {m} en el Mac…').replace('{m}', nomMod), m.f === 'bajando' && m.total ? m.n / m.total : null),
         cancelado: () => LAI.cancelar
       });
       if (LAI.cancelar) throw Object.assign(new Error(LAI_CANCELADO), { cancelado: true });
@@ -1212,7 +1273,7 @@ async function laiGenerar(dev, hueco) {
     LAI.res.set(dev.id, { c, p, a, sem, motor: r.motor, s, talCual: !!+dev.params.tono, buf: BUFFERS.get(c.bufId),
       hueco: hueco || null, volcado: null, v: (LAI.res.get(dev.id) || { v: 0 }).v + 1 });
     laiPurgar();
-    laiEstado(dev.id, T('Listo en {s} s · {m}').replace('{s}', s.toFixed(1)).replace('{m}', T(LAI_NOMBRE_MOTOR[r.motor] || r.motor)), null);
+    laiEstado(dev.id, T('Listo en {s} s · {m}').replace('{s}', s.toFixed(1)).replace('{m}', laiTL(LAI_NOMBRE_MOTOR[r.motor] || r.motor)), null);
     /* Suena solo al acabar, con la canción; si ya sonaba el anterior, lo
        sustituye en el siguiente punto de la rejilla. */
     laiEscuchar(dev, true);
@@ -1396,7 +1457,7 @@ function laiResumen(r) {
   const donde = !r.volcado ? T('Sin volcar: Escuchar lo toca con la canción; Volcar lo deja en la pista')
     : r.volcado.s != null && P.lanz && P.lanz.escenas[r.volcado.s] ? T('Volcado en el Lanzador, escena {e}').replace('{e}', P.lanz.escenas[r.volcado.s].name)
       : T('Volcado en el compás {n}').replace('{n}', barraEn(r.volcado.at || 0).bar + 1);
-  return [tempo, tono, T('Semilla') + ' ' + r.sem + ' · ' + LAI_MODELO_NOMBRE[(r.c.loopai && r.c.loopai.modelo) || 'small'] + ' · ' + T(LAI_NOMBRE_MOTOR[r.motor] || r.motor)
+  return [tempo, tono, T('Semilla') + ' ' + r.sem + ' · ' + LAI_MODELO_NOMBRE[(r.c.loopai && r.c.loopai.modelo) || 'small'] + ' · ' + laiTL(LAI_NOMBRE_MOTOR[r.motor] || r.motor)
     + (r.c.loopai && r.c.loopai.estilo ? ' · ' + T('estilo') + ' ' + r.c.loopai.estilo + ' ' + Math.round(100 * r.c.loopai.fuerza) + ' %' : '')
     + ' · ' + r.s.toFixed(1) + ' s', donde];
 }
@@ -1570,7 +1631,7 @@ function laiPanelMotor(dev, apply) {
   const caja = el('div', 'laimotor');
   const sel = document.createElement('select');
   sel.className = 'laisel';
-  LAI_MOTORES.forEach(([k, n]) => { if (k !== 'nativo' || laiNativo()) sel.appendChild(new Option(T(n), k)); });
+  LAI_MOTORES.forEach(([k, n]) => { if (k !== 'nativo' || laiNativo()) sel.appendChild(new Option(k === 'mac' ? laiTL(n).replace(/^Mac\b/, LAI_SO_NOMBRE) : T(n), k)); });
   sel.value = laiMotorGuardado();
   if (sel.selectedIndex < 0) sel.value = 'auto';
   sel.setAttribute('aria-label', T('Motor'));
@@ -1581,8 +1642,8 @@ function laiPanelMotor(dev, apply) {
   const olv = el('button', 'sw'); olv.type = 'button'; olv.textContent = T('Olvidar el modelo');
   olv.title = T('Borra de este navegador los 683 MB del modelo; se vuelven a bajar la próxima vez');
   olv.onclick = async () => { await laiOlvidar(); ant = ''; };
-  const ins = el('button', 'sw'); ins.type = 'button'; ins.textContent = T('Loop Kreaitor para Mac…');
-  ins.title = T('Instalar Loop Kreaitor para Mac, ver cómo está o quitarlo');
+  const ins = el('button', 'sw'); ins.type = 'button'; ins.textContent = laiTL('Loop Kreaitor para Mac…');
+  ins.title = laiTL('Instalar Loop Kreaitor para Mac, ver cómo está o quitarlo');
   ins.onclick = () => laiMacDialogo(LAI_MAC.est ? 'estado' : 'instalar');
   const bs = el('div', 'laifila'); bs.append(olv, ins);
   caja.append(fs, mod, mac, bs);
@@ -1595,7 +1656,7 @@ function laiPanelMotor(dev, apply) {
   const pinta = () => {
     if (!caja.isConnected) return;
     const medium = laiModelo(dev) === 'medium';
-    const t = medium ? T('Medium corre en Loop Kreaitor para Mac') : T('Navegador: ') + txt();
+    const t = medium ? laiTL('Medium corre en Loop Kreaitor para Mac') : T('Navegador: ') + txt();
     if (t !== ant) { ant = t; mod.textContent = t; }
     const tm = laiMacLinea(laiModelo(dev));
     if (tm !== antMac) { antMac = tm; mac.textContent = tm; mac.classList.toggle('on', !!LAI_MAC.est); }
