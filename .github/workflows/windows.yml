@@ -26,6 +26,9 @@ jobs:
         run: |
           node _mac/linux/prueba-nulo.js "$PWD/_mac/addon/motor1.node" 64
           node _mac/linux/prueba-nulo.js "$PWD/_mac/addon/motor1.node" 128
+      - name: WASAPI (la lista; el sonido, si la máquina tiene tarjeta)
+        shell: bash
+        run: node _windows/pruebas/prueba-aparato.js "$PWD/_mac/addon/motor1.node" 128
       - name: El Mac y Linux siguen compilando
         working-directory: _mac/addon
         shell: bash

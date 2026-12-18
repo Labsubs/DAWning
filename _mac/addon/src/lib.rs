@@ -34,6 +34,9 @@ mod ca;
 /// El aparato de Core Audio (macOS).
 #[cfg(target_os = "macos")]
 mod coreaudio;
+/// El aparato de WASAPI (Windows).
+#[cfg(windows)]
+mod wasapi;
 /// El aparato nulo: un reloj sin sonido, para pruebas y CI (todos los sistemas).
 mod nulo;
 /// Los ayudantes de plugins (fase 5).
@@ -236,6 +239,8 @@ pub fn aparatos() -> Vec<Aparato> {
     let mut v: Vec<Aparato> = Vec::new();
     #[cfg(target_os = "macos")]
     v.extend(coreaudio::aparatos());
+    #[cfg(windows)]
+    v.extend(wasapi::aparatos());
     if let Some(a) = nulo::aparato() { v.push(a); }
     v
 }
@@ -284,7 +289,9 @@ pub fn abrir(id: u32, buffer: u32, frecuencia: f64, hilos: u32, ganancia: f64) -
 /// El aparato de verdad de cada sistema.
 #[cfg(target_os = "macos")]
 fn preparar_sistema(id: u32, buffer: u32, frecuencia: f64) -> Result<Preparado> { coreaudio::preparar(id, buffer, frecuencia) }
-#[cfg(not(target_os = "macos"))]
+#[cfg(windows)]
+fn preparar_sistema(id: u32, buffer: u32, frecuencia: f64) -> Result<Preparado> { wasapi::preparar(id, buffer, frecuencia) }
+#[cfg(not(any(target_os = "macos", windows)))]
 fn preparar_sistema(_id: u32, _buffer: u32, _frecuencia: f64) -> Result<Preparado> {
     Err(Error::from_reason("aún no hay aparatos de audio de este sistema en el motor (sólo el nulo)"))
 }
