@@ -76,6 +76,7 @@ function bomba() {
     ses.tcl('proc ::dw_resp {que script} {if {[catch {uplevel #0 $script} r]} {set r "ERROR $r"}; pdsend "__dw $que [::dw_limpio $r]"}');
     ses.tcl('proc ::dw_textos {w} {set t {}; foreach i [$w.c find all] {if {[$w.c type $i] eq "text"} {append t [$w.c itemcget $i -text] |}}; return $t}');
     ses.tcl('catch {rename ::pdwindow::error ::dw_error; proc ::pdwindow::error {args} {catch {pdsend "__dw error [::dw_limpio [join $args]]"}; ::dw_error {*}$args}}');
+    ses.tcl('catch {rename ::pdwindow::fatal ::dw_fatal; proc ::pdwindow::fatal {args} {catch {pdsend "__dw error [::dw_limpio [string range [join $args] 0 600]]"}; ::dw_fatal {*}$args}}');
   }
   if (!FALSO) ses.tcl('::dw_resp hola {list Tk [info patchlevel] · [info commands ::pdtk_pd_startup] · [namespace exists ::pdwindow]}');
   ok(A.pd.guiAbrir(0) === 0, 'guiAbrir(0)');
