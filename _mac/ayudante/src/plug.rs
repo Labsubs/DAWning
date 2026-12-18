@@ -676,6 +676,7 @@ impl HostHandlers for Anfitrion {
    temporizadores (id, periodo, cuándo toca) y descriptores (fd, banderas).
    Lo atiende `ClapInst::atender` en cada vuelta del bucle (ventana_x11.rs). */
 #[derive(Default)]
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub struct Principal {
     timers: std::cell::RefCell<Vec<(u32, u32, std::time::Instant)>>,
     sig: std::cell::Cell<u32>,
