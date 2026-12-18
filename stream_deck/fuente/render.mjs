@@ -1,9 +1,13 @@
 // Pinta las teclas a 144×144 con Chromium. Lee iconos.json (lo escribe construir.py) y deja los PNG en out/png.
-import pw from '/home/claude/.npm-global/lib/node_modules/playwright/index.js';
+// (18-dic-2026) Con SD_JSON y SD_PNG, otro .json y otra carpeta (streamcontroller.py);
+// PLAYWRIGHT y CHROMIUM, otro playwright y otro Chromium.
 import fs from 'fs';
+import path from 'path';
+const pw = (await import(process.env.PLAYWRIGHT || '/home/claude/.npm-global/lib/node_modules/playwright/index.js')).default;
 const { chromium } = pw;
-const D = '/home/claude/sd/';
-const L = JSON.parse(fs.readFileSync(D + 'iconos.json', 'utf8'));
+const D = path.dirname(new URL(import.meta.url).pathname) + '/';
+const L = JSON.parse(fs.readFileSync(process.env.SD_JSON || D + 'iconos.json', 'utf8'));
+const PNG = (process.env.SD_PNG || D + 'out/png') + '/';
 const f64 = f => 'data:font/woff2;base64,' + fs.readFileSync(D + f).toString('base64');
 const css = `
 @font-face{font-family:AN;src:url(${f64('archivo-narrow-latin-700-normal.woff2')});font-weight:700}
@@ -34,16 +38,16 @@ body{background:#000;width:400px;height:400px}
 .marca i{font-style:normal;color:#E86A33}
 .k.pack{background:#0C0E10}
 `;
-const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium' });
 const pg = await b.newPage({ viewport: { width: 400, height: 400 }, deviceScaleFactor: 1 });
 await pg.setContent(`<style>${css}</style><div id="k"></div>`);
 await pg.evaluate(() => document.fonts.ready);
-fs.mkdirSync(D + 'out/png', { recursive: true });
+fs.mkdirSync(PNG, { recursive: true });
 for (const it of L) {
   await pg.evaluate(it => { document.getElementById('k').outerHTML = it.html; }, it);
   await pg.evaluate(() => document.fonts.ready);
   const el = await pg.$('#k');
-  await el.screenshot({ path: D + 'out/png/' + it.id + '.png', omitBackground: false });
+  await el.screenshot({ path: PNG + it.id + '.png', omitBackground: false });
 }
 await b.close();
 console.log(L.length + ' teclas');

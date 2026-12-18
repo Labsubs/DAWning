@@ -19,11 +19,9 @@ como DAWning.app en el Mac.
 pasar `instalar.sh`. El registro del servidor está en
 `~/.local/state/DAWning/servidor.log`.
 
-## Lo que todavía no hay en Linux
+## Lo que no hace esta versión
 
-- La aplicación nativa (motor de audio propio y plugins VST3/CLAP): en camino.
-- Los programas aparte «para Mac» (Loop Kreaitor y Kit Kreaitor nativos,
-  Ableton): en camino. Loop Kreaitor, Kit Kreaitor y Separar stems del
-  navegador sí funcionan.
+- El motor de audio propio y los plugins VST3/CLAP son de **DAWning (Linux)**
+  (AppImage o .deb; ver `docs/installation-linux.md`).
 - En Chrome, una interfaz de audio se abre con dos canales de entrada como
   mucho (límite de Chrome en todos los sistemas).

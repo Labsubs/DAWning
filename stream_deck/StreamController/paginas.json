@@ -1,0 +1,363 @@
+{
+ "DAWning": [
+  {
+   "xy": "0,0",
+   "png": "play-stop",
+   "nombre": "Reproducir / parar",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "space",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "1,0",
+   "png": "grabar",
+   "nombre": "Grabar",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "f9",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "2,0",
+   "png": "inicio",
+   "nombre": "Ir al principio",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "home",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "3,0",
+   "png": "bucle-seleccion",
+   "nombre": "Bucle = selección",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "alt+l",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "4,0",
+   "png": "marcador-anterior",
+   "nombre": "Marcador anterior",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "alt+left",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "0,1",
+   "png": "marcador-siguiente",
+   "nombre": "Marcador siguiente",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "alt+right",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "1,1",
+   "png": "deshacer",
+   "nombre": "Deshacer",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "ctrl+z",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "2,1",
+   "png": "rehacer",
+   "nombre": "Rehacer",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "ctrl+shift+z",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "3,1",
+   "png": "duplicar",
+   "nombre": "Duplicar",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "ctrl+d",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "4,1",
+   "png": "partir",
+   "nombre": "Partir en el cabezal",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "ctrl+e",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "0,2",
+   "png": "guardar",
+   "nombre": "Guardar",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "ctrl+s",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "1,2",
+   "png": "exportar",
+   "nombre": "Exportar",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "alt+e",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "2,2",
+   "png": "arreglo-mezclador",
+   "nombre": "Cambiar de vista",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "tab",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "3,2",
+   "png": "ajustar-zoom",
+   "nombre": "Ajustar el zoom",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "f",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "4,2",
+   "png": "mas-pistas-herramientas",
+   "nombre": "Pistas y herramientas",
+   "accion": {
+    "id": "com_core447_DeckPlugin::ChangePage",
+    "settings": {
+     "selected_page": "@DAWning · más",
+     "return_timeout": 0
+    }
+   }
+  }
+ ],
+ "DAWning · más": [
+  {
+   "xy": "0,0",
+   "png": "volver",
+   "nombre": "Volver",
+   "accion": {
+    "id": "com_core447_DeckPlugin::GoToPreviousPage",
+    "settings": {}
+   }
+  },
+  {
+   "xy": "1,0",
+   "png": "nueva-audio",
+   "nombre": "Nueva pista de audio",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "alt+a",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "2,0",
+   "png": "nueva-midi",
+   "nombre": "Nueva pista MIDI",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "alt+m",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "3,0",
+   "png": "nueva-drum-aux",
+   "nombre": "Nueva pista Drum Aux",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "alt+d",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "4,0",
+   "png": "nuevo-grupo",
+   "nombre": "Nuevo grupo",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "alt+g",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "0,1",
+   "png": "nuevo-retorno",
+   "nombre": "Nuevo retorno",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "alt+r",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "1,1",
+   "png": "puntero",
+   "nombre": "Herramienta Puntero",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "v",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "2,1",
+   "png": "seleccion-area",
+   "nombre": "Selección por área",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "s",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "3,1",
+   "png": "cuchilla",
+   "nombre": "Cuchilla",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "b",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "4,1",
+   "png": "goma",
+   "nombre": "Goma",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "e",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "0,2",
+   "png": "silenciar",
+   "nombre": "Herramienta Silenciar",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "m",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "1,2",
+   "png": "automatizacion",
+   "nombre": "Ver u ocultar la automatización",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "a",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "2,2",
+   "png": "panel-detalle",
+   "nombre": "Plegar o desplegar el detalle",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "f4",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "3,2",
+   "png": "navegador",
+   "nombre": "Plegar o desplegar el navegador",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "f3",
+     "delay": 0.02
+    }
+   }
+  },
+  {
+   "xy": "4,2",
+   "png": "guia",
+   "nombre": "Abrir la guía",
+   "accion": {
+    "id": "com_core447_OSPlugin::EasyHotkey",
+    "settings": {
+     "hotkey": "f1",
+     "delay": 0.02
+    }
+   }
+  }
+ ]
+}
