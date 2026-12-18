@@ -467,8 +467,13 @@ impl Alojado {
             caida::haciendo("soltando un plugin quitado");
             if self.c.inst.soltar() {
                 // lo que ha dejado libre, devuelto al sistema (malloc se lo guardaba)
+                #[cfg(target_vendor = "apple")]
                 extern "C" { fn malloc_zone_pressure_relief(zone: *mut std::ffi::c_void, goal: usize) -> usize; }
+                #[cfg(target_vendor = "apple")]
                 let n = unsafe { malloc_zone_pressure_relief(std::ptr::null_mut(), 0) };
+                // (fuera del Mac, malloc no tiene esa llamada: no se sabe cuánto)
+                #[cfg(not(target_vendor = "apple"))]
+                let n = 0usize;
                 eprintln!("[dawning-plugin] soltado: {} ({} MB devueltos)", self.c.nombre, n >> 20);
             }
         }
