@@ -70,6 +70,8 @@ jobs:
           sudo apt-get update -q >/dev/null && sudo apt-get install -y -q jackd2 xvfb >/dev/null
           (jackd -d dummy -r 48000 -p 256 -C 2 -P 2 >/tmp/jackd.log 2>&1 &) ; sleep 2
           npm i --no-save --silent playwright@1.63.0
+          # Como un usuario del grupo audio (limits.conf de jackd2): rtprio y memlock.
+          sudo prlimit --pid $$ --rtprio=95:95 --memlock=unlimited:unlimited
           xvfb-run -a node _mac/linux/prueba-app.js "$PWD/DAWning-linux-x64"
       - uses: actions/upload-artifact@v4
         with: { name: DAWning-linux-x64, path: DAWning-linux-x64.tar.gz }
