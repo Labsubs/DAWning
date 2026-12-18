@@ -285,6 +285,38 @@ jobs:
           try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://127.0.0.1:9913/estado | Out-Null; "sigue funcionando"; exit 1 } catch { "parado" }
           exit 0
 
+  pd:
+    # EDITAR un dispositivo de Pd (fase 6): la interfaz de Pd vanilla de
+    # Windows (wish86.exe con tcl\pd-gui.tcl) enganchada al Pd de WebAssembly
+    # de DAWning, de verdad: _mac/app/pdgui.js y _mac/banco/pdgui-prueba.js.
+    name: Pd (EDITAR con la interfaz de Pd) en Windows
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Pd vanilla de verdad (msp.ucsd.edu), como lo deja su .zip
+        shell: powershell
+        run: |
+          $h = (Invoke-WebRequest -UseBasicParsing https://msp.ucsd.edu/software.html).Content
+          $n = [regex]::Matches($h, 'pd-0\.\d+-\d+\.msw\.zip') | ForEach-Object Value | Sort-Object -Unique | Select-Object -Last 1
+          "Pd: $n"; if (-not $n) { exit 1 }
+          Invoke-WebRequest -UseBasicParsing "https://msp.ucsd.edu/Software/$n" -OutFile "$env:RUNNER_TEMP\pd.zip"
+          New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\Programs" | Out-Null
+          Expand-Archive "$env:RUNNER_TEMP\pd.zip" "$env:LOCALAPPDATA\Programs" -Force
+          Get-ChildItem "$env:LOCALAPPDATA\Programs" | Select-Object Name
+      - name: DAWning la encuentra sola
+        shell: bash
+        run: node -e "const p=require('./_mac/app/pdgui.js'); const e=p.buscarPd(); console.log(e, p.argumentosPd(e||'', 1)); if (!e) process.exit(1)"
+      - name: La interfaz de Pd enganchada al Pd de DAWning
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          node _pruebas/pd/preparar-pdgui.js dawning.html "$RUNNER_TEMP/pdgui"
+          node _mac/banco/pdgui-prueba.js "$RUNNER_TEMP/pdgui"
+
   pagina:
     name: Página, lanzador y servidor en Windows
     runs-on: windows-latest
