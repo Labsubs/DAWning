@@ -30,13 +30,30 @@
 //! [3] su mSampleTime, [4] su mRateScalar, [5] el número de bloque y (6y)
 //! [6] la hora en ns a la que empezó la llamada (el MIDI de entrada la usa
 //! para dejar cada nota a una distancia fija de su marca: midi-nativo.js).
+//!
+//! (18-dic-2026) La marca del reloj del motor (`Marca`, `anotar_reloj`,
+//! `registrar_reloj`) vale en todos los sistemas; abrir OTRO aparato
+//! (`abrir_entrada`) es, de momento, sólo de Core Audio: fuera del Mac
+//! contesta que no hay.
+#[cfg(target_os = "macos")]
 use crate::ca;
+use crate::plataforma;
 use napi::bindgen_prelude::*;
+#[cfg(target_os = "macos")]
 use std::os::raw::c_void;
 use std::sync::atomic::{AtomicI32, AtomicUsize, Ordering};
+#[cfg(target_os = "macos")]
 use std::sync::Mutex;
 
+/// La marca de tiempo de un bloque del aparato del motor: la hora del
+/// sistema de su entrada (si el aparato la da; si no, la de ahora), su
+/// número de muestra y su escala (la deriva del reloj del aparato; 1 si no
+/// la da). En Core Audio, su AudioTimeStamp.
+#[derive(Clone, Copy)]
+pub struct Marca { pub host: Option<u64>, pub muestra: f64, pub escala: f64 }
+
 #[napi(object)]
+#[allow(dead_code)]
 pub struct EntradaAbierta {
     pub canales: u32,
     pub frecuencia: f64,
@@ -48,6 +65,7 @@ pub struct EntradaAbierta {
     pub nombre: String,
 }
 
+#[cfg(target_os = "macos")]
 struct Captura {
     dev: u32,
     proc_id: *mut c_void,
@@ -66,25 +84,25 @@ struct Captura {
     salto_s: f64,
     salto_h: f64,
 }
+#[cfg(target_os = "macos")]
 unsafe impl Send for Captura {}
 
+#[cfg(target_os = "macos")]
 static CAPTURAS: Mutex<Vec<usize>> = Mutex::new(Vec::new());
 /// La cabecera del reloj del aparato del motor (`registrar_reloj`).
 pub static RELOJ: AtomicUsize = AtomicUsize::new(0);
 
 fn a_ns(a: u64, tb: (u64, u64)) -> f64 { a as f64 * tb.0 as f64 / tb.1 as f64 }
 unsafe fn seq(cab: *mut f64) -> &'static AtomicI32 { &*(cab as *const AtomicI32) }
+#[cfg(target_os = "macos")]
 unsafe fn estado(cab: *mut f64) -> &'static AtomicI32 { &*((cab as *const AtomicI32).add(1)) }
 
 /// Lo que deja la llamada del aparato del motor en cada bloque, antes de
 /// despertar a los hilos (que lo leen después: el semáforo lo ordena).
-pub unsafe fn anotar_reloj(te: *const ca::AudioTimeStamp, gen: u64, tb: (u64, u64), ahora: u64) {
+pub unsafe fn anotar_reloj(m: Marca, gen: u64, tb: (u64, u64), ahora: u64) {
     let p = RELOJ.load(Ordering::Acquire) as *mut f64;
     if p.is_null() { return; }
-    let (h, s, r) = if te.is_null() { (ca::mach_absolute_time(), 0.0, 1.0) } else {
-        let t = &*te;
-        (if t.mFlags & 2 != 0 { t.mHostTime } else { ca::mach_absolute_time() }, t.mSampleTime, if t.mFlags & 4 != 0 && t.mRateScalar > 0.0 { t.mRateScalar } else { 1.0 })
-    };
+    let (h, s, r) = (m.host.unwrap_or_else(plataforma::ahora), m.muestra, m.escala);
     let q = seq(p);
     q.fetch_add(1, Ordering::AcqRel);
     *p.add(2) = a_ns(h, tb); *p.add(3) = s; *p.add(4) = r; *p.add(5) = gen as f64; *p.add(6) = a_ns(ahora, tb);
@@ -101,6 +119,7 @@ pub fn registrar_reloj(mut cab: Float64Array) -> Result<()> {
 }
 
 /// La llamada de Core Audio del otro aparato: copiar y apuntar. Nada más.
+#[cfg(target_os = "macos")]
 extern "C" fn llamada_entrada(_dev: u32, _ahora: *const ca::AudioTimeStamp, ent: *const ca::AudioBufferList, te: *const ca::AudioTimeStamp,
                               _sal: *mut ca::AudioBufferList, _ts: *const ca::AudioTimeStamp, cliente: *mut c_void) -> i32 {
     unsafe {
@@ -150,6 +169,7 @@ extern "C" fn llamada_entrada(_dev: u32, _ahora: *const ca::AudioTimeStamp, ent:
 /// admite (en Core Audio el buffer es de cada proceso: no les cambia nada a
 /// los demás), y al cerrar lo deja como estaba. JavaScript tiene que guardar
 /// vivos los dos SharedArrayBuffer mientras esté abierta.
+#[cfg(target_os = "macos")]
 #[napi]
 pub fn abrir_entrada(id: u32, mut anillo: Float32Array, mut cab: Float64Array, buffer: u32) -> Result<EntradaAbierta> {
     if cab.len() < 16 { return Err(Error::from_reason("la cabecera necesita 16 doubles")); }
@@ -163,7 +183,7 @@ pub fn abrir_entrada(id: u32, mut anillo: Float32Array, mut cab: Float64Array, b
         if buffer > 0 && buffer != buffer_orig {
             let r: ca::Rango = ca::leer(id, ca::dir(ca::BUFFER_RANGO, ca::GLOB)).unwrap_or_default();
             let b = (buffer as f64).max(r.mMinimum).min(if r.mMaximum > 0.0 { r.mMaximum } else { buffer as f64 }) as u32;
-            if b != buffer_orig && crate::escribir_con_tope(id, ca::dir(ca::BUFFER, ca::GLOB), b, 2000).is_none() { return Err(Error::from_reason("el aparato no contesta a Core Audio")); }
+            if b != buffer_orig && crate::coreaudio::escribir_con_tope(id, ca::dir(ca::BUFFER, ca::GLOB), b, 2000).is_none() { return Err(Error::from_reason("el aparato no contesta a Core Audio")); }
         }
         let b: u32 = ca::leer(id, ca::dir(ca::BUFFER, ca::GLOB)).unwrap_or(0);
         let sr: f64 = ca::leer(id, ca::dir(ca::FRECUENCIA, ca::GLOB)).unwrap_or(0.0);
@@ -195,11 +215,13 @@ pub fn abrir_entrada(id: u32, mut anillo: Float32Array, mut cab: Float64Array, b
     }
 }
 
+#[cfg(target_os = "macos")]
 unsafe fn restaurar(c: &Captura) {
-    if c.buffer_orig > 0 { let _ = crate::escribir_con_tope(c.dev, ca::dir(ca::BUFFER, ca::GLOB), c.buffer_orig, 1500); }
+    if c.buffer_orig > 0 { let _ = crate::coreaudio::escribir_con_tope(c.dev, ca::dir(ca::BUFFER, ca::GLOB), c.buffer_orig, 1500); }
 }
 
 /// Cierra la del aparato `id` (o todas, con 0). Devuelve cuántas ha cerrado.
+#[cfg(target_os = "macos")]
 #[napi]
 pub fn cerrar_entrada(id: u32) -> u32 {
     let mut l = CAPTURAS.lock().unwrap();
@@ -217,3 +239,14 @@ pub fn cerrar_entrada(id: u32) -> u32 {
     });
     k
 }
+
+/// Fuera del Mac, de momento, no se abren otros aparatos (en JACK todas las
+/// entradas son del mismo servidor: llegarán por el aparato del motor).
+#[cfg(not(target_os = "macos"))]
+#[napi]
+pub fn abrir_entrada(_id: u32, _anillo: Float32Array, _cab: Float64Array, _buffer: u32) -> Result<EntradaAbierta> {
+    Err(Error::from_reason("abrir otro aparato de entrada aún no existe en este sistema"))
+}
+#[cfg(not(target_os = "macos"))]
+#[napi]
+pub fn cerrar_entrada(_id: u32) -> u32 { 0 }

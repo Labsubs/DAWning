@@ -27,18 +27,31 @@
 
 #[macro_use]
 extern crate napi_derive;
+/// (18-dic-2026) Lo que cada sistema hace a su manera: reloj, semáforos, tiempo real.
+mod plataforma;
+#[cfg(target_os = "macos")]
 mod ca;
+/// El aparato de Core Audio (macOS).
+#[cfg(target_os = "macos")]
+mod coreaudio;
+/// El aparato nulo: un reloj sin sonido, para pruebas y CI (todos los sistemas).
+mod nulo;
 /// Los ayudantes de plugins (fase 5).
 mod plugins;
 /// (6k) Las entradas de otros aparatos, leídas por el motor, y el reloj del suyo.
 mod entradas;
 /// (6y) El MIDI de entrada, leído por el motor (CoreMIDI → anillo → hilo 0).
+#[cfg(target_os = "macos")]
+mod midi;
+/// Fuera del Mac, de momento, sin MIDI en el motor (la página usa WebMIDI).
+#[cfg(not(target_os = "macos"))]
+#[path = "midi_otros.rs"]
 mod midi;
 
 use napi::bindgen_prelude::*;
 use std::os::raw::c_void;
 use std::sync::atomic::{AtomicBool, AtomicPtr, AtomicU32, AtomicU64, AtomicUsize, Ordering};
-use std::cell::RefCell;
+use plataforma::{abs_a_ns, ns_a_abs, Sem};
 
 const PRESUPUESTO: f64 = 0.80; // parte del periodo que esperamos a los hilos
 const CUBO_US: f64 = 10.0; // resolución del histograma de duración de la llamada
@@ -109,18 +122,19 @@ pub struct Estadisticas {
     pub computo_us: Vec<f64>,
 }
 
-struct Estado {
-    dev: u32,
-    proc_id: *mut c_void,
+pub(crate) struct Estado {
+    /// el aparato que mueve los bloques (Core Audio, JACK, nulo…)
+    back: Option<Box<dyn Backend>>,
     b: usize,
     hilos: usize,
     nin: usize,
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     nout: usize,
     ganancia: f32,
     tb: (u64, u64),
     periodo_abs: u64,
-    sem_go: Vec<*mut c_void>,
-    sem_hecho: *mut c_void,
+    sem_go: Vec<Sem>,
+    sem_hecho: Sem,
     wg: *mut c_void,
     gen: AtomicU64,
     parar: AtomicBool,
@@ -156,8 +170,6 @@ struct Estado {
     picos: Vec<f32>,
     t_inicio: u64,
     sobrecargas: AtomicU32,
-    buffer_orig: u32,
-    sr_orig: f64,
 }
 unsafe impl Send for Estado {}
 unsafe impl Sync for Estado {}
@@ -172,16 +184,36 @@ struct Compartido {
     listo: AtomicU32, parar: AtomicU32, seq: AtomicU64, hecho: AtomicU64, proc_ns: AtomicU64, b: AtomicU32,
     ent: [[f32; AY_MAXB]; 2], sal: [[f32; AY_MAXB]; 2],
 }
-struct Ayudante { c: *mut Compartido, sem: *mut libc::sem_t, nombre: std::ffi::CString, sem_nombre: std::ffi::CString, seq: u64 }
-thread_local! { static FICHA: RefCell<Option<Box<ca::Ficha>>> = const { RefCell::new(None) }; }
+struct Ayudante { c: *mut Compartido, sem: plataforma::SemCompartido, nombre: std::ffi::CString, sem_nombre: std::ffi::CString, seq: u64 }
 
-fn timebase() -> (u64, u64) {
-    let mut t = ca::Timebase::default();
-    unsafe { ca::mach_timebase_info(&mut t) };
-    (t.numer.max(1) as u64, t.denom.max(1) as u64)
+/// Lo que cada aparato hace para mover los bloques del motor. Su llamada
+/// (el IOProc de Core Audio, el `process` de JACK, el reloj del nulo) hace:
+/// `inicio_bloque`, copiar sus entradas a `e.ent` (y sus picos), `medio_bloque`,
+/// escribir `e.mezcla × e.ganancia` en sus salidas si éste dice que se oiga, y
+/// `fin_bloque`.
+pub(crate) trait Backend: Send {
+    /// Deja puesta la llamada del aparato, que recibe `p`; aún no suena.
+    unsafe fn enganchar(&mut self, p: *mut Estado) -> Result<()>;
+    fn arrancar(&mut self) -> Result<()>;
+    /// Para el aparato y quita su llamada: después no vuelve a llamar.
+    fn parar(&mut self);
+    /// Quita lo que escucha del aparato (las sobrecargas en Core Audio).
+    fn quitar_escuchas(&mut self, _p: *mut Estado) {}
+    /// Deja el aparato como estaba antes de abrirlo (buffer, frecuencia).
+    fn restaurar(&mut self, _b: usize) {}
 }
-fn abs_a_ns(a: u64, tb: (u64, u64)) -> u64 { (a as u128 * tb.0 as u128 / tb.1 as u128) as u64 }
-fn ns_a_abs(n: u64, tb: (u64, u64)) -> u64 { (n as u128 * tb.1 as u128 / tb.0 as u128) as u64 }
+
+/// Lo que da un aparato al prepararlo, para montar el estado.
+pub(crate) struct Preparado {
+    pub b: u32, pub sr: f64, pub nin: u32, pub nout: u32,
+    /// latencias en muestras: aparato ent/sal, margen ent/sal, stream ent/sal
+    pub lat: [u32; 6],
+    /// el grupo de audio del aparato (os_workgroup), o nulo
+    pub wg: *mut c_void,
+    pub back: Box<dyn Backend>,
+}
+
+fn timebase() -> (u64, u64) { plataforma::timebase() }
 fn anota(h: &[AtomicU32], abs: u64, tb: (u64, u64)) {
     let us = abs_a_ns(abs, tb) as f64 / 1000.0;
     h[((us / CUBO_US) as usize).min(CUBOS - 1)].fetch_add(1, Ordering::Relaxed);
@@ -200,115 +232,61 @@ fn estado<'a>() -> Result<&'a mut Estado> {
 
 #[napi]
 pub fn aparatos() -> Vec<Aparato> {
-    unsafe {
-        let def: u32 = ca::leer(ca::SISTEMA, ca::dir(ca::SALIDA_DEFECTO, ca::GLOB)).unwrap_or(0);
-        ca::leer_lista_u32(ca::SISTEMA, ca::dir(ca::DISPOSITIVOS, ca::GLOB))
-            .into_iter()
-            .map(|id| {
-                let r: ca::Rango = ca::leer(id, ca::dir(ca::BUFFER_RANGO, ca::GLOB)).unwrap_or_default();
-                Aparato {
-                    id,
-                    uid: ca::cadena(id, ca::dir(ca::UID, ca::GLOB)),
-                    nombre: ca::cadena(id, ca::dir(ca::NOMBRE, ca::GLOB)),
-                    entradas: ca::canales(id, ca::ENT),
-                    salidas: ca::canales(id, ca::SAL),
-                    frecuencia: ca::leer(id, ca::dir(ca::FRECUENCIA, ca::GLOB)).unwrap_or(0.0),
-                    buffer: ca::leer(id, ca::dir(ca::BUFFER, ca::GLOB)).unwrap_or(0),
-                    buffer_min: r.mMinimum as u32,
-                    buffer_max: r.mMaximum as u32,
-                    defecto: id == def,
-                    transporte: { let t: u32 = ca::leer(id, ca::dir(ca::TRANSPORTE, ca::GLOB)).unwrap_or(0); String::from_utf8_lossy(&t.to_be_bytes()).into_owned() },
-                    frecuencias: {
-                        let r = ca::leer_bytes(id, ca::dir(ca::FRECUENCIAS, ca::GLOB));
-                        let n = r.len() * 8 / 16; let p = r.as_ptr() as *const ca::Rango;
-                        let rangos: Vec<ca::Rango> = (0..n).map(|i| *p.add(i)).collect();
-                        [44100.0, 48000.0, 88200.0, 96000.0, 176400.0, 192000.0].into_iter()
-                            .filter(|f| rangos.iter().any(|r| *f >= r.mMinimum - 0.5 && *f <= r.mMaximum + 0.5)).collect()
-                    },
-                }
-            })
-            .collect()
-    }
-}
-
-unsafe fn lat_stream(dev: u32, scope: u32) -> u32 {
-    let s = ca::leer_lista_u32(dev, ca::dir(ca::STREAMS, scope));
-    s.first().and_then(|&st| ca::leer::<u32>(st, ca::dir(ca::LATENCIA, ca::GLOB))).unwrap_or(0)
+    #[allow(unused_mut)]
+    let mut v: Vec<Aparato> = Vec::new();
+    #[cfg(target_os = "macos")]
+    v.extend(coreaudio::aparatos());
+    if let Some(a) = nulo::aparato() { v.push(a); }
+    v
 }
 
 /// Prepara el aparato (frecuencia, buffer) y el estado; no arranca todavía:
 /// los hilos se crean después (`unirse` necesita el workgroup) y se arranca
-/// con `arrancar` cuando están listos. Guarda el buffer y la frecuencia de
-/// antes, que `cerrar` deja como estaban.
-/// Escribe una propiedad del aparato desde otro hilo y espera como mucho
-/// `ms`. La Symphony (driver de UA) se ha quedado dos veces sin contestar al
-/// cambiar el buffer: sin esto, el motor se colgaba con ella. Si no contesta,
-/// el hilo queda atrás (bloqueado en Core Audio) y se devuelve None.
-pub(crate) fn escribir_con_tope<T: Copy + Send + 'static>(id: u32, d: ca::Direccion, v: T, ms: u64) -> Option<i32> {
-    let (tx, rx) = std::sync::mpsc::channel();
-    std::thread::spawn(move || { let st = unsafe { ca::escribir(id, d, &v) }; let _ = tx.send(st); });
-    rx.recv_timeout(std::time::Duration::from_millis(ms)).ok()
-}
-const NO_CONTESTA: &str = "el aparato no contesta a Core Audio (se ha quedado colgado): apágalo y vuelve a encenderlo";
-
+/// con `arrancar` cuando están listos. El aparato guarda el buffer y la
+/// frecuencia de antes, que `cerrar` deja como estaban.
 #[napi]
 pub fn abrir(id: u32, buffer: u32, frecuencia: f64, hilos: u32, ganancia: f64) -> Result<Abierto> {
     if !ESTADO.load(Ordering::Acquire).is_null() { return Err(Error::from_reason("ya hay uno abierto")); }
+    let pr = if id == nulo::ID { nulo::preparar(buffer, frecuencia)? } else { preparar_sistema(id, buffer, frecuencia)? };
+    let Preparado { b, sr, nin, nout, lat: [lae, las, me, ms, lse, lss], wg, back } = pr;
+    let tb = timebase();
+    let h = hilos.max(1) as usize;
+    let e = Box::new(Estado {
+        back: Some(back), b: b as usize, hilos: h, nin: nin as usize, nout: nout as usize, ganancia: ganancia as f32, tb,
+        periodo_abs: ns_a_abs((b as f64 / sr * 1e9) as u64, tb),
+        sem_go: (0..h).map(|_| Sem::nuevo()).collect(),
+        sem_hecho: Sem::nuevo(), wg,
+        gen: AtomicU64::new(0), parar: AtomicBool::new(false),
+        hecho_gen: (0..h).map(|_| AtomicU64::new(0)).collect(), visto: (0..h).map(|_| AtomicU64::new(0)).collect(),
+        ent: vec![0.0; (nin.max(1) * b) as usize], sal: (0..h).map(|_| vec![0.0; (nout.max(2) * b) as usize]).collect(),
+        reg_ent: (0..h).map(|_| AtomicUsize::new(0)).collect(), reg_sal: (0..h).map(|_| AtomicUsize::new(0)).collect(),
+        mezcla: vec![0.0; (nout.max(2) * b) as usize], ayudante: None, tarde_plugin: 0, h_plugin: vec![0; CUBOS], tarde_decima: [0; 20],
+        t_gen: AtomicU64::new(0), t_desp: (0..h).map(|_| AtomicU64::new(0)).collect(),
+        h_desp: (0..CUBOS).map(|_| AtomicU32::new(0)).collect(), h_comp: (0..CUBOS).map(|_| AtomicU32::new(0)).collect(),
+        bloques: 0, tarde: 0, tarde_ini: 0, raros: 0, hist: vec![0; CUBOS], max_abs: 0, ultimo: 0, desvio_max: 0,
+        tarde_hilo: vec![0; h], picos: vec![0.0; nin as usize], t_inicio: 0, sobrecargas: AtomicU32::new(0),
+    });
+    let p = Box::into_raw(e);
     unsafe {
-        let buffer_orig: u32 = ca::leer(id, ca::dir(ca::BUFFER, ca::GLOB)).unwrap_or(0);
-        let sr_orig: f64 = ca::leer(id, ca::dir(ca::FRECUENCIA, ca::GLOB)).unwrap_or(0.0);
-        if frecuencia > 0.0 && (sr_orig - frecuencia).abs() > 0.5 {
-            if escribir_con_tope(id, ca::dir(ca::FRECUENCIA, ca::GLOB), frecuencia, 3000).is_none() { return Err(Error::from_reason(NO_CONTESTA)); }
-            for _ in 0..100 { // el cambio de frecuencia tarda: se espera a verlo
-                if (ca::leer::<f64>(id, ca::dir(ca::FRECUENCIA, ca::GLOB)).unwrap_or(0.0) - frecuencia).abs() < 0.5 { break; }
-                std::thread::sleep(std::time::Duration::from_millis(20));
-            }
-        }
-        let st = if buffer_orig == buffer { 0 } else {
-            match escribir_con_tope(id, ca::dir(ca::BUFFER, ca::GLOB), buffer, 3000) { Some(st) => st, None => return Err(Error::from_reason(NO_CONTESTA)) }
-        };
-        if st != 0 { return Err(Error::from_reason(format!("el aparato no acepta un buffer de {buffer} (OSStatus {st})"))); }
-        let b: u32 = ca::leer(id, ca::dir(ca::BUFFER, ca::GLOB)).unwrap_or(buffer);
-        let sr: f64 = ca::leer(id, ca::dir(ca::FRECUENCIA, ca::GLOB)).unwrap_or(48000.0);
-        let (nin, nout) = (ca::canales(id, ca::ENT), ca::canales(id, ca::SAL));
-        let _ = nout;
-        let l = |sel, sc| ca::leer::<u32>(id, ca::dir(sel, sc)).unwrap_or(0);
-        let (lae, las, me, ms) = (l(ca::LATENCIA, ca::ENT), l(ca::LATENCIA, ca::SAL), l(ca::MARGEN, ca::ENT), l(ca::MARGEN, ca::SAL));
-        let (lse, lss) = (lat_stream(id, ca::ENT), lat_stream(id, ca::SAL));
-        let mut wg: *mut c_void = std::ptr::null_mut();
-        let dwg = ca::dir(ca::WORKGROUP, ca::GLOB);
-        if ca::AudioObjectHasProperty(id, &dwg) != 0 { wg = ca::leer::<usize>(id, dwg).unwrap_or(0) as *mut c_void; }
-        let tb = timebase();
-        let h = hilos.max(1) as usize;
-        let e = Box::new(Estado {
-            dev: id, proc_id: std::ptr::null_mut(), b: b as usize, hilos: h, nin: nin as usize, nout: nout as usize, ganancia: ganancia as f32, tb,
-            periodo_abs: ns_a_abs((b as f64 / sr * 1e9) as u64, tb),
-            sem_go: (0..h).map(|_| ca::dispatch_semaphore_create(0)).collect(),
-            sem_hecho: ca::dispatch_semaphore_create(0), wg,
-            gen: AtomicU64::new(0), parar: AtomicBool::new(false),
-            hecho_gen: (0..h).map(|_| AtomicU64::new(0)).collect(), visto: (0..h).map(|_| AtomicU64::new(0)).collect(),
-            ent: vec![0.0; (nin.max(1) * b) as usize], sal: (0..h).map(|_| vec![0.0; (nout.max(2) * b) as usize]).collect(),
-            reg_ent: (0..h).map(|_| AtomicUsize::new(0)).collect(), reg_sal: (0..h).map(|_| AtomicUsize::new(0)).collect(),
-            mezcla: vec![0.0; (nout.max(2) * b) as usize], ayudante: None, tarde_plugin: 0, h_plugin: vec![0; CUBOS], tarde_decima: [0; 20],
-            t_gen: AtomicU64::new(0), t_desp: (0..h).map(|_| AtomicU64::new(0)).collect(),
-            h_desp: (0..CUBOS).map(|_| AtomicU32::new(0)).collect(), h_comp: (0..CUBOS).map(|_| AtomicU32::new(0)).collect(),
-            bloques: 0, tarde: 0, tarde_ini: 0, raros: 0, hist: vec![0; CUBOS], max_abs: 0, ultimo: 0, desvio_max: 0,
-            tarde_hilo: vec![0; h], picos: vec![0.0; nin as usize], t_inicio: 0, sobrecargas: AtomicU32::new(0),
-            buffer_orig, sr_orig,
-        });
-        let p = Box::into_raw(e);
-        let mut pid: *mut c_void = std::ptr::null_mut();
-        let st = ca::AudioDeviceCreateIOProcID(id, llamada, p as *mut c_void, &mut pid);
-        if st != 0 { drop(Box::from_raw(p)); return Err(Error::from_reason(format!("AudioDeviceCreateIOProcID: {st}"))); }
-        (*p).proc_id = pid;
-        ca::AudioObjectAddPropertyListener(id, &ca::dir(ca::SOBRECARGA, ca::GLOB), escucha_sobrecarga, p as *mut c_void);
-        ESTADO.store(p, Ordering::Release);
-        let ida = (lae + las + me + ms + lse + lss + 2 * b) as f64 / sr * 1000.0;
-        Ok(Abierto {
-            buffer: b, frecuencia: sr, entradas: nin, salidas: nout, lat_aparato_ent: lae, lat_aparato_sal: las,
-            margen_ent: me, margen_sal: ms, lat_stream_ent: lse, lat_stream_sal: lss, ida_vuelta_ms: ida, workgroup: !wg.is_null(),
-        })
+        let mut back = (*p).back.take().unwrap();
+        let r = back.enganchar(p);
+        (*p).back = Some(back);
+        if let Err(err) = r { drop(Box::from_raw(p)); return Err(err); }
     }
+    ESTADO.store(p, Ordering::Release);
+    let ida = (lae + las + me + ms + lse + lss + 2 * b) as f64 / sr * 1000.0;
+    Ok(Abierto {
+        buffer: b, frecuencia: sr, entradas: nin, salidas: nout, lat_aparato_ent: lae, lat_aparato_sal: las,
+        margen_ent: me, margen_sal: ms, lat_stream_ent: lse, lat_stream_sal: lss, ida_vuelta_ms: ida, workgroup: !wg.is_null(),
+    })
+}
+
+/// El aparato de verdad de cada sistema.
+#[cfg(target_os = "macos")]
+fn preparar_sistema(id: u32, buffer: u32, frecuencia: f64) -> Result<Preparado> { coreaudio::preparar(id, buffer, frecuencia) }
+#[cfg(not(target_os = "macos"))]
+fn preparar_sistema(_id: u32, _buffer: u32, _frecuencia: f64) -> Result<Preparado> {
+    Err(Error::from_reason("aún no hay aparatos de audio de este sistema en el motor (sólo el nulo)"))
 }
 
 /// Crea la memoria compartida y el semáforo con los que el ayudante de plugins
@@ -321,15 +299,8 @@ pub fn crear_ayudante(etiqueta: String) -> Result<()> {
     let sem_nombre = std::ffi::CString::new(format!("/dwn0s_{etiqueta}")).unwrap();
     let tam = std::mem::size_of::<Compartido>();
     unsafe {
-        let fd = libc::shm_open(nombre.as_ptr(), libc::O_CREAT | libc::O_RDWR, 0o600 as libc::c_uint);
-        if fd < 0 { return Err(Error::from_reason(format!("shm_open: {}", std::io::Error::last_os_error()))); }
-        if libc::ftruncate(fd, tam as libc::off_t) != 0 { libc::close(fd); return Err(Error::from_reason("ftruncate")); }
-        let p = libc::mmap(std::ptr::null_mut(), tam, libc::PROT_READ | libc::PROT_WRITE, libc::MAP_SHARED, fd, 0);
-        libc::close(fd);
-        if p == libc::MAP_FAILED { return Err(Error::from_reason("mmap")); }
-        libc::sem_unlink(sem_nombre.as_ptr());
-        let s = libc::sem_open(sem_nombre.as_ptr(), libc::O_CREAT, 0o600 as libc::c_uint, 0 as libc::c_uint);
-        if s == libc::SEM_FAILED { return Err(Error::from_reason("sem_open")); }
+        let p = plataforma::memoria_crear(&nombre, tam, false).map_err(Error::from_reason)?;
+        let s = plataforma::sem_crear(&sem_nombre).map_err(Error::from_reason)?;
         let c = p as *mut Compartido;
         (*c).b.store(e.b as u32, Ordering::Release);
         e.ayudante = Some(Ayudante { c, sem: s, nombre, sem_nombre, seq: 0 });
@@ -347,95 +318,70 @@ pub fn ayudante_listo() -> Result<bool> {
 #[napi]
 pub fn arrancar() -> Result<()> {
     let e = estado()?;
-    let st = unsafe { ca::AudioDeviceStart(e.dev, e.proc_id) };
-    if st != 0 { Err(Error::from_reason(format!("AudioDeviceStart: {st}"))) } else { Ok(()) }
+    match e.back.as_mut() { Some(b) => b.arrancar(), None => Err(Error::from_reason("no hay aparato")) }
 }
 
-extern "C" fn escucha_sobrecarga(_id: u32, _n: u32, _d: *const ca::Direccion, cliente: *mut c_void) -> i32 {
-    unsafe { (*(cliente as *mut Estado)).sobrecargas.fetch_add(1, Ordering::Relaxed) };
-    0
+/// El principio de cada bloque, en la llamada del aparato: la hora y el
+/// desvío respecto al periodo. Devuelve la hora (`t0`).
+#[inline]
+pub(crate) unsafe fn inicio_bloque(e: &mut Estado) -> u64 {
+    let t0 = plataforma::ahora();
+    if e.t_inicio == 0 { e.t_inicio = t0; }
+    if e.ultimo != 0 { let d = t0 - e.ultimo; let dv = d.abs_diff(e.periodo_abs); if dv > e.desvio_max { e.desvio_max = dv; } }
+    e.ultimo = t0;
+    t0
 }
 
-/// La llamada de Core Audio. Nada de reservar memoria ni de bloquearse sin
-/// límite: sólo copiar, despertar, esperar con plazo y sumar.
-extern "C" fn llamada(_dev: u32, _ahora: *const ca::AudioTimeStamp, ent: *const ca::AudioBufferList, te: *const ca::AudioTimeStamp,
-                      sal: *mut ca::AudioBufferList, _ts: *const ca::AudioTimeStamp, cliente: *mut c_void) -> i32 {
-    unsafe {
-        let e = &mut *(cliente as *mut Estado);
-        let t0 = ca::mach_absolute_time();
-        if e.t_inicio == 0 { e.t_inicio = t0; }
-        if e.ultimo != 0 { let d = t0 - e.ultimo; let dv = d.abs_diff(e.periodo_abs); if dv > e.desvio_max { e.desvio_max = dv; } }
-        e.ultimo = t0;
-        // entradas: buffers intercalados en float32; pico por canal y los dos primeros para los hilos
-        let mut tam = e.b;
-        if !ent.is_null() {
-            let n = (*ent).mNumberBuffers as usize; let bs = (*ent).mBuffers.as_ptr(); let mut c0 = 0usize;
-            for i in 0..n {
-                let ab = &*bs.add(i); let nc = ab.mNumberChannels as usize; if nc == 0 || ab.mData.is_null() { continue; }
-                let fr = ab.mDataByteSize as usize / 4 / nc; tam = fr; let d = ab.mData as *const f32;
-                for c in 0..nc {
-                    let g = c0 + c; let mut m = if g < e.picos.len() { e.picos[g] } else { 0.0 };
-                    for f in 0..fr { let x = *d.add(f * nc + c); let v = x.abs(); if v > m { m = v; } if g < e.nin && f < e.b { e.ent[g * e.b + f] = x; } }
-                    if g < e.picos.len() { e.picos[g] = m; }
-                }
-                c0 += nc;
-            }
-        }
-        if tam != e.b { e.raros += 1; }
-        // despertar a los hilos y esperarlos con plazo
-        e.t_gen.store(t0, Ordering::Release);
-        let g = e.gen.fetch_add(1, Ordering::AcqRel) + 1;
-        entradas::anotar_reloj(te, g, e.tb, t0);     // (6k) la marca de este bloque, para leer otros aparatos; (6y) y cuándo empezó la llamada, para el MIDI
-        for &s in &e.sem_go { ca::dispatch_semaphore_signal(s); }
-        let limite = t0 + (e.periodo_abs as f64 * PRESUPUESTO) as u64;
-        let mut tarde = false;
-        loop {
-            if e.hecho_gen.iter().all(|x| x.load(Ordering::Acquire) >= g) { break; }
-            let ahora = ca::mach_absolute_time();
-            if ahora >= limite { tarde = true; break; }
-            ca::dispatch_semaphore_wait(e.sem_hecho, ca::dispatch_time(0, abs_a_ns(limite - ahora, e.tb) as i64));
-        }
-        if tarde && abs_a_ns(t0 - e.t_inicio, e.tb) < 1_000_000_000 { e.tarde_ini += 1; }
-        if tarde { e.tarde += 1; for (i, x) in e.hecho_gen.iter().enumerate() { if x.load(Ordering::Acquire) < g { e.tarde_hilo[i] += 1; } } }
-        // la suma de los hilos, en orden fijo (hilo 0, 1, 2…)
-        if !tarde { let nk = e.mezcla.len(); for k in 0..nk { let mut v = 0.0f32; for h in 0..e.hilos { v += e.sal[h][k]; } e.mezcla[k] = v; } }
-        // el plugin, en su ayudante: la mezcla va, vuelve procesada; con el mismo plazo
-        let mut tarde_p = false;
-        if let Some(a) = e.ayudante.as_mut() {
-            if !tarde {
-                let c = &mut *a.c; let b = e.b.min(AY_MAXB);
-                c.ent[0][..b].copy_from_slice(&e.mezcla[..b]); c.ent[1][..b].copy_from_slice(&e.mezcla[e.b..e.b + b]);
-                a.seq += 1; let k = a.seq; c.seq.store(k, Ordering::Release); libc::sem_post(a.sem);
-                let tp = ca::mach_absolute_time();
-                while c.hecho.load(Ordering::Acquire) < k { if ca::mach_absolute_time() >= limite { tarde_p = true; break; } std::hint::spin_loop(); }
-                let us = abs_a_ns(ca::mach_absolute_time() - tp, e.tb) as f64 / 1000.0;
-                e.h_plugin[((us / CUBO_US) as usize).min(CUBOS - 1)] += 1;
-                if tarde_p { e.tarde_plugin += 1; }
-                else { e.mezcla[..b].copy_from_slice(&c.sal[0][..b]); e.mezcla[e.b..e.b + b].copy_from_slice(&c.sal[1][..b]); }
-            }
-        }
-        if tarde || tarde_p { let d = abs_a_ns(t0 - e.t_inicio, e.tb) / 100_000_000; if d < 20 { e.tarde_decima[d as usize] += 1; } }
-        // salidas: silencio, y la mezcla si se pidió oírla
-        if !sal.is_null() {
-            let n = (*sal).mNumberBuffers as usize; let bs = (*sal).mBuffers.as_mut_ptr(); let mut c0 = 0usize;
-            for i in 0..n {
-                let ab = &mut *bs.add(i); let nc = ab.mNumberChannels as usize; if nc == 0 || ab.mData.is_null() { continue; }
-                let fr = ab.mDataByteSize as usize / 4 / nc; let d = ab.mData as *mut f32;
-                for k in 0..fr * nc { *d.add(k) = 0.0; }
-                if !tarde && !tarde_p && e.ganancia > 0.0 {
-                    for c in 0..nc { let gc = c0 + c; if gc >= e.nout.max(2) { break; }
-                        for f in 0..fr.min(e.b) { *d.add(f * nc + c) = e.mezcla[gc * e.b + f] * e.ganancia; } }
-                }
-                c0 += nc;
-            }
-        }
-        let dur = ca::mach_absolute_time() - t0;
-        if dur > e.max_abs { e.max_abs = dur; }
-        let us = abs_a_ns(dur, e.tb) as f64 / 1000.0;
-        e.hist[((us / CUBO_US) as usize).min(CUBOS - 1)] += 1;
-        e.bloques += 1;
+/// El centro de cada bloque, con las entradas ya en `e.ent` (`tam` = las
+/// tramas que ha traído el aparato): despertar a los hilos y esperarlos con
+/// plazo, sumar sus salidas en orden fijo y pasar la mezcla por el plugin.
+/// Devuelve si la mezcla se tiene que oír (`e.mezcla × e.ganancia`).
+pub(crate) unsafe fn medio_bloque(e: &mut Estado, t0: u64, tam: usize, marca: entradas::Marca) -> bool {
+    if tam != e.b { e.raros += 1; }
+    // despertar a los hilos y esperarlos con plazo
+    e.t_gen.store(t0, Ordering::Release);
+    let g = e.gen.fetch_add(1, Ordering::AcqRel) + 1;
+    entradas::anotar_reloj(marca, g, e.tb, t0);     // (6k) la marca de este bloque, para leer otros aparatos; (6y) y cuándo empezó la llamada, para el MIDI
+    for s in &e.sem_go { s.senal(); }
+    let limite = t0 + (e.periodo_abs as f64 * PRESUPUESTO) as u64;
+    let mut tarde = false;
+    loop {
+        if e.hecho_gen.iter().all(|x| x.load(Ordering::Acquire) >= g) { break; }
+        let ahora = plataforma::ahora();
+        if ahora >= limite { tarde = true; break; }
+        e.sem_hecho.esperar_ns(abs_a_ns(limite - ahora, e.tb));
     }
-    0
+    if tarde && abs_a_ns(t0 - e.t_inicio, e.tb) < 1_000_000_000 { e.tarde_ini += 1; }
+    if tarde { e.tarde += 1; for (i, x) in e.hecho_gen.iter().enumerate() { if x.load(Ordering::Acquire) < g { e.tarde_hilo[i] += 1; } } }
+    // la suma de los hilos, en orden fijo (hilo 0, 1, 2…)
+    if !tarde { let nk = e.mezcla.len(); for k in 0..nk { let mut v = 0.0f32; for h in 0..e.hilos { v += e.sal[h][k]; } e.mezcla[k] = v; } }
+    // el plugin, en su ayudante: la mezcla va, vuelve procesada; con el mismo plazo
+    let mut tarde_p = false;
+    if let Some(a) = e.ayudante.as_mut() {
+        if !tarde {
+            let c = &mut *a.c; let b = e.b.min(AY_MAXB);
+            c.ent[0][..b].copy_from_slice(&e.mezcla[..b]); c.ent[1][..b].copy_from_slice(&e.mezcla[e.b..e.b + b]);
+            a.seq += 1; let k = a.seq; c.seq.store(k, Ordering::Release); a.sem.post();
+            let tp = plataforma::ahora();
+            while c.hecho.load(Ordering::Acquire) < k { if plataforma::ahora() >= limite { tarde_p = true; break; } std::hint::spin_loop(); }
+            let us = abs_a_ns(plataforma::ahora() - tp, e.tb) as f64 / 1000.0;
+            e.h_plugin[((us / CUBO_US) as usize).min(CUBOS - 1)] += 1;
+            if tarde_p { e.tarde_plugin += 1; }
+            else { e.mezcla[..b].copy_from_slice(&c.sal[0][..b]); e.mezcla[e.b..e.b + b].copy_from_slice(&c.sal[1][..b]); }
+        }
+    }
+    if tarde || tarde_p { let d = abs_a_ns(t0 - e.t_inicio, e.tb) / 100_000_000; if d < 20 { e.tarde_decima[d as usize] += 1; } }
+    !tarde && !tarde_p && e.ganancia > 0.0
+}
+
+/// El final de cada bloque: lo que ha durado la llamada.
+#[inline]
+pub(crate) unsafe fn fin_bloque(e: &mut Estado, t0: u64) {
+    let dur = plataforma::ahora() - t0;
+    if dur > e.max_abs { e.max_abs = dur; }
+    let us = abs_a_ns(dur, e.tb) as f64 / 1000.0;
+    e.hist[((us / CUBO_US) as usize).min(CUBOS - 1)] += 1;
+    e.bloques += 1;
 }
 
 /// Desde un hilo de trabajo, una vez: tiempo real de Mach con el periodo del
@@ -443,16 +389,8 @@ extern "C" fn llamada(_dev: u32, _ahora: *const ca::AudioTimeStamp, ent: *const 
 #[napi]
 pub fn unirse() -> Result<String> {
     let e = estado()?;
-    let p = e.periodo_abs as u32;
-    // periodo, cómputo, plazo, expropiable
-    let pol = [p, (p as f64 * 0.5) as u32, p, 1u32];
-    let r1 = unsafe { ca::thread_policy_set(ca::mach_thread_self(), ca::THREAD_TIME_CONSTRAINT_POLICY, pol.as_ptr(), 4) };
-    let mut r2 = -1;
-    if !e.wg.is_null() {
-        let mut f = Box::new(ca::Ficha { sig: 0, opaque: [0; 36] });
-        r2 = unsafe { ca::os_workgroup_join(e.wg, &mut *f) };
-        if r2 == 0 { FICHA.with(|c| *c.borrow_mut() = Some(f)); }
-    }
+    let r1 = plataforma::tiempo_real(e.periodo_abs);
+    let r2 = if e.wg.is_null() { -1 } else { plataforma::unirse_grupo(e.wg) };
     Ok(format!("tiempo real {} · workgroup {}", if r1 == 0 { "sí".into() } else { format!("no ({r1})") },
                if r2 == 0 { "sí".into() } else if e.wg.is_null() { "sin workgroup".into() } else { format!("no ({r2})") }))
 }
@@ -464,7 +402,7 @@ pub fn unirse() -> Result<String> {
 pub fn esperar(hilo: u32, mut ent: Float32Array) -> Result<i64> {
     let e = estado()?; let h = hilo as usize;
     loop {
-        unsafe { ca::dispatch_semaphore_wait(e.sem_go[h], ca::PARA_SIEMPRE) };
+        e.sem_go[h].esperar();
         if e.parar.load(Ordering::Acquire) { return Ok(-1); }
         let g = e.gen.load(Ordering::Acquire);
         if g <= e.visto[h].load(Ordering::Relaxed) { continue; }
@@ -482,7 +420,7 @@ pub fn hecho(hilo: u32, gen: i64, sal: Float32Array) -> Result<()> {
     let n = sal.len().min(e.sal[h].len());
     e.sal[h][..n].copy_from_slice(&sal[..n]);
     e.hecho_gen[h].store(gen as u64, Ordering::Release);
-    unsafe { ca::dispatch_semaphore_signal(e.sem_hecho) };
+    e.sem_hecho.senal();
     Ok(())
 }
 
@@ -503,12 +441,12 @@ pub fn registrar(hilo: u32, mut ent: Float32Array, mut sal: Float32Array) -> Res
 pub fn esperar_r(hilo: u32) -> Result<i64> {
     let e = estado()?; let h = hilo as usize;
     loop {
-        unsafe { ca::dispatch_semaphore_wait(e.sem_go[h], ca::PARA_SIEMPRE) };
+        e.sem_go[h].esperar();
         if e.parar.load(Ordering::Acquire) { return Ok(-1); }
         let g = e.gen.load(Ordering::Acquire);
         if g <= e.visto[h].load(Ordering::Relaxed) { continue; }
         e.visto[h].store(g, Ordering::Relaxed);
-        let t = unsafe { ca::mach_absolute_time() };
+        let t = plataforma::ahora();
         anota(&e.h_desp, t.saturating_sub(e.t_gen.load(Ordering::Acquire)), e.tb);
         e.t_desp[h].store(t, Ordering::Relaxed);
         let p = e.reg_ent[h].load(Ordering::Acquire) as *mut f32;
@@ -520,19 +458,18 @@ pub fn esperar_r(hilo: u32) -> Result<i64> {
 #[napi]
 pub fn hecho_r(hilo: u32, gen: i64) -> Result<()> {
     let e = estado()?; let h = hilo as usize;
-    anota(&e.h_comp, unsafe { ca::mach_absolute_time() }.saturating_sub(e.t_desp[h].load(Ordering::Relaxed)), e.tb);
+    anota(&e.h_comp, plataforma::ahora().saturating_sub(e.t_desp[h].load(Ordering::Relaxed)), e.tb);
     let p = e.reg_sal[h].load(Ordering::Acquire) as *const f32;
     if !p.is_null() { unsafe { std::ptr::copy_nonoverlapping(p, e.sal[h].as_mut_ptr(), e.sal[h].len()) }; }
     e.hecho_gen[h].store(gen as u64, Ordering::Release);
-    unsafe { ca::dispatch_semaphore_signal(e.sem_hecho) };
+    e.sem_hecho.senal();
     Ok(())
 }
 
 #[napi]
 pub fn salir() {
-    FICHA.with(|c| if let Some(mut f) = c.borrow_mut().take() {
-        if let Ok(e) = estado() { if !e.wg.is_null() { unsafe { ca::os_workgroup_leave(e.wg, &mut *f) }; } }
-    });
+    let wg = estado().map(|e| e.wg).unwrap_or(std::ptr::null_mut());
+    plataforma::salir_grupo(wg);
 }
 
 /// Para el aparato, despierta a los hilos para que acaben, deja buffer y
@@ -543,16 +480,16 @@ pub fn cerrar() -> Result<Estadisticas> {
     if p.is_null() { return Err(Error::from_reason("no hay aparato abierto")); }
     unsafe {
         let e = &mut *p;
-        ca::AudioDeviceStop(e.dev, e.proc_id);
-        ca::AudioDeviceDestroyIOProcID(e.dev, e.proc_id);
+        let mut back = e.back.take();
+        if let Some(b) = back.as_mut() { b.parar(); }
         entradas::RELOJ.store(0, Ordering::Release);     // (6k) su cabecera es de un hilo que va a acabar
         entradas::cerrar_entrada(0);
-        ca::AudioObjectRemovePropertyListener(e.dev, &ca::dir(ca::SOBRECARGA, ca::GLOB), escucha_sobrecarga, p as *mut c_void);
+        if let Some(b) = back.as_mut() { b.quitar_escuchas(p); }
         e.parar.store(true, Ordering::Release);
-        for &s in &e.sem_go { ca::dispatch_semaphore_signal(s); }
-        if let Some(a) = e.ayudante.as_ref() { (*a.c).parar.store(1, Ordering::Release); libc::sem_post(a.sem); }
-        if e.buffer_orig > 0 && e.buffer_orig as usize != e.b { let _ = escribir_con_tope(e.dev, ca::dir(ca::BUFFER, ca::GLOB), e.buffer_orig, 1500); }
-        if e.sr_orig > 0.0 && (ca::leer::<f64>(e.dev, ca::dir(ca::FRECUENCIA, ca::GLOB)).unwrap_or(e.sr_orig) - e.sr_orig).abs() > 0.5 { let _ = escribir_con_tope(e.dev, ca::dir(ca::FRECUENCIA, ca::GLOB), e.sr_orig, 1500); }
+        for s in &e.sem_go { s.senal(); }
+        if let Some(a) = e.ayudante.as_ref() { (*a.c).parar.store(1, Ordering::Release); a.sem.post(); }
+        if let Some(b) = back.as_mut() { b.restaurar(e.b); }
+        e.back = back;
         let total: u64 = e.hist.iter().map(|&x| x as u64).sum();
         let pc = |q: f64| { let obj = (q * total as f64).ceil() as u64; let mut a = 0u64;
             for (i, &x) in e.hist.iter().enumerate() { a += x as u64; if a >= obj.max(1) { return (i as f64 + 1.0) * CUBO_US; } } CUBOS as f64 * CUBO_US };
@@ -584,10 +521,9 @@ pub fn soltar() {
     if p.is_null() { return; }
     unsafe {
         let e = Box::from_raw(p);
-        for &s in &e.sem_go { ca::dispatch_release(s); }
-        ca::dispatch_release(e.sem_hecho);
-        if !e.wg.is_null() { ca::os_release(e.wg); }
-        if let Some(a) = e.ayudante.as_ref() { libc::sem_close(a.sem); libc::sem_unlink(a.sem_nombre.as_ptr()); libc::shm_unlink(a.nombre.as_ptr()); }
+        // los semáforos se sueltan con el estado (Drop de `Sem`)
+        plataforma::soltar_grupo(e.wg);
+        if let Some(a) = e.ayudante.as_ref() { a.sem.cerrar(); plataforma::sem_desligar(&a.sem_nombre); plataforma::memoria_desligar(&a.nombre); }
         let _ = e.nin;
     }
 }
