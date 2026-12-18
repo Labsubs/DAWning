@@ -62,7 +62,8 @@ let NUCLEOS = 0;
 function nucleosRendimiento() {
   if (NUCLEOS) return NUCLEOS;
   let n = 0;
-  try { n = parseInt(require('child_process').execFileSync('/usr/sbin/sysctl', ['-n', 'hw.perflevel0.physicalcpu'], { encoding: 'utf8', timeout: 2000 }), 10); } catch (e) { globalThis.calla?.(e) }
+  if (process.platform === 'darwin')
+    try { n = parseInt(require('child_process').execFileSync('/usr/sbin/sysctl', ['-n', 'hw.perflevel0.physicalcpu'], { encoding: 'utf8', timeout: 2000 }), 10); } catch (e) { globalThis.calla?.(e) }
   if (!(n > 0)) n = Math.max(1, (require('os').availableParallelism ? require('os').availableParallelism() : 4) >> 1);
   return (NUCLEOS = n);
 }
@@ -95,16 +96,16 @@ try { A = require(ADDON); }
 catch (e) { log('motor: sin addon de Core Audio:', String(e && e.message || e)); }
 /* Los plugins (fase 5): el ayudante (`_mac/ayudante`, lo monta
    `_mac/plugins.sh` aquí al lado) y el addon, que lo lanza y le pasa el audio. */
-const AYUDANTE = process.env.DAWNING_AYUDANTE || path.join(__dirname, 'dawning-plugin');
+const AYUDANTE = process.env.DAWNING_AYUDANTE || path.join(__dirname, process.platform === 'win32' ? 'dawning-plugin.exe' : 'dawning-plugin');
 /* El proceso de la app (DAWning para Mac): con ella delante, las ventanas de
    los plugins flotan sobre la suya (el ayudante lo mira). */
 process.env.DAWNING_APP_PID = String(process.ppid || 0);
 /* Lo que los ayudantes de plugins dicen por stderr (el plugin, rack, macOS),
-   a ~/Library/Logs/DAWning/plugins.log, que se empieza de nuevo pasado 4 MB:
+   a ~/Library/Logs/DAWning/plugins.log (Linux: ~/.local/state/DAWning), que se empieza de nuevo pasado 4 MB:
    cuando un plugin no carga, se calla o cae, ahí está lo que dijo. */
 if (!process.env.DAWNING_PLUGIN_LOG) {
   try {
-    const fs = require('fs'), dir = path.join(require('os').homedir(), 'Library', 'Logs', 'DAWning'), f = path.join(dir, 'plugins.log');
+    const fs = require('fs'), dir = process.platform === 'darwin' ? path.join(require('os').homedir(), 'Library', 'Logs', 'DAWning') : process.platform === 'win32' ? path.join(process.env.LOCALAPPDATA || require('os').homedir(), 'DAWning', 'Logs') : path.join(process.env.XDG_STATE_HOME || path.join(require('os').homedir(), '.local', 'state'), 'DAWning'), f = path.join(dir, 'plugins.log');
     fs.mkdirSync(dir, { recursive: true });
     try { if (fs.statSync(f).size > 4 * 1024 * 1024) fs.renameSync(f, f + '.1'); } catch (e) { globalThis.calla?.(e) }
     fs.appendFileSync(f, '\n== ' + new Date().toISOString() + ' · motor ' + process.pid + '\n');
@@ -148,7 +149,9 @@ function aPagina(m) {
    grabador (su anillo, desde y hasta cuándo) lo atiende aquí su escritor, que
    vacía el anillo en ~/Música/DAWning/Grabaciones; el resto va a la página. */
 const GRAB = Grabador.crear({ aPagina, log });
-const deHilo = m => { if (!GRAB.mensaje(m)) aPagina(m); };
+/* (18-dic-2026) Los hilos juntan lo suyo en `lote` (enviar() en hilo.js y
+   obrero.js): se abre aquí, para que el grabador vea lo que es suyo. */
+const deHilo = m => { if (m && m.t === 'lote') { for (const x of m.l) deHilo(x); return; } if (!GRAB.mensaje(m)) aPagina(m); };
 /* (6y, 8-dic-2026) EL MIDI DE ENTRADA, EN EL MOTOR (midi-nativo.js;
    `claude/midi-nativo.md`, la C). La página manda las rutas (`midiRutas`:
    qué entradas de Web MIDI tocan qué instrumento) cuando cambian. La

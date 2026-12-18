@@ -37,6 +37,9 @@ mod coreaudio;
 /// El aparato de WASAPI (Windows).
 #[cfg(windows)]
 mod wasapi;
+/// El aparato de JACK / PipeWire (Linux).
+#[cfg(target_os = "linux")]
+mod jack;
 /// El aparato nulo: un reloj sin sonido, para pruebas y CI (todos los sistemas).
 mod nulo;
 /// Los ayudantes de plugins (fase 5).
@@ -46,8 +49,12 @@ mod entradas;
 /// (6y) El MIDI de entrada, leído por el motor (CoreMIDI → anillo → hilo 0).
 #[cfg(target_os = "macos")]
 mod midi;
-/// Fuera del Mac, de momento, sin MIDI en el motor (la página usa WebMIDI).
-#[cfg(not(target_os = "macos"))]
+/// En Linux, el secuenciador de ALSA (misma cara y mismo anillo).
+#[cfg(target_os = "linux")]
+#[path = "midi_linux.rs"]
+mod midi;
+/// En los demás, de momento, sin MIDI en el motor (la página usa WebMIDI).
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
 #[path = "midi_otros.rs"]
 mod midi;
 
@@ -241,6 +248,8 @@ pub fn aparatos() -> Vec<Aparato> {
     v.extend(coreaudio::aparatos());
     #[cfg(windows)]
     v.extend(wasapi::aparatos());
+    #[cfg(target_os = "linux")]
+    v.extend(jack::aparatos());
     if let Some(a) = nulo::aparato() { v.push(a); }
     v
 }
@@ -291,7 +300,11 @@ pub fn abrir(id: u32, buffer: u32, frecuencia: f64, hilos: u32, ganancia: f64) -
 fn preparar_sistema(id: u32, buffer: u32, frecuencia: f64) -> Result<Preparado> { coreaudio::preparar(id, buffer, frecuencia) }
 #[cfg(windows)]
 fn preparar_sistema(id: u32, buffer: u32, frecuencia: f64) -> Result<Preparado> { wasapi::preparar(id, buffer, frecuencia) }
-#[cfg(not(any(target_os = "macos", windows)))]
+#[cfg(target_os = "linux")]
+fn preparar_sistema(id: u32, buffer: u32, frecuencia: f64) -> Result<Preparado> {
+    if id == jack::ID { jack::preparar(buffer, frecuencia) } else { Err(Error::from_reason("no conozco ese aparato")) }
+}
+#[cfg(not(any(target_os = "macos", target_os = "linux", windows)))]
 fn preparar_sistema(_id: u32, _buffer: u32, _frecuencia: f64) -> Result<Preparado> {
     Err(Error::from_reason("aún no hay aparatos de audio de este sistema en el motor (sólo el nulo)"))
 }
