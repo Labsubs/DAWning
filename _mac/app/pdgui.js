@@ -48,6 +48,28 @@ const { EventEmitter } = require('events');
    (la del instalador, «Pd»), en %LOCALAPPDATA%\Programs y, por si es el .zip,
    en la carpeta personal, en Descargas y en el Escritorio (pd-0.56-0…).
    DAWNING_PD puede ser esa carpeta, su pd.exe o su wish86.exe. */
+/* El Pd de DAWning (el del worklet) es el 0.57 y dibuja con las órdenes que
+   trae su pd-gui (pdtk_canvas_create_line, _rect, _patchcord…). La interfaz
+   0.54–0.56 (el instalador de Windows de antes, los paquetes de Linux) no las
+   tiene: sin ellas, el primer objeto da «invalid command name» y la tanda
+   entera se pierde (la ventana sale vacía). Se le dan tras pdtk_pd_startup,
+   sólo las que falten; son las de tcl/pdtk_canvas.tcl y pdtk_text.tcl de Pd
+   0.57, tal cual. */
+const TCL_057 = String.raw`foreach {dw_n dw_a dw_c} {
+pdtk_canvas_create_line {canvas tag grouptag dashed width color args} {if ($dashed) {set d "-dash -"} else {set d ""}; $canvas create line {*}[concat $args $d] -width $width -fill $color -tags [concat $tag $grouptag]}
+pdtk_canvas_create_patchcord {canvas tag grouptag unused width color args} {$canvas create line {*}$args -width $width -fill $color -capstyle projecting -tags [list $tag cord]}
+pdtk_canvas_create_poly {canvas tag filled bezier width fillcolor outlinecolor args} {if ($filled) {$canvas create polygon {*}$args -width $width -smooth $bezier -fill $fillcolor -outline $outlinecolor -tags $tag} else {$canvas create line {*}$args -width $width -smooth $bezier -fill $outlinecolor -tags $tag}}
+pdtk_canvas_configure_line {canvas tag width color} {$canvas itemconfigure $tag -width $width -fill $color}
+pdtk_canvas_create_rect {canvas tag grouptag width fill outline x1 y1 x2 y2} {$canvas create rectangle $x1 $y1 $x2 $y2 -width $width -fill $fill -outline $outline -tags [list $tag $grouptag]}
+pdtk_canvas_configure_rect {canvas tag width fill outline} {$canvas itemconfigure $tag -width $width -fill $fill -outline $outline}
+pdtk_canvas_create_oval {canvas tag grouptag width fill outline x1 y1 x2 y2} {$canvas create oval $x1 $y1 $x2 $y2 -width $width -fill $fill -outline $outline -tags [list $tag $grouptag]}
+pdtk_text_select {canvas tag start end} {if {$end > $start} {$canvas select from $tag $start; $canvas select to $tag [expr {$end - 1}]; $canvas focus ""} else {$canvas select clear; $canvas icursor $tag $start; focus $canvas; $canvas focus $tag}}
+pdtk_canvas_delete {canvas tag} {$canvas delete $tag}
+pdtk_canvas_move {canvas tag dx dy} {$canvas move $tag $dx $dy}
+pdtk_canvas_coords {canvas tag args} {$canvas coords $tag $args}
+::pdtk_canvas::update_selection {c state tags} {if {![winfo exists $c]} return; foreach t $tags {if {$state} {$c addtag selected withtag $t} else {$c dtag $t selected}}}
+pdtk_clipboard_set {text} {clipboard clear; clipboard append [::pdtk_text::unescape $text]}
+} {if {[info commands ::$dw_n] eq ""} {proc ::$dw_n $dw_a $dw_c}}`;
 function wishDePd(d) {
   const w = path.join(d, 'bin', 'wish86.exe');
   return fs.existsSync(w) && fs.existsSync(path.join(d, 'tcl', 'pd-gui.tcl')) ? w : null;
@@ -295,7 +317,7 @@ class Sesion extends EventEmitter {
         if (!this.ventanas.size && !this.vacio) this.vacio = setTimeout(() => { this.vacio = null; if (!this.ventanas.size) this.acabar('ventanas'); }, 400);
       }
       else if (/^pdtk_canvas_reflecttitle \.x[0-9a-f]+ \{\/p\} \{main\.pd\} /.test(l)) ls[i] = l.replace('{/p} {main.pd}', '{DAWning} {' + this.titulo + '}');
-      else if (/^pdtk_pd_startup /.test(l)) ls[i] = l + '\ncatch {wm title .pdwindow {Pd · ' + this.titulo + '}}';
+      else if (/^pdtk_pd_startup /.test(l)) ls[i] = l + '\n' + TCL_057 + '\ncatch {wm title .pdwindow {Pd · ' + this.titulo + '}}';
     }
     this.escribir(ls.join('\n') + '\n');
   }
@@ -332,4 +354,4 @@ class Sesion extends EventEmitter {
   }
 }
 
-module.exports = { buscarPd, ordenPd, Sesion, tclSeguro };
+module.exports = { TCL_057, buscarPd, ordenPd, Sesion, tclSeguro };
