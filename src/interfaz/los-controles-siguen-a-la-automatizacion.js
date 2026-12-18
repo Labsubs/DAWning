@@ -326,8 +326,9 @@ function makeKnob(def, value, onInput, onStart) {
     /* MANDOS · EL BOTÓN DERECHO (16-nov-2026): sólo el botón principal lo
        arrastra. Con el derecho (o ⌃+clic en el Mac) no se captura el puntero,
        así que el menú contextual llega a la vista —«Asignar a macro», mover,
-       intercambiar…— y no se apila un deshacer vacío. */
-    if (e.button !== 0 || e.ctrlKey) return;
+       intercambiar…— y no se apila un deshacer vacío. Fuera del Mac, Ctrl es
+       ⌘ y no el botón derecho: no se salta (18-dic-2026). */
+    if (e.button !== 0 || (ES_MAC && e.ctrlKey)) return;
     e.preventDefault(); dial.classList.add('act');
     onStart && onStart();
     const y0 = e.clientY, n0 = clamp(toN(val), 0, 1);

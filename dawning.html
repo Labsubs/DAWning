@@ -123005,8 +123005,9 @@ function makeKnob(def, value, onInput, onStart) {
     /* MANDOS · EL BOTÓN DERECHO (16-nov-2026): sólo el botón principal lo
        arrastra. Con el derecho (o ⌃+clic en el Mac) no se captura el puntero,
        así que el menú contextual llega a la vista —«Asignar a macro», mover,
-       intercambiar…— y no se apila un deshacer vacío. */
-    if (e.button !== 0 || e.ctrlKey) return;
+       intercambiar…— y no se apila un deshacer vacío. Fuera del Mac, Ctrl es
+       ⌘ y no el botón derecho: no se salta (18-dic-2026). */
+    if (e.button !== 0 || (ES_MAC && e.ctrlKey)) return;
     e.preventDefault(); dial.classList.add('act');
     onStart && onStart();
     const y0 = e.clientY, n0 = clamp(toN(val), 0, 1);
@@ -158298,7 +158299,8 @@ const GUIA = [
       vez y en castellano. Con la plantilla, la lista salía en castellano dentro
       de la guía inglesa —y en el artículo inglés directamente no estaba—. */
    h: () => `<p>Los atajos no actúan mientras el foco está en un campo de texto.</p>
-   <div class="gnota">Las teclas van como en un Mac. <kbd>⌘</kbd> es <kbd>Ctrl</kbd> en Windows y en Linux; <kbd>↖</kbd> y <kbd>↘</kbd> son Inicio y Fin, y <kbd>⇞</kbd> <kbd>⇟</kbd>, Re Pág y Av Pág: en un teclado de Mac que no las tiene —el de un portátil, o un Magic Keyboard sin teclado numérico— se hacen con <kbd>fn</kbd> y las flechas, <kbd>fn ←</kbd> <kbd>fn →</kbd> <kbd>fn ↑</kbd> <kbd>fn ↓</kbd>. <kbd>⌫</kbd> es la tecla de borrar; en un PC valen Retroceso y Supr.</div>
+   <div class="gnota" data-solo="mac">Las teclas van como en un Mac. <kbd>⌘</kbd> es <kbd>Ctrl</kbd> en Windows y en Linux; <kbd>↖</kbd> y <kbd>↘</kbd> son Inicio y Fin, y <kbd>⇞</kbd> <kbd>⇟</kbd>, Re Pág y Av Pág: en un teclado de Mac que no las tiene —el de un portátil, o un Magic Keyboard sin teclado numérico— se hacen con <kbd>fn</kbd> y las flechas, <kbd>fn ←</kbd> <kbd>fn →</kbd> <kbd>fn ↑</kbd> <kbd>fn ↓</kbd>. <kbd>⌫</kbd> es la tecla de borrar; en un PC valen Retroceso y Supr.</div>
+   <div class="gnota" data-solo="pc">En Windows y en Linux las teclas se escriben con sus nombres: <kbd>Ctrl</kbd>, <kbd>Alt</kbd>, <kbd>Mayús</kbd>, <kbd>Supr</kbd>, <kbd>Inicio</kbd>, <kbd>Fin</kbd>, <kbd>Re Pág</kbd> y <kbd>Av Pág</kbd>. Para borrar valen <kbd>Supr</kbd> y <kbd>Retroceso</kbd>.</div>
    <div class="gnota">Chrome se queda unas cuantas combinaciones —<kbd>⌘N</kbd>, <kbd>⌘T</kbd>, <kbd>⌘W</kbd>, <kbd>⌘L</kbd>, <kbd>⌘1</kbd>…<kbd>⌘9</kbd> y sus variantes con ⇧— y una página web no puede quitárselas, así que <b>esta lista no usa ninguna</b>. Todo lo que hay en ella funciona en cualquier sitio: en una pestaña normal, en ventana de aplicación y en cualquier sistema.</div>
    <p>Estos atajos mueven el <b>foco</b>. Lo que hace cada tecla una vez que un control lo tiene —las flechas, el ajuste fino, el mínimo y el máximo— está en <b>Mandos y controles</b>.</p>
    ${guiaAtajosHTML()}` },
@@ -164353,7 +164355,8 @@ const GUIA_EN = {
 
   'atajos': { t: 'Keyboard shortcuts', busca: 'keyboard shortcuts keys',
     h: () => `<p>Shortcuts do not act while the focus is in a text field.</p>
-   <div class="gnota">Keys are written as on a Mac. <kbd>⌘</kbd> is <kbd>Ctrl</kbd> on Windows and Linux; <kbd>↖</kbd> and <kbd>↘</kbd> are Home and End, and <kbd>⇞</kbd> <kbd>⇟</kbd>, Page Up and Page Down: on a Mac keyboard without them —a laptop's, or a Magic Keyboard without a numeric keypad— they are <kbd>fn</kbd> and the arrows, <kbd>fn ←</kbd> <kbd>fn →</kbd> <kbd>fn ↑</kbd> <kbd>fn ↓</kbd>. <kbd>⌫</kbd> is the delete key; on a PC both Backspace and Delete work.</div>
+   <div class="gnota" data-solo="mac">Keys are written as on a Mac. <kbd>⌘</kbd> is <kbd>Ctrl</kbd> on Windows and Linux; <kbd>↖</kbd> and <kbd>↘</kbd> are Home and End, and <kbd>⇞</kbd> <kbd>⇟</kbd>, Page Up and Page Down: on a Mac keyboard without them —a laptop's, or a Magic Keyboard without a numeric keypad— they are <kbd>fn</kbd> and the arrows, <kbd>fn ←</kbd> <kbd>fn →</kbd> <kbd>fn ↑</kbd> <kbd>fn ↓</kbd>. <kbd>⌫</kbd> is the delete key; on a PC both Backspace and Delete work.</div>
+   <div class="gnota" data-solo="pc">On Windows and Linux keys are written by their names: <kbd>Ctrl</kbd>, <kbd>Alt</kbd>, <kbd>Shift</kbd>, <kbd>Delete</kbd>, <kbd>Home</kbd>, <kbd>End</kbd>, <kbd>Page Up</kbd> and <kbd>Page Down</kbd>. Both <kbd>Delete</kbd> and <kbd>Backspace</kbd> delete.</div>
    <div class="gnota">Chrome keeps a handful of combinations for itself —<kbd>⌘N</kbd>, <kbd>⌘T</kbd>, <kbd>⌘W</kbd>, <kbd>⌘L</kbd>, <kbd>⌘1</kbd>…<kbd>⌘9</kbd> and their ⇧ variants— and a web page cannot take them back, so <b>this list uses none of them</b>. Everything in it works anywhere: in an ordinary tab, in an application window and on any system.</div>
    <p>These shortcuts move the <b>focus</b>. What each key does once a control has it —the arrows, the fine adjustment, the minimum and the maximum— is in <b>Controls</b>.</p>
    ${guiaAtajosHTML()}` },
@@ -171434,7 +171437,8 @@ Object.assign(GUIA_CA, {
 
   'atajos': { t: 'Dreceres de teclat', busca: 'teclat shortcuts tecles dreceres',
    h: () => `<p>Les dreceres no actuen mentre el focus és en un camp de text.</p>
-   <div class="gnota">Les tecles van com en un Mac. <kbd>⌘</kbd> és <kbd>Ctrl</kbd> a Windows i a Linux; <kbd>↖</kbd> i <kbd>↘</kbd> són Inici i Fi, i <kbd>⇞</kbd> <kbd>⇟</kbd>, Re Pàg i Av Pàg: en un teclat de Mac que no les té —el d'un portàtil, o un Magic Keyboard sense teclat numèric— es fan amb <kbd>fn</kbd> i les fletxes, <kbd>fn ←</kbd> <kbd>fn →</kbd> <kbd>fn ↑</kbd> <kbd>fn ↓</kbd>. <kbd>⌫</kbd> és la tecla d'esborrar; en un PC valen Retrocés i Supr.</div>
+   <div class="gnota" data-solo="mac">Les tecles van com en un Mac. <kbd>⌘</kbd> és <kbd>Ctrl</kbd> a Windows i a Linux; <kbd>↖</kbd> i <kbd>↘</kbd> són Inici i Fi, i <kbd>⇞</kbd> <kbd>⇟</kbd>, Re Pàg i Av Pàg: en un teclat de Mac que no les té —el d'un portàtil, o un Magic Keyboard sense teclat numèric— es fan amb <kbd>fn</kbd> i les fletxes, <kbd>fn ←</kbd> <kbd>fn →</kbd> <kbd>fn ↑</kbd> <kbd>fn ↓</kbd>. <kbd>⌫</kbd> és la tecla d'esborrar; en un PC valen Retrocés i Supr.</div>
+   <div class="gnota" data-solo="pc">A Windows i a Linux les tecles s'escriuen amb el seu nom: <kbd>Ctrl</kbd>, <kbd>Alt</kbd>, <kbd>Maj</kbd>, <kbd>Supr</kbd>, <kbd>Inici</kbd>, <kbd>Fi</kbd>, <kbd>Re Pàg</kbd> i <kbd>Av Pàg</kbd>. Per esborrar valen <kbd>Supr</kbd> i <kbd>Retrocés</kbd>.</div>
    <div class="gnota">Chrome es queda unes quantes combinacions —<kbd>⌘N</kbd>, <kbd>⌘T</kbd>, <kbd>⌘W</kbd>, <kbd>⌘L</kbd>, <kbd>⌘1</kbd>…<kbd>⌘9</kbd> i les seves variants amb ⇧— i una pàgina web no pot treure-les-hi, de manera que <b>aquesta llista no fa servir cap</b>. Tot el que hi ha en ella funciona a qualsevol lloc: en una pestanya normal, en finestra d'aplicació i en qualsevol sistema.</div>
    <p>Aquestes dreceres mouen el <b>focus</b>. El que fa cada tecla un cop un control el té —les fletxes, l'ajust fi, el mínim i el màxim— és a <b>Controls i controls</b>.</p>
    ${guiaAtajosHTML()}` },
@@ -177921,6 +177925,120 @@ function filesModal() {
   pq.onchange = upd; upd();
 }
 
+/* ============================================================================
+   TECLAS FUERA DEL MAC
+   DAWning escribe los atajos como en un Mac: ⌘, ⌥, ⇧, ⌫, ↖… En Windows y en
+   Linux se tienen que leer Ctrl, Alt, Mayús, Supr, Inicio… (18-dic-2026,
+   portar DAWning a Windows y Linux). Los atajos ya FUNCIONAN con Ctrl: todo lo
+   que mira `metaKey` mira también `ctrlKey`, y ⌫ acepta Backspace y Delete.
+   Aquí sólo cambia lo que se LEE, y en un solo sitio: un observador pasa por
+   cada texto y cada atributo leído (title, aria-label, placeholder) que entra
+   o cambia en la página y cambia los símbolos por los nombres. Así los cientos
+   de textos, la guía en sus tres idiomas y los menús no se tocan uno a uno, y
+   lo que se escriba mañana con ⌘ sale bien también.
+   · En el Mac no se instala nada (cero coste).
+   · Los modificadores se cambian siempre: ⇧⌘Z → Ctrl+Mayús+Z (el orden de un
+     PC: Ctrl, Alt, Mayús), ⌘-clic → Ctrl+clic, ⌥↑ → Alt+↑. «⌘/Ctrl» y
+     parecidos quedan en «Ctrl».
+   · Las teclas sueltas (⌫ ⇥ ⏎ ↖ ↘ ⇞ ⇟…) sólo detrás de un modificador, entre
+     paréntesis o dentro de un <kbd> o de la columna de teclas de un menú
+     (.kbd, .nk): fuera de ahí pueden ser un icono.
+   · Lo que está dentro de [data-solo="mac"] no se toca (y no se ve fuera del
+     Mac); [data-solo="pc"] no se ve en el Mac.
+   · Para probarlo desde el Mac: localStorage['dawning.teclas'] = 'pc' (o
+     'mac') y volver a cargar.
+   No saca ningún nombre: todo queda dentro.
+   ============================================================================ */
+(() => {
+  let forzado = '';
+  try { forzado = localStorage.getItem('dawning.teclas') || ''; } catch (e) { globalThis.calla?.(e) }
+  const plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  const pc = forzado ? forzado === 'pc' : !/Mac|iPhone|iPad|iPod/i.test(plat);
+  document.documentElement.classList.toggle('teclas-pc', pc);
+  const css = document.createElement('style');
+  css.textContent = 'html.teclas-pc [data-solo="mac"],html:not(.teclas-pc) [data-solo="pc"]{display:none!important}';
+  (document.head || document.documentElement).appendChild(css);
+  if (!pc) return;
+
+  const NOMBRES = {
+    es: { '⌘': 'Ctrl', '⌥': 'Alt', '⇧': 'Mayús', '⌫': 'Supr', '⌦': 'Supr', '⇥': 'Tab', '↩': 'Intro', '⏎': 'Intro', '↵': 'Intro', '↖': 'Inicio', '↘': 'Fin', '⇞': 'Re Pág', '⇟': 'Av Pág', '⎋': 'Esc' },
+    en: { '⌘': 'Ctrl', '⌥': 'Alt', '⇧': 'Shift', '⌫': 'Delete', '⌦': 'Delete', '⇥': 'Tab', '↩': 'Enter', '⏎': 'Enter', '↵': 'Enter', '↖': 'Home', '↘': 'End', '⇞': 'Page Up', '⇟': 'Page Down', '⎋': 'Esc' },
+    ca: { '⌘': 'Ctrl', '⌥': 'Alt', '⇧': 'Maj', '⌫': 'Supr', '⌦': 'Supr', '⇥': 'Tab', '↩': 'Retorn', '⏎': 'Retorn', '↵': 'Retorn', '↖': 'Inici', '↘': 'Fi', '⇞': 'Re Pàg', '⇟': 'Av Pàg', '⎋': 'Esc' }
+  };
+  const nombres = () => { let i = 'es'; try { i = IDIOMA; } catch (e) { globalThis.calla?.(e) } return NOMBRES[i] || NOMBRES.es; };
+  const ORDEN = '⌘⌥⇧';                       // Ctrl, Alt, Mayús: el orden de un PC
+  const HAY = /[⌘⌥⇧⌃⌫⌦⇥↩⏎↵↖↘⇞⇟⎋]/;
+  const SUELTAS = /[⌫⌦⇥↩⏎↵↖↘⇞⇟⎋]/g;
+  const AMBAS = /⌘\s?\/\s?Ctrl|Ctrl\s?\/\s?⌘|⌘ \(Ctrl\)|⌘ (?:o|or) Ctrl|Ctrl (?:o|or) ⌘/g;
+  const FN = /([↖↘⇞⇟])\s?\/\s?fn\s?[←→↑↓]/g;
+  /* Un grupo de modificadores (⇧⌘, ⌥ + ⇧…), y detrás, si lo hay, lo que dice
+     que el grupo acompaña a algo: una tecla pegada (⌘Z, ⇧F9, ⌥↑, ⇧⌘⌫) o un
+     «-clic», «+arrastrar»… */
+  const GRUPO = /[⌘⌥⇧⌃](?:\s?\+\s?[⌘⌥⇧⌃]|[⌘⌥⇧⌃])*(\s?[-+‑]\s?(?=clic|click|arrastr|drag|rueda|roda|wheel|scroll))?/g;
+  const PEGADA = /^(?:Tab|Esc|Space|Espacio|Espai|Enter|Intro|Retorn|F\d|[A-Za-z0-9](?![a-záéíóúñçàèòï])|[←→↑↓⌫⌦⇥↩⏎↵↖↘⇞⇟⎋\[\]\\\/,.;'`´=<>-])/;
+
+  function convertir(s, kbd) {
+    if (!HAY.test(s)) return s;
+    const N = nombres();
+    s = s.replace(AMBAS, 'Ctrl').replace(FN, '$1');
+    s = s.replace(GRUPO, (g, junto, i, todo) => {
+      const mods = [];
+      for (const c of g) { const m = c === '⌃' ? '⌘' : c; if (ORDEN.includes(m) && !mods.includes(m)) mods.push(m); }
+      mods.sort((a, b) => ORDEN.indexOf(a) - ORDEN.indexOf(b));
+      const pegada = junto || PEGADA.test(todo.slice(i + g.length));
+      return mods.map(m => N[m]).join('+') + (pegada ? '+' : '');
+    });
+    /* Las sueltas: detrás de un modificador ya cambiado (Ctrl+⌫), entre
+       paréntesis, o todas si es una tecla escrita (<kbd>, columna de menú). */
+    s = s.replace(/\+([⌫⌦⇥↩⏎↵↖↘⇞⇟⎋])/g, (m, c) => '+' + N[c]);
+    s = s.replace(/\(([⌫⌦⇥↩⏎↵↖↘⇞⇟⎋])\)/g, (m, c) => '(' + N[c] + ')');
+    if (kbd) s = s.replace(SUELTAS, c => N[c]);
+    return s;
+  }
+
+  const NO = '[data-solo="mac"],script,style,textarea,[contenteditable=""],[contenteditable="true"]';
+  const TECLA = 'kbd,.kbd,.nk';
+  const ATR = ['title', 'aria-label', 'placeholder'];
+  function texto(n) {
+    const v = n.nodeValue, p = n.parentElement;
+    if (!v || !p || !HAY.test(v) || p.closest(NO)) return;
+    const w = convertir(v, !!p.closest(TECLA));
+    if (w !== v) n.nodeValue = w;
+  }
+  function atributo(e, a) {
+    const v = e.getAttribute(a);
+    if (!v || !HAY.test(v) || e.closest(NO)) return;
+    const w = convertir(v, false);
+    if (w !== v) e.setAttribute(a, w);
+  }
+  function arbol(n) {
+    if (n.nodeType === 3) return texto(n);
+    if (n.nodeType !== 1 || n.closest(NO)) return;
+    if (HAY.test(n.textContent)) {
+      const it = document.createTreeWalker(n, NodeFilter.SHOW_TEXT);
+      for (let t = it.nextNode(); t; t = it.nextNode()) texto(t);
+    }
+    ATR.forEach(a => { if (n.hasAttribute(a)) atributo(n, a); });
+    n.querySelectorAll('[title],[aria-label],[placeholder]').forEach(e => ATR.forEach(a => { if (e.hasAttribute(a)) atributo(e, a); }));
+  }
+  const mo = new MutationObserver(rs => {
+    for (const r of rs) {
+      if (r.type === 'characterData') texto(r.target);
+      else if (r.type === 'attributes') atributo(r.target, r.attributeName);
+      else r.addedNodes.forEach(arbol);
+    }
+  });
+  const empezar = () => {
+    arbol(document.documentElement);
+    mo.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATR });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', empezar, { once: true }); else empezar();
+  /* El texto que se pinta en un lienzo no pasa por el DOM. */
+  try {
+    const f = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (t, ...r) { return f.call(this, typeof t === 'string' ? convertir(t, false) : t, ...r); };
+  } catch (e) { globalThis.calla?.(e) }
+})();
 /* ============================ ARRANQUE E INTERACCIÓN ============================ */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { makeDrag, ppbMin, zoomH, zoomV, lzNodos, lzAsegurar, lzCompas0, lzNuevoMidi, lzPonerAudio, lzSeleccionar, lzPararPista, lzLanzarEscena, lzPararTodo, lzSobreConmutar, lzTomasModoConmutar, lzSobreBotones, lzSobreRep, lzSobreCerrarTodas, lzTomaPoner, lzTomasItems, lzTomasDialogo, lzSoltarHueco, lzSgReloj, lzSgDialogo, lzSgDialogoEscena, lzSgEncadenar, lzItemsLanzamiento, lzGrabandoEn, lzRecAbrirAudio, lzRecNatEmpezar, lzRecNatCerrar, lzRecNota, lzRecMeter, lzRecFin, lzRecDescartar, lzRecClip, lzRecPararTodo, lzRecCorrer, lzVolverAlArreglo, lzHayLanzador, lzInsertarEscena, lzBorrarEscena, lzBorrarSel, volcarDesde, lzHuecoLibre, volcarClip, lzGrabarEmpezar, lzGrabarFin, lzGrabarAviso, lzVolverTrasGrabar, lzGrabPlan, lzGrabCerrar, lzGrabVivo, lzSelClips, lzEscenaAlFinal, lzSeleccionarTodo, lzDuplicarSel, lzCopiar, lzPegar, lzRenombrar, lzMuestras, lzMenuClip, lzPonerTempoEscena, lzTempoAhora, lzCampoTempo, lzSoltar, renderLanzador, lzPintar, lzPintarUnaVez });

@@ -465,6 +465,7 @@ datos/guia/guia-ca-07-efectes.js
 datos/guia/guia-ca-08-efectes-notes-la.js
 datos/guia/guia-touchdawn.js
 src/interfaz/guia-visor.js
+src/interfaz/teclas-fuera-del-mac.js
 src/interfaz/arranque-e-interaccion.js
 src/interfaz/mcp-puente.js
 src/interfaz/mcp-racks.js
