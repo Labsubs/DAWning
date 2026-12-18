@@ -75,7 +75,7 @@ pub struct Plugin {
     sig_pedido: AtomicU32,
     sig_ok: AtomicU32,
     c: *mut Compartido,
-    sem: *mut libc::sem_t,
+    sem: crate::plataforma::SemCompartido,
     nombres: Mutex<Option<(CString, CString)>>,
     gen: AtomicU32,
     /// ms (desde que arrancó el motor) en que se soltó; 0 = en uso
@@ -103,7 +103,7 @@ impl Plugin {
     /// Los nombres de la memoria y del semáforo, fuera del sistema (el
     /// ayudante ya los tiene abiertos, o ya no los va a abrir).
     fn desligar(&self) {
-        if let Some((m, s)) = self.nombres.lock().unwrap().take() { unsafe { libc::shm_unlink(m.as_ptr()); libc::sem_unlink(s.as_ptr()); } }
+        if let Some((m, s)) = self.nombres.lock().unwrap().take() { unsafe { crate::plataforma::memoria_desligar(&m); crate::plataforma::sem_desligar(&s); } }
     }
     fn decir(&self, l: &str) {
         // (fase 2) con otros: su `p` delante, al escritor de su proceso
@@ -136,8 +136,9 @@ fn su_stderr() -> Stdio {
 fn fin_de(st: Option<std::process::ExitStatus>) -> String {
     match st {
         Some(s) => {
-            use std::os::unix::process::ExitStatusExt;
-            match (s.code(), s.signal()) {
+            #[cfg(unix)] let senal = { use std::os::unix::process::ExitStatusExt; s.signal() };
+            #[cfg(not(unix))] let senal: Option<i32> = None;
+            match (s.code(), senal) {
                 (Some(c), _) => format!("{{\"t\":\"fin\",\"codigo\":{c}}}"),
                 (None, Some(g)) => format!("{{\"t\":\"fin\",\"senal\":{g}}}"),
                 _ => "{\"t\":\"fin\"}".to_string(),
@@ -293,7 +294,7 @@ fn cerrar(p: &Plugin) {
     if let Some(g) = &g {
         p.decir("{\"o\":\"salir\"}");
         p.c().parar.store(1, Ordering::Release);
-        unsafe { libc::sem_post(p.sem); }
+        p.sem.post();
         p.desligar();
         let vacio = {
             let mut t = grupos().lock().unwrap();
@@ -308,7 +309,7 @@ fn cerrar(p: &Plugin) {
     }
     p.decir("{\"o\":\"salir\"}");
     p.c().parar.store(1, Ordering::Release);
-    unsafe { libc::sem_post(p.sem); }
+    p.sem.post();
     p.desligar();
     // si en 2 s no ha salido, fuera
     if let Some(mut h) = p.hijo.lock().unwrap().take() {
@@ -362,16 +363,8 @@ pub fn plugin_lanzar(clave: String, exe: String, args: Vec<String>, inicio: Stri
     let sem_nombre = CString::new(format!("/dwnps_{etiqueta}")).unwrap();
     let tam = std::mem::size_of::<Compartido>();
     let (c, sem) = unsafe {
-        libc::shm_unlink(nombre.as_ptr());
-        let fd = libc::shm_open(nombre.as_ptr(), libc::O_CREAT | libc::O_RDWR, 0o600 as libc::c_uint);
-        if fd < 0 { return Err(Error::from_reason(format!("shm_open: {}", std::io::Error::last_os_error()))); }
-        if libc::ftruncate(fd, tam as libc::off_t) != 0 { libc::close(fd); return Err(Error::from_reason("ftruncate")); }
-        let p = libc::mmap(std::ptr::null_mut(), tam, libc::PROT_READ | libc::PROT_WRITE, libc::MAP_SHARED, fd, 0);
-        libc::close(fd);
-        if p == libc::MAP_FAILED { return Err(Error::from_reason("mmap")); }
-        libc::sem_unlink(sem_nombre.as_ptr());
-        let s = libc::sem_open(sem_nombre.as_ptr(), libc::O_CREAT, 0o600 as libc::c_uint, 0 as libc::c_uint);
-        if s == libc::SEM_FAILED { return Err(Error::from_reason("sem_open")); }
+        let p = crate::plataforma::memoria_crear(&nombre, tam, true).map_err(Error::from_reason)?;
+        let s = crate::plataforma::sem_crear(&sem_nombre).map_err(Error::from_reason)?;
         (p as *mut Compartido, s)
     };
     let p = Arc::new(Plugin {
@@ -460,7 +453,8 @@ pub fn plugin_gen(p: External<Arc<Plugin>>) -> u32 { p.gen.load(Ordering::Acquir
 /// entre procesos; se buscan al arrancar (`dlsym`), y si no hay ninguno, gira
 /// como antes. `DAWNING_PLUGIN_GIRAR=1` también gira como antes (para medir).
 pub mod espera {
-    use std::ffi::{c_void, CStr};
+    use std::ffi::c_void;
+    #[cfg(unix)] use std::ffi::CStr;
     use std::sync::atomic::AtomicU64;
     use std::sync::OnceLock;
     type OsWait = unsafe extern "C" fn(*mut c_void, u64, usize, u32, u32, u64) -> i32;
@@ -469,10 +463,14 @@ pub mod espera {
     pub enum Modo { Girar, Os(OsWait), Ul(UlWait2) }
     pub struct Cfg { pub modo: Modo, pub giro_ns: u64, pub listo: bool }
     static CFG: OnceLock<Cfg> = OnceLock::new();
+    /// (Windows: no hay espera en una dirección entre procesos; gira.)
+    #[cfg(unix)]
     fn sym(n: &[u8]) -> *mut c_void {
         let n = CStr::from_bytes_with_nul(n).unwrap();
         unsafe { libc::dlsym(libc::RTLD_DEFAULT, n.as_ptr()) }
     }
+    #[cfg(not(unix))]
+    fn sym(_n: &[u8]) -> *mut c_void { std::ptr::null_mut() }
     pub fn cfg() -> &'static Cfg {
         CFG.get_or_init(|| {
             let girar = std::env::var("DAWNING_PLUGIN_GIRAR").map_or(false, |v| v == "1");
@@ -716,7 +714,7 @@ fn enviar(p: &Plugin, gen: u32, a: &[f32], b: &[f32], n: usize, plazo_us: u32, t
     let k = seq + 1;
     p.seq.store(k, Ordering::Release);
     c.seq.store(k, Ordering::Release);
-    unsafe { libc::sem_post(p.sem); }
+    p.sem.post();
     0
 }
 

@@ -34,6 +34,9 @@ mod ca;
 /// El aparato de Core Audio (macOS).
 #[cfg(target_os = "macos")]
 mod coreaudio;
+/// El aparato de JACK / PipeWire (Linux).
+#[cfg(target_os = "linux")]
+mod jack;
 /// El aparato nulo: un reloj sin sonido, para pruebas y CI (todos los sistemas).
 mod nulo;
 /// Los ayudantes de plugins (fase 5).
@@ -43,8 +46,12 @@ mod entradas;
 /// (6y) El MIDI de entrada, leído por el motor (CoreMIDI → anillo → hilo 0).
 #[cfg(target_os = "macos")]
 mod midi;
-/// Fuera del Mac, de momento, sin MIDI en el motor (la página usa WebMIDI).
-#[cfg(not(target_os = "macos"))]
+/// En Linux, el secuenciador de ALSA (misma cara y mismo anillo).
+#[cfg(target_os = "linux")]
+#[path = "midi_linux.rs"]
+mod midi;
+/// En los demás, de momento, sin MIDI en el motor (la página usa WebMIDI).
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
 #[path = "midi_otros.rs"]
 mod midi;
 
@@ -184,7 +191,7 @@ struct Compartido {
     listo: AtomicU32, parar: AtomicU32, seq: AtomicU64, hecho: AtomicU64, proc_ns: AtomicU64, b: AtomicU32,
     ent: [[f32; AY_MAXB]; 2], sal: [[f32; AY_MAXB]; 2],
 }
-struct Ayudante { c: *mut Compartido, sem: *mut libc::sem_t, nombre: std::ffi::CString, sem_nombre: std::ffi::CString, seq: u64 }
+struct Ayudante { c: *mut Compartido, sem: plataforma::SemCompartido, nombre: std::ffi::CString, sem_nombre: std::ffi::CString, seq: u64 }
 
 /// Lo que cada aparato hace para mover los bloques del motor. Su llamada
 /// (el IOProc de Core Audio, el `process` de JACK, el reloj del nulo) hace:
@@ -236,6 +243,8 @@ pub fn aparatos() -> Vec<Aparato> {
     let mut v: Vec<Aparato> = Vec::new();
     #[cfg(target_os = "macos")]
     v.extend(coreaudio::aparatos());
+    #[cfg(target_os = "linux")]
+    v.extend(jack::aparatos());
     if let Some(a) = nulo::aparato() { v.push(a); }
     v
 }
@@ -284,7 +293,11 @@ pub fn abrir(id: u32, buffer: u32, frecuencia: f64, hilos: u32, ganancia: f64) -
 /// El aparato de verdad de cada sistema.
 #[cfg(target_os = "macos")]
 fn preparar_sistema(id: u32, buffer: u32, frecuencia: f64) -> Result<Preparado> { coreaudio::preparar(id, buffer, frecuencia) }
-#[cfg(not(target_os = "macos"))]
+#[cfg(target_os = "linux")]
+fn preparar_sistema(id: u32, buffer: u32, frecuencia: f64) -> Result<Preparado> {
+    if id == jack::ID { jack::preparar(buffer, frecuencia) } else { Err(Error::from_reason("no conozco ese aparato")) }
+}
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
 fn preparar_sistema(_id: u32, _buffer: u32, _frecuencia: f64) -> Result<Preparado> {
     Err(Error::from_reason("aún no hay aparatos de audio de este sistema en el motor (sólo el nulo)"))
 }
@@ -299,15 +312,8 @@ pub fn crear_ayudante(etiqueta: String) -> Result<()> {
     let sem_nombre = std::ffi::CString::new(format!("/dwn0s_{etiqueta}")).unwrap();
     let tam = std::mem::size_of::<Compartido>();
     unsafe {
-        let fd = libc::shm_open(nombre.as_ptr(), libc::O_CREAT | libc::O_RDWR, 0o600 as libc::c_uint);
-        if fd < 0 { return Err(Error::from_reason(format!("shm_open: {}", std::io::Error::last_os_error()))); }
-        if libc::ftruncate(fd, tam as libc::off_t) != 0 { libc::close(fd); return Err(Error::from_reason("ftruncate")); }
-        let p = libc::mmap(std::ptr::null_mut(), tam, libc::PROT_READ | libc::PROT_WRITE, libc::MAP_SHARED, fd, 0);
-        libc::close(fd);
-        if p == libc::MAP_FAILED { return Err(Error::from_reason("mmap")); }
-        libc::sem_unlink(sem_nombre.as_ptr());
-        let s = libc::sem_open(sem_nombre.as_ptr(), libc::O_CREAT, 0o600 as libc::c_uint, 0 as libc::c_uint);
-        if s == libc::SEM_FAILED { return Err(Error::from_reason("sem_open")); }
+        let p = plataforma::memoria_crear(&nombre, tam, false).map_err(Error::from_reason)?;
+        let s = plataforma::sem_crear(&sem_nombre).map_err(Error::from_reason)?;
         let c = p as *mut Compartido;
         (*c).b.store(e.b as u32, Ordering::Release);
         e.ayudante = Some(Ayudante { c, sem: s, nombre, sem_nombre, seq: 0 });
@@ -368,7 +374,7 @@ pub(crate) unsafe fn medio_bloque(e: &mut Estado, t0: u64, tam: usize, marca: en
         if !tarde {
             let c = &mut *a.c; let b = e.b.min(AY_MAXB);
             c.ent[0][..b].copy_from_slice(&e.mezcla[..b]); c.ent[1][..b].copy_from_slice(&e.mezcla[e.b..e.b + b]);
-            a.seq += 1; let k = a.seq; c.seq.store(k, Ordering::Release); libc::sem_post(a.sem);
+            a.seq += 1; let k = a.seq; c.seq.store(k, Ordering::Release); a.sem.post();
             let tp = plataforma::ahora();
             while c.hecho.load(Ordering::Acquire) < k { if plataforma::ahora() >= limite { tarde_p = true; break; } std::hint::spin_loop(); }
             let us = abs_a_ns(plataforma::ahora() - tp, e.tb) as f64 / 1000.0;
@@ -494,7 +500,7 @@ pub fn cerrar() -> Result<Estadisticas> {
         if let Some(b) = back.as_mut() { b.quitar_escuchas(p); }
         e.parar.store(true, Ordering::Release);
         for s in &e.sem_go { s.senal(); }
-        if let Some(a) = e.ayudante.as_ref() { (*a.c).parar.store(1, Ordering::Release); libc::sem_post(a.sem); }
+        if let Some(a) = e.ayudante.as_ref() { (*a.c).parar.store(1, Ordering::Release); a.sem.post(); }
         if let Some(b) = back.as_mut() { b.restaurar(e.b); }
         e.back = back;
         let total: u64 = e.hist.iter().map(|&x| x as u64).sum();
@@ -530,7 +536,7 @@ pub fn soltar() {
         let e = Box::from_raw(p);
         // los semáforos se sueltan con el estado (Drop de `Sem`)
         plataforma::soltar_grupo(e.wg);
-        if let Some(a) = e.ayudante.as_ref() { libc::sem_close(a.sem); libc::sem_unlink(a.sem_nombre.as_ptr()); libc::shm_unlink(a.nombre.as_ptr()); }
+        if let Some(a) = e.ayudante.as_ref() { a.sem.cerrar(); plataforma::sem_desligar(&a.sem_nombre); plataforma::memoria_desligar(&a.nombre); }
         let _ = e.nin;
     }
 }
