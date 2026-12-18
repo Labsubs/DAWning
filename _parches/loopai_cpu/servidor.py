@@ -146,7 +146,11 @@ def chip() -> str:
         elif SISTEMA == 'mac':
             nombre = subprocess.check_output(['sysctl', '-n', 'machdep.cpu.brand_string'], text=True, stderr=subprocess.DEVNULL).strip()
         else:
-            nombre = platform.processor()
+            # El nombre comercial («AMD Ryzen 7…»); platform.processor() da
+            # sólo «AMD64 Family 25…».
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'HARDWARE\DESCRIPTION\System\CentralProcessor\0') as k:
+                nombre = ' '.join(str(winreg.QueryValueEx(k, 'ProcessorNameString')[0]).split())
     except Exception:
         pass
     nombre = nombre or platform.machine()
@@ -173,7 +177,12 @@ def memoria_proceso():
             c = PMC(); c.cb = ctypes.sizeof(PMC)
             k32 = ctypes.windll.kernel32
             k32.GetCurrentProcess.restype = wintypes.HANDLE
-            if ctypes.windll.psapi.GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(c), c.cb):
+            # Con los tipos dichos: el asa de mentira de GetCurrentProcess (-1) no
+            # cabe en el int de 32 bits que ctypes pondría por defecto.
+            pmi = ctypes.windll.psapi.GetProcessMemoryInfo
+            pmi.argtypes = [wintypes.HANDLE, ctypes.POINTER(PMC), wintypes.DWORD]
+            pmi.restype = wintypes.BOOL
+            if pmi(k32.GetCurrentProcess(), ctypes.byref(c), c.cb):
                 return int(c.WorkingSetSize)
         if SISTEMA == 'mac':
             import resource
