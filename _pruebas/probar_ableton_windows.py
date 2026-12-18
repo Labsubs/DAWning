@@ -19,6 +19,7 @@ Uso: python probar_ableton_windows.py CARPETA_DE_ABLETON [dawning.html | servido
      (CARPETA_DE_ABLETON: %LOCALAPPDATA%\\DAWning\\Ableton)"""
 import asyncio, base64, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
+sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 AQUI = Path(__file__).resolve().parent
 INST = Path(sys.argv[1])
 DV = INST / 'DawVert'
@@ -127,7 +128,7 @@ try:
     ok(':' not in als.name and '?' not in als.name, 'un nombre que Windows acepta (sin : ni ?)', als.name)
     ok('carpeta=1' in ' '.join(ultima()) and 'elegir=True' in ' '.join(ultima()), 'la carpeta, con el diálogo de carpetas', ultima())
     r4 = asyncio.run(pedir({'t': 'finder', 'id': 'f1', 'ruta': str(als)})); time.sleep(1.5)
-    ok(r4.get('t') == 'hecho' and f'explorer /select,"{als.resolve()}"' in apunte.read_text(encoding='utf-8'), 'mostrar: el Explorador con el archivo marcado', ultima())
+    ok(r4.get('t') == 'hecho' and f'explorer /select,{als.resolve()}' in apunte.read_text(encoding='utf-8'), 'mostrar: el Explorador con el archivo marcado', ultima())
     r5 = asyncio.run(pedir({'t': 'finder', 'id': 'f3', 'ruta': r'C:\Windows\win.ini'}))
     ok(r5.get('codigo') == 'finder', 'una ruta que no ha hecho él, no', r5)
 finally:
