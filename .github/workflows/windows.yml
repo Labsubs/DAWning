@@ -47,11 +47,16 @@ jobs:
           reg query 'HKLM\SOFTWARE\ASIO' //s
           # por WASAPI (la tarjeta virtual va a 48 kHz), bloques de 128
           printf 'backend = "Windows WASAPI"\nbufferSizeSamples = 128\n' > "$USERPROFILE/FlexASIO.toml"
+          touch "$USERPROFILE/FlexASIO.log"   # que FlexASIO cuente lo que hace
       - name: ASIO, 128 muestras a 48 kHz (FlexASIO sobre la tarjeta virtual)
         shell: bash
         env: { DAWNING_EXIGIR_APARATO: "1" }
         run: |
           node _windows/pruebas/prueba-aparato.js "$PWD/_mac/addon/motor1.node" 128 asio 48000
+      - name: Registro de FlexASIO
+        if: always()
+        shell: bash
+        run: tail -n 80 "$USERPROFILE/FlexASIO.log" || true
       - name: El Mac y Linux siguen compilando
         working-directory: _mac/addon
         shell: bash
