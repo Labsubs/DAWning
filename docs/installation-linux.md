@@ -14,7 +14,7 @@ Firefox is not supported, because DAWning needs the File System Access API to sa
 
 ## Downloads
 
-The Linux files will be on the [Releases](https://github.com/Labsubs/DAWning/releases) page from the first release that includes them:
+The Linux files are on the [Releases](https://github.com/Labsubs/DAWning/releases) page from version 0.9.3:
 
 | File | What it is |
 |---|---|
@@ -22,7 +22,7 @@ The Linux files will be on the [Releases](https://github.com/Labsubs/DAWning/rel
 | `dawning_<version>_amd64.deb`, `dawning_<version>_arm64.deb` | DAWning (Linux) for Debian, Ubuntu, Linux Mint, Pop!_OS and other Debian-based systems. It adds a menu entry and the file types. |
 | `DAWning-linux-chrome.tar.gz` | DAWning (Chrome) for Linux |
 
-Until then, you can build DAWning (Linux) yourself (see [Building from source](#building-from-source)).
+You can also build DAWning (Linux) yourself (see [Building from source](#building-from-source)).
 
 ## DAWning (Linux)
 

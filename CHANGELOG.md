@@ -2,6 +2,20 @@
 
 All notable changes to DAWning are listed here. Versions follow `MAJOR.MINOR` (with a `.PATCH` for smaller releases); before 1.0, a minor version can change anything.
 
+## [0.9.3] — 2026-12-18
+
+### New
+
+- **DAWning for Linux**: DAWning (Linux), with its own audio engine through JACK or PipeWire (no JACK install needed with PipeWire), MIDI through ALSA and VST3 and CLAP plugins in their own X11 windows, as an AppImage and a `.deb` for x86-64 and ARM64; and DAWning (Chrome) for Linux. Loop Kreaitor and Kit Kreaitor run on the CPU (Stable Audio 3 with LiteRT), Ableton import and export and Link work too, EDIT in Pd opens Pd's own editor (puredata-gui), and there are Stream Deck pages for StreamController. [Installing on Linux](docs/installation-linux.md).
+- **DAWning for Windows** (first preview): an installer for the native app, with its own engine through WASAPI or ASIO, VST3 and CLAP plugins, Loop Kreaitor, Kit Kreaitor, Ableton and Link with PowerShell installers, and EDIT in Pd with Pd vanilla. Shortcuts show Ctrl and Alt outside the Mac. [Installing on Windows](docs/installation-windows.md).
+- File ▸ Version knows which system and package you use, and offers the right download.
+
+### Engine
+
+- **32-sample buffers at 96 kHz**: less fixed cost per node and block, what you play runs two blocks ahead with very small buffers, no allocations in the graph or in six devices per block (HarmOSC, Mixtronium, Raids, FM Drums, Surgeon, Elemental), messages to the page are sent together after the block, and the audio thread no longer times every node with small buffers.
+- No stumble when you start playing a track while the song plays: the engine stops computing large batches of other tracks just before a track switches to the low-latency path.
+- The native engine has a platform layer (Core Audio, JACK, WASAPI, ASIO and a silent device for tests), built and tested on every push for Windows and Linux.
+
 ## [0.9.2] — 2026-12-17
 
 ### New

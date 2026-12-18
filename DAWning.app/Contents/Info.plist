@@ -11,8 +11,8 @@
   <key>CFBundleDisplayName</key><string>DAWning</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleSignature</key><string>DAWN</string>
-  <key>CFBundleShortVersionString</key><string>0.9.2</string>
-  <key>CFBundleVersion</key><string>0.9.2</string>
+  <key>CFBundleShortVersionString</key><string>0.9.3</string>
+  <key>CFBundleVersion</key><string>0.9.3</string>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>LSApplicationCategoryType</key><string>public.app-category.music</string>
