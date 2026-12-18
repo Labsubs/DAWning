@@ -45,12 +45,13 @@ jobs:
           cd "$RUNNER_TEMP" && gh release download -R dechamps/FlexASIO -p 'FlexASIO-*.exe' -O flexasio.exe
           ./flexasio.exe //VERYSILENT //SUPPRESSMSGBOXES //NORESTART
           reg query 'HKLM\SOFTWARE\ASIO' //s
-      - name: ASIO, 128 y 256 muestras (FlexASIO sobre la tarjeta virtual)
+          # por WASAPI (la tarjeta virtual va a 48 kHz), bloques de 128
+          printf 'backend = "Windows WASAPI"\nbufferSizeSamples = 128\n' > "$USERPROFILE/FlexASIO.toml"
+      - name: ASIO, 128 muestras a 48 kHz (FlexASIO sobre la tarjeta virtual)
         shell: bash
         env: { DAWNING_EXIGIR_APARATO: "1" }
         run: |
-          node _windows/pruebas/prueba-aparato.js "$PWD/_mac/addon/motor1.node" 128 asio
-          node _windows/pruebas/prueba-aparato.js "$PWD/_mac/addon/motor1.node" 256 asio
+          node _windows/pruebas/prueba-aparato.js "$PWD/_mac/addon/motor1.node" 128 asio 48000
       - name: El Mac y Linux siguen compilando
         working-directory: _mac/addon
         shell: bash
