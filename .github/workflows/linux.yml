@@ -210,9 +210,11 @@ jobs:
           sudo apt-get install -y -q ./paquetes/dawning_*.deb >/dev/null
           test "$(stat -c %u:%a /opt/DAWning/chrome-sandbox)" = 0:4755
           desktop-file-validate /usr/share/applications/dawning.desktop
-          echo x > /tmp/p.dawning
-          test "$(xdg-mime query filetype /tmp/p.dawning)" = application/x-dawning
-          test "$(xdg-mime query default application/x-dawning)" = dawning.desktop
+          # Los tipos, en la base de datos de MIME, y DAWning, quien los abre
+          # (xdg-mime query filetype, sin escritorio, puede ir por `file`).
+          grep -E 'x-dawning:\*\.dawning$' /usr/share/mime/globs2
+          grep -E 'x-dawnpack:\*\.dawnpack$' /usr/share/mime/globs2
+          xdg-mime query default application/x-dawning | tee /dev/stderr | grep -qx dawning.desktop
       - name: Abren, y saben qué paquete son
         run: |
           npm i --no-save --silent playwright@1.63.0
