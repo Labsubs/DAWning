@@ -310,7 +310,7 @@ jobs:
         timeout-minutes: 5
         run: |
           node _pruebas/pd/preparar-pdgui.js dawning.html "$RUNNER_TEMP/pdgui"
-          node _mac/banco/pdgui-prueba.js "$RUNNER_TEMP/pdgui"
+          TRAZA="$RUNNER_TEMP/traza.txt" node _mac/banco/pdgui-prueba.js "$RUNNER_TEMP/pdgui" || { grep -a -n "textos\|pdtk_text_new\|pdtk_canvas_new" "$RUNNER_TEMP/traza.txt" | cut -c1-300 | head -30; exit 1; }
 
   pagina:
     name: Página, lanzador y servidor en Windows
