@@ -182,9 +182,17 @@ jobs:
       - name: Fabricar el instalador de Windows
         shell: bash
         run: python _parches/loopai_cpu/fabricar.py --sistema windows --modelos "small medium" -o "$RUNNER_TEMP/instalar-loopai.ps1"
+      - name: Otro programa que arranca al iniciar sesión (no se tiene que tocar)
+        shell: powershell
+        run: |
+          if (-not (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run')) { New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' | Out-Null }
+          Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'Otro' -Value 'notepad.exe'
       - name: El instalador de Windows, de verdad
         shell: cmd
         run: powershell -NoProfile -ExecutionPolicy Bypass -File "%RUNNER_TEMP%\instalar-loopai.ps1"
+      - name: El arranque de los demás sigue ahí
+        shell: powershell
+        run: if ((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').Otro -ne 'notepad.exe') { exit 1 }
       - name: Arranca solo al iniciar sesión y sale en Aplicaciones
         shell: powershell
         run: |
@@ -232,9 +240,17 @@ jobs:
       - name: Fabricar el instalador de Windows
         shell: bash
         run: python _parches/_ableton_linux_bloque.py --fabricar-windows "$RUNNER_TEMP/instalar-ableton.ps1"
+      - name: Otro programa que arranca al iniciar sesión (no se tiene que tocar)
+        shell: powershell
+        run: |
+          if (-not (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run')) { New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' | Out-Null }
+          Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'Otro' -Value 'notepad.exe'
       - name: El instalador de Windows, de verdad
         shell: cmd
         run: powershell -NoProfile -ExecutionPolicy Bypass -File "%RUNNER_TEMP%\instalar-ableton.ps1"
+      - name: El arranque de los demás sigue ahí
+        shell: powershell
+        run: if ((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').Otro -ne 'notepad.exe') { exit 1 }
       - name: Arranca solo al iniciar sesión, sale en Aplicaciones y contesta
         shell: powershell
         run: |

@@ -192,7 +192,9 @@ Write-Host 'LoopAI para Windows quitado.'
 
 Paso 'Arranque al iniciar sesión'
 $orden = "`"$PYW`" `"$DIR\servidor.py`" --puerto $PUERTO"
-New-Item -Path $RUN -Force -ErrorAction SilentlyContinue | Out-Null
+# Sin -Force: en una clave que ya existe, New-Item -Force la vaciaría (y con
+# ella los demás programas que arrancan al iniciar sesión).
+if (-not (Test-Path $RUN)) { New-Item -Path $RUN | Out-Null }
 Set-ItemProperty -Path $RUN -Name 'DAWning LoopAI' -Value $orden
 # En Configuración > Aplicaciones, para poder quitarlo desde allí.
 New-Item -Path $QUITAR -Force | Out-Null

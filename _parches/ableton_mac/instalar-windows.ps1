@@ -177,6 +177,9 @@ Write-Host 'Ableton para Windows quitado.'
 [IO.File]::WriteAllText("$DIR\desinstalar.ps1", $desinstalar, (New-Object Text.UTF8Encoding $true))
 
 Paso 'Arranque al iniciar sesión'
+# Sin -Force: en una clave que ya existe, New-Item -Force la vaciaría (y con
+# ella los demás programas que arrancan al iniciar sesión).
+if (-not (Test-Path $RUN)) { New-Item -Path $RUN | Out-Null }
 Set-ItemProperty -Path $RUN -Name 'DAWning Ableton' -Value "`"$PYW`" `"$DIR\servidor.py`" --puerto $PUERTO"
 New-Item -Path $QUITAR -Force | Out-Null
 $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
