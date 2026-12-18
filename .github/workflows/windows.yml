@@ -312,13 +312,15 @@ jobs:
           Get-ChildItem "$env:ProgramFiles" | Where-Object Name -like 'Pd*' | Select-Object Name
       - name: DAWning la encuentra sola
         shell: bash
-        run: node -e "const p=require('./_mac/app/pdgui.js'); const e=p.buscarPd(); console.log(e, p.argumentosPd(e||'', 1)); if (!e) process.exit(1)"
+        run: node -e "const p=require('./_mac/app/pdgui.js'); const e=p.buscarPd(); console.log(e, p.ordenPd(e||'', 1)); if (!e) process.exit(1)"
       - name: La interfaz de Pd enganchada al Pd de DAWning
         shell: bash
         timeout-minutes: 5
         run: |
           node _pruebas/pd/preparar-pdgui.js dawning.html "$RUNNER_TEMP/pdgui"
-          TRAZA="$RUNNER_TEMP/traza.txt" node _mac/banco/pdgui-prueba.js "$RUNNER_TEMP/pdgui" || { grep -a -n "textos\|pdtk_text_new\|pdtk_canvas_new" "$RUNNER_TEMP/traza.txt" | cut -c1-300 | head -30; exit 1; }
+          TRAZA="$RUNNER_TEMP/traza.txt" node _mac/banco/pdgui-prueba.js "$RUNNER_TEMP/pdgui" || {
+            sed 's#proc ::dw_textos {w} {#proc ::dw_textos {w} {return "n=[llength [$w.c find all]] w=[winfo exists $w.c] t=[lsort -unique [lmap i [$w.c find all] {$w.c type $i}]] c=[winfo children $w]"; #' _mac/banco/pdgui-prueba.js > _mac/banco/pdgui-prueba-dep.js
+            TRAZA="$RUNNER_TEMP/traza2.txt" node _mac/banco/pdgui-prueba-dep.js "$RUNNER_TEMP/pdgui" | grep -a "objetos\|textos"; grep -a "__dw textos" "$RUNNER_TEMP/traza2.txt" | head -3; exit 1; }
 
   pagina:
     name: Página, lanzador y servidor en Windows

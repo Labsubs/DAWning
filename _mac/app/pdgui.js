@@ -39,13 +39,15 @@ const { StringDecoder } = require('string_decoder');
 const { EventEmitter } = require('events');
 
 /* El Pd de escritorio más nuevo de /Applications o ~/Applications
-   (Pd-0.57-0.app…), o el de DAWNING_PD. En Windows (18-dic-2026, port a
-   Windows, fase 6) la interfaz es el wish86.exe de la carpeta bin de Pd, con
-   tcl\pd-gui.tcl delante (como la arranca el propio Pd): se busca la carpeta
-   de Pd en Archivos de programa (la del instalador, «Pd»), en
-   %LOCALAPPDATA%\Programs y, por si es el .zip, en la carpeta personal, en
-   Descargas y en el Escritorio (pd-0.56-0…). DAWNING_PD puede ser esa
-   carpeta, su pd.exe o su wish86.exe. */
+   (Pd-0.57-0.app…), o el de DAWNING_PD. En Linux (18-dic-2026, port a
+   Linux), el pd-gui del paquete puredata-gui o de un Pd compilado a mano
+   (/usr/local); acepta igual `127.0.0.1:<puerto>`. */
+/* En Windows (18-dic-2026, port a Windows, fase 6) la interfaz es el
+   wish86.exe de la carpeta bin de Pd, con tcl\pd-gui.tcl delante (como la
+   arranca el propio Pd): se busca la carpeta de Pd en Archivos de programa
+   (la del instalador, «Pd»), en %LOCALAPPDATA%\Programs y, por si es el .zip,
+   en la carpeta personal, en Descargas y en el Escritorio (pd-0.56-0…).
+   DAWNING_PD puede ser esa carpeta, su pd.exe o su wish86.exe. */
 function wishDePd(d) {
   const w = path.join(d, 'bin', 'wish86.exe');
   return fs.existsSync(w) && fs.existsSync(path.join(d, 'tcl', 'pd-gui.tcl')) ? w : null;
@@ -75,15 +77,24 @@ function buscarPdWindows() {
   c.sort((a, b) => b.v[0] - a.v[0] || b.v[1] - a.v[1] || b.v[2] - a.v[2]);
   return c.length ? c[0].exe : null;
 }
-/* Cómo se arranca la interfaz para que se enganche a 127.0.0.1:puerto. */
-function argumentosPd(exe, port) {
+/* Cómo se arranca la interfaz para que se enganche a 127.0.0.1:puerto: el
+   wish86.exe de Windows con su tcl\pd-gui.tcl; un pd-gui.tcl suelto (Linux),
+   con wish; si no (el Pd del Mac, el pd-gui de Linux), tal cual. */
+function ordenPd(exe, port) {
   const destino = '127.0.0.1:' + port;
-  return /wish\d*\.exe$/i.test(exe) ? [path.join(path.dirname(path.dirname(exe)), 'tcl', 'pd-gui.tcl'), destino] : [destino];
+  if (/wish\d*\.exe$/i.test(exe)) return [exe, [path.join(path.dirname(path.dirname(exe)), 'tcl', 'pd-gui.tcl'), destino]];
+  if (/\.tcl$/i.test(exe)) return ['wish', [exe, destino]];
+  return [exe, [destino]];
 }
 function buscarPd() {
   if (process.platform === 'win32') return buscarPdWindows();
   const e = process.env.DAWNING_PD;
   if (e) return fs.existsSync(e) ? e : null;
+  if (process.platform === 'linux') {
+    for (const x of [path.join(os.homedir(), '.local', 'bin', 'pd-gui'), '/usr/local/bin/pd-gui', '/usr/bin/pd-gui', '/usr/local/lib/pd/tcl/pd-gui.tcl', '/usr/lib/puredata/tcl/pd-gui.tcl'])
+      if (fs.existsSync(x)) return x;
+    return null;
+  }
   const c = [];
   for (const d of ['/Applications', path.join(os.homedir(), 'Applications')]) {
     let l = [];
@@ -201,7 +212,7 @@ class Sesion extends EventEmitter {
       srv.listen(0, '127.0.0.1', () => {
         const port = srv.address().port;
         let p;
-        try { p = spawn(this.exe, argumentosPd(this.exe, port), { stdio: ['ignore', 'pipe', 'pipe'] }); }
+        try { const [orden, args] = ordenPd(this.exe, port); p = spawn(orden, args, { stdio: ['ignore', 'pipe', 'pipe'] }); }
         catch (e) { rej(e); this.acabar('arranque'); return; }
         this.proc = p;
         p.stdout.on('data', d => this.emit('log', 'pd-gui ' + this.id + ': ' + String(d).trim()));
@@ -321,4 +332,4 @@ class Sesion extends EventEmitter {
   }
 }
 
-module.exports = { buscarPd, argumentosPd, Sesion, tclSeguro };
+module.exports = { buscarPd, ordenPd, Sesion, tclSeguro };
