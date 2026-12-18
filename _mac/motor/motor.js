@@ -96,7 +96,7 @@ try { A = require(ADDON); }
 catch (e) { log('motor: sin addon de Core Audio:', String(e && e.message || e)); }
 /* Los plugins (fase 5): el ayudante (`_mac/ayudante`, lo monta
    `_mac/plugins.sh` aquí al lado) y el addon, que lo lanza y le pasa el audio. */
-const AYUDANTE = process.env.DAWNING_AYUDANTE || path.join(__dirname, 'dawning-plugin');
+const AYUDANTE = process.env.DAWNING_AYUDANTE || path.join(__dirname, process.platform === 'win32' ? 'dawning-plugin.exe' : 'dawning-plugin');
 /* El proceso de la app (DAWning para Mac): con ella delante, las ventanas de
    los plugins flotan sobre la suya (el ayudante lo mira). */
 process.env.DAWNING_APP_PID = String(process.ppid || 0);
@@ -149,7 +149,9 @@ function aPagina(m) {
    grabador (su anillo, desde y hasta cuándo) lo atiende aquí su escritor, que
    vacía el anillo en ~/Música/DAWning/Grabaciones; el resto va a la página. */
 const GRAB = Grabador.crear({ aPagina, log });
-const deHilo = m => { if (!GRAB.mensaje(m)) aPagina(m); };
+/* (18-dic-2026) Los hilos juntan lo suyo en `lote` (enviar() en hilo.js y
+   obrero.js): se abre aquí, para que el grabador vea lo que es suyo. */
+const deHilo = m => { if (m && m.t === 'lote') { for (const x of m.l) deHilo(x); return; } if (!GRAB.mensaje(m)) aPagina(m); };
 /* (6y, 8-dic-2026) EL MIDI DE ENTRADA, EN EL MOTOR (midi-nativo.js;
    `claude/midi-nativo.md`, la C). La página manda las rutas (`midiRutas`:
    qué entradas de Web MIDI tocan qué instrumento) cuando cambian. La

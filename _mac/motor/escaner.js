@@ -20,15 +20,24 @@ const { spawn } = require('child_process');
 const CASA = os.homedir();
 /* Dónde busca cada sistema: en Linux, las rutas de las especificaciones de
    VST3 y CLAP (más CLAP_PATH); la caché, junto a los ajustes de la app. */
-const LINUX = process.platform === 'linux';
-const CARPETAS = LINUX ? {
+const LINUX = process.platform === 'linux', WINDOWS = process.platform === 'win32';
+/* Windows (18-dic-2026): las de las especificaciones (Common Files\VST3 y
+   \CLAP, y las del usuario en Programs\Common) más CLAP_PATH (con «;»). */
+const COMUN = process.env.COMMONPROGRAMFILES || 'C:\\Program Files\\Common Files';
+const LOCAL = process.env.LOCALAPPDATA || path.join(CASA, 'AppData', 'Local');
+const CARPETAS = WINDOWS ? {
+  VST3: [path.join(COMUN, 'VST3'), path.join(LOCAL, 'Programs', 'Common', 'VST3')],
+  CLAP: [...(process.env.CLAP_PATH || '').split(';').filter(Boolean), path.join(COMUN, 'CLAP'), path.join(LOCAL, 'Programs', 'Common', 'CLAP')]
+} : LINUX ? {
   VST3: [path.join(CASA, '.vst3'), '/usr/lib/vst3', '/usr/local/lib/vst3'],
   CLAP: [...(process.env.CLAP_PATH || '').split(':').filter(Boolean), path.join(CASA, '.clap'), '/usr/lib/clap', '/usr/local/lib/clap']
 } : {
   VST3: ['/Library/Audio/Plug-Ins/VST3', path.join(CASA, 'Library/Audio/Plug-Ins/VST3')],
   CLAP: ['/Library/Audio/Plug-Ins/CLAP', path.join(CASA, 'Library/Audio/Plug-Ins/CLAP')]
 };
-const CACHE = process.env.DAWNING_PLUGINS_CACHE || (LINUX
+const CACHE = process.env.DAWNING_PLUGINS_CACHE || (WINDOWS
+  ? path.join(process.env.APPDATA || path.join(CASA, 'AppData', 'Roaming'), 'DAWning', 'plugins.json')
+  : LINUX
   ? path.join(process.env.XDG_CONFIG_HOME || path.join(CASA, '.config'), 'DAWning', 'plugins.json')
   : path.join(CASA, 'Library/Application Support/DAWning (Mac)/plugins.json'));
 const A_LA_VEZ = 4;

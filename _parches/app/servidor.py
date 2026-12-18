@@ -38,7 +38,7 @@ Sin dependencias: la biblioteca de Python 3 y nada mas.
 """
 import base64, hashlib, http.server, json, os, queue, re, socket, struct, subprocess, sys, threading, urllib.parse
 
-VERSION = '7'
+VERSION = '8'
 RAIZ = os.path.realpath(sys.argv[1])
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 PUERTO = int(sys.argv[2])
@@ -65,6 +65,14 @@ def _sh(*args):
 
 
 def nucleos():
+    """La carga de cada nucleo: en el Mac por Mach; en Windows y Linux, abajo
+    (18-dic-2026, DAWning en Windows y Linux). Lo mismo en los tres: modelo,
+    tipo (P/E por nucleo, o vacio si no se sabe), grupo, y por nucleo el
+    tiempo ocupado y el total acumulados (la pagina resta dos lecturas)."""
+    if sys.platform == 'win32':
+        return _nucleos_windows()
+    if sys.platform.startswith('linux'):
+        return _nucleos_linux()
     import ctypes, re
     with _NUC_CERROJO:
         if 'lib' not in _NUC:
@@ -111,6 +119,63 @@ def nucleos():
     ocupado = [v[i * 4] + v[i * 4 + 1] + v[i * 4 + 3] for i in range(nn)]
     return {'modelo': _NUC['modelo'], 'tipo': _NUC['tipo'], 'grupo': _NUC['grupo'],
             'ocupado': ocupado, 'total': [ocupado[i] + v[i * 4 + 2] for i in range(nn)]}
+
+
+def _nucleos_linux():
+    """/proc/stat: user nice system idle iowait irq softirq steal, en ticks."""
+    v = []
+    with open('/proc/stat') as f:
+        for l in f:
+            p = l.split()
+            if p and p[0].startswith('cpu') and p[0] != 'cpu':
+                n = [int(x) for x in p[1:9]] + [0] * (8 - len(p[1:9]))
+                ocu = n[0] + n[1] + n[2] + n[5] + n[6] + n[7]
+                v.append((ocu, ocu + n[3] + n[4]))
+    if not v:
+        return None
+    if 'modelo' not in _NUC:
+        _NUC['modelo'] = ''
+        try:
+            with open('/proc/cpuinfo') as f:
+                for l in f:
+                    if l.lower().startswith('model name'):
+                        _NUC['modelo'] = l.split(':', 1)[1].strip()
+                        break
+        except OSError:
+            pass
+    return {'modelo': _NUC['modelo'], 'tipo': '', 'grupo': [0] * len(v),
+            'ocupado': [a for a, _ in v], 'total': [b for _, b in v]}
+
+
+def _nucleos_windows():
+    """NtQuerySystemInformation(SystemProcessorPerformanceInformation): por
+    nucleo, IdleTime, KernelTime (que incluye el reposo) y UserTime, en
+    unidades de 100 ns. Hasta 64 nucleos (un grupo de procesadores)."""
+    import ctypes
+    from ctypes import wintypes
+
+    class SPPI(ctypes.Structure):
+        _fields_ = [('Idle', ctypes.c_int64), ('Kernel', ctypes.c_int64), ('User', ctypes.c_int64),
+                    ('Dpc', ctypes.c_int64), ('Interrupt', ctypes.c_int64), ('Cuenta', ctypes.c_uint32)]
+    with _NUC_CERROJO:
+        if 'nt' not in _NUC:
+            _NUC['nt'] = ctypes.WinDLL('ntdll')
+            _NUC['n'] = max(1, min(64, os.cpu_count() or 1))
+            try:
+                import winreg
+                with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'HARDWARE\DESCRIPTION\System\CentralProcessor\0') as k:
+                    _NUC['modelo'] = str(winreg.QueryValueEx(k, 'ProcessorNameString')[0]).strip()
+            except OSError:
+                _NUC['modelo'] = ''
+        n = _NUC['n']
+        buf = (SPPI * n)()
+        largo = wintypes.ULONG()
+        if _NUC['nt'].NtQuerySystemInformation(8, ctypes.byref(buf), ctypes.sizeof(buf), ctypes.byref(largo)) != 0:
+            return None
+        n = min(n, largo.value // ctypes.sizeof(SPPI)) or n
+    ocupado = [buf[i].Kernel - buf[i].Idle + buf[i].User for i in range(n)]
+    return {'modelo': _NUC['modelo'], 'tipo': '', 'grupo': [0] * n,
+            'ocupado': ocupado, 'total': [buf[i].Kernel + buf[i].User for i in range(n)]}
 
 
 class Entradas:
@@ -337,6 +402,11 @@ class Manejador(http.server.SimpleHTTPRequestHandler):
             return False
         ruta = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
         if ruta == '/__entradas':
+            # Las entradas de Core Audio: sólo en el Mac. En Windows y Linux
+            # las da el motor nativo de la app; aquí, las de Chrome.
+            if sys.platform != 'darwin':
+                self.texto(404, 'Sin entradas nativas en este sistema\n', con_cuerpo)
+                return False
             self.websocket_entradas()
             return False
         if ruta == '/__nucleos':
@@ -365,7 +435,8 @@ class Manejador(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             return False
         partes = [p for p in ruta.split('/') if p]
-        if (len(partes) != 1 or partes[0].startswith('.') or '\\' in partes[0]
+        # «:» fuera: en Windows «C:algo» es una ruta de otra unidad.
+        if (len(partes) != 1 or partes[0].startswith('.') or '\\' in partes[0] or ':' in partes[0]
                 or not os.path.isfile(os.path.join(RAIZ, partes[0]))):
             self.texto(404, 'No encontrado\n', con_cuerpo)
             return False
@@ -426,8 +497,8 @@ def main():
     # Su propia sesion: que no se lo lleve por delante el lanzador al salir,
     # ni Chrome al cerrarse (el lanzador acaba convertido en Chrome).
     try:
-        os.setsid()
-    except OSError:
+        os.setsid()      # no existe en Windows: allí lo desliga el lanzador
+    except (OSError, AttributeError):
         pass
     principal = Servidor(('127.0.0.1', PUERTO), Manejador)
     try:

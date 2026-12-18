@@ -690,7 +690,11 @@ class RaidsProcessor extends AudioWorkletProcessor {
        la casa de no alojar en el hilo de audio, donde no hay dónde recoger la
        basura sin que se oiga. */
     let pend = SIN_EVENTOS;
-    if (this.q.length) {
+    /* (18-dic-2026) Y tampoco con la cola llena de notas que aún no tocan (las
+       de un clip llegan por delante): sólo si alguna cae en este bloque. */
+    let hayYa = false;
+    for (let k = 0; k < this.q.length; k++) if (this.q[k].f < f0 + n) { hayYa = true; break; }
+    if (hayYa) {
       pend = this.q.filter(e => e.f < f0 + n);
       this.q = this.q.filter(e => e.f >= f0 + n);
       pend.sort((a, b) => a.f - b.f);

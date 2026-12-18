@@ -42,6 +42,13 @@ function rutaPluginBuena(f, r) {
   if (!ES_NODE || !r || String(f).toUpperCase() === 'AU' || process.env.DAWNING_PLUGINS_RUTA_LIBRE === '1') return true;
   const path = require('path'), casa = require('os').homedir();
   const p = path.resolve(String(r));
+  if (process.platform === 'win32') {
+    /* Windows (18-dic-2026): las carpetas de escaner.js, sin distinguir mayúsculas */
+    if (p.toLowerCase() !== String(r).replace(/[\\/]+$/, '').toLowerCase()) return false;
+    const comun = process.env.COMMONPROGRAMFILES || 'C:\\Program Files\\Common Files', local = process.env.LOCALAPPDATA || path.join(casa, 'AppData', 'Local');
+    const raices = [...(process.env.CLAP_PATH || '').split(';').filter(Boolean), ...['VST3', 'CLAP'].flatMap(d => [path.join(comun, d), path.join(local, 'Programs', 'Common', d)])];
+    return raices.some(raiz => p.toLowerCase().startsWith(path.resolve(raiz).toLowerCase() + '\\'));
+  }
   if (p !== String(r).replace(/\/+$/, '')) return false;           // nada de «..» ni rutas relativas
   const raices = process.platform === 'linux'
     ? [path.join(casa, '.vst3'), '/usr/lib/vst3', '/usr/local/lib/vst3', ...(process.env.CLAP_PATH || '').split(':').filter(Boolean), path.join(casa, '.clap'), '/usr/lib/clap', '/usr/local/lib/clap']
@@ -244,8 +251,8 @@ class Param {
     }
     if (this.ent.length) {
       const m = precisa ? n : 1;
-      for (const c of this.ent) {
-        const sal = c.n.salida(c.o), nc = Math.min(c.n.canalesSalida(c.o), sal.length);
+      for (let ie = 0; ie < this.ent.length; ie++) {
+        const c = this.ent[ie], sal = c.n.salida(c.o), nc = Math.min(c.n.canalesSalida(c.o), sal.length);
         if (!nc || sal[0].length !== n) continue;
         if (nc === 1) { const s = sal[0]; for (let i = 0; i < m; i++) vals[i] += s[i]; }
         else if (nc === 2) { const L = sal[0], R = sal[1]; for (let i = 0; i < m; i++) vals[i] += 0.5 * L[i]; for (let i = 0; i < m; i++) vals[i] += 0.5 * R[i]; }
@@ -462,6 +469,10 @@ const PROPAGA = SALTA_CEROS && !(typeof process !== 'undefined' && process.env &
 /* ------------------------------------------------------------------- nodos -- */
 /* La mezcla de canales de la especificación («speakers» para 1↔2 y 4/6 sin
    centro, «discrete» lo demás). */
+/* (18-dic-2026) Un búfer del bloque, a cero. Con bloques de 32, `fill(0)` (una
+   llamada a la función de V8, que no se mete en línea) costaba más que el
+   bucle: era un 14 % de prepararBloque. Lo mismo, bit a bit. */
+function aCero(x, n) { for (let i = 0; i < n; i++) x[i] = 0; }
 function mezclarEn(dst, ndst, src, nsrc, n, interp) {
   if (nsrc === ndst) { for (let c = 0; c < ndst; c++) { const d = dst[c], s = src[c]; for (let i = 0; i < n; i++) d[i] += s[i]; } return; }
   if (interp === 'speakers') {
@@ -488,6 +499,13 @@ class Nodo {
     this.params = {};
     this.f = -1; this.enCurso = false; this.vivo = true;
     this.libre = false; this.muerto = false;
+    /* (18-dic-2026) Lo que tirar() y prepararBloque() miran en cada bloque, ya
+       en el nodo al nacer: leer una propiedad que un nodo no tiene (en casi
+       todos, las de los plugins) es lo más lento con tantas clases de nodo.
+       NaN compara igual que undefined (nunca === f0). `pl`: sus parámetros
+       en una lista (se llena la primera vez; ninguno se añade después del
+       constructor). */
+    this.vueloF = NaN; this.cadPrep = NaN; this.exp = null; this.pl = null;
   }
   /* Un nodo que la página ya no tiene (`libre`) y que ya no puede sonar: una
      fuente acabada (o que nunca arrancó), o un nodo sin nada conectado. Sus
@@ -495,7 +513,7 @@ class Nodo {
      ha acabado y nadie tiene). Sin esto, cada voz de cada nota se quedaba
      para siempre en la lista de su pista. */
   puedeMorir() {
-    for (const l of this.ent) if (l.length) return false;
+    for (let i = 0; i < this.ent.length; i++) if (this.ent[i].length) return false;
     for (const k in this.params) if (this.params[k].ent.length) return false;
     /* y su cola ya ha callado (un filtro, un retardo, una reverb suenan un
        rato sin nada a la entrada, como en Chromium) */
@@ -505,16 +523,21 @@ class Nodo {
   canalesBus(i) {
     const cs = this.ent[i]; if (!cs.length) return 0;
     if (this.ccm === 'explicit') return this.cc;
-    let m = 1; for (const c of cs) { const k = c.n.canalesSalida(c.o); if (k > m) m = k; }
+    let m = 1; for (let j = 0; j < cs.length; j++) { const c = cs[j], k = c.n.canalesSalida(c.o); if (k > m) m = k; }
     return this.ccm === 'clamped-max' ? Math.min(m, this.cc) : m;
   }
   /* Los búferes de un bus o una salida, del tamaño del bloque. */
   canales(arr, nc, n) {
+    if (arr.bn === n && arr.length >= nc) return arr;
     while (arr.length < nc) arr.push(new Float32Array(n));
-    for (let c = 0; c < nc; c++) if (arr[c].length !== n) arr[c] = new Float32Array(n);
+    for (let c = 0; c < arr.length; c++) if (arr[c].length !== n) arr[c] = new Float32Array(n);
+    arr.bn = n;
     return arr;
   }
-  ponerSalida(o, nc, n) { this.nsal[o] = nc; const s = this.canales(this.sal[o], nc, n); for (let c = 0; c < nc; c++) s[c].fill(0); return s; }
+  ponerSalida(o, nc, n) { this.nsal[o] = nc; const s = this.canales(this.sal[o], nc, n); for (let c = 0; c < nc; c++) aCero(s[c], n); return s; }
+  /* (18-dic-2026) Como ponerSalida, sin ponerla a cero: para quien la va a
+     escribir entera (Paso, Gain, Delay). */
+  salidaEntera(o, nc, n) { this.nsal[o] = nc; return this.canales(this.sal[o], nc, n); }
   canalesSalida(o) { return this.nsal[o]; }
   salida(o) { return this.sal[o]; }
   /* Procesa el nodo una vez por bloque, después de lo que le llega. */
@@ -548,25 +571,36 @@ class Nodo {
       const l = this.ent[i];
       for (let j = 0; j < l.length; j++) { if (l[j].n.muerto) { l.splice(j--, 1); continue; } l[j].n.tirar(f0, n); }
     }
-    for (const k in this.params) { const l = this.params[k].ent; for (let j = 0; j < l.length; j++) if (l[j].n.muerto) l.splice(j--, 1); }
+    const pl = this.pl || (this.pl = Object.values(this.params));
+    for (let q = 0; q < pl.length; q++) { const l = pl[q].ent; for (let j = 0; j < l.length; j++) if (l[j].n.muerto) l.splice(j--, 1); }
     /* Como Chromium, una fuente que no suena en el bloque no calcula sus
        parámetros (ni tira de lo conectado a ellos): sus eventos nuevos se
        ajustan al bloque en que empieza (ClampNewEventsToCurrentTime). */
     const vivo = this.paramsAhora(f0, n);
-    if (vivo) for (const k in this.params) for (const c of this.params[k].ent) c.n.tirar(f0, n);
+    if (vivo) for (let q = 0; q < pl.length; q++) { const l = pl[q].ent; for (let j = 0; j < l.length; j++) l[j].n.tirar(f0, n); }
     for (let i = 0; i < this.nIn; i++) {
       const nc = this.canalesBus(i), b = this.bus[i];
       b.nc = nc; b.mudo = true;
       if (!nc) continue;
       const cs = this.canales(b.c, nc, n);
-      for (let c = 0; c < nc; c++) cs[c].fill(0);
-      for (const c of this.ent[i]) {
+      /* (18-dic-2026) El bus ya no se pone a cero para luego sumarle lo
+         primero que llega: si lo primero tiene sus mismos canales, se escribe
+         0 + x (igual bit a bit que sumarlo a un cero, también el signo de un
+         cero: 0 + −0 = 0). Si no, a cero y a sumar, como antes. */
+      let lleno = false;
+      const le = this.ent[i];
+      for (let ie = 0; ie < le.length; ie++) {   // (18-dic) con índice: el for…of dejaba un iterador por bloque
+        const c = le[ie];
         if (PROPAGA && c.n.mudas[c.o]) continue;          // (6c) lo que llega mudo no se suma
         const src = c.n.salida(c.o); const k = Math.min(c.n.canalesSalida(c.o), src.length);
-        if (k && src[0].length === n) { mezclarEn(cs, nc, src, k, n, this.ci); b.mudo = false; }
+        if (k && src[0].length === n) {
+          if (!lleno) { lleno = true; if (k === nc) { for (let q = 0; q < nc; q++) { const d = cs[q], x = src[q]; for (let j = 0; j < n; j++) d[j] = 0 + x[j]; } b.mudo = false; continue; } for (let q = 0; q < nc; q++) aCero(cs[q], n); }
+          mezclarEn(cs, nc, src, k, n, this.ci); b.mudo = false;
+        }
       }
+      if (!lleno) for (let q = 0; q < nc; q++) aCero(cs[q], n);
     }
-    if (vivo) for (const k in this.params) this.params[k].calcular(f0, n, this.g.sr);
+    if (vivo) { const sr = this.g.sr; for (let q = 0; q < pl.length; q++) pl[q].calcular(f0, n, sr); }
     this.marcadas = false;
   }
   procesar(f0, n) { for (let o = 0; o < this.nOut; o++) this.ponerSalida(o, 1, n); }
@@ -588,8 +622,9 @@ class Nodo {
 /* Pasa la entrada 0 tal cual (lo que todavía no se imita: aviso una vez). */
 class Paso extends Nodo {
   procesar(f0, n) {
-    const b = this.bus[0], nc = b.nc || 1, s = this.ponerSalida(0, nc, n);
-    if (b.mudo) { this.callada(); return; }
+    const b = this.bus[0], nc = b.nc || 1;
+    if (b.mudo) { this.ponerSalida(0, nc, n); this.callada(); return; }
+    const s = this.salidaEntera(0, nc, n);
     for (let c = 0; c < nc; c++) s[c].set(b.c[c]);
   }
 }
@@ -597,10 +632,12 @@ class Paso extends Nodo {
 class Gain extends Nodo {
   constructor(g, id, o) { super(g, id, 1, 1, o); this.params.gain = new Param(1, -3.4028234663852886e38, 3.4028234663852886e38); }
   procesar(f0, n) {
-    const b = this.bus[0], nc = b.nc || 1, s = this.ponerSalida(0, nc, n);
-    if (b.mudo) { this.callada(); return; }            // (6c) también sin nada conectado
+    const b = this.bus[0], nc = b.nc || 1;
+    if (b.mudo) { this.ponerSalida(0, nc, n); this.callada(); return; }            // (6c) también sin nada conectado
     const p = this.params.gain;
-    if (p.cte) { const k = p.buf[0]; if (k === 0) { this.callada(); return; } for (let c = 0; c < nc; c++) { const d = s[c], x = b.c[c]; for (let i = 0; i < n; i++) d[i] = x[i] * k; } }
+    if (p.cte && p.buf[0] === 0) { this.ponerSalida(0, nc, n); this.callada(); return; }
+    const s = this.salidaEntera(0, nc, n);
+    if (p.cte) { const k = p.buf[0]; for (let c = 0; c < nc; c++) { const d = s[c], x = b.c[c]; for (let i = 0; i < n; i++) d[i] = x[i] * k; } }
     else { const g = p.buf; for (let c = 0; c < nc; c++) { const d = s[c], x = b.c[c]; for (let i = 0; i < n; i++) d[i] = x[i] * g[i]; } }
   }
 }
@@ -682,7 +719,7 @@ class Delay extends Nodo {
     this.ceros = 0;          // (fase 6a) muestras a cero seguidas que han entrado en los anillos
   }
   procesar(f0, n) {
-    const b = this.bus[0], nc = b.nc || this.ncAnt, s = this.ponerSalida(0, nc, n);
+    const b = this.bus[0], nc = b.nc || this.ncAnt;
     if (nc !== this.ncAnt) this.ceros = 0;
     this.ncAnt = nc;
     const L = this.L;
@@ -691,7 +728,8 @@ class Delay extends Nodo {
        últimas muestras que entraron eran ceros), la salida es cero; sólo se
        mueve la posición, como al calcularlo. Exacto. */
     const cero = this.g.dormir && (b.mudo || busCero(b, n));
-    if (cero && this.ceros >= L) { this.w = (this.w + n) % L; this.callada(); return; }
+    if (cero && this.ceros >= L) { this.ponerSalida(0, nc, n); this.w = (this.w + n) % L; this.callada(); return; }
+    const s = this.salidaEntera(0, nc, n);
     const p = this.params.delayTime, sr = Math.fround(this.g.sr), fr = Math.fround, max = this.max;
     for (let c = 0; c < nc; c++) {
       const a = this.anillos[c], x = b.nc ? b.c[c] : null, d = s[c];

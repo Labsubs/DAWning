@@ -247,13 +247,16 @@ class SurgeonProcessor extends AudioWorkletProcessor {
        mueven a 375 bloques por segundo, así que se recuerda el resultado y sólo
        se rehace cuando de verdad cambia alguno. */
     const fijo = p.ratFijo > 0.5;
-    const clave = (fijo ? 'f' : 'l') + p.ratC + ',' + p.ratA + ',' + p.ratB1 + ',' + p.ratB2;
-    if (clave !== this.ratClave) {
-      this.ratClave = clave;
+    /* (18-dic-2026) Comparados uno a uno: la clave en texto hacía una cadena
+       nueva en cada bloque. */
+    const rk = this.ratK || (this.ratK = [null, NaN, NaN, NaN, NaN]);
+    if (rk[0] !== fijo || rk[1] !== p.ratC || rk[2] !== p.ratA || rk[3] !== p.ratB1 || rk[4] !== p.ratB2) {
+      rk[0] = fijo; rk[1] = p.ratC; rk[2] = p.ratA; rk[3] = p.ratB1; rk[4] = p.ratB2;
       this.ratCache = [p.ratC, p.ratA, p.ratB1, p.ratB2].map(r => fijo ? sgRatioFijo(r) : r);
     }
     const ratios = this.ratCache;
-    const det = [0, p.dtun * 0.007, -p.dtun * 0.011, p.dtun * 0.017];
+    const det = this.detB || (this.detB = new Float64Array(4));     // (18-dic) el mismo cada bloque
+    det[0] = 0; det[1] = p.dtun * 0.007; det[2] = -p.dtun * 0.011; det[3] = p.dtun * 0.017;
     /* Con «Env → filtro» a cero el corte no depende de la envolvente, así que
        calcularla por voz y por muestra es trabajo tirado —y es el ajuste que
        trae de fábrica—. Se congela mientras no haga falta. */
@@ -271,7 +274,11 @@ class SurgeonProcessor extends AudioWorkletProcessor {
        la casa de no alojar en el hilo de audio, donde no hay dónde recoger la
        basura sin que se oiga. */
     let pend = SIN_EVENTOS;
-    if (this.queue.length) {
+    /* (18-dic-2026) Y tampoco con la cola llena de notas que aún no tocan (las
+       de un clip llegan por delante): sólo si alguna cae en este bloque. */
+    let hayYa = false;
+    for (let k = 0; k < this.queue.length; k++) if (this.queue[k].f < f0 + n) { hayYa = true; break; }
+    if (hayYa) {
       pend = this.queue.filter(e => e.f < f0 + n);
       this.queue = this.queue.filter(e => e.f >= f0 + n);
       pend.sort((a, b) => a.f - b.f);

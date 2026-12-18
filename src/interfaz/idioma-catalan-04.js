@@ -964,6 +964,31 @@ Object.assign(CATALA, { "Audio": "Àudio", "AUDIO": "ÀUDIO" });
   nuevo(EN, en); nuevo(CATALA, ca);
 })();
 
+/* Loop Kreaitor en Windows (18-dic-2026, port a Windows, fase 6): los textos
+   de su instalador de PowerShell. */
+(() => {
+  const nuevo = (D, o) => Object.keys(o).forEach(k => { if (!(k in D)) D[k] = o[k]; });
+  const en = {
+    'Abre PowerShell (en el menú Inicio, escribe «PowerShell»), pega esta línea y pulsa Intro:': 'Open PowerShell (in the Start menu, type “PowerShell”), paste this line and press Enter:',
+    'Hace falta Windows 10 o 11 en un procesador x64, y 8 GB de memoria o más para Medium. No pide permisos de administrador. Todo se queda en el ordenador: la primera vez se bajan el código de Stability de GitHub y los modelos de Hugging Face.':
+      'It needs Windows 10 or 11 on an x64 processor, and 8 GB of memory or more for Medium. It does not ask for administrator rights. Everything stays on the computer: the first time, Stability’s code is downloaded from GitHub and the models from Hugging Face.',
+    'Si el navegador lo guardó en otra carpeta, cambia la ruta por la del archivo (en el Explorador: clic derecho en el archivo ▸ Copiar como ruta de acceso).':
+      'If the browser saved it in another folder, change the path to the file’s (in File Explorer: right-click the file ▸ Copy as path).',
+    'Para abrir una de las carpetas, pega su ruta en la barra de direcciones del Explorador. No hay una aplicación con icono: es un programa sin ventana que arranca solo al iniciar sesión. También se puede quitar desde Configuración ▸ Aplicaciones.':
+      'To open one of the folders, paste its path into File Explorer’s address bar. There is no app with an icon: it is a program without a window that starts by itself when you sign in. It can also be removed from Settings ▸ Apps.'
+  };
+  const ca = {
+    'Abre PowerShell (en el menú Inicio, escribe «PowerShell»), pega esta línea y pulsa Intro:': 'Obre PowerShell (al menú Inici, escriu «PowerShell»), enganxa aquesta línia i prem Retorn:',
+    'Hace falta Windows 10 o 11 en un procesador x64, y 8 GB de memoria o más para Medium. No pide permisos de administrador. Todo se queda en el ordenador: la primera vez se bajan el código de Stability de GitHub y los modelos de Hugging Face.':
+      'Cal Windows 10 o 11 en un processador x64, i 8 GB de memòria o més per a Medium. No demana permisos d’administrador. Tot es queda a l’ordinador: la primera vegada es baixen el codi de Stability de GitHub i els models de Hugging Face.',
+    'Si el navegador lo guardó en otra carpeta, cambia la ruta por la del archivo (en el Explorador: clic derecho en el archivo ▸ Copiar como ruta de acceso).':
+      'Si el navegador el va desar en una altra carpeta, canvia la ruta per la del fitxer (a l’Explorador: clic dret al fitxer ▸ Copia com a camí d’accés).',
+    'Para abrir una de las carpetas, pega su ruta en la barra de direcciones del Explorador. No hay una aplicación con icono: es un programa sin ventana que arranca solo al iniciar sesión. También se puede quitar desde Configuración ▸ Aplicaciones.':
+      'Per obrir una de les carpetes, enganxa’n la ruta a la barra d’adreces de l’Explorador. No hi ha cap aplicació amb icona: és un programa sense finestra que s’engega sol en iniciar la sessió. També es pot treure des de Configuració ▸ Aplicacions.'
+  };
+  nuevo(EN, en); nuevo(CATALA, ca);
+})();
+
 /* Ableton para Linux (18-dic-2026, port a Linux, fase 5): los textos de su
    instalador. «Ableton para Mac» lo cambia `laiTL` por el sistema. */
 (() => {
@@ -987,6 +1012,32 @@ Object.assign(CATALA, { "Audio": "Àudio", "AUDIO": "ÀUDIO" });
     'Es una carpeta oculta (empieza por punto): en el gestor de archivos, Ctrl+H la enseña. No hay una aplicación con icono: es un programa sin ventana que arranca solo con la sesión.':
       'És una carpeta amagada (comença per punt): al gestor de fitxers, Ctrl+H la mostra. No hi ha cap aplicació amb icona: és un programa sense finestra que s’engega sol amb la sessió.',
     'Mostrar en el gestor de archivos': 'Mostra al gestor de fitxers'
+  };
+  nuevo(EN, en); nuevo(CATALA, ca);
+})();
+
+/* Ableton para Windows (18-dic-2026, port a Windows, fase 6): los textos de su
+   instalador. Los de PowerShell y el Explorador los comparte con Loop Kreaitor
+   en Windows (el bloque de arriba). */
+(() => {
+  const nuevo = (D, o) => Object.keys(o).forEach(k => { if (!(k in D)) D[k] = o[k]; });
+  const en = {
+    'Ableton para Windows es un programa pequeño que pasa los sets de Ableton Live a DAWning y los proyectos de DAWning a Live, con DawVert, el conversor libre de SatyrDiamond, y sincroniza el tempo con Ableton Link. Los diálogos para elegir el set y la carpeta son los de Windows.':
+      'Ableton for Windows is a small program that brings Ableton Live sets into DAWning and DAWning projects into Live, with DawVert, SatyrDiamond’s free converter, and syncs the tempo with Ableton Link. The dialogs to choose the set and the folder are Windows’ own.',
+    'Hace falta Windows 10 o 11. No pide permisos de administrador. No es un programa de Ableton: es de DAWning. Todo se queda en el ordenador: la primera vez se bajan DawVert de GitHub y su Python, unos 250 MB. La primera vez que enciendas Link, Windows puede preguntar si deja a Python usar la red: acepta en redes privadas.':
+      'It needs Windows 10 or 11. It does not ask for administrator rights. It is not an Ableton program: it is DAWning’s. Everything stays on the computer: the first time, DawVert is downloaded from GitHub with its Python, about 250 MB. The first time you turn Link on, Windows may ask whether Python can use the network: allow it on private networks.',
+    'Para abrir la carpeta, pega su ruta en la barra de direcciones del Explorador. No hay una aplicación con icono: es un programa sin ventana que arranca solo al iniciar sesión. También se puede quitar desde Configuración ▸ Aplicaciones.':
+      'To open the folder, paste its path into File Explorer’s address bar. There is no app with an icon: it is a program without a window that starts by itself when you sign in. It can also be removed from Settings ▸ Apps.',
+    'Mostrar en el Explorador': 'Show in File Explorer'
+  };
+  const ca = {
+    'Ableton para Windows es un programa pequeño que pasa los sets de Ableton Live a DAWning y los proyectos de DAWning a Live, con DawVert, el conversor libre de SatyrDiamond, y sincroniza el tempo con Ableton Link. Los diálogos para elegir el set y la carpeta son los de Windows.':
+      'Ableton per a Windows és un programa petit que passa els sets d’Ableton Live a DAWning i els projectes de DAWning a Live, amb DawVert, el convertidor lliure de SatyrDiamond, i sincronitza el tempo amb Ableton Link. Els diàlegs per triar el set i la carpeta són els de Windows.',
+    'Hace falta Windows 10 o 11. No pide permisos de administrador. No es un programa de Ableton: es de DAWning. Todo se queda en el ordenador: la primera vez se bajan DawVert de GitHub y su Python, unos 250 MB. La primera vez que enciendas Link, Windows puede preguntar si deja a Python usar la red: acepta en redes privadas.':
+      'Cal Windows 10 o 11. No demana permisos d’administrador. No és un programa d’Ableton: és de DAWning. Tot es queda a l’ordinador: la primera vegada es baixen DawVert de GitHub i el seu Python, uns 250 MB. La primera vegada que engeguis Link, Windows pot preguntar si deixa Python fer servir la xarxa: accepta-ho a les xarxes privades.',
+    'Para abrir la carpeta, pega su ruta en la barra de direcciones del Explorador. No hay una aplicación con icono: es un programa sin ventana que arranca solo al iniciar sesión. También se puede quitar desde Configuración ▸ Aplicaciones.':
+      'Per obrir la carpeta, enganxa’n la ruta a la barra d’adreces de l’Explorador. No hi ha cap aplicació amb icona: és un programa sense finestra que s’engega sol en iniciar la sessió. També es pot treure des de Configuració ▸ Aplicacions.',
+    'Mostrar en el Explorador': 'Mostra a l’Explorador'
   };
   nuevo(EN, en); nuevo(CATALA, ca);
 })();

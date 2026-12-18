@@ -383,6 +383,8 @@ async function pdEditar(dev) {
     if (dev.type === 'pdmidi') PDM_GUI.delete(id);
     toast(r && r.error === 'sin-pd' ? (window.dawningNativo && window.dawningNativo.so === 'linux'
       ? T('Para editar hace falta la interfaz de Pd: sudo apt install puredata-gui (o Pd vanilla de puredata.info)')
+      : window.dawningNativo && window.dawningNativo.so === 'windows'
+      ? T('Para editar hace falta Pd vanilla (0.56 o posterior) instalado en este ordenador: puredata.info')
       : T('Para editar hace falta Pd vanilla (0.56 o posterior) en Aplicaciones: puredata.info'))
       : T('No se ha podido abrir Pd') + (r && r.error ? ': ' + r.error : ''), 6000);
     return;

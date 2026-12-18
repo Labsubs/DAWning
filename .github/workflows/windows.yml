@@ -1,0 +1,356 @@
+# DAWning para Windows · compilar y probar en las máquinas Windows de GitHub
+# (el plan: fases 1 a 6). Lo lleva el hilo «Portar DAWning a Windows».
+name: Windows
+on:
+  push:
+    branches: [windows]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  motor:
+    name: Motor nativo (addon) en Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Compilar el addon (Rust, MSVC)
+        working-directory: _mac/addon
+        shell: bash
+        run: cargo build --release && cp target/release/motor1.dll motor1.node
+      - name: Aparato nulo, 64 y 128 muestras
+        shell: bash
+        run: |
+          node _mac/linux/prueba-nulo.js "$PWD/_mac/addon/motor1.node" 64
+          node _mac/linux/prueba-nulo.js "$PWD/_mac/addon/motor1.node" 128
+      # la máquina de pruebas no tiene tarjeta de sonido: una virtual (Scream),
+      # como se decidió el 18-dic-2026, para que el motor suene por WASAPI
+      - name: Tarjeta de sonido virtual
+        uses: LABSN/sound-ci-helpers@v1
+      - name: WASAPI, 128 y 64 muestras (con la tarjeta virtual)
+        shell: bash
+        env: { DAWNING_EXIGIR_APARATO: "1" }
+        run: |
+          node _windows/pruebas/prueba-aparato.js "$PWD/_mac/addon/motor1.node" 128
+          node _windows/pruebas/prueba-aparato.js "$PWD/_mac/addon/motor1.node" 64
+      # ASIO: FlexASIO (libre, MIT) es un controlador ASIO encima de WASAPI; con
+      # la tarjeta virtual, el aparato de ASIO del motor suena como con una de verdad
+      - name: Controlador ASIO de prueba (FlexASIO)
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd "$RUNNER_TEMP" && gh release download -R dechamps/FlexASIO -p 'FlexASIO-*.exe' -O flexasio.exe
+          ./flexasio.exe //VERYSILENT //SUPPRESSMSGBOXES //NORESTART
+          reg query 'HKLM\SOFTWARE\ASIO' //s
+          # por WASAPI (la tarjeta virtual va a 48 kHz), bloques de 128; sin entrada
+          # (Windows le niega el micrófono en la máquina de CI: E_ACCESSDENIED)
+          printf 'backend = "Windows WASAPI"\nbufferSizeSamples = 128\n[input]\ndevice = ""\n' > "$USERPROFILE/FlexASIO.toml"
+          touch "$USERPROFILE/FlexASIO.log"   # que FlexASIO cuente lo que hace
+      - name: ASIO, 128 muestras a 48 kHz (FlexASIO sobre la tarjeta virtual)
+        shell: bash
+        env: { DAWNING_EXIGIR_APARATO: "1" }
+        run: |
+          node _windows/pruebas/prueba-aparato.js "$PWD/_mac/addon/motor1.node" 128 asio 48000
+      - name: Registro de FlexASIO
+        if: always()
+        shell: bash
+        run: tail -n 80 "$USERPROFILE/FlexASIO.log" || true
+      - name: El Mac y Linux siguen compilando
+        working-directory: _mac/addon
+        shell: bash
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-unknown-linux-gnu
+          cargo check --release --target aarch64-apple-darwin
+          cargo check --release --target x86_64-unknown-linux-gnu
+      - uses: actions/upload-artifact@v4
+        with: { name: motor1-windows-x64, path: _mac/addon/motor1.node }
+  plugins:
+    name: Ayudante de plugins (VST3 y CLAP) en Windows
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - name: rack 0.4.8 parcheado (como _mac/plugins.sh)
+        working-directory: _mac/ayudante
+        shell: bash
+        run: |
+          cargo fetch
+          ORIG=$(ls -d "$HOME"/.cargo/registry/src/*/rack-0.4.8 | head -1)
+          RP="$(cygpath -u "$RUNNER_TEMP")/rack-parche"
+          bash rack/parche.sh "$ORIG" "$RP"
+          echo "RP=$(cygpath -m "$RP")" >> "$GITHUB_ENV"
+      - name: ARA SDK 2.3.0 (Celemony, Apache 2.0), como _mac/plugins.sh
+        shell: bash
+        run: |
+          git clone -q --depth 1 --branch releases/2.3.0 --recursive --shallow-submodules https://github.com/Celemony/ARA_SDK.git "$RUNNER_TEMP/ARA_SDK"
+          echo "DAWNING_ARA_SDK=$(cygpath -m "$RUNNER_TEMP/ARA_SDK")" >> "$GITHUB_ENV"
+      - name: Compilar el ayudante (Rust + C++ de rack y de ARA con MSVC)
+        working-directory: _mac/ayudante
+        shell: bash
+        run: |
+          cargo build --release -vv --config "patch.crates-io.rack.path=\"$RP\"" 2>&1 | tee "$RUNNER_TEMP/build.txt" | grep -E "warning=|error|Finished" | grep -v "^\s*$" | tail -20
+          if grep -q "sin ARA" "$RUNNER_TEMP/build.txt"; then echo "el ayudante ha salido sin ARA"; exit 1; fi
+          test -f target/release/dawning-plugin.exe
+      - name: Escanear un plugin libre (Surge XT, VST3 y CLAP)
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p "$RUNNER_TEMP/surge" && cd "$RUNNER_TEMP/surge"
+          gh release download -R surge-synthesizer/releases-xt -p '*win64*pluginsonly*.zip' || gh release download -R surge-synthesizer/releases-xt -p '*win*x64*.zip'
+          7z x -y *.zip > /dev/null
+          EXE="$GITHUB_WORKSPACE/_mac/ayudante/target/release/dawning-plugin.exe"
+          V=$(find . -maxdepth 4 -name '*.vst3' | grep -i 'surge xt\.vst3' | head -1)
+          C=$(find . -maxdepth 4 -name '*.clap' | grep -i 'surge xt\.clap' | head -1)
+          echo "VST3: $V · CLAP: $C"
+          "$EXE" escanear vst3 "$(cygpath -w "$V")" | tee vst3.txt
+          "$EXE" escanear clap "$(cygpath -w "$C")" | tee clap.txt
+          grep -q '"f":"VST3"' vst3.txt && grep -q '"f":"CLAP"' clap.txt
+          echo "SURGE_VST3=$(cygpath -w "$PWD/$V")" >> "$GITHUB_ENV"
+          echo "SURGE_CLAP=$(cygpath -w "$PWD/$C")" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: El motor (para lanzar el ayudante)
+        working-directory: _mac/addon
+        shell: bash
+        run: cargo build --release && cp target/release/motor1.dll motor1.node
+      - name: Surge XT suena por el ayudante (VST3 y CLAP, bloques de 128)
+        shell: bash
+        run: |
+          EXE="$(cygpath -w "$GITHUB_WORKSPACE/_mac/ayudante/target/release/dawning-plugin.exe")"
+          node _windows/pruebas/prueba-plugin.js "$PWD/_mac/addon/motor1.node" "$EXE" VST3 "$SURGE_VST3" ABCDEF019182FAEB566D624153675854
+          node _windows/pruebas/prueba-plugin.js "$PWD/_mac/addon/motor1.node" "$EXE" CLAP "$SURGE_CLAP" org.surge-synth-team.surge-xt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: dawning-plugin-windows-x64, path: _mac/ayudante/target/release/dawning-plugin.exe, if-no-files-found: ignore }
+  app:
+    name: DAWning (Electron), su instalador y su arranque en Windows
+    runs-on: windows-latest
+    timeout-minutes: 50
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Tarjeta de sonido virtual
+        uses: LABSN/sound-ci-helpers@v1
+      - name: Montar la app y el instalador (_windows/hacer.sh)
+        shell: bash
+        run: |
+          export PATH="/c/Program Files (x86)/NSIS:$PATH"
+          command -v makensis || choco install nsis -y --no-progress
+          export PATH="/c/Program Files (x86)/NSIS:$PATH"
+          INSTALADOR=1 bash _windows/hacer.sh
+          ls -la DAWning-Setup-x64.exe
+      - name: Instalar sin preguntar y mirar lo instalado
+        shell: bash
+        run: |
+          ./DAWning-Setup-x64.exe //S
+          D="$LOCALAPPDATA/Programs/DAWning"
+          ls "$D" | head -30
+          test -f "$D/DAWning.exe" && test -f "$D/resources/app/dawning.html" && test -f "$D/resources/app/motor/motor1.node" && test -f "$D/resources/app/motor/dawning-plugin.exe"
+          reg query 'HKCU\Software\Classes\.dawning' //ve
+          reg query 'HKCU\Software\Classes\DAWning.Proyecto\shell\open\command' //ve
+          reg query 'HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\DAWning' //v DisplayVersion
+      - name: Abrir DAWning instalada con el motor nativo
+        shell: bash
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.1
+          node _windows/pruebas/prueba-app.js "$LOCALAPPDATA\Programs\DAWning"
+      - name: Desinstalar
+        shell: bash
+        run: |
+          "$LOCALAPPDATA/Programs/DAWning/Desinstalar DAWning.exe" //S _?="$(cygpath -w "$LOCALAPPDATA/Programs/DAWning")"
+          sleep 3
+          ! test -f "$LOCALAPPDATA/Programs/DAWning/DAWning.exe"
+          ! reg query 'HKCU\Software\Classes\.dawning' 2>/dev/null
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: DAWning-Setup-x64, path: DAWning-Setup-x64.exe, if-no-files-found: ignore }
+  loopai:
+    # LoopAI para Windows (fase 6): Stable Audio 3 en la CPU con LiteRT, sobre
+    # el servidor común del hilo de Linux. Primero el protocolo en simulado;
+    # luego el instalador de PowerShell de verdad (Windows PowerShell 5.1, el
+    # que trae Windows), que baja Small y Medium de Hugging Face, y
+    # generaciones por el WebSocket de DAWning.
+    name: Loop Kreaitor (LoopAI) en Windows
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - name: El protocolo, en simulado
+        shell: bash
+        run: |
+          python -m venv "$RUNNER_TEMP/ws" && "$RUNNER_TEMP/ws/Scripts/pip" -q install websockets
+          "$RUNNER_TEMP/ws/Scripts/python" _pruebas/probar_loopai_cpu.py _parches/loopai_cpu/servidor.py
+      - name: Fabricar el instalador de Windows
+        shell: bash
+        run: python _parches/loopai_cpu/fabricar.py --sistema windows --modelos "small medium" -o "$RUNNER_TEMP/instalar-loopai.ps1"
+      - name: Otro programa que arranca al iniciar sesión (no se tiene que tocar)
+        shell: powershell
+        run: |
+          if (-not (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run')) { New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' | Out-Null }
+          Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'Otro' -Value 'notepad.exe'
+      - name: El instalador de Windows, de verdad
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File "%RUNNER_TEMP%\instalar-loopai.ps1"
+      - name: El arranque de los demás sigue ahí
+        shell: powershell
+        run: if ((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').Otro -ne 'notepad.exe') { exit 1 }
+      - name: Arranca solo al iniciar sesión y sale en Aplicaciones
+        shell: powershell
+        run: |
+          $r = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').'DAWning LoopAI'
+          "Run: $r"; if (-not ($r -like '*pythonw.exe*servidor.py*--puerto 9912*')) { exit 1 }
+          $u = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DAWning-LoopAI'
+          "$($u.DisplayName) $($u.DisplayVersion)"; if (-not $u.UninstallString) { exit 1 }
+      - name: Genera por el WebSocket, como DAWning
+        shell: bash
+        run: |
+          D="$LOCALAPPDATA/DAWning/LoopAI"
+          "$D/sa3/.venv/Scripts/python" _pruebas/probar_loopai_cpu_real.py 9912 "$D" small,medium
+      - name: Pasar el instalador otra vez no repite nada
+        shell: powershell
+        run: |
+          $t = Measure-Command { powershell -NoProfile -ExecutionPolicy Bypass -File "$env:RUNNER_TEMP\instalar-loopai.ps1" | Select-Object -Last 4 | Out-Host }
+          "segunda pasada: $([int]$t.TotalSeconds) s"
+          if ($LASTEXITCODE -ne 0 -or $t.TotalSeconds -ge 90) { exit 1 }
+      - if: always()
+        shell: bash
+        run: cp "$LOCALAPPDATA/DAWning/LoopAI/loopai.log" . 2>/dev/null || true
+      - name: Desinstalar (sin borrar los modelos)
+        shell: powershell
+        run: |
+          $D = "$env:LOCALAPPDATA\DAWning\LoopAI"
+          powershell -NoProfile -ExecutionPolicy Bypass -File "$D\desinstalar.ps1" -Modelos no -Material guardar
+          if (Test-Path $D) { "queda la carpeta"; exit 1 }
+          if (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'DAWning LoopAI' -ErrorAction SilentlyContinue) { "queda el arranque"; exit 1 }
+          try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://127.0.0.1:9912/estado | Out-Null; "sigue funcionando"; exit 1 } catch { "parado" }
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: loopai-windows, path: "loopai-*.wav\nloopai.log", if-no-files-found: ignore }
+
+  ableton:
+    # Ableton para Windows (fase 6): DawVert y Ableton Link, con el programa
+    # de _parches/ableton_mac/. El instalador de PowerShell de verdad; luego el
+    # programa con DawVert de verdad y los diálogos y el Explorador de mentira.
+    name: Ableton (DawVert y Link) en Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - name: Fabricar el instalador de Windows
+        shell: bash
+        run: python _parches/_ableton_linux_bloque.py --fabricar-windows "$RUNNER_TEMP/instalar-ableton.ps1"
+      - name: Otro programa que arranca al iniciar sesión (no se tiene que tocar)
+        shell: powershell
+        run: |
+          if (-not (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run')) { New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' | Out-Null }
+          Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'Otro' -Value 'notepad.exe'
+      - name: El instalador de Windows, de verdad
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File "%RUNNER_TEMP%\instalar-ableton.ps1"
+      - name: El arranque de los demás sigue ahí
+        shell: powershell
+        run: if ((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').Otro -ne 'notepad.exe') { exit 1 }
+      - name: Arranca solo al iniciar sesión, sale en Aplicaciones y contesta
+        shell: powershell
+        run: |
+          $r = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').'DAWning Ableton'
+          "Run: $r"; if (-not ($r -like '*pythonw.exe*servidor.py*--puerto 9913*')) { exit 1 }
+          $u = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DAWning-Ableton'
+          "$($u.DisplayName) $($u.DisplayVersion)"; if (-not $u.UninstallString) { exit 1 }
+          $e = Invoke-RestMethod http://127.0.0.1:9913/estado
+          $e | ConvertTo-Json -Compress
+          if ($e.sistema -ne 'windows' -or -not $e.link -or -not $e.dawvert) { exit 1 }
+      - name: Importar y exportar con DawVert, diálogos y Explorador
+        shell: bash
+        run: |
+          D="$LOCALAPPDATA/DAWning/Ableton"
+          "$D/.venv/Scripts/python" _pruebas/probar_ableton_windows.py "$D" _parches/ableton_mac/servidor.py
+      - name: Pasar el instalador otra vez no repite nada
+        shell: powershell
+        run: |
+          $t = Measure-Command { powershell -NoProfile -ExecutionPolicy Bypass -File "$env:RUNNER_TEMP\instalar-ableton.ps1" | Select-Object -Last 4 | Out-Host }
+          "segunda pasada: $([int]$t.TotalSeconds) s"
+          if ($LASTEXITCODE -ne 0 -or $t.TotalSeconds -ge 60) { exit 1 }
+      - if: always()
+        shell: bash
+        run: cat "$LOCALAPPDATA/DAWning/Ableton/ableton.log" 2>/dev/null | tail -20 || true
+      - name: Desinstalar
+        shell: powershell
+        run: |
+          $D = "$env:LOCALAPPDATA\DAWning\Ableton"
+          powershell -NoProfile -ExecutionPolicy Bypass -File "$D\desinstalar.ps1"
+          if (Test-Path $D) { "queda la carpeta"; exit 1 }
+          if (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'DAWning Ableton' -ErrorAction SilentlyContinue) { "queda el arranque"; exit 1 }
+          try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://127.0.0.1:9913/estado | Out-Null; "sigue funcionando"; exit 1 } catch { "parado" }
+          exit 0
+
+  pd:
+    # EDITAR un dispositivo de Pd (fase 6): la interfaz de Pd vanilla de
+    # Windows (wish86.exe con tcl\pd-gui.tcl) enganchada al Pd de WebAssembly
+    # de DAWning, de verdad: _mac/app/pdgui.js y _mac/banco/pdgui-prueba.js.
+    name: Pd (EDITAR con la interfaz de Pd) en Windows
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Pd vanilla de verdad, con su instalador (Chocolatey; msp.ucsd.edu no da bien su certificado)
+        shell: powershell
+        run: |
+          choco install puredata -y --no-progress | Select-Object -Last 5
+          Get-ChildItem "$env:ProgramFiles" | Where-Object Name -like 'Pd*' | Select-Object Name
+      - name: DAWning la encuentra sola
+        shell: bash
+        run: node -e "const p=require('./_mac/app/pdgui.js'); const e=p.buscarPd(); console.log(e, p.ordenPd(e||'', 1)); if (!e) process.exit(1)"
+      - name: La interfaz de Pd enganchada al Pd de DAWning
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          node _pruebas/pd/preparar-pdgui.js dawning.html "$RUNNER_TEMP/pdgui"
+          TRAZA="$RUNNER_TEMP/traza.txt" node _mac/banco/pdgui-prueba.js "$RUNNER_TEMP/pdgui" || { grep -a -n "pdtk_canvas_new\|__dw" "$RUNNER_TEMP/traza.txt" | cut -c1-300 | head -40; exit 1; }
+
+  pagina:
+    name: Página, lanzador y servidor en Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      # dawning.html se compara byte a byte con sus partes: sin CRLF
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: El montaje cuadra (dawning.html = sus partes)
+        run: python _parches/montaje/montaje.py comprobar HEAD
+      - name: Lanzador y servidor.py
+        timeout-minutes: 5
+        shell: powershell
+        run: ./_windows/pruebas/probar_servidor.ps1
+      - name: Playwright (con el Chrome instalado)
+        run: npm install --no-save --no-package-lock playwright@1.66.1
+      - name: La página en Chrome de Windows
+        timeout-minutes: 10
+        shell: bash
+        run: node _windows/pruebas/probar_pagina.mjs "$(cat url.txt)" capturas
+      - name: Registro del servidor
+        if: always()
+        shell: powershell
+        run: Get-Content "$env:LOCALAPPDATA\DAWning\Logs\servidor.log" -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-windows
+          path: capturas/
+          if-no-files-found: ignore

@@ -1,8 +1,8 @@
 /* ============================================================================
    DAWning · lo que la carcasa hace distinto en cada sistema (18-dic-2026,
    port a Linux y Windows: `claude/linux.md`). En el Mac, exactamente lo que
-   main.js hacía antes; Linux, lo suyo; Windows, lo obvio (lo rellena y
-   revisa su hilo cuando el motor suene allí).
+   main.js hacía antes; Linux, lo suyo; Windows, lo suyo (18-dic-2026: los
+   registros en %LOCALAPPDATA%, py/python y Get-NetTCPConnection).
 
    · SISTEMA: 'mac' | 'linux' | 'windows'
    · registro(): la carpeta de los registros (mac.log, servidor.log…)
@@ -41,7 +41,9 @@ function musica() {
    mira aparte: si no, es un señuelo que abre el instalador). */
 function pythons() {
   if (SISTEMA === 'mac') return ['/opt/homebrew/bin/python3', '/usr/local/bin/python3', '/Library/Frameworks/Python.framework/Versions/Current/bin/python3'];
-  if (SISTEMA === 'windows') return ['python', 'python3'];
+  /* Windows: el lanzador «py» primero (el de python.org); el python.exe de
+     WindowsApps sin instalar es un señuelo que abre la tienda y no pasa la prueba */
+  if (SISTEMA === 'windows') return ['py', 'python', 'python3'];
   return ['/usr/bin/python3', '/usr/local/bin/python3', 'python3'];
 }
 
@@ -80,7 +82,14 @@ function deQuien(pid, puerto) {
       const [uid, ...cmd] = execFileSync('/bin/ps', ['-o', 'uid=,command=', '-p', String(pid)], { encoding: 'utf8', timeout: 3000 }).trim().split(/\s+/);
       if (+uid !== process.getuid()) return null;
       c = cmd.join(' ');
-    } else return null; // Windows: lo rellena su hilo (Get-NetTCPConnection)
+    } else {
+      /* Windows (18-dic-2026): el que escucha en el puerto (Get-NetTCPConnection)
+         y su línea de órdenes (Win32_Process), como _windows/lanzador/DAWning.ps1 */
+      const ps = `$c = Get-NetTCPConnection -State Listen -LocalPort ${+puerto} -ErrorAction SilentlyContinue | Where-Object OwningProcess -eq ${+pid}; ` +
+        `if ($c) { (Get-CimInstance Win32_Process -Filter "ProcessId=${+pid}").CommandLine }`;
+      c = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { encoding: 'utf8', timeout: 8000, windowsHide: true }).trim();
+      if (!c) return null;
+    }
     return /servidor\.py/.test(c) ? 'py' : /DAWning/.test(c) ? 'app' : null;
   } catch (e) { return null; }
 }

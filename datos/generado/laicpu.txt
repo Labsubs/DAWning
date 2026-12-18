@@ -194,6 +194,14 @@ class Fallo(Exception):
         self.msg = msg or codigo
 
 
+# Con pythonw (Windows, arranque sin ventana) no hay consola: sys.stderr y
+# sys.stdout son None, y el registro va a loopai.log junto al programa.
+if sys.stderr is None or sys.stdout is None:
+    _registro = open(AQUI / 'loopai.log', 'a', encoding='utf-8', buffering=1)
+    sys.stderr = sys.stderr or _registro
+    sys.stdout = sys.stdout or _registro
+
+
 def log(*a):
     print(time.strftime('%H:%M:%S'), *a, file=sys.stderr, flush=True)
 
@@ -248,7 +256,11 @@ def chip() -> str:
         elif SISTEMA == 'mac':
             nombre = subprocess.check_output(['sysctl', '-n', 'machdep.cpu.brand_string'], text=True, stderr=subprocess.DEVNULL).strip()
         else:
-            nombre = platform.processor()
+            # El nombre comercial («AMD Ryzen 7…»); platform.processor() da
+            # sólo «AMD64 Family 25…».
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'HARDWARE\DESCRIPTION\System\CentralProcessor\0') as k:
+                nombre = ' '.join(str(winreg.QueryValueEx(k, 'ProcessorNameString')[0]).split())
     except Exception:
         pass
     nombre = nombre or platform.machine()
@@ -275,7 +287,12 @@ def memoria_proceso():
             c = PMC(); c.cb = ctypes.sizeof(PMC)
             k32 = ctypes.windll.kernel32
             k32.GetCurrentProcess.restype = wintypes.HANDLE
-            if ctypes.windll.psapi.GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(c), c.cb):
+            # Con los tipos dichos: el asa de mentira de GetCurrentProcess (-1) no
+            # cabe en el int de 32 bits que ctypes pondría por defecto.
+            pmi = ctypes.windll.psapi.GetProcessMemoryInfo
+            pmi.argtypes = [wintypes.HANDLE, ctypes.POINTER(PMC), wintypes.DWORD]
+            pmi.restype = wintypes.BOOL
+            if pmi(k32.GetCurrentProcess(), ctypes.byref(c), c.cb):
                 return int(c.WorkingSetSize)
         if SISTEMA == 'mac':
             import resource
@@ -465,7 +482,7 @@ def estilos() -> list:
         m = re.search(r'step=(\d+)', p.name)
         paso = int(m.group(1)) if m else cfg.get('step')
         nombre = re.sub(r'-step=\d+.*$', '', p.stem) if m else p.stem
-        out.append({'id': str(p.relative_to(AQUI)), 'nombre': nombre, 'paso': paso,
+        out.append({'id': p.relative_to(AQUI).as_posix(), 'nombre': nombre, 'paso': paso,
                     'modelo': modelo_de_base(cfg.get('base_model')), 'origen': 'underfit' if run else 'carpeta',
                     'fecha': int(st.st_mtime)})
     out.sort(key=lambda e: (e['nombre'].lower(), e['paso'] or 0))
@@ -747,7 +764,7 @@ class Servidor:
         if not e:
             return None
         try:
-            return {'id': str(Path(e[0]).relative_to(AQUI)), 'fuerza': e[1]}
+            return {'id': Path(e[0]).relative_to(AQUI).as_posix(), 'fuerza': e[1]}
         except ValueError:
             return None
 

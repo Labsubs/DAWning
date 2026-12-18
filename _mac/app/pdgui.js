@@ -42,7 +42,74 @@ const { EventEmitter } = require('events');
    (Pd-0.57-0.app…), o el de DAWNING_PD. En Linux (18-dic-2026, port a
    Linux), el pd-gui del paquete puredata-gui o de un Pd compilado a mano
    (/usr/local); acepta igual `127.0.0.1:<puerto>`. */
+/* En Windows (18-dic-2026, port a Windows, fase 6) la interfaz es el
+   wish86.exe de la carpeta bin de Pd, con tcl\pd-gui.tcl delante (como la
+   arranca el propio Pd): se busca la carpeta de Pd en Archivos de programa
+   (la del instalador, «Pd»), en %LOCALAPPDATA%\Programs y, por si es el .zip,
+   en la carpeta personal, en Descargas y en el Escritorio (pd-0.56-0…).
+   DAWNING_PD puede ser esa carpeta, su pd.exe o su wish86.exe. */
+/* El Pd de DAWning (el del worklet) es el 0.57 y dibuja con las órdenes que
+   trae su pd-gui (pdtk_canvas_create_line, _rect, _patchcord…). La interfaz
+   0.54–0.56 (el instalador de Windows de antes, los paquetes de Linux) no las
+   tiene: sin ellas, el primer objeto da «invalid command name» y la tanda
+   entera se pierde (la ventana sale vacía). Se le dan tras pdtk_pd_startup,
+   sólo las que falten; son las de tcl/pdtk_canvas.tcl y pdtk_text.tcl de Pd
+   0.57, tal cual. */
+const TCL_057 = String.raw`foreach {dw_n dw_a dw_c} {
+pdtk_canvas_create_line {canvas tag grouptag dashed width color args} {if ($dashed) {set d "-dash -"} else {set d ""}; $canvas create line {*}[concat $args $d] -width $width -fill $color -tags [concat $tag $grouptag]}
+pdtk_canvas_create_patchcord {canvas tag grouptag unused width color args} {$canvas create line {*}$args -width $width -fill $color -capstyle projecting -tags [list $tag cord]}
+pdtk_canvas_create_poly {canvas tag filled bezier width fillcolor outlinecolor args} {if ($filled) {$canvas create polygon {*}$args -width $width -smooth $bezier -fill $fillcolor -outline $outlinecolor -tags $tag} else {$canvas create line {*}$args -width $width -smooth $bezier -fill $outlinecolor -tags $tag}}
+pdtk_canvas_configure_line {canvas tag width color} {$canvas itemconfigure $tag -width $width -fill $color}
+pdtk_canvas_create_rect {canvas tag grouptag width fill outline x1 y1 x2 y2} {$canvas create rectangle $x1 $y1 $x2 $y2 -width $width -fill $fill -outline $outline -tags [list $tag $grouptag]}
+pdtk_canvas_configure_rect {canvas tag width fill outline} {$canvas itemconfigure $tag -width $width -fill $fill -outline $outline}
+pdtk_canvas_create_oval {canvas tag grouptag width fill outline x1 y1 x2 y2} {$canvas create oval $x1 $y1 $x2 $y2 -width $width -fill $fill -outline $outline -tags [list $tag $grouptag]}
+pdtk_text_select {canvas tag start end} {if {$end > $start} {$canvas select from $tag $start; $canvas select to $tag [expr {$end - 1}]; $canvas focus ""} else {$canvas select clear; $canvas icursor $tag $start; focus $canvas; $canvas focus $tag}}
+pdtk_canvas_delete {canvas tag} {$canvas delete $tag}
+pdtk_canvas_move {canvas tag dx dy} {$canvas move $tag $dx $dy}
+pdtk_canvas_coords {canvas tag args} {$canvas coords $tag $args}
+::pdtk_canvas::update_selection {c state tags} {if {![winfo exists $c]} return; foreach t $tags {if {$state} {$c addtag selected withtag $t} else {$c dtag $t selected}}}
+pdtk_clipboard_set {text} {clipboard clear; clipboard append [::pdtk_text::unescape $text]}
+} {if {[info commands ::$dw_n] eq ""} {proc ::$dw_n $dw_a $dw_c}}`;
+function wishDePd(d) {
+  const w = path.join(d, 'bin', 'wish86.exe');
+  return fs.existsSync(w) && fs.existsSync(path.join(d, 'tcl', 'pd-gui.tcl')) ? w : null;
+}
+function buscarPdWindows() {
+  const e = process.env.DAWNING_PD;
+  if (e) {
+    if (/wish\d*\.exe$/i.test(e)) return fs.existsSync(e) ? e : null;
+    if (/\.exe$/i.test(e)) return wishDePd(path.dirname(path.dirname(e)));
+    return wishDePd(e);
+  }
+  const casa = os.homedir();
+  const raices = [process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs'),
+    casa, path.join(casa, 'Downloads'), path.join(casa, 'Desktop')].filter(Boolean);
+  const c = [];
+  for (const r of raices) {
+    let l = [];
+    try { l = fs.readdirSync(r); } catch (err) { globalThis.calla?.(err) }
+    for (const n of l) {
+      const m = /^pd(?:[-_ ](\d+)\.(\d+)[-.](\d+)\S*)?$/i.exec(n);
+      if (!m) continue;
+      // El .zip a veces trae la carpeta dentro de otra del mismo nombre.
+      const exe = wishDePd(path.join(r, n)) || wishDePd(path.join(r, n, n));
+      if (exe) c.push({ exe, v: m[1] ? [+m[1], +m[2], +m[3]] : [0, 0, 0] });
+    }
+  }
+  c.sort((a, b) => b.v[0] - a.v[0] || b.v[1] - a.v[1] || b.v[2] - a.v[2]);
+  return c.length ? c[0].exe : null;
+}
+/* Cómo se arranca la interfaz para que se enganche a 127.0.0.1:puerto: el
+   wish86.exe de Windows con su tcl\pd-gui.tcl; un pd-gui.tcl suelto (Linux),
+   con wish; si no (el Pd del Mac, el pd-gui de Linux), tal cual. */
+function ordenPd(exe, port) {
+  const destino = '127.0.0.1:' + port;
+  if (/wish\d*\.exe$/i.test(exe)) return [exe, [path.join(path.dirname(path.dirname(exe)), 'tcl', 'pd-gui.tcl'), destino]];
+  if (/\.tcl$/i.test(exe)) return ['wish', [exe, destino]];
+  return [exe, [destino]];
+}
 function buscarPd() {
+  if (process.platform === 'win32') return buscarPdWindows();
   const e = process.env.DAWNING_PD;
   if (e) return fs.existsSync(e) ? e : null;
   if (process.platform === 'linux') {
@@ -167,7 +234,7 @@ class Sesion extends EventEmitter {
       srv.listen(0, '127.0.0.1', () => {
         const port = srv.address().port;
         let p;
-        try { p = spawn(this.exe, ['127.0.0.1:' + port], { stdio: ['ignore', 'pipe', 'pipe'] }); }
+        try { const [orden, args] = ordenPd(this.exe, port); p = spawn(orden, args, { stdio: ['ignore', 'pipe', 'pipe'] }); }
         catch (e) { rej(e); this.acabar('arranque'); return; }
         this.proc = p;
         p.stdout.on('data', d => this.emit('log', 'pd-gui ' + this.id + ': ' + String(d).trim()));
@@ -250,7 +317,7 @@ class Sesion extends EventEmitter {
         if (!this.ventanas.size && !this.vacio) this.vacio = setTimeout(() => { this.vacio = null; if (!this.ventanas.size) this.acabar('ventanas'); }, 400);
       }
       else if (/^pdtk_canvas_reflecttitle \.x[0-9a-f]+ \{\/p\} \{main\.pd\} /.test(l)) ls[i] = l.replace('{/p} {main.pd}', '{DAWning} {' + this.titulo + '}');
-      else if (/^pdtk_pd_startup /.test(l)) ls[i] = l + '\ncatch {wm title .pdwindow {Pd · ' + this.titulo + '}}';
+      else if (/^pdtk_pd_startup /.test(l)) ls[i] = l + '\n' + TCL_057 + '\ncatch {wm title .pdwindow {Pd · ' + this.titulo + '}}';
     }
     this.escribir(ls.join('\n') + '\n');
   }
@@ -287,4 +354,4 @@ class Sesion extends EventEmitter {
   }
 }
 
-module.exports = { buscarPd, Sesion, tclSeguro };
+module.exports = { TCL_057, buscarPd, ordenPd, Sesion, tclSeguro };

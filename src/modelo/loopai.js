@@ -343,7 +343,7 @@ const LAI_FUERA = LAI_SO !== 'mac';
 const LAI_SO_NOMBRE = { mac: 'Mac', linux: 'Linux', windows: 'Windows' }[LAI_SO];
 const LAI_CPU = {
   COMMIT: '4007b6f2987bcb760626c2b4ae3e3541753984e9',          // Stability-AI/stable-audio-3, optimized/tflite
-  BLOQUE: { linux: 'laicpu' }, ARCHIVO: { linux: 'instalar-loopai.sh' },
+  BLOQUE: { linux: 'laicpu', windows: 'laicpuwin' }, ARCHIVO: { linux: 'instalar-loopai.sh', windows: 'instalar-loopai.ps1' },
   BYTES: { medium: 2325619288, small: 1197260984 }
 };
 const LAI_TL = {
@@ -479,16 +479,20 @@ function laiMacInstalador(modelos) {
   return txt.split('__PUERTO__').join(String(LAI_MAC.PUERTO)).split('__MODELOS__').join(modelos.join(' '))
     .split('__COMMIT__').join(LAI_FUERA ? LAI_CPU.COMMIT : LAI_MAC.COMMIT).split('__VERSION__').join(LAI_MAC.VERSION);
 }
-/* Fuera del Mac: ¿hay instalador para este sistema? (Windows, todavía no.) */
+/* Fuera del Mac: ¿hay instalador para este sistema? (Linux, un .sh; Windows,
+   un .ps1, port a Windows, fase 6.) */
 const laiHayInstalador = () => !LAI_FUERA || !!LAI_CPU.BLOQUE[LAI_SO];
 function laiMacDescargar(modelos) {
   const txt = laiMacInstalador(modelos);
   if (!txt) { toast(T('Todavía no hay instalador para este sistema')); return; }
+  // El .ps1 con BOM: Windows PowerShell 5.1 (el que trae Windows) lee como
+  // ANSI un UTF-8 sin él, y las tildes saldrían rotas.
+  if (LAI_SO === 'windows') { dl(new Blob(['\uFEFF' + txt], { type: 'text/plain' }), LAI_CPU.ARCHIVO.windows); return; }
   dl(new Blob([txt], { type: 'application/x-sh' }), LAI_FUERA ? LAI_CPU.ARCHIVO[LAI_SO] : 'instalar-loopai.command');
 }
-const LAI_MAC_ORDEN = LAI_FUERA ? 'bash "$(xdg-user-dir DOWNLOAD 2>/dev/null || echo ~/Downloads)/instalar-loopai.sh"' : 'bash ~/Downloads/instalar-loopai.command';
-const LAI_MAC_QUITAR = LAI_FUERA ? 'bash "${XDG_DATA_HOME:-$HOME/.local/share}/DAWning/LoopAI/desinstalar.sh"' : 'bash "$HOME/Library/Application Support/DAWning/LoopAI/desinstalar.command"';
-const laiTerminal = () => LAI_FUERA ? T('Abre un terminal, pega esta línea y pulsa Intro:') : T('Abre Terminal (Aplicaciones ▸ Utilidades), pega esta línea y pulsa Intro:');
+const LAI_MAC_ORDEN = LAI_SO === 'windows' ? 'powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\\Downloads\\instalar-loopai.ps1"' : LAI_FUERA ? 'bash "$(xdg-user-dir DOWNLOAD 2>/dev/null || echo ~/Downloads)/instalar-loopai.sh"' : 'bash ~/Downloads/instalar-loopai.command';
+const LAI_MAC_QUITAR = LAI_SO === 'windows' ? 'powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\\DAWning\\LoopAI\\desinstalar.ps1"' : LAI_FUERA ? 'bash "${XDG_DATA_HOME:-$HOME/.local/share}/DAWning/LoopAI/desinstalar.sh"' : 'bash "$HOME/Library/Application Support/DAWning/LoopAI/desinstalar.command"';
+const laiTerminal = () => LAI_SO === 'windows' ? T('Abre PowerShell (en el menú Inicio, escribe «PowerShell»), pega esta línea y pulsa Intro:') : LAI_FUERA ? T('Abre un terminal, pega esta línea y pulsa Intro:') : T('Abre Terminal (Aplicaciones ▸ Utilidades), pega esta línea y pulsa Intro:');
 
 /* EL DIÁLOGO: en acordeón, como el del puente MCP (y con sus piezas):
    Instalar, Estado y Quitar. Mientras está abierto mira cada dos segundos si
@@ -524,13 +528,13 @@ function laiCpuInstalarHtml(sec, chk) {
   if (!laiHayInstalador()) return sec('instalar', 'Instalar en este Mac', `<p>${T('Todavía no hay instalador para este sistema')}.</p>`);
   return sec('instalar', 'Instalar en este Mac', `
       <p>${laiTL('Loop Kreaitor para Mac es un programa pequeño que corre Stable Audio 3 en la CPU con LiteRT, el motor oficial de Stability AI para ordenadores sin chip Apple: Small sin la compresión del navegador, y Medium, el modelo grande, que en el navegador no cabe.')} ${T('Lo usan Loop Kreaitor y Kit Kreaitor.')}</p>
-      <p class="mcpnota">${T('Hace falta Linux en un procesador x86-64 o ARM64, curl y 8 GB de memoria o más para Medium. Todo se queda en el ordenador: la primera vez se bajan el código de Stability de GitHub y los modelos de Hugging Face.')}</p>
+      <p class="mcpnota">${LAI_SO === 'windows' ? T('Hace falta Windows 10 o 11 en un procesador x64, y 8 GB de memoria o más para Medium. No pide permisos de administrador. Todo se queda en el ordenador: la primera vez se bajan el código de Stability de GitHub y los modelos de Hugging Face.') : T('Hace falta Linux en un procesador x86-64 o ARM64, curl y 8 GB de memoria o más para Medium. Todo se queda en el ordenador: la primera vez se bajan el código de Stability de GitHub y los modelos de Hugging Face.')}</p>
       <p>${T('Modelos que se bajan al instalar (el otro se puede bajar después):')}</p>
       ${chk('medium', 'Medium', laiGB(LAI_CPU.BYTES.medium))}${chk('small', 'Small', laiGB(LAI_CPU.BYTES.small))}
       <ol class="mcplista">
         <li>${T('Descarga el instalador:')} <button class="pill on" data-laidesc>${T('Descargar el instalador')}</button></li>
         <li>${laiTerminal()}<br><code translate="no">${LAI_MAC_ORDEN.replace(/</g, '&lt;')}</code> <button class="pill" data-laicopiar>${T('Copiar')}</button>
-          <br><span class="mcpnota">${T('Si el navegador lo guardó en otra carpeta, escribe «bash » y arrastra el archivo al terminal.')}</span></li>
+          <br><span class="mcpnota">${LAI_SO === 'windows' ? T('Si el navegador lo guardó en otra carpeta, cambia la ruta por la del archivo (en el Explorador: clic derecho en el archivo ▸ Copiar como ruta de acceso).') : T('Si el navegador lo guardó en otra carpeta, escribe «bash » y arrastra el archivo al terminal.')}</span></li>
         <li>${T('Tarda unos minutos, casi todo en bajar el modelo. Cuando termine, DAWning lo encuentra solo y arranca con la sesión.')}</li>
       </ol>`);
 }
@@ -541,8 +545,8 @@ function laiCpuInstalarHtml(sec, chk) {
    donde `ensure_local` de Stability los baja y de donde los enlaza. Con el
    programa ya parado, «Olvidar» quita la marca de que se ha visto: sin ella
    Automático deja de buscarlo y la consola no se llena de intentos fallidos. */
-const LAI_MAC_CARPETA = LAI_FUERA ? '~/.local/share/DAWning/LoopAI' : '~/Library/Application Support/DAWning/LoopAI';
-const LAI_MAC_PESOS = '~/.cache/huggingface/hub/models--stabilityai--stable-audio-3-optimized';
+const LAI_MAC_CARPETA = LAI_SO === 'windows' ? '%LOCALAPPDATA%\\DAWning\\LoopAI' : LAI_FUERA ? '~/.local/share/DAWning/LoopAI' : '~/Library/Application Support/DAWning/LoopAI';
+const LAI_MAC_PESOS = LAI_SO === 'windows' ? '%USERPROFILE%\\.cache\\huggingface\\hub\\models--stabilityai--stable-audio-3-optimized' : '~/.cache/huggingface/hub/models--stabilityai--stable-audio-3-optimized';
 function laiMacOlvidar() {
   try { localStorage.removeItem(LAI_MAC_VISTO); } catch (e) { globalThis.calla?.(e) }
   const ws = LAI_MAC.ws;
@@ -560,7 +564,7 @@ function laiMacQuitarHtml(e) {
         <li>${T('El programa:')}<br>${cod(LAI_MAC_CARPETA)}</li>
         <li>${LAI_FUERA ? T('Los modelos, en la caché de Hugging Face (Medium 2,3 GB; Small 1,2 GB):') : T('Los modelos, en la caché de Hugging Face (Medium 5,2 GB; Small 1,7 GB):')}<br>${cod(LAI_MAC_PESOS)}</li>
       </ul>
-      <p class="mcpnota">${LAI_FUERA ? T('Las dos carpetas están ocultas (empiezan por punto): en el gestor de archivos, Ctrl+H las enseña. No hay una aplicación con icono: es un programa sin ventana que arranca solo con la sesión.') : T('Las dos carpetas están ocultas: en el Finder, ⌘⇧G y pega la ruta. No hay una aplicación con icono: es un programa sin ventana que arranca solo con la sesión.')}</p>
+      <p class="mcpnota">${LAI_SO === 'windows' ? T('Para abrir una de las carpetas, pega su ruta en la barra de direcciones del Explorador. No hay una aplicación con icono: es un programa sin ventana que arranca solo al iniciar sesión. También se puede quitar desde Configuración ▸ Aplicaciones.') : LAI_FUERA ? T('Las dos carpetas están ocultas (empiezan por punto): en el gestor de archivos, Ctrl+H las enseña. No hay una aplicación con icono: es un programa sin ventana que arranca solo con la sesión.') : T('Las dos carpetas están ocultas: en el Finder, ⌘⇧G y pega la ruta. No hay una aplicación con icono: es un programa sin ventana que arranca solo con la sesión.')}</p>
       <p><b>${T('Cómo quitarlo')}</b></p>
       <ol class="mcplista">
         <li>${laiTerminal()}<br>${cod(LAI_MAC_QUITAR)} <button class="pill" data-laicopiar2>${T('Copiar')}</button></li>

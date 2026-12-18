@@ -23,10 +23,45 @@ const H = D.hilo, B = D.B, SR = D.sr, NIN = D.nin | 0;
 const ctl = new Int32Array(D.ctl), costes = new Float64Array(D.costes), entradas = new Float32Array(D.entradas);
 const port = D.ordenes;
 const log = s => parentPort.postMessage({ log: 'hilo ' + H + ': ' + s });
-const enviar = m => { try { parentPort.postMessage(m); } catch (e) { globalThis.calla?.(e) } };
+/* (18-dic-2026) LO QUE VA A LA PÁGINA, JUNTO Y FUERA DEL BLOQUE. Cada
+   medidor (pico-proc, ~60 por segundo y pista), el reloj y los puertos
+   salían con un postMessage en el acto, dentro del bloque: con 40 pistas a
+   96 kHz/32, cientos por segundo y por hilo, y alguno tardaba 0,25–0,6 ms
+   (el periodo es 0,33): lo más probable detrás de los glitches sueltos de
+   la «prueba 40 plugins» (en mac.log, lo más lento de esos bloques era un
+   pico-proc, de 0,24 a 0,62 ms). Ahora los de
+   tipo msg, tiempo y pmsg se guardan (copiando lo que el procesador vuelve a
+   usar: sus Float32Array/Float64Array, y un nivel dentro de un objeto; lo
+   que es de memoria compartida, tal cual) y salen en un `{t:'lote', l}`
+   (la página lo abre en ContextoNativo._llega) después del bloque, cada
+   JUNTAR_MS. Lo demás sale en el acto, detrás de lo guardado, en orden.
+   DAWNING_JUNTAR_HILO=0, como antes. */
+const JUNTAR_H = !D.offline && process.env.DAWNING_JUNTAR_HILO !== '0', JUNTAR_MS = 4, JUNTA_T = new Set(['msg', 'tiempo', 'pmsg']);
+let SALE = [], tSale = 0;
+function copiaV(v) {
+  if (!v || typeof v !== 'object') return v;
+  if (ArrayBuffer.isView(v)) { if (typeof SharedArrayBuffer !== 'undefined' && v.buffer instanceof SharedArrayBuffer) return v; return v instanceof DataView ? new DataView(v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength)) : v.slice(); }
+  if (v instanceof ArrayBuffer) return v.slice(0);
+  return v;
+}
+function copiaD(d) {
+  if (!d || typeof d !== 'object') return d;
+  if (ArrayBuffer.isView(d) || d instanceof ArrayBuffer) return copiaV(d);
+  if (Array.isArray(d)) { const a = new Array(d.length); for (let i = 0; i < d.length; i++) a[i] = copiaV(d[i]); return a; }
+  if (Object.getPrototypeOf(d) !== Object.prototype) return d;
+  const o = {}; for (const k in d) o[k] = copiaV(d[k]); return o;
+}
+const enviarYa = m => { try { parentPort.postMessage(m); } catch (e) { globalThis.calla?.(e) } };
+function soltar() { tSale = performance.now(); if (!SALE.length) return; const l = SALE; SALE = []; enviarYa(l.length === 1 ? l[0] : { t: 'lote', l }); }
+const quizaSoltar = () => { if (SALE.length && performance.now() - tSale > JUNTAR_MS) soltar(); };
+const enviar = m => {
+  if (JUNTAR_H && m && JUNTA_T.has(m.t)) { if (m.d !== undefined) m.d = copiaD(m.d); SALE.push(m); if (SALE.length >= 256) soltar(); return; }
+  if (SALE.length) soltar();
+  enviarYa(m);
+};
 const vEnt = []; for (let c = 0; c < NIN; c++) vEnt.push(entradas.subarray(c * B, (c + 1) * B));
 
-let SRC = null, g = null, ocupado = 0, dU = new Set();
+let SRC = null, g = null, ocupado = 0, dU = new Set(), dV = new Set(), LV = 0;
 /* (6f) Las órdenes guardadas hasta un bloque (`{o:'desde', k}`, ver aplazar()
    en hilo.js): [{ k, l }], y se aplican justo antes de calcular el bloque k. */
 const pend = [];
@@ -37,7 +72,7 @@ function orden(m) {
   if (m.o === 'desde') { pend.push({ k: m.k, l: [] }); return; }
   /* (6-dic-2026) Las unidades de este hilo que van al paso (reparto.js,
      modos()): en cuanto llega, no con lo guardado para un bloque. */
-  if (m.o === 'alpaso') { dU = new Set(m.l); return; }
+  if (m.o === 'alpaso') { dU = new Set(m.l); dV = new Set(m.v || []); LV = m.lv | 0; return; }   // (18-dic) dV: las de lo que tocas, LV bloques por delante (reparto.js, VIVO_MS)
   /* (6j) El hilo 0 espera, antes de sonar, a que lo de antes esté hecho (ver
      empezar() en hilo.js). Aquí y no en aplicar(): lo de antes ya se ha
      aplicado (o está guardado para su bloque), y no hay que esperar a eso. */
@@ -201,6 +236,18 @@ let vigila = 0, minAd = 1e9, minAdK = 0, vent = MEDIR_CREAR_O ? 12 : 0, reservas
 const KG_ENV = process.env.DAWNING_BLOQUE_GRANDE, KG_MUESTRAS = KG_ENV != null && KG_ENV !== '' ? Math.max(0, +KG_ENV || 0) : 512;
 const KG = ADEL ? Math.max(1, Math.min(Math.floor(KG_MUESTRAS / B), Math.floor((ADEL + 1) / 2))) : 1;
 let grandes = 0, gB = 0;
+/* (18-dic-2026) AL PASAR AL PASO, SIN BLOQUES GRANDES ANTES. Una unidad que
+   pasa al paso (la seleccionada cuando empiezas a tocar) aún tiene por delante
+   lo que ya calculó (hasta ADEL bloques) y no le toca hasta que el que suena
+   llega allí; mientras, el hilo seguía con los bloques grandes de las demás
+   (KG de una vez: a 32, 16 bloques de una pista con plugins, unos 4 ms) y,
+   si uno de esos coincidía con su primer bloque al paso, éste llegaba tarde y
+   detrás 12–13 más («el anterior seguía en marcha»): el tropiezo al empezar a
+   tocar. Medido en su Mac (cola 525–532, 8 pistas × 5 plugins, 96k/32): 13–14
+   cortes en cada paso, 0 sin bloques grandes. Ahora, CERCA bloques antes de
+   que le toque, el hilo calcula de uno en uno, y los plugins de las demás, con
+   el plazo de al paso. DAWNING_CERCA=0, como antes. */
+const CERCA_E = process.env.DAWNING_CERCA, CERCA = CERCA_E != null && CERCA_E !== '' ? Math.max(0, +CERCA_E || 0) : 2 * KG + 2;
 const BG_FASE = process.env.DAWNING_BG_FASE !== '0';    // (R2) cada hilo, a su fase (ver arriba)
 const RESERVA = process.env.DAWNING_RESERVA !== '0', RESERVA_F = process.env.DAWNING_RESERVA_F != null && process.env.DAWNING_RESERVA_F !== '' ? +process.env.DAWNING_RESERVA_F : 0.3;
 const costeU = u => costes[u % costes.length] || 0;
@@ -225,6 +272,7 @@ function bucleAdelanto() {
     const kB = Atomics.load(ctl, 0);
     if (kB < 0) return;
     PV.vueltas++;
+    quizaSoltar();
     const md = Atomics.load(ctl, MODO);
     if (kB !== kVisto) { const t = performance.now(); if (kVisto > 0 && kB === kVisto + 1) dtB = t - tVisto; kVisto = kB; tVisto = t; }
     leer();
@@ -243,6 +291,7 @@ function bucleAdelanto() {
         if (pend[0].k <= k0) { const ta = performance.now(); if (g) g.f = (k0 - 1) * B; aplicarHasta(k0); jNuevo = k0; if (MEDIR_CREAR_O) { LENT.push('b' + k0 + ' aplica ' + (performance.now() - ta).toFixed(1) + 'ms con ' + (k0 - kB) + ' por delante'); vigila = 60; vent = 14; VENT.push('|'); } continue; }
       }
       if (antes.length) { crearAntes(1); continue; }
+      quizaSoltar();
       if (DORMIR_HILOS) { PV.dormidas++; Atomics.wait(ctl, AVI, av, quieto < 50 ? 2 : 20); }
       else Atomics.wait(ctl, 0, kB, quieto < 50 ? 2 : 20);
       quieto++;
@@ -250,15 +299,17 @@ function bucleAdelanto() {
     }
     /* Los relojes: las nuevas, donde se aplicó lo que las trae; las que se
        han quedado atrás, al que suena. Y lo que necesitan las del paso. */
-    let minJ = Infinity, hayD = false, cD = 0;
+    let minJ = Infinity, hayD = false, cD = 0, cerca = false;
     for (const u of us) {
       const U = g.unidades.get(u); if (!U) continue;
       if (U.j == null) U.j = jNuevo;
       if (kB >= 1 && U.j < kB) U.j = kB;
       if (U.j < minJ) minJ = U.j;
-      if (dU.has(u) && U.j <= kB + 1) { hayD = true; cD += costeU(u); }
+      if (dU.has(u)) { const lim = kB + 1 + (dV.has(u) ? LV : 0); if (U.j <= lim) { hayD = true; cD += costeU(u); } else if (U.j <= lim + CERCA) cerca = true; }
     }
-    g.conPaso = hayD;     // (6-dic) un plugin por delante puede esperar más a su ayudante si no hay nada al paso (grafo.js)
+    /* (18-dic) cerca: una que acaba de pasar al paso y aún tiene por delante
+       lo calculado; le toca en menos de CERCA bloques (ver CERCA, arriba) */
+    g.conPaso = hayD || cerca;     // (6-dic) un plugin por delante puede esperar más a su ayudante si no hay nada al paso (grafo.js)
     /* Lo guardado, cuando todas han llegado a su bloque (ver arriba). */
     if (pend.length && pend[0].k <= minJ) {
       const ta = performance.now();
@@ -277,20 +328,20 @@ function bucleAdelanto() {
     js.length = 0;
     if (kB >= 1 || Atomics.load(ctl, D.N) === 1) for (const u of us) {
       const U = g.unidades.get(u); if (!U) continue;
-      if (U.j <= Math.min(dU.has(u) ? kB : kB + md, tope) && !js.includes(U.j)) js.push(U.j);
+      if (U.j <= Math.min(dU.has(u) ? kB + (dV.has(u) ? LV : 0) : kB + md, tope) && !js.includes(U.j)) js.push(U.j);
     }
     js.sort((a, b) => a - b);
     let hecho = false, jm = Infinity, objetivo = Infinity, faltaR = false;
     for (let t = 0; t < js.length && t < 4 && !hecho; t++) {
       jm = js[t];
-      lista.length = 0; let cA = 0;
-      for (const u of us) { const U = g.unidades.get(u); if (!U || U.j !== jm) continue; if (jm > Math.min(dU.has(u) ? kB : kB + md, tope)) continue; lista.push(u); cA += costeU(u); }
+      lista.length = 0; let cA = 0, conV = false;
+      for (const u of us) { const U = g.unidades.get(u); if (!U || U.j !== jm) continue; const v = dV.has(u); if (jm > Math.min(dU.has(u) ? kB + (v ? LV : 0) : kB + md, tope)) continue; lista.push(u); cA += costeU(u); if (v && jm > kB) conV = true; }
       if (!lista.length) continue;
       /* (6y) LOS BLOQUES GRANDES (ver KG): por delante y sin nada al paso en
          este hilo. Con KG bloques libres, de una vez las que pueden; con
          menos y KG o más ya calculados, se espera; si no, de uno en uno. */
       let nb = 1;
-      const kgH = KG > 1 && !hayD && jm > kB ? Math.min(KG, Math.floor((md + 1) / 2)) : 1;
+      const kgH = KG > 1 && !hayD && !cerca && jm > kB ? Math.min(KG, Math.floor((md + 1) / 2)) : 1;
       if (kgH > 1) {
         grande.length = 0; uno.length = 0;
         for (const u of lista) (g.grandeOk(g.unidades.get(u)) ? grande : uno).push(u);
@@ -319,12 +370,13 @@ function bucleAdelanto() {
       }
       /* RESERVA, sólo al ritmo del aparato (en el banco sin ritmo, los
          bloques llegan más deprisa que un periodo y no habría hueco nunca). */
-      const cabe = !(RESERVA && hayD && kB >= 1 && jm > kB && dtB > 0.5 * PER) || cA <= tVisto + PER - performance.now() + RESERVA_F * PER - cD;
+      const cabe = !(RESERVA && hayD && kB >= 1 && jm > kB && !conV && dtB > 0.5 * PER) || cA <= tVisto + PER - performance.now() + RESERVA_F * PER - cD;
       if (!cabe) { reservas++; break; }
       if (vigila > 0 && MEDIR_CREAR_O && jm > kB) { vigila--; const ad = jm - Atomics.load(ctl, 0); if (ad < minAd) { minAd = ad; minAdK = jm; } }
       const t0 = performance.now(), e0 = g.espera, h0 = vent > 0 ? V8.getHeapStatistics().used_heap_size : 0; if (g.perfil) PV.c0 = cpuHilo();
       let n = 0;
-      try { n = g.renderUnidades(jm, lista, jm <= kB); } catch (e) { n = 1; log(e && e.stack || e); }
+      /* (18-dic) lo que tocas, por delante, espera a lo que le llega como al paso */
+      try { n = g.renderUnidades(jm, lista, jm <= kB || conV); } catch (e) { n = 1; log(e && e.stack || e); }
       if (!n) { faltas++; faltaR = true; continue; }
       apuntar(t0, e0);
       if (MEDIR_CREAR_O) { const d = performance.now() - t0; if (d > PER_MS && LENTOS.length < 40) LENTOS.push(jm + ':' + d.toFixed(1) + '/' + (jm - Atomics.load(ctl, 0))); }
@@ -348,19 +400,21 @@ function bucleAdelanto() {
     if (js.length && !hayD) {
       /* (15-dic-2026) sólo esperando sitio para el bloque grande: dormir hasta el bloque que hace falta */
       if (DORMIR_HILOS && objetivo !== Infinity && !faltaR && objetivo > kB) {
+        quizaSoltar();
         Atomics.store(ctl, PIDE, objetivo);
         const k1 = Atomics.load(ctl, 0);
         if (k1 >= 0 && k1 < objetivo) { PV.dormidas++; Atomics.wait(ctl, AVI, av, 20); }
         Atomics.store(ctl, PIDE, 0);
         continue;
       }
-      PV.espera02++; Atomics.wait(ctl, 0, kB, LEJOS && js[0] - kB > 4 ? 1 : 0.2); continue;
+      quizaSoltar(); PV.espera02++; Atomics.wait(ctl, 0, kB, LEJOS && js[0] - kB > 4 ? 1 : 0.2); continue;
     }
     if (g && g.depurar) { if (kB !== kDep) { kDep = kB; tDep = performance.now(); depDicho = false; } else if (!depDicho && performance.now() - tDep > 3000) { depDicho = true; g.depurar('quieto 3 s (jm ' + jm + ', tope ' + tope + ', minJ ' + minJ + ', hayD ' + hayD + ')'); } }
     /* (fase 6, 5-dic-2026) AL PASO, GIRAR: con unidades al paso, este hilo
        sabe cuándo llega el bloque siguiente (un periodo después del que vio):
        duerme hasta GIRO ms antes y da vueltas hasta verlo. */
     if (GIRO && hayD && quieto < 50) {
+      quizaSoltar();
       const falta = tVisto + PER - GIRO - performance.now();
       if (falta > 0.05) Atomics.wait(ctl, 0, kB, falta);
       const t1 = performance.now(); PV.giros++;
@@ -368,7 +422,7 @@ function bucleAdelanto() {
       if (Atomics.load(ctl, 0) === kB) quieto++;
       continue;
     }
-    Atomics.wait(ctl, 0, kB, quieto < 50 ? 2 : 20); quieto++;
+    quizaSoltar(); Atomics.wait(ctl, 0, kB, quieto < 50 ? 2 : 20); quieto++;
   }
 }
 if (ADEL) bucleAdelanto();
@@ -388,8 +442,10 @@ else for (;;) {
   try { if (g) g.renderHilo(k, false); } catch (e) { log(e && e.stack || e); }
   if (g) apuntar(t0, e0);
   Atomics.store(ctl, H, k); Atomics.notify(ctl, H);
+  quizaSoltar();                 // (18-dic) lo de la página, ya entregado el bloque
   if (g && g.aMirar && g.aMirar.length) try { g.mirarHueco(t0 + 0.6 * PER); } catch (e) { log(e && e.stack || e); }   // (fase 6w) lo grande, en el hueco
 }
+soltar();
 if (g) log('ocupado ' + ocupado.toFixed(0) + ' ms, esperando a otros ' + g.espera.toFixed(0) + ' ms en ' + Math.max(k, Atomics.load(ctl, H)) + ' bloques' + (ADEL ? ' · al paso ' + dU.size + ' unidades' + (KG > 1 ? ' · bloques grandes ' + grandes + (grandes ? ' (de ' + (gB / grandes).toFixed(1) + ' de media, hasta ' + KG + ')' : '') : '') + ' · reservas ' + reservas + ' · sin lo de otro hilo ' + faltas + (g.propias ? ' · ranuras propias calladas ' + g.propias : '') + (creadosAntes ? ' · creados antes ' + creadosAntes + ' en ' + msAntes.toFixed(0) + ' ms' : '') : '') + (g.plTarde ? ' · bloques de plugin perdidos ' + g.plTarde : '') + (g.huecosSueno ? ' · miradas en el hueco ' + g.huecosSueno + ' (' + g.msHueco.toFixed(0) + ' ms)' : ''));
 if (g && resumenCrear) { const t = resumenCrear(g); if (t) log(t + (LENT.length ? ' · al aplicar lo aplazado: ' + LENT.slice(0, 12).join(', ') + ' · lo menos por delante después: ' + (minAd === 1e9 ? '-' : minAd + ' bloques (en el ' + minAdK + ')') : '') + (VENT.length ? ' · bloques (ms/por delante): ' + VENT.join(' ') : '') + (LENTOS.length ? ' · los de más de un periodo: ' + LENTOS.join(' ') : '')); }
 if (D.addon) { try { require(D.addon).salir(); } catch (e) { globalThis.calla?.(e) } }

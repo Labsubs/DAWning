@@ -29,7 +29,10 @@ const ABL_VISTO = 'dawning.abletonMac';
    zenity o kdialog). Live no hay para Linux, pero los sets viajan y Link
    sincroniza. Los textos «para Mac» pasan por `laiTL` (src/modelo/loopai.js),
    que pone el sistema; se prueba desde el Mac con
-   localStorage['dawning.loopaiSO'] = 'linux', como Loop Kreaitor. */
+   localStorage['dawning.loopaiSO'] = 'linux', como Loop Kreaitor.
+   WINDOWS (18-dic-2026, port a Windows, fase 6): bloque `ablwin`, un .ps1 que
+   se baja con BOM (PowerShell 5.1 lee como ANSI un UTF-8 sin él) y deja el
+   programa arrancando al iniciar sesión; diálogos de Windows y el Explorador. */
 const ABL_SO = (() => {
   let f = '';
   try { f = localStorage.getItem('dawning.loopaiSO') || ''; } catch (e) { globalThis.calla?.(e) }
@@ -38,7 +41,7 @@ const ABL_SO = (() => {
   return /Win/i.test(p) ? 'windows' : /Mac|iPhone|iPad|iPod/i.test(p) ? 'mac' : 'linux';
 })();
 const ABL_FUERA = ABL_SO !== 'mac';
-const ABL_BLOQUE = { mac: 'ablmac', linux: 'abllin' }[ABL_SO];
+const ABL_BLOQUE = { mac: 'ablmac', linux: 'abllin', windows: 'ablwin' }[ABL_SO];
 function ablConocido() { try { return localStorage.getItem(ABL_VISTO) === '1'; } catch (e) { return false; } }
 const ablVivo = () => !!(ABL.ws && ABL.ws.readyState === 1 && ABL.est);
 /* Conecta si no lo está —una vez a la vez, con un plazo— y dice si hay
@@ -265,7 +268,7 @@ async function exportarAAbleton(op) {
   if (e) {
     e.innerHTML = `<b>${T('Exportado')} «<span translate="no">${ablLimpio(donde)}</span>»</b> · ${r.pistas} ${T('pistas')}, ${r.clips} clips, ${x.muestras} ${T('muestras')}`
       + (r.informe.length ? '<ul style="margin:6px 0 0 16px;padding:0">' + r.informe.map(([k, v]) => `<li>${T(k)}: <span translate="no">${ablLimpio(v)}</span></li>`).join('') + '</ul>' : '')
-      + `<div style="margin-top:8px"><button class="pill" data-ablfinder>${ABL_FUERA ? T('Mostrar en el gestor de archivos') : T('Mostrar en el Finder')}</button></div>`;
+      + `<div style="margin-top:8px"><button class="pill" data-ablfinder>${ABL_SO === 'windows' ? T('Mostrar en el Explorador') : ABL_FUERA ? T('Mostrar en el gestor de archivos') : T('Mostrar en el Finder')}</button></div>`;
     e.querySelector('[data-ablfinder]').onclick = () => ablFinder(x.ruta);
   }
   toast(`${T('Exportado')} «${donde}»`, 5000);
@@ -311,10 +314,10 @@ function ablInstalador() {
   const txt = crudo.slice(crudo.indexOf('/*') + 2, crudo.lastIndexOf('*/')).replace(/^\n/, '');
   return txt.split('__PUERTO__').join(String(ABL.PUERTO)).split('__COMMIT__').join(ABL.COMMIT).split('__VERSION__').join(ABL.VERSION);
 }
-const ABL_ORDEN = ABL_FUERA ? 'bash "$(xdg-user-dir DOWNLOAD 2>/dev/null || echo ~/Downloads)/instalar-ableton.sh"' : 'bash ~/Downloads/instalar-ableton.command';
-const ABL_QUITAR = ABL_FUERA ? 'bash "${XDG_DATA_HOME:-$HOME/.local/share}/DAWning/Ableton/desinstalar.sh"' : 'bash "$HOME/Library/Application Support/DAWning/Ableton/desinstalar.command"';
-const ABL_CARPETA = ABL_FUERA ? '~/.local/share/DAWning/Ableton' : '~/Library/Application Support/DAWning/Ableton';
-const ablTerminal = () => ABL_FUERA ? T('Abre un terminal, pega esta línea y pulsa Intro:') : T('Abre Terminal (Aplicaciones ▸ Utilidades), pega esta línea y pulsa Intro:');
+const ABL_ORDEN = ABL_SO === 'windows' ? 'powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\\Downloads\\instalar-ableton.ps1"' : ABL_FUERA ? 'bash "$(xdg-user-dir DOWNLOAD 2>/dev/null || echo ~/Downloads)/instalar-ableton.sh"' : 'bash ~/Downloads/instalar-ableton.command';
+const ABL_QUITAR = ABL_SO === 'windows' ? 'powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\\DAWning\\Ableton\\desinstalar.ps1"' : ABL_FUERA ? 'bash "${XDG_DATA_HOME:-$HOME/.local/share}/DAWning/Ableton/desinstalar.sh"' : 'bash "$HOME/Library/Application Support/DAWning/Ableton/desinstalar.command"';
+const ABL_CARPETA = ABL_SO === 'windows' ? '%LOCALAPPDATA%\\DAWning\\Ableton' : ABL_FUERA ? '~/.local/share/DAWning/Ableton' : '~/Library/Application Support/DAWning/Ableton';
+const ablTerminal = () => ABL_SO === 'windows' ? T('Abre PowerShell (en el menú Inicio, escribe «PowerShell»), pega esta línea y pulsa Intro:') : ABL_FUERA ? T('Abre un terminal, pega esta línea y pulsa Intro:') : T('Abre Terminal (Aplicaciones ▸ Utilidades), pega esta línea y pulsa Intro:');
 
 /* EL DIÁLOGO: en acordeón, como el de Loop Kreaitor para Mac: Instalar,
    Estado y Dónde está y cómo quitarlo. Mientras está abierto mira cada dos
@@ -333,7 +336,15 @@ function ablCuerpo() {
     ? `<p class="mcpest">${T('Ahora mismo sigue funcionando.')}</p>`
     : `<p class="mcpest">${T('Ahora mismo no está funcionando en este ordenador.')}</p>`
       + (ablConocido() ? `<p>${T('Si ya lo has quitado, que DAWning deje de buscarlo:')} <button class="pill" data-ablolvidar>${laiTL('Olvidar Ableton para Mac')}</button></p>` : '');
-  const instalar = !ABL_FUERA ? null : !ABL_BLOQUE ? `<p>${T('Todavía no hay instalador para este sistema')}.</p>` : `
+  const instalar = !ABL_FUERA ? null : !ABL_BLOQUE ? `<p>${T('Todavía no hay instalador para este sistema')}.</p>` : ABL_SO === 'windows' ? `
+      <p>${T('Ableton para Windows es un programa pequeño que pasa los sets de Ableton Live a DAWning y los proyectos de DAWning a Live, con DawVert, el conversor libre de SatyrDiamond, y sincroniza el tempo con Ableton Link. Los diálogos para elegir el set y la carpeta son los de Windows.')}</p>
+      <p class="mcpnota">${T('Hace falta Windows 10 o 11. No pide permisos de administrador. No es un programa de Ableton: es de DAWning. Todo se queda en el ordenador: la primera vez se bajan DawVert de GitHub y su Python, unos 250 MB. La primera vez que enciendas Link, Windows puede preguntar si deja a Python usar la red: acepta en redes privadas.')}</p>
+      <ol class="mcplista">
+        <li>${T('Descarga el instalador:')} <button class="pill on" data-abldesc>${T('Descargar el instalador')}</button></li>
+        <li>${ablTerminal()}<br>${cod(ABL_ORDEN)} <button class="pill" data-ablcopiar>${T('Copiar')}</button>
+          <br><span class="mcpnota">${T('Si el navegador lo guardó en otra carpeta, cambia la ruta por la del archivo (en el Explorador: clic derecho en el archivo ▸ Copiar como ruta de acceso).')}</span></li>
+        <li>${T('Tarda un par de minutos. Cuando termine, DAWning lo encuentra solo y arranca con la sesión.')}</li>
+      </ol>` : `
       <p>${T('Ableton para Linux es un programa pequeño que pasa sets de Ableton Live a DAWning y proyectos de DAWning a Live, con DawVert, el conversor libre de SatyrDiamond, y sincroniza el tempo con Ableton Link. Live no tiene versión para Linux: los sets van y vienen de quien lo use en otro ordenador. Los diálogos para elegir el set y la carpeta son los de zenity o kdialog.')}</p>
       <p class="mcpnota">${T('Hace falta Linux con curl, tar y patch, y zenity o kdialog para los diálogos. No es un programa de Ableton: es de DAWning. Todo se queda en el ordenador: la primera vez se bajan DawVert de GitHub y su Python, unos 250 MB.')}</p>
       <ol class="mcplista">
@@ -355,7 +366,7 @@ function ablCuerpo() {
     + sec('quitar', 'Dónde está y cómo quitarlo', `
       <p><b>${T('Dónde está')}</b></p>
       <p>${cod(ABL_CARPETA)}</p>
-      <p class="mcpnota">${ABL_FUERA ? T('Es una carpeta oculta (empieza por punto): en el gestor de archivos, Ctrl+H la enseña. No hay una aplicación con icono: es un programa sin ventana que arranca solo con la sesión.') : T('Es una carpeta oculta: en el Finder, ⌘⇧G y pega la ruta. No hay una aplicación con icono: es un programa sin ventana que arranca solo con la sesión.')}</p>
+      <p class="mcpnota">${ABL_SO === 'windows' ? T('Para abrir la carpeta, pega su ruta en la barra de direcciones del Explorador. No hay una aplicación con icono: es un programa sin ventana que arranca solo al iniciar sesión. También se puede quitar desde Configuración ▸ Aplicaciones.') : ABL_FUERA ? T('Es una carpeta oculta (empieza por punto): en el gestor de archivos, Ctrl+H la enseña. No hay una aplicación con icono: es un programa sin ventana que arranca solo con la sesión.') : T('Es una carpeta oculta: en el Finder, ⌘⇧G y pega la ruta. No hay una aplicación con icono: es un programa sin ventana que arranca solo con la sesión.')}</p>
       <p><b>${T('Cómo quitarlo')}</b></p>
       <ol class="mcplista">
         <li>${ablTerminal()}<br>${cod(ABL_QUITAR)} <button class="pill" data-ablcopiar2>${T('Copiar')}</button></li>
@@ -376,7 +387,12 @@ function ablPintar() {
   traducirDialogo && traducirDialogo(caja);
   caja.querySelectorAll('.mcpcab').forEach(b => b.onclick = () => { const k = b.parentNode.dataset.sec; ABL.sec = ABL.sec === k ? null : k; ablPintar(); });
   const q = s => caja.querySelector(s);
-  if (q('[data-abldesc]')) q('[data-abldesc]').onclick = () => { const t = ablInstalador(); if (t) dl(new Blob([t], { type: 'application/x-sh' }), ABL_FUERA ? 'instalar-ableton.sh' : 'instalar-ableton.command'); };
+  if (q('[data-abldesc]')) q('[data-abldesc]').onclick = () => {
+    const t = ablInstalador();
+    if (!t) return;
+    if (ABL_SO === 'windows') dl(new Blob(['\uFEFF' + t], { type: 'text/plain' }), 'instalar-ableton.ps1');
+    else dl(new Blob([t], { type: 'application/x-sh' }), ABL_FUERA ? 'instalar-ableton.sh' : 'instalar-ableton.command');
+  };
   const copiar = t => { try { navigator.clipboard.writeText(t); toast(T('Copiado')); } catch (er) { globalThis.calla?.(er) } };
   if (q('[data-ablcopiar]')) q('[data-ablcopiar]').onclick = () => copiar(ABL_ORDEN);
   if (q('[data-ablcopiar2]')) q('[data-ablcopiar2]').onclick = () => copiar(ABL_QUITAR);

@@ -26,7 +26,8 @@ fn ara() {
     let despacho = sdk.join("ARA_Library/Dispatch/ARAHostDispatch.cpp");
     if !despacho.exists() { println!("cargo:warning=sin ARA: no está el ARA SDK en {}", sdk.display()); return; }
     println!("cargo:rerun-if-changed={}", despacho.display());
-    cc::Build::new().cpp(true).flag_if_supported("-std=c++17")
+    // C++17 (`std`: -std=c++17, o /std:c++17 con MSVC, el de Windows).
+    cc::Build::new().cpp(true).std("c++17").flag_if_supported("/utf-8").flag_if_supported("/EHsc")
         .file("ara/dwn_ara_host.cpp").file(&despacho).include(&sdk)
         .define("ARA_ENABLE_INTERNAL_ASSERTS", "0").define("ARA_VALIDATE_API_CALLS", "0").define("ARA_ENABLE_DEBUG_OUTPUT", "0").define("NDEBUG", None)
         .warnings(false).compile("dwn_ara");

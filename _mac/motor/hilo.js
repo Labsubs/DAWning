@@ -35,7 +35,42 @@ const port = D.puerto, B = D.B, SR = D.sr, NIN = D.nin | 0, NOUT = Math.max(2, D
 const log = s => parentPort.postMessage({ log: s });
 
 let SRC = null, g = null, suspendido = false, prueba = null, fTotal = 0;
-const enviar = m => { try { port.postMessage(m); } catch (e) { globalThis.calla?.(e) } };
+/* (18-dic-2026) LO QUE VA A LA PÁGINA, JUNTO Y FUERA DEL BLOQUE. Cada
+   medidor (pico-proc, ~60 por segundo y pista), el reloj y los puertos
+   salían con un postMessage en el acto, dentro del bloque: con 40 pistas a
+   96 kHz/32, cientos por segundo y por hilo, y alguno tardaba 0,25–0,6 ms
+   (el periodo es 0,33): lo más probable detrás de los glitches sueltos de
+   la «prueba 40 plugins» (en mac.log, lo más lento de esos bloques era un
+   pico-proc, de 0,24 a 0,62 ms). Ahora los de
+   tipo msg, tiempo y pmsg se guardan (copiando lo que el procesador vuelve a
+   usar: sus Float32Array/Float64Array, y un nivel dentro de un objeto; lo
+   que es de memoria compartida, tal cual) y salen en un `{t:'lote', l}`
+   (la página lo abre en ContextoNativo._llega) después del bloque, cada
+   JUNTAR_MS. Lo demás sale en el acto, detrás de lo guardado, en orden.
+   DAWNING_JUNTAR_HILO=0, como antes. */
+const JUNTAR_H = !D.offline && process.env.DAWNING_JUNTAR_HILO !== '0', JUNTAR_MS = 4, JUNTA_T = new Set(['msg', 'tiempo', 'pmsg']);
+let SALE = [], tSale = 0;
+function copiaV(v) {
+  if (!v || typeof v !== 'object') return v;
+  if (ArrayBuffer.isView(v)) { if (typeof SharedArrayBuffer !== 'undefined' && v.buffer instanceof SharedArrayBuffer) return v; return v instanceof DataView ? new DataView(v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength)) : v.slice(); }
+  if (v instanceof ArrayBuffer) return v.slice(0);
+  return v;
+}
+function copiaD(d) {
+  if (!d || typeof d !== 'object') return d;
+  if (ArrayBuffer.isView(d) || d instanceof ArrayBuffer) return copiaV(d);
+  if (Array.isArray(d)) { const a = new Array(d.length); for (let i = 0; i < d.length; i++) a[i] = copiaV(d[i]); return a; }
+  if (Object.getPrototypeOf(d) !== Object.prototype) return d;
+  const o = {}; for (const k in d) o[k] = copiaV(d[k]); return o;
+}
+const enviarYa = m => { try { port.postMessage(m); } catch (e) { globalThis.calla?.(e) } };
+function soltar() { tSale = performance.now(); if (!SALE.length) return; const l = SALE; SALE = []; enviarYa(l.length === 1 ? l[0] : { t: 'lote', l }); }
+const quizaSoltar = () => { if (SALE.length && performance.now() - tSale > JUNTAR_MS) soltar(); };
+const enviar = m => {
+  if (JUNTAR_H && m && JUNTA_T.has(m.t)) { if (m.d !== undefined) m.d = copiaD(m.d); SALE.push(m); if (SALE.length >= 256) soltar(); return; }
+  if (SALE.length) soltar();
+  enviarYa(m);
+};
 
 /* Multinúcleo: los puertos de los hilos de trabajo y la memoria compartida. */
 const OB = D.obreros || [], N = 1 + OB.length, MULTI = N > 1;
@@ -171,7 +206,8 @@ function especial(m) {
   if (m.o === 'midiRutas') {
     if (D.offline) return;
     if (!midi) midi = new MidiNativo({ sr: SR, B, reloj: D.reloj, margenMs: process.env.DAWNING_MIDI_MARGEN_MS, enviar, log,
-      mandar: x => { if (rep) rep.orden(x); else if (g) g.orden(x); } });
+      /* (18-dic-2026) a una pista que va por delante con lo que tocas (reparto.js, VIVO_MS), el golpe se corre lo mismo que ella: suena LV bloques más tarde pero a la misma distancia del golpe, sin bailar */
+      mandar: x => { if (rep) { if (rep.LV && x.d && x.d.f != null && rep.vivo(x.id)) x.d.f += rep.LV * B; rep.orden(x); } else if (g) g.orden(x); } });
     if (m.anillo) midi.ponerAnillo(m.anillo);
     midi.ponerRutas(m.l);
     return;
@@ -202,6 +238,7 @@ const ent = new Float32Array(Math.max(1, NIN) * B), sal = new Float32Array(NOUT 
 const vEnt = [], vSal = [];
 for (let c = 0; c < NIN; c++) vEnt.push(ent.subarray(c * B, (c + 1) * B));
 for (let c = 0; c < NOUT; c++) vSal.push(sal.subarray(c * B, (c + 1) * B));
+const entV = entC ? ent.subarray(0, entC.length) : null;     // (18-dic) la vista, una vez (no una por bloque)
 
 /* Medida (fase 3b): cuánto se va en las órdenes de la página (crear nodos,
    cargar procesadores) y cuánto en el grafo, por ventanas de 2 s. Al
@@ -209,6 +246,12 @@ for (let c = 0; c < NOUT; c++) vSal.push(sal.subarray(c * B, (c + 1) * B));
    periodo, separados por la causa. */
 const PER = B / SR * 1000, HM = new Uint32Array(400), now = () => performance.now();
 let vQuien = '';
+/* (18-dic-2026) «quién» (el nodo más lento de un bloque lento) cronometra
+   cada nodo del hilo 0 en cada bloque, y cada performance.now() deja un
+   número en el montón: a 96 kHz/32 eran megas por segundo de basura y
+   recogidas de 0,4–0,9 ms dentro del bloque (que dura 0,33). Ahora sólo con
+   búferes de 128 o más; DAWNING_QUIEN=1 lo pone siempre, =0 nunca. */
+const QUIEN = process.env.DAWNING_QUIEN ? process.env.DAWNING_QUIEN === '1' : B >= 128;
 let vB = 0, vOrd = 0, vGra = 0, vMax = 0, vOrdMax = 0, vOrdQue = '', v0 = 0, vSum = 0;
 function medir(tOrd, tGra, que) {
   vB++; const lim = 0.7 * PER;
@@ -277,7 +320,7 @@ function medirCarga(d) {
    los demás acaben, como mucho `plazo` ms (sin plazo, fuera de tiempo real). */
 function grafoBloque(plazo) {
   if (!MULTI) return g.render();
-  entC.set(ent.subarray(0, entC.length));
+  entC.set(entV);
   if (ADEL) {
     kB++; Atomics.store(ctl, 0, kB); Atomics.notify(ctl, 0); despertarPedidos();
     const tR = now(), eR = g.espera;
@@ -347,11 +390,10 @@ function bloque() {
   fTotal += B;
   const t1 = now();
   if (!g || suspendido) { sal.fill(0); return; }
-  if (!g.perf) g.perf = { max: 0, quien: null };
-  g.perf.max = 0; g.perf.quien = null;
+  if (QUIEN) { if (!g.perf) g.perf = { max: 0, quien: null }; g.perf.max = 0; g.perf.quien = null; }
   const o = grafoBloque(SIN_PLAZO ? 0 : ADEL ? 0.7 * PER : 4 * PER);
   const tg = now() - t1;
-  if (tg > 0.7 * PER && g.perf.quien && vQuien.length < 300) { const q = g.perf.quien; vQuien += (q.nombreProc || q.constructor.name) + ' ' + g.perf.max.toFixed(2) + ' ms; '; }
+  if (tg > 0.7 * PER && g.perf && g.perf.quien && vQuien.length < 300) { const q = g.perf.quien; vQuien += (q.nombreProc || q.constructor.name) + ' ' + g.perf.max.toFixed(2) + ' ms; '; }
   medir(t1 - t0, tg, que);
   medirCarga(t1 - t0 + tg);
   if (!o.nc) { sal.fill(0); return; }
@@ -527,6 +569,7 @@ function bucle() {
     try { bloque(); } catch (e) { sal.fill(0); log('hilo: ' + (e && e.stack || e)); }
     M.hechoR(0, gen);
     if ((++n & 3) === 0 && g) enviar({ t: 'tiempo', f: g.f });
+    quizaSoltar();                                             // (18-dic) lo de la página, ya entregado el bloque
     if (rep && (n & 63) === 0) rep.muestrear(64 * B / SR);     // (6-dic) lo que cuesta cada pista, con memoria (reparto.js)
     /* (6y) Y a la página, cada 3 s más o menos, si ha cambiado: lo guarda con
        el proyecto y lo devuelve con el reparto al abrirlo (reparto.js). */
@@ -536,6 +579,7 @@ function bucle() {
        siguiente (grafo.js, mirarHueco): hasta el 60 % del periodo. */
     if (g && g.aMirar && g.aMirar.length) try { g.mirarHueco(tG + 0.6 * PER); } catch (e) { log('hilo: ' + (e && e.stack || e)); }
   }
+  soltar();
   if (MULTI) { Atomics.store(ctl, 0, -1); Atomics.notify(ctl, 0); avisarTodos(); if (OCIOSOS) for (let h = 1; h < N; h++) { Atomics.store(ctl, despierta(h), -1); Atomics.notify(ctl, despierta(h)); } if (rep) log('reparto: ' + JSON.stringify(rep.resumen())); log('hilo 0: ocupado ' + ocupado0.toFixed(0) + ' ms, esperando a otros ' + (g ? g.espera : 0).toFixed(0) + ' ms y en la barrera ' + barrera0.toFixed(0) + ' ms en ' + kB + ' bloques' + (g ? ' · ranuras calladas: ' + g.huecos + ' sin el bloque, ' + g.tardias + ' tarde' + (g.propias ? ' (' + g.propias + ' propias)' : '') + (g.plTarde ? ' · bloques de plugin perdidos ' + g.plTarde : '') + (g.huecosSueno ? ' · miradas en el hueco ' + g.huecosSueno + ' (' + g.msHueco.toFixed(0) + ' ms)' : '') : '')); }
   if (g && resumenCrear) { const t = resumenCrear(g); if (t) log('hilo 0 · ' + t + ' · bloque más lento por órdenes ' + (MAXORD.t).toFixed(2) + ' ms (bloque ' + MAXORD.k + ')'); }
   if (MEDIR_CREAR_H && LENTAS.length) log('hilo 0 · bloques con órdenes de más de ' + UMBRAL + ' ms: ' + LENTAS.slice(0, 40).join(' · '));

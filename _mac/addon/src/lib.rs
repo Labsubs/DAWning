@@ -37,6 +37,8 @@ mod coreaudio;
 /// El aparato de WASAPI (Windows).
 #[cfg(windows)]
 mod wasapi;
+#[cfg(windows)]
+mod asio;
 /// El aparato de JACK / PipeWire (Linux).
 #[cfg(target_os = "linux")]
 mod jack;
@@ -248,6 +250,8 @@ pub fn aparatos() -> Vec<Aparato> {
     v.extend(coreaudio::aparatos());
     #[cfg(windows)]
     v.extend(wasapi::aparatos());
+    #[cfg(windows)]
+    v.extend(asio::aparatos());
     #[cfg(target_os = "linux")]
     v.extend(jack::aparatos());
     if let Some(a) = nulo::aparato() { v.push(a); }
@@ -299,7 +303,10 @@ pub fn abrir(id: u32, buffer: u32, frecuencia: f64, hilos: u32, ganancia: f64) -
 #[cfg(target_os = "macos")]
 fn preparar_sistema(id: u32, buffer: u32, frecuencia: f64) -> Result<Preparado> { coreaudio::preparar(id, buffer, frecuencia) }
 #[cfg(windows)]
-fn preparar_sistema(id: u32, buffer: u32, frecuencia: f64) -> Result<Preparado> { wasapi::preparar(id, buffer, frecuencia) }
+fn preparar_sistema(id: u32, buffer: u32, frecuencia: f64) -> Result<Preparado> {
+    // los de ASIO, 0x4153_xxxx (asio.rs); los demás, de WASAPI
+    if id & 0xFFFF_0000 == 0x4153_0000 { asio::preparar(id, buffer, frecuencia) } else { wasapi::preparar(id, buffer, frecuencia) }
+}
 #[cfg(target_os = "linux")]
 fn preparar_sistema(id: u32, buffer: u32, frecuencia: f64) -> Result<Preparado> {
     if id == jack::ID { jack::preparar(buffer, frecuencia) } else { Err(Error::from_reason("no conozco ese aparato")) }

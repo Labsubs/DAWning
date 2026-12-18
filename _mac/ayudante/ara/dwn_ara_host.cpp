@@ -33,10 +33,19 @@
 #include <string>
 #include <vector>
 
-#include <fcntl.h>
-#include <sys/mman.h>
-#include <sys/stat.h>
-#include <unistd.h>
+#if defined (_WIN32)
+    // Windows (18-dic-2026, port a Windows, fase 6): el archivo se proyecta
+    // con CreateFileMapping/MapViewOfFile, y la ruta (UTF-8) va en UTF-16.
+    #ifndef NOMINMAX
+        #define NOMINMAX
+    #endif
+    #include <windows.h>
+#else
+    #include <fcntl.h>
+    #include <sys/mman.h>
+    #include <sys/stat.h>
+    #include <unistd.h>
+#endif
 
 #if defined (__APPLE__)
     #include <AudioToolbox/AudioToolbox.h>
@@ -49,9 +58,59 @@ namespace dwn
 // ───────────────────────────── el disco ─────────────────────────────
 // El archivo entero, proyectado en memoria (mmap): leer es copiar y convertir,
 // sin cerrojos, desde los hilos que el plugin quiera.
+#if defined (_WIN32)
+static void* const SIN_MAPA { nullptr };
+#else
+static void* const SIN_MAPA { MAP_FAILED };
+#endif
+
+/// El archivo entero, de sólo lectura; SIN_MAPA si no se puede (con `tam` a 0 si está vacío).
+static void* proyectar (const std::string& ruta, size_t& tam, bool& abierto)
+{
+    tam = 0; abierto = false;
+#if defined (_WIN32)
+    const int n { MultiByteToWideChar (CP_UTF8, 0, ruta.c_str (), -1, nullptr, 0) };
+    if (n <= 0) return SIN_MAPA;
+    std::wstring w ((size_t) n, L'\0');
+    MultiByteToWideChar (CP_UTF8, 0, ruta.c_str (), -1, &w[0], n);
+    const HANDLE f { CreateFileW (w.c_str (), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr) };
+    if (f == INVALID_HANDLE_VALUE) return SIN_MAPA;
+    abierto = true;
+    LARGE_INTEGER t {};
+    if (!GetFileSizeEx (f, &t) || t.QuadPart <= 0) { CloseHandle (f); return SIN_MAPA; }
+    tam = (size_t) t.QuadPart;
+    const HANDLE m { CreateFileMappingW (f, nullptr, PAGE_READONLY, 0, 0, nullptr) };
+    CloseHandle (f);
+    if (!m) return SIN_MAPA;
+    void* p { MapViewOfFile (m, FILE_MAP_READ, 0, 0, 0) };
+    CloseHandle (m);        // la vista sigue viva hasta UnmapViewOfFile
+    return p ? p : SIN_MAPA;
+#else
+    const int fd { ::open (ruta.c_str (), O_RDONLY) };
+    if (fd < 0) return SIN_MAPA;
+    abierto = true;
+    struct stat st {};
+    if (fstat (fd, &st) != 0 || st.st_size <= 0) { ::close (fd); return SIN_MAPA; }
+    tam = (size_t) st.st_size;
+    void* p { mmap (nullptr, tam, PROT_READ, MAP_PRIVATE, fd, 0) };
+    ::close (fd);
+    return p;
+#endif
+}
+
+static void soltar (void* mapa, size_t tam)
+{
+#if defined (_WIN32)
+    (void) tam;
+    UnmapViewOfFile (mapa);
+#else
+    munmap (mapa, tam);
+#endif
+}
+
 struct Disco
 {
-    void* mapa { MAP_FAILED };
+    void* mapa { SIN_MAPA };
     size_t tam { 0 };
     const unsigned char* datos { nullptr };     // la primera muestra
     int64_t n { 0 };                            // muestras por canal
@@ -65,7 +124,7 @@ struct Disco
     Disco () = default;
     Disco (const Disco&) = delete;
     Disco& operator= (const Disco&) = delete;
-    ~Disco () { if (mapa != MAP_FAILED) munmap (mapa, tam); }
+    ~Disco () { if (mapa != SIN_MAPA) soltar (mapa, tam); }
 
     static uint32_t le32 (const unsigned char* p) { return (uint32_t) p[0] | ((uint32_t) p[1] << 8) | ((uint32_t) p[2] << 16) | ((uint32_t) p[3] << 24); }
     static uint16_t le16 (const unsigned char* p) { return (uint16_t) (p[0] | (p[1] << 8)); }
@@ -198,19 +257,13 @@ struct Disco
     // `srDado`, `ncDado`: para el f32 en crudo (sin cabecera)
     std::string abrir (const std::string& ruta, double srDado, int ncDado)
     {
-        const int fd { ::open (ruta.c_str (), O_RDONLY) };
-        if (fd < 0)
+        bool abierto { false };
+        mapa = proyectar (ruta, tam, abierto);
+        if (!abierto)
             return "no se puede abrir «" + ruta + "»";
-        struct stat st {};
-        if (fstat (fd, &st) != 0 || st.st_size <= 0)
-        {
-            ::close (fd);
+        if (mapa == SIN_MAPA && tam == 0)
             return "«" + ruta + "» está vacío";
-        }
-        tam = (size_t) st.st_size;
-        mapa = mmap (nullptr, tam, PROT_READ, MAP_PRIVATE, fd, 0);
-        ::close (fd);
-        if (mapa == MAP_FAILED)
+        if (mapa == SIN_MAPA)
             return "no se puede leer «" + ruta + "» (mmap)";
         const auto d { (const unsigned char*) mapa };
         std::string e;
