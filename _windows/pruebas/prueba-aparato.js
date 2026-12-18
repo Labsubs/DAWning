@@ -1,5 +1,5 @@
 // DAWning para Windows · el motor con un aparato de verdad (WASAPI).
-//   node prueba-aparato.js <motor1.node> [buffer] [transporte]
+//   node prueba-aparato.js <motor1.node> [buffer] [transporte] [frecuencia]
 // Como _mac/linux/prueba-nulo.js, con el primer aparato del transporte que se
 // diga (wasapi de fábrica): 3 hilos de trabajo mueven 3 s de bloques al ritmo
 // de la tarjeta. Si no hay ninguno (las máquinas de CI no tienen tarjeta), lo
@@ -14,7 +14,7 @@ if (isMainThread) {
   const el = ap.filter(a => a.transporte === tr).sort((a, b) => b.defecto - a.defecto)[0];
   if (!el) { console.log(`SIN APARATO: no hay ninguno de ${tr} en esta máquina; no se prueba el sonido`); process.exit(process.env.DAWNING_EXIGIR_APARATO ? 1 : 0); }
   const H = 3, B = +(process.argv[3] || 128);
-  const ab = m.abrir(el.id, B, 0, H, 0);
+  const ab = m.abrir(el.id, B, +(process.argv[5] || 0), H, 0);
   console.log(`abierto «${el.nombre}»:`, ab.buffer, ab.frecuencia, 'Hz', ab.entradas, 'entradas', ab.salidas, 'salidas · latencia sal', ab.latAparatoSal, 'ent', ab.latAparatoEnt, '· ida y vuelta', ab.idaVueltaMs.toFixed(2), 'ms');
   let listos = 0;
   for (let h = 0; h < H; h++) {
