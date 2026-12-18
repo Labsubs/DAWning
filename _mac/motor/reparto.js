@@ -64,6 +64,20 @@ const ESPARCIR = !(typeof process !== 'undefined' && process.env && process.env.
    una ranura: cada una lee el bloque que le toca de la otra, aunque vayan
    por bloques distintos. DAWNING_RELOJ_UNIDAD=0, como antes (para medir). */
 const RELOJ_UNIDAD = !(typeof process !== 'undefined' && process.env && process.env.DAWNING_RELOJ_UNIDAD === '0');
+/* (18-dic-2026) LO QUE TOCAS, UN POCO POR DELANTE. Con búferes muy pequeños
+   (96 kHz/32: 0,33 ms), una pista que se toca y lo que cuelga de ella (una
+   batería y sus Drum Aux) no llegaban al paso: es una cadena, unidad tras
+   unidad en hilos distintos, dentro de un solo periodo (peakproject: el hilo
+   0 esperaba del 40 al 57 % de cada bloque y 1.700 de cada 6.000 llegaban
+   tarde). Ahora esas unidades van `LV` bloques por delante del que suena:
+   los que caben en VIVO_MS (0,7 ms de fábrica): 2 a 96 kHz/32, 1 a 96 kHz/64
+   y a 48 kHz/32, ninguno con bloques de 64 a 48 kHz o más grandes (como
+   antes). Lo que tocas suena LV bloques más tarde (el MIDI del motor se
+   corre lo mismo, hilo.js, para que el golpe no baile). Lo que lee la
+   entrada del aparato y lo que cuelga del hilo 0 sigue al paso: no puede
+   ir por delante de lo que aún no ha llegado. Decidido por Lord Labsubs
+   (tarjeta, «Sí, 2 bloques por delante»). DAWNING_VIVO_MS=0, como antes. */
+const VIVO_MS = (() => { const v = typeof process !== 'undefined' && process.env ? process.env.DAWNING_VIVO_MS : undefined; return v != null && v !== '' ? Math.max(0, +v || 0) : 0.7; })();
 /* (6-dic-2026) LO QUE CUESTA UNA PISTA, CON MEMORIA. `costes` es una media
    de unos 50 bloques (grafo.js): al reconstruir con el transporte parado
    (insertar un plugin, casi siempre), las pistas dormidas costaban casi nada
@@ -91,7 +105,10 @@ class Reparto {
        pista): ninguna pista se coloca en él. Desde el paso 2, los retornos y
        los grupos (colectores()) van solos al hilo 1. Las ranuras, con un anillo de
        L + 3 huecos. */
-    this.L = this.N > 1 ? (o.adelanto | 0) : 0; this.R = this.L ? this.L + 3 : 2; this.avisoDA = false; this.costes = o.costes; this.nuevaRanura = o.nuevaRanura; this.log = o.log || (() => { });
+    this.L = this.N > 1 ? (o.adelanto | 0) : 0; this.R = this.L ? this.L + 3 : 2;
+    /* (18-dic-2026) ver VIVO_MS: cuántos bloques por delante va lo que tocas */
+    this.LV = this.L && !o.fuera ? Math.min(this.L, Math.floor(VIVO_MS * (o.sr || 48000) / 1000 / o.B + 1e-9)) : 0;
+    this.uVivas = new Set(); this.avisoDA = false; this.costes = o.costes; this.nuevaRanura = o.nuevaRanura; this.log = o.log || (() => { });
     this.nodos = new Map([[0, { h: 0, u: 0 }]]);       // id → { h, u }
     this.unidades = new Map([[0, { h: 0, p: null, n: 1 }]]);
     this.pistaU = new Map();                           // pista → unidad de ahora
@@ -478,6 +495,8 @@ class Reparto {
      trabajo recibe la lista de las suyas (`{o:'alpaso', l}`) cuando cambia.
      Sin RELOJ_UNIDAD, como antes: una unidad al paso arrastra a su hilo
      entero (y la lista es la de todas las unidades de ese hilo). */
+  /* (18-dic-2026) ¿El nodo `id` va por delante con lo que tocas (VIVO_MS)? */
+  vivo(id) { if (!this.uVivas.size) return false; const x = this.nodos.get(id); return !!x && this.uVivas.has(x.u); }
   modos() {
     const N = this.N, dU = new Set(), sale = new Map();
     for (const e of this.aristas) { let l = sale.get(e.uDe); if (!l) sale.set(e.uDe, l = []); l.push(e.uA); }
@@ -492,8 +511,14 @@ class Reparto {
     };
     for (const u of porHilo[0]) marcar(u);
     for (const u of this.uEntrada.keys()) marcar(u);       // (6-dic) lo que lee la entrada del aparato, siempre
+    while (cola.length) { const l = sale.get(cola.pop()); if (l) for (const v of l) marcar(v); }
+    /* (18-dic-2026) Lo de arriba va al paso de verdad; lo que sólo cuelga de
+       las pistas en directo, LV bloques por delante (VIVO_MS). */
+    const z = this.LV ? new Set(dU) : null;
     if (this.kB >= this.graciaHasta) for (const p of this.directas) { const u = this.pistaU.get(p); if (u != null) marcar(u); }
     while (cola.length) { const l = sale.get(cola.pop()); if (l) for (const v of l) marcar(v); }
+    const vivas = new Set(); if (z) for (const u of dU) if (!z.has(u)) vivas.add(u);
+    this.uVivas = vivas;
     const d = new Uint8Array(N); d[0] = 1;
     const mixtos = []; let n = 0, cambio = false;
     for (let h = 1; h < N; h++) {
@@ -501,8 +526,8 @@ class Reparto {
       n += l.length;
       d[h] = l.length && l.length === porHilo[h].length ? 1 : 0;
       if (l.length && !d[h]) mixtos.push(h);
-      const k = l.join(',');
-      if (k !== this.claveD[h]) { this.claveD[h] = k; this.aHilo(h, { o: 'alpaso', l }); cambio = true; }
+      const v = l.filter(u => vivas.has(u)), k = l.join(',') + '|' + v.join(',');
+      if (k !== this.claveD[h]) { this.claveD[h] = k; this.aHilo(h, { o: 'alpaso', l, v, lv: this.LV }); cambio = true; }
     }
     this.uAlPaso = n; this.mixtos = mixtos;
     for (let h = 1; h < N; h++) if (d[h] !== this.directo[h]) { this.directo = d; this.cambioModo = true; break; }
@@ -571,7 +596,7 @@ class Reparto {
     const r = { unidades: this.unidades.size, ranuras: this.ranuras.size, activos: this.activos.reduce((a, x) => a + x, 0), porHilo: cuantas, cargaMs: carga.map(x => +x.toFixed(3)), u0: this.costes ? +this.costes[0].toFixed(3) : 0, pistas };
     if (this.guardados.size) { r.guardados = this.guardados.size; r.usadosGuardados = this.usGuardados; }    // (6y)
     if (PICO && this.picos.size) { const cp = new Array(this.N).fill(0); for (const [p, u] of this.pistaU) { const U = this.unidades.get(u); if (U) cp[U.h] += this.picos.get(p) || 0; } r.cargaPico = cp.map(x => +x.toFixed(3)); }   // (6-dic)
-    if (this.L) { r.alPaso = [...this.directo].map((x, h) => x && h ? h : 0).filter(Boolean); r.mixtos = this.mixtos; r.uAlPaso = this.uAlPaso; r.directas = this.directas.size; r.cambiosDeModo = this.cambiosModo; }   // (6f, paso 2; 6-dic: alPaso, los hilos con todas sus unidades al paso; mixtos, con alguna)
+    if (this.L) { r.alPaso = [...this.directo].map((x, h) => x && h ? h : 0).filter(Boolean); r.mixtos = this.mixtos; r.uAlPaso = this.uAlPaso; r.directas = this.directas.size; r.cambiosDeModo = this.cambiosModo; r.vivas = this.uVivas.size; r.vivoBloques = this.LV; }   // (6f, paso 2; 6-dic: alPaso, los hilos con todas sus unidades al paso; mixtos, con alguna)
     return r;
   }
 }

@@ -117,6 +117,50 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: dawning-plugin-windows-x64, path: _mac/ayudante/target/release/dawning-plugin.exe, if-no-files-found: ignore }
+  app:
+    name: DAWning (Electron), su instalador y su arranque en Windows
+    runs-on: windows-latest
+    timeout-minutes: 50
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Tarjeta de sonido virtual
+        uses: LABSN/sound-ci-helpers@v1
+      - name: Montar la app y el instalador (_windows/hacer.sh)
+        shell: bash
+        run: |
+          export PATH="/c/Program Files (x86)/NSIS:$PATH"
+          command -v makensis || choco install nsis -y --no-progress
+          export PATH="/c/Program Files (x86)/NSIS:$PATH"
+          INSTALADOR=1 bash _windows/hacer.sh
+          ls -la DAWning-Setup-x64.exe
+      - name: Instalar sin preguntar y mirar lo instalado
+        shell: bash
+        run: |
+          ./DAWning-Setup-x64.exe //S
+          D="$LOCALAPPDATA/Programs/DAWning"
+          ls "$D" | head -30
+          test -f "$D/DAWning.exe" && test -f "$D/resources/app/dawning.html" && test -f "$D/resources/app/motor/motor1.node" && test -f "$D/resources/app/motor/dawning-plugin.exe"
+          reg query 'HKCU\Software\Classes\.dawning' //ve
+          reg query 'HKCU\Software\Classes\DAWning.Proyecto\shell\open\command' //ve
+          reg query 'HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\DAWning' //v DisplayVersion
+      - name: Abrir DAWning instalada con el motor nativo
+        shell: bash
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.1
+          node _windows/pruebas/prueba-app.js "$LOCALAPPDATA\Programs\DAWning"
+      - name: Desinstalar
+        shell: bash
+        run: |
+          "$LOCALAPPDATA/Programs/DAWning/Desinstalar DAWning.exe" //S _?="$(cygpath -w "$LOCALAPPDATA/Programs/DAWning")"
+          sleep 3
+          ! test -f "$LOCALAPPDATA/Programs/DAWning/DAWning.exe"
+          ! reg query 'HKCU\Software\Classes\.dawning' 2>/dev/null
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: DAWning-Setup-x64, path: DAWning-Setup-x64.exe, if-no-files-found: ignore }
   pagina:
     name: Página, lanzador y servidor en Windows
     runs-on: windows-latest

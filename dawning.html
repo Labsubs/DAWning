@@ -46522,9 +46522,18 @@ function rutaPluginBuena(f, r) {
   if (!ES_NODE || !r || String(f).toUpperCase() === 'AU' || process.env.DAWNING_PLUGINS_RUTA_LIBRE === '1') return true;
   const path = require('path'), casa = require('os').homedir();
   const p = path.resolve(String(r));
+  if (process.platform === 'win32') {
+    /* Windows (18-dic-2026): las carpetas de escaner.js, sin distinguir mayúsculas */
+    if (p.toLowerCase() !== String(r).replace(/[\\/]+$/, '').toLowerCase()) return false;
+    const comun = process.env.COMMONPROGRAMFILES || 'C:\\Program Files\\Common Files', local = process.env.LOCALAPPDATA || path.join(casa, 'AppData', 'Local');
+    const raices = [...(process.env.CLAP_PATH || '').split(';').filter(Boolean), ...['VST3', 'CLAP'].flatMap(d => [path.join(comun, d), path.join(local, 'Programs', 'Common', d)])];
+    return raices.some(raiz => p.toLowerCase().startsWith(path.resolve(raiz).toLowerCase() + '\\'));
+  }
   if (p !== String(r).replace(/\/+$/, '')) return false;           // nada de «..» ni rutas relativas
-  return ['VST3', 'CLAP'].some(d => ['/Library/Audio/Plug-Ins/' + d, path.join(casa, 'Library/Audio/Plug-Ins', d)]
-    .some(raiz => p.startsWith(raiz + '/')));
+  const raices = process.platform === 'linux'
+    ? [path.join(casa, '.vst3'), '/usr/lib/vst3', '/usr/local/lib/vst3', ...(process.env.CLAP_PATH || '').split(':').filter(Boolean), path.join(casa, '.clap'), '/usr/lib/clap', '/usr/local/lib/clap']
+    : ['VST3', 'CLAP'].flatMap(d => ['/Library/Audio/Plug-Ins/' + d, path.join(casa, 'Library/Audio/Plug-Ins', d)]);
+  return raices.some(raiz => p.startsWith(raiz + '/'));
 }
 
 const MAXC = 32;                       // canales como mucho en un bus
@@ -46940,6 +46949,10 @@ const PROPAGA = SALTA_CEROS && !(typeof process !== 'undefined' && process.env &
 /* ------------------------------------------------------------------- nodos -- */
 /* La mezcla de canales de la especificación («speakers» para 1↔2 y 4/6 sin
    centro, «discrete» lo demás). */
+/* (18-dic-2026) Un búfer del bloque, a cero. Con bloques de 32, `fill(0)` (una
+   llamada a la función de V8, que no se mete en línea) costaba más que el
+   bucle: era un 14 % de prepararBloque. Lo mismo, bit a bit. */
+function aCero(x, n) { for (let i = 0; i < n; i++) x[i] = 0; }
 function mezclarEn(dst, ndst, src, nsrc, n, interp) {
   if (nsrc === ndst) { for (let c = 0; c < ndst; c++) { const d = dst[c], s = src[c]; for (let i = 0; i < n; i++) d[i] += s[i]; } return; }
   if (interp === 'speakers') {
@@ -46966,6 +46979,13 @@ class Nodo {
     this.params = {};
     this.f = -1; this.enCurso = false; this.vivo = true;
     this.libre = false; this.muerto = false;
+    /* (18-dic-2026) Lo que tirar() y prepararBloque() miran en cada bloque, ya
+       en el nodo al nacer: leer una propiedad que un nodo no tiene (en casi
+       todos, las de los plugins) es lo más lento con tantas clases de nodo.
+       NaN compara igual que undefined (nunca === f0). `pl`: sus parámetros
+       en una lista (se llena la primera vez; ninguno se añade después del
+       constructor). */
+    this.vueloF = NaN; this.cadPrep = NaN; this.exp = null; this.pl = null;
   }
   /* Un nodo que la página ya no tiene (`libre`) y que ya no puede sonar: una
      fuente acabada (o que nunca arrancó), o un nodo sin nada conectado. Sus
@@ -46988,11 +47008,16 @@ class Nodo {
   }
   /* Los búferes de un bus o una salida, del tamaño del bloque. */
   canales(arr, nc, n) {
+    if (arr.bn === n && arr.length >= nc) return arr;
     while (arr.length < nc) arr.push(new Float32Array(n));
-    for (let c = 0; c < nc; c++) if (arr[c].length !== n) arr[c] = new Float32Array(n);
+    for (let c = 0; c < arr.length; c++) if (arr[c].length !== n) arr[c] = new Float32Array(n);
+    arr.bn = n;
     return arr;
   }
-  ponerSalida(o, nc, n) { this.nsal[o] = nc; const s = this.canales(this.sal[o], nc, n); for (let c = 0; c < nc; c++) s[c].fill(0); return s; }
+  ponerSalida(o, nc, n) { this.nsal[o] = nc; const s = this.canales(this.sal[o], nc, n); for (let c = 0; c < nc; c++) aCero(s[c], n); return s; }
+  /* (18-dic-2026) Como ponerSalida, sin ponerla a cero: para quien la va a
+     escribir entera (Paso, Gain, Delay). */
+  salidaEntera(o, nc, n) { this.nsal[o] = nc; return this.canales(this.sal[o], nc, n); }
   canalesSalida(o) { return this.nsal[o]; }
   salida(o) { return this.sal[o]; }
   /* Procesa el nodo una vez por bloque, después de lo que le llega. */
@@ -47026,25 +47051,34 @@ class Nodo {
       const l = this.ent[i];
       for (let j = 0; j < l.length; j++) { if (l[j].n.muerto) { l.splice(j--, 1); continue; } l[j].n.tirar(f0, n); }
     }
-    for (const k in this.params) { const l = this.params[k].ent; for (let j = 0; j < l.length; j++) if (l[j].n.muerto) l.splice(j--, 1); }
+    const pl = this.pl || (this.pl = Object.values(this.params));
+    for (let q = 0; q < pl.length; q++) { const l = pl[q].ent; for (let j = 0; j < l.length; j++) if (l[j].n.muerto) l.splice(j--, 1); }
     /* Como Chromium, una fuente que no suena en el bloque no calcula sus
        parámetros (ni tira de lo conectado a ellos): sus eventos nuevos se
        ajustan al bloque en que empieza (ClampNewEventsToCurrentTime). */
     const vivo = this.paramsAhora(f0, n);
-    if (vivo) for (const k in this.params) for (const c of this.params[k].ent) c.n.tirar(f0, n);
+    if (vivo) for (let q = 0; q < pl.length; q++) { const l = pl[q].ent; for (let j = 0; j < l.length; j++) l[j].n.tirar(f0, n); }
     for (let i = 0; i < this.nIn; i++) {
       const nc = this.canalesBus(i), b = this.bus[i];
       b.nc = nc; b.mudo = true;
       if (!nc) continue;
       const cs = this.canales(b.c, nc, n);
-      for (let c = 0; c < nc; c++) cs[c].fill(0);
+      /* (18-dic-2026) El bus ya no se pone a cero para luego sumarle lo
+         primero que llega: si lo primero tiene sus mismos canales, se escribe
+         0 + x (igual bit a bit que sumarlo a un cero, también el signo de un
+         cero: 0 + −0 = 0). Si no, a cero y a sumar, como antes. */
+      let lleno = false;
       for (const c of this.ent[i]) {
         if (PROPAGA && c.n.mudas[c.o]) continue;          // (6c) lo que llega mudo no se suma
         const src = c.n.salida(c.o); const k = Math.min(c.n.canalesSalida(c.o), src.length);
-        if (k && src[0].length === n) { mezclarEn(cs, nc, src, k, n, this.ci); b.mudo = false; }
+        if (k && src[0].length === n) {
+          if (!lleno) { lleno = true; if (k === nc) { for (let q = 0; q < nc; q++) { const d = cs[q], x = src[q]; for (let j = 0; j < n; j++) d[j] = 0 + x[j]; } b.mudo = false; continue; } for (let q = 0; q < nc; q++) aCero(cs[q], n); }
+          mezclarEn(cs, nc, src, k, n, this.ci); b.mudo = false;
+        }
       }
+      if (!lleno) for (let q = 0; q < nc; q++) aCero(cs[q], n);
     }
-    if (vivo) for (const k in this.params) this.params[k].calcular(f0, n, this.g.sr);
+    if (vivo) { const sr = this.g.sr; for (let q = 0; q < pl.length; q++) pl[q].calcular(f0, n, sr); }
     this.marcadas = false;
   }
   procesar(f0, n) { for (let o = 0; o < this.nOut; o++) this.ponerSalida(o, 1, n); }
@@ -47066,8 +47100,9 @@ class Nodo {
 /* Pasa la entrada 0 tal cual (lo que todavía no se imita: aviso una vez). */
 class Paso extends Nodo {
   procesar(f0, n) {
-    const b = this.bus[0], nc = b.nc || 1, s = this.ponerSalida(0, nc, n);
-    if (b.mudo) { this.callada(); return; }
+    const b = this.bus[0], nc = b.nc || 1;
+    if (b.mudo) { this.ponerSalida(0, nc, n); this.callada(); return; }
+    const s = this.salidaEntera(0, nc, n);
     for (let c = 0; c < nc; c++) s[c].set(b.c[c]);
   }
 }
@@ -47075,10 +47110,12 @@ class Paso extends Nodo {
 class Gain extends Nodo {
   constructor(g, id, o) { super(g, id, 1, 1, o); this.params.gain = new Param(1, -3.4028234663852886e38, 3.4028234663852886e38); }
   procesar(f0, n) {
-    const b = this.bus[0], nc = b.nc || 1, s = this.ponerSalida(0, nc, n);
-    if (b.mudo) { this.callada(); return; }            // (6c) también sin nada conectado
+    const b = this.bus[0], nc = b.nc || 1;
+    if (b.mudo) { this.ponerSalida(0, nc, n); this.callada(); return; }            // (6c) también sin nada conectado
     const p = this.params.gain;
-    if (p.cte) { const k = p.buf[0]; if (k === 0) { this.callada(); return; } for (let c = 0; c < nc; c++) { const d = s[c], x = b.c[c]; for (let i = 0; i < n; i++) d[i] = x[i] * k; } }
+    if (p.cte && p.buf[0] === 0) { this.ponerSalida(0, nc, n); this.callada(); return; }
+    const s = this.salidaEntera(0, nc, n);
+    if (p.cte) { const k = p.buf[0]; for (let c = 0; c < nc; c++) { const d = s[c], x = b.c[c]; for (let i = 0; i < n; i++) d[i] = x[i] * k; } }
     else { const g = p.buf; for (let c = 0; c < nc; c++) { const d = s[c], x = b.c[c]; for (let i = 0; i < n; i++) d[i] = x[i] * g[i]; } }
   }
 }
@@ -47160,7 +47197,7 @@ class Delay extends Nodo {
     this.ceros = 0;          // (fase 6a) muestras a cero seguidas que han entrado en los anillos
   }
   procesar(f0, n) {
-    const b = this.bus[0], nc = b.nc || this.ncAnt, s = this.ponerSalida(0, nc, n);
+    const b = this.bus[0], nc = b.nc || this.ncAnt;
     if (nc !== this.ncAnt) this.ceros = 0;
     this.ncAnt = nc;
     const L = this.L;
@@ -47169,7 +47206,8 @@ class Delay extends Nodo {
        últimas muestras que entraron eran ceros), la salida es cero; sólo se
        mueve la posición, como al calcularlo. Exacto. */
     const cero = this.g.dormir && (b.mudo || busCero(b, n));
-    if (cero && this.ceros >= L) { this.w = (this.w + n) % L; this.callada(); return; }
+    if (cero && this.ceros >= L) { this.ponerSalida(0, nc, n); this.w = (this.w + n) % L; this.callada(); return; }
+    const s = this.salidaEntera(0, nc, n);
     const p = this.params.delayTime, sr = Math.fround(this.g.sr), fr = Math.fround, max = this.max;
     for (let c = 0; c < nc; c++) {
       const a = this.anillos[c], x = b.nc ? b.c[c] : null, d = s[c];
@@ -49356,6 +49394,20 @@ const ESPARCIR = !(typeof process !== 'undefined' && process.env && process.env.
    una ranura: cada una lee el bloque que le toca de la otra, aunque vayan
    por bloques distintos. DAWNING_RELOJ_UNIDAD=0, como antes (para medir). */
 const RELOJ_UNIDAD = !(typeof process !== 'undefined' && process.env && process.env.DAWNING_RELOJ_UNIDAD === '0');
+/* (18-dic-2026) LO QUE TOCAS, UN POCO POR DELANTE. Con búferes muy pequeños
+   (96 kHz/32: 0,33 ms), una pista que se toca y lo que cuelga de ella (una
+   batería y sus Drum Aux) no llegaban al paso: es una cadena, unidad tras
+   unidad en hilos distintos, dentro de un solo periodo (peakproject: el hilo
+   0 esperaba del 40 al 57 % de cada bloque y 1.700 de cada 6.000 llegaban
+   tarde). Ahora esas unidades van `LV` bloques por delante del que suena:
+   los que caben en VIVO_MS (0,7 ms de fábrica): 2 a 96 kHz/32, 1 a 96 kHz/64
+   y a 48 kHz/32, ninguno con bloques de 64 a 48 kHz o más grandes (como
+   antes). Lo que tocas suena LV bloques más tarde (el MIDI del motor se
+   corre lo mismo, hilo.js, para que el golpe no baile). Lo que lee la
+   entrada del aparato y lo que cuelga del hilo 0 sigue al paso: no puede
+   ir por delante de lo que aún no ha llegado. Decidido por Lord Labsubs
+   (tarjeta, «Sí, 2 bloques por delante»). DAWNING_VIVO_MS=0, como antes. */
+const VIVO_MS = (() => { const v = typeof process !== 'undefined' && process.env ? process.env.DAWNING_VIVO_MS : undefined; return v != null && v !== '' ? Math.max(0, +v || 0) : 0.7; })();
 /* (6-dic-2026) LO QUE CUESTA UNA PISTA, CON MEMORIA. `costes` es una media
    de unos 50 bloques (grafo.js): al reconstruir con el transporte parado
    (insertar un plugin, casi siempre), las pistas dormidas costaban casi nada
@@ -49383,7 +49435,10 @@ class Reparto {
        pista): ninguna pista se coloca en él. Desde el paso 2, los retornos y
        los grupos (colectores()) van solos al hilo 1. Las ranuras, con un anillo de
        L + 3 huecos. */
-    this.L = this.N > 1 ? (o.adelanto | 0) : 0; this.R = this.L ? this.L + 3 : 2; this.avisoDA = false; this.costes = o.costes; this.nuevaRanura = o.nuevaRanura; this.log = o.log || (() => { });
+    this.L = this.N > 1 ? (o.adelanto | 0) : 0; this.R = this.L ? this.L + 3 : 2;
+    /* (18-dic-2026) ver VIVO_MS: cuántos bloques por delante va lo que tocas */
+    this.LV = this.L && !o.fuera ? Math.min(this.L, Math.floor(VIVO_MS * (o.sr || 48000) / 1000 / o.B + 1e-9)) : 0;
+    this.uVivas = new Set(); this.avisoDA = false; this.costes = o.costes; this.nuevaRanura = o.nuevaRanura; this.log = o.log || (() => { });
     this.nodos = new Map([[0, { h: 0, u: 0 }]]);       // id → { h, u }
     this.unidades = new Map([[0, { h: 0, p: null, n: 1 }]]);
     this.pistaU = new Map();                           // pista → unidad de ahora
@@ -49770,6 +49825,8 @@ class Reparto {
      trabajo recibe la lista de las suyas (`{o:'alpaso', l}`) cuando cambia.
      Sin RELOJ_UNIDAD, como antes: una unidad al paso arrastra a su hilo
      entero (y la lista es la de todas las unidades de ese hilo). */
+  /* (18-dic-2026) ¿El nodo `id` va por delante con lo que tocas (VIVO_MS)? */
+  vivo(id) { if (!this.uVivas.size) return false; const x = this.nodos.get(id); return !!x && this.uVivas.has(x.u); }
   modos() {
     const N = this.N, dU = new Set(), sale = new Map();
     for (const e of this.aristas) { let l = sale.get(e.uDe); if (!l) sale.set(e.uDe, l = []); l.push(e.uA); }
@@ -49784,8 +49841,14 @@ class Reparto {
     };
     for (const u of porHilo[0]) marcar(u);
     for (const u of this.uEntrada.keys()) marcar(u);       // (6-dic) lo que lee la entrada del aparato, siempre
+    while (cola.length) { const l = sale.get(cola.pop()); if (l) for (const v of l) marcar(v); }
+    /* (18-dic-2026) Lo de arriba va al paso de verdad; lo que sólo cuelga de
+       las pistas en directo, LV bloques por delante (VIVO_MS). */
+    const z = this.LV ? new Set(dU) : null;
     if (this.kB >= this.graciaHasta) for (const p of this.directas) { const u = this.pistaU.get(p); if (u != null) marcar(u); }
     while (cola.length) { const l = sale.get(cola.pop()); if (l) for (const v of l) marcar(v); }
+    const vivas = new Set(); if (z) for (const u of dU) if (!z.has(u)) vivas.add(u);
+    this.uVivas = vivas;
     const d = new Uint8Array(N); d[0] = 1;
     const mixtos = []; let n = 0, cambio = false;
     for (let h = 1; h < N; h++) {
@@ -49793,8 +49856,8 @@ class Reparto {
       n += l.length;
       d[h] = l.length && l.length === porHilo[h].length ? 1 : 0;
       if (l.length && !d[h]) mixtos.push(h);
-      const k = l.join(',');
-      if (k !== this.claveD[h]) { this.claveD[h] = k; this.aHilo(h, { o: 'alpaso', l }); cambio = true; }
+      const v = l.filter(u => vivas.has(u)), k = l.join(',') + '|' + v.join(',');
+      if (k !== this.claveD[h]) { this.claveD[h] = k; this.aHilo(h, { o: 'alpaso', l, v, lv: this.LV }); cambio = true; }
     }
     this.uAlPaso = n; this.mixtos = mixtos;
     for (let h = 1; h < N; h++) if (d[h] !== this.directo[h]) { this.directo = d; this.cambioModo = true; break; }
@@ -49863,7 +49926,7 @@ class Reparto {
     const r = { unidades: this.unidades.size, ranuras: this.ranuras.size, activos: this.activos.reduce((a, x) => a + x, 0), porHilo: cuantas, cargaMs: carga.map(x => +x.toFixed(3)), u0: this.costes ? +this.costes[0].toFixed(3) : 0, pistas };
     if (this.guardados.size) { r.guardados = this.guardados.size; r.usadosGuardados = this.usGuardados; }    // (6y)
     if (PICO && this.picos.size) { const cp = new Array(this.N).fill(0); for (const [p, u] of this.pistaU) { const U = this.unidades.get(u); if (U) cp[U.h] += this.picos.get(p) || 0; } r.cargaPico = cp.map(x => +x.toFixed(3)); }   // (6-dic)
-    if (this.L) { r.alPaso = [...this.directo].map((x, h) => x && h ? h : 0).filter(Boolean); r.mixtos = this.mixtos; r.uAlPaso = this.uAlPaso; r.directas = this.directas.size; r.cambiosDeModo = this.cambiosModo; }   // (6f, paso 2; 6-dic: alPaso, los hilos con todas sus unidades al paso; mixtos, con alguna)
+    if (this.L) { r.alPaso = [...this.directo].map((x, h) => x && h ? h : 0).filter(Boolean); r.mixtos = this.mixtos; r.uAlPaso = this.uAlPaso; r.directas = this.directas.size; r.cambiosDeModo = this.cambiosModo; r.vivas = this.uVivas.size; r.vivoBloques = this.LV; }   // (6f, paso 2; 6-dic: alPaso, los hilos con todas sus unidades al paso; mixtos, con alguna)
     return r;
   }
 }
@@ -51887,7 +51950,42 @@ const port = D.puerto, B = D.B, SR = D.sr, NIN = D.nin | 0, NOUT = Math.max(2, D
 const log = s => parentPort.postMessage({ log: s });
 
 let SRC = null, g = null, suspendido = false, prueba = null, fTotal = 0;
-const enviar = m => { try { port.postMessage(m); } catch (e) { globalThis.calla?.(e) } };
+/* (18-dic-2026) LO QUE VA A LA PÁGINA, JUNTO Y FUERA DEL BLOQUE. Cada
+   medidor (pico-proc, ~60 por segundo y pista), el reloj y los puertos
+   salían con un postMessage en el acto, dentro del bloque: con 40 pistas a
+   96 kHz/32, cientos por segundo y por hilo, y alguno tardaba 0,25–0,6 ms
+   (el periodo es 0,33): lo más probable detrás de los glitches sueltos de
+   la «prueba 40 plugins» (en mac.log, lo más lento de esos bloques era un
+   pico-proc, de 0,24 a 0,62 ms). Ahora los de
+   tipo msg, tiempo y pmsg se guardan (copiando lo que el procesador vuelve a
+   usar: sus Float32Array/Float64Array, y un nivel dentro de un objeto; lo
+   que es de memoria compartida, tal cual) y salen en un `{t:'lote', l}`
+   (la página lo abre en ContextoNativo._llega) después del bloque, cada
+   JUNTAR_MS. Lo demás sale en el acto, detrás de lo guardado, en orden.
+   DAWNING_JUNTAR_HILO=0, como antes. */
+const JUNTAR_H = !D.offline && process.env.DAWNING_JUNTAR_HILO !== '0', JUNTAR_MS = 4, JUNTA_T = new Set(['msg', 'tiempo', 'pmsg']);
+let SALE = [], tSale = 0;
+function copiaV(v) {
+  if (!v || typeof v !== 'object') return v;
+  if (ArrayBuffer.isView(v)) { if (typeof SharedArrayBuffer !== 'undefined' && v.buffer instanceof SharedArrayBuffer) return v; return v instanceof DataView ? new DataView(v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength)) : v.slice(); }
+  if (v instanceof ArrayBuffer) return v.slice(0);
+  return v;
+}
+function copiaD(d) {
+  if (!d || typeof d !== 'object') return d;
+  if (ArrayBuffer.isView(d) || d instanceof ArrayBuffer) return copiaV(d);
+  if (Array.isArray(d)) { const a = new Array(d.length); for (let i = 0; i < d.length; i++) a[i] = copiaV(d[i]); return a; }
+  if (Object.getPrototypeOf(d) !== Object.prototype) return d;
+  const o = {}; for (const k in d) o[k] = copiaV(d[k]); return o;
+}
+const enviarYa = m => { try { port.postMessage(m); } catch (e) { globalThis.calla?.(e) } };
+function soltar() { tSale = performance.now(); if (!SALE.length) return; const l = SALE; SALE = []; enviarYa(l.length === 1 ? l[0] : { t: 'lote', l }); }
+const quizaSoltar = () => { if (SALE.length && performance.now() - tSale > JUNTAR_MS) soltar(); };
+const enviar = m => {
+  if (JUNTAR_H && m && JUNTA_T.has(m.t)) { if (m.d !== undefined) m.d = copiaD(m.d); SALE.push(m); if (SALE.length >= 256) soltar(); return; }
+  if (SALE.length) soltar();
+  enviarYa(m);
+};
 
 /* Multinúcleo: los puertos de los hilos de trabajo y la memoria compartida. */
 const OB = D.obreros || [], N = 1 + OB.length, MULTI = N > 1;
@@ -52023,7 +52121,8 @@ function especial(m) {
   if (m.o === 'midiRutas') {
     if (D.offline) return;
     if (!midi) midi = new MidiNativo({ sr: SR, B, reloj: D.reloj, margenMs: process.env.DAWNING_MIDI_MARGEN_MS, enviar, log,
-      mandar: x => { if (rep) rep.orden(x); else if (g) g.orden(x); } });
+      /* (18-dic-2026) a una pista que va por delante con lo que tocas (reparto.js, VIVO_MS), el golpe se corre lo mismo que ella: suena LV bloques más tarde pero a la misma distancia del golpe, sin bailar */
+      mandar: x => { if (rep) { if (rep.LV && x.d && x.d.f != null && rep.vivo(x.id)) x.d.f += rep.LV * B; rep.orden(x); } else if (g) g.orden(x); } });
     if (m.anillo) midi.ponerAnillo(m.anillo);
     midi.ponerRutas(m.l);
     return;
@@ -52054,6 +52153,7 @@ const ent = new Float32Array(Math.max(1, NIN) * B), sal = new Float32Array(NOUT 
 const vEnt = [], vSal = [];
 for (let c = 0; c < NIN; c++) vEnt.push(ent.subarray(c * B, (c + 1) * B));
 for (let c = 0; c < NOUT; c++) vSal.push(sal.subarray(c * B, (c + 1) * B));
+const entV = entC ? ent.subarray(0, entC.length) : null;     // (18-dic) la vista, una vez (no una por bloque)
 
 /* Medida (fase 3b): cuánto se va en las órdenes de la página (crear nodos,
    cargar procesadores) y cuánto en el grafo, por ventanas de 2 s. Al
@@ -52061,6 +52161,12 @@ for (let c = 0; c < NOUT; c++) vSal.push(sal.subarray(c * B, (c + 1) * B));
    periodo, separados por la causa. */
 const PER = B / SR * 1000, HM = new Uint32Array(400), now = () => performance.now();
 let vQuien = '';
+/* (18-dic-2026) «quién» (el nodo más lento de un bloque lento) cronometra
+   cada nodo del hilo 0 en cada bloque, y cada performance.now() deja un
+   número en el montón: a 96 kHz/32 eran megas por segundo de basura y
+   recogidas de 0,4–0,9 ms dentro del bloque (que dura 0,33). Ahora sólo con
+   búferes de 128 o más; DAWNING_QUIEN=1 lo pone siempre, =0 nunca. */
+const QUIEN = process.env.DAWNING_QUIEN ? process.env.DAWNING_QUIEN === '1' : B >= 128;
 let vB = 0, vOrd = 0, vGra = 0, vMax = 0, vOrdMax = 0, vOrdQue = '', v0 = 0, vSum = 0;
 function medir(tOrd, tGra, que) {
   vB++; const lim = 0.7 * PER;
@@ -52129,7 +52235,7 @@ function medirCarga(d) {
    los demás acaben, como mucho `plazo` ms (sin plazo, fuera de tiempo real). */
 function grafoBloque(plazo) {
   if (!MULTI) return g.render();
-  entC.set(ent.subarray(0, entC.length));
+  entC.set(entV);
   if (ADEL) {
     kB++; Atomics.store(ctl, 0, kB); Atomics.notify(ctl, 0); despertarPedidos();
     const tR = now(), eR = g.espera;
@@ -52199,11 +52305,10 @@ function bloque() {
   fTotal += B;
   const t1 = now();
   if (!g || suspendido) { sal.fill(0); return; }
-  if (!g.perf) g.perf = { max: 0, quien: null };
-  g.perf.max = 0; g.perf.quien = null;
+  if (QUIEN) { if (!g.perf) g.perf = { max: 0, quien: null }; g.perf.max = 0; g.perf.quien = null; }
   const o = grafoBloque(SIN_PLAZO ? 0 : ADEL ? 0.7 * PER : 4 * PER);
   const tg = now() - t1;
-  if (tg > 0.7 * PER && g.perf.quien && vQuien.length < 300) { const q = g.perf.quien; vQuien += (q.nombreProc || q.constructor.name) + ' ' + g.perf.max.toFixed(2) + ' ms; '; }
+  if (tg > 0.7 * PER && g.perf && g.perf.quien && vQuien.length < 300) { const q = g.perf.quien; vQuien += (q.nombreProc || q.constructor.name) + ' ' + g.perf.max.toFixed(2) + ' ms; '; }
   medir(t1 - t0, tg, que);
   medirCarga(t1 - t0 + tg);
   if (!o.nc) { sal.fill(0); return; }
@@ -52379,6 +52484,7 @@ function bucle() {
     try { bloque(); } catch (e) { sal.fill(0); log('hilo: ' + (e && e.stack || e)); }
     M.hechoR(0, gen);
     if ((++n & 3) === 0 && g) enviar({ t: 'tiempo', f: g.f });
+    quizaSoltar();                                             // (18-dic) lo de la página, ya entregado el bloque
     if (rep && (n & 63) === 0) rep.muestrear(64 * B / SR);     // (6-dic) lo que cuesta cada pista, con memoria (reparto.js)
     /* (6y) Y a la página, cada 3 s más o menos, si ha cambiado: lo guarda con
        el proyecto y lo devuelve con el reparto al abrirlo (reparto.js). */
@@ -52388,6 +52494,7 @@ function bucle() {
        siguiente (grafo.js, mirarHueco): hasta el 60 % del periodo. */
     if (g && g.aMirar && g.aMirar.length) try { g.mirarHueco(tG + 0.6 * PER); } catch (e) { log('hilo: ' + (e && e.stack || e)); }
   }
+  soltar();
   if (MULTI) { Atomics.store(ctl, 0, -1); Atomics.notify(ctl, 0); avisarTodos(); if (OCIOSOS) for (let h = 1; h < N; h++) { Atomics.store(ctl, despierta(h), -1); Atomics.notify(ctl, despierta(h)); } if (rep) log('reparto: ' + JSON.stringify(rep.resumen())); log('hilo 0: ocupado ' + ocupado0.toFixed(0) + ' ms, esperando a otros ' + (g ? g.espera : 0).toFixed(0) + ' ms y en la barrera ' + barrera0.toFixed(0) + ' ms en ' + kB + ' bloques' + (g ? ' · ranuras calladas: ' + g.huecos + ' sin el bloque, ' + g.tardias + ' tarde' + (g.propias ? ' (' + g.propias + ' propias)' : '') + (g.plTarde ? ' · bloques de plugin perdidos ' + g.plTarde : '') + (g.huecosSueno ? ' · miradas en el hueco ' + g.huecosSueno + ' (' + g.msHueco.toFixed(0) + ' ms)' : '') : '')); }
   if (g && resumenCrear) { const t = resumenCrear(g); if (t) log('hilo 0 · ' + t + ' · bloque más lento por órdenes ' + (MAXORD.t).toFixed(2) + ' ms (bloque ' + MAXORD.k + ')'); }
   if (MEDIR_CREAR_H && LENTAS.length) log('hilo 0 · bloques con órdenes de más de ' + UMBRAL + ' ms: ' + LENTAS.slice(0, 40).join(' · '));
@@ -52422,10 +52529,45 @@ const H = D.hilo, B = D.B, SR = D.sr, NIN = D.nin | 0;
 const ctl = new Int32Array(D.ctl), costes = new Float64Array(D.costes), entradas = new Float32Array(D.entradas);
 const port = D.ordenes;
 const log = s => parentPort.postMessage({ log: 'hilo ' + H + ': ' + s });
-const enviar = m => { try { parentPort.postMessage(m); } catch (e) { globalThis.calla?.(e) } };
+/* (18-dic-2026) LO QUE VA A LA PÁGINA, JUNTO Y FUERA DEL BLOQUE. Cada
+   medidor (pico-proc, ~60 por segundo y pista), el reloj y los puertos
+   salían con un postMessage en el acto, dentro del bloque: con 40 pistas a
+   96 kHz/32, cientos por segundo y por hilo, y alguno tardaba 0,25–0,6 ms
+   (el periodo es 0,33): lo más probable detrás de los glitches sueltos de
+   la «prueba 40 plugins» (en mac.log, lo más lento de esos bloques era un
+   pico-proc, de 0,24 a 0,62 ms). Ahora los de
+   tipo msg, tiempo y pmsg se guardan (copiando lo que el procesador vuelve a
+   usar: sus Float32Array/Float64Array, y un nivel dentro de un objeto; lo
+   que es de memoria compartida, tal cual) y salen en un `{t:'lote', l}`
+   (la página lo abre en ContextoNativo._llega) después del bloque, cada
+   JUNTAR_MS. Lo demás sale en el acto, detrás de lo guardado, en orden.
+   DAWNING_JUNTAR_HILO=0, como antes. */
+const JUNTAR_H = !D.offline && process.env.DAWNING_JUNTAR_HILO !== '0', JUNTAR_MS = 4, JUNTA_T = new Set(['msg', 'tiempo', 'pmsg']);
+let SALE = [], tSale = 0;
+function copiaV(v) {
+  if (!v || typeof v !== 'object') return v;
+  if (ArrayBuffer.isView(v)) { if (typeof SharedArrayBuffer !== 'undefined' && v.buffer instanceof SharedArrayBuffer) return v; return v instanceof DataView ? new DataView(v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength)) : v.slice(); }
+  if (v instanceof ArrayBuffer) return v.slice(0);
+  return v;
+}
+function copiaD(d) {
+  if (!d || typeof d !== 'object') return d;
+  if (ArrayBuffer.isView(d) || d instanceof ArrayBuffer) return copiaV(d);
+  if (Array.isArray(d)) { const a = new Array(d.length); for (let i = 0; i < d.length; i++) a[i] = copiaV(d[i]); return a; }
+  if (Object.getPrototypeOf(d) !== Object.prototype) return d;
+  const o = {}; for (const k in d) o[k] = copiaV(d[k]); return o;
+}
+const enviarYa = m => { try { parentPort.postMessage(m); } catch (e) { globalThis.calla?.(e) } };
+function soltar() { tSale = performance.now(); if (!SALE.length) return; const l = SALE; SALE = []; enviarYa(l.length === 1 ? l[0] : { t: 'lote', l }); }
+const quizaSoltar = () => { if (SALE.length && performance.now() - tSale > JUNTAR_MS) soltar(); };
+const enviar = m => {
+  if (JUNTAR_H && m && JUNTA_T.has(m.t)) { if (m.d !== undefined) m.d = copiaD(m.d); SALE.push(m); if (SALE.length >= 256) soltar(); return; }
+  if (SALE.length) soltar();
+  enviarYa(m);
+};
 const vEnt = []; for (let c = 0; c < NIN; c++) vEnt.push(entradas.subarray(c * B, (c + 1) * B));
 
-let SRC = null, g = null, ocupado = 0, dU = new Set();
+let SRC = null, g = null, ocupado = 0, dU = new Set(), dV = new Set(), LV = 0;
 /* (6f) Las órdenes guardadas hasta un bloque (`{o:'desde', k}`, ver aplazar()
    en hilo.js): [{ k, l }], y se aplican justo antes de calcular el bloque k. */
 const pend = [];
@@ -52436,7 +52578,7 @@ function orden(m) {
   if (m.o === 'desde') { pend.push({ k: m.k, l: [] }); return; }
   /* (6-dic-2026) Las unidades de este hilo que van al paso (reparto.js,
      modos()): en cuanto llega, no con lo guardado para un bloque. */
-  if (m.o === 'alpaso') { dU = new Set(m.l); return; }
+  if (m.o === 'alpaso') { dU = new Set(m.l); dV = new Set(m.v || []); LV = m.lv | 0; return; }   // (18-dic) dV: las de lo que tocas, LV bloques por delante (reparto.js, VIVO_MS)
   /* (6j) El hilo 0 espera, antes de sonar, a que lo de antes esté hecho (ver
      empezar() en hilo.js). Aquí y no en aplicar(): lo de antes ya se ha
      aplicado (o está guardado para su bloque), y no hay que esperar a eso. */
@@ -52624,6 +52766,7 @@ function bucleAdelanto() {
     const kB = Atomics.load(ctl, 0);
     if (kB < 0) return;
     PV.vueltas++;
+    quizaSoltar();
     const md = Atomics.load(ctl, MODO);
     if (kB !== kVisto) { const t = performance.now(); if (kVisto > 0 && kB === kVisto + 1) dtB = t - tVisto; kVisto = kB; tVisto = t; }
     leer();
@@ -52642,6 +52785,7 @@ function bucleAdelanto() {
         if (pend[0].k <= k0) { const ta = performance.now(); if (g) g.f = (k0 - 1) * B; aplicarHasta(k0); jNuevo = k0; if (MEDIR_CREAR_O) { LENT.push('b' + k0 + ' aplica ' + (performance.now() - ta).toFixed(1) + 'ms con ' + (k0 - kB) + ' por delante'); vigila = 60; vent = 14; VENT.push('|'); } continue; }
       }
       if (antes.length) { crearAntes(1); continue; }
+      quizaSoltar();
       if (DORMIR_HILOS) { PV.dormidas++; Atomics.wait(ctl, AVI, av, quieto < 50 ? 2 : 20); }
       else Atomics.wait(ctl, 0, kB, quieto < 50 ? 2 : 20);
       quieto++;
@@ -52655,7 +52799,7 @@ function bucleAdelanto() {
       if (U.j == null) U.j = jNuevo;
       if (kB >= 1 && U.j < kB) U.j = kB;
       if (U.j < minJ) minJ = U.j;
-      if (dU.has(u) && U.j <= kB + 1) { hayD = true; cD += costeU(u); }
+      if (dU.has(u) && U.j <= kB + 1 + (dV.has(u) ? LV : 0)) { hayD = true; cD += costeU(u); }
     }
     g.conPaso = hayD;     // (6-dic) un plugin por delante puede esperar más a su ayudante si no hay nada al paso (grafo.js)
     /* Lo guardado, cuando todas han llegado a su bloque (ver arriba). */
@@ -52676,14 +52820,14 @@ function bucleAdelanto() {
     js.length = 0;
     if (kB >= 1 || Atomics.load(ctl, D.N) === 1) for (const u of us) {
       const U = g.unidades.get(u); if (!U) continue;
-      if (U.j <= Math.min(dU.has(u) ? kB : kB + md, tope) && !js.includes(U.j)) js.push(U.j);
+      if (U.j <= Math.min(dU.has(u) ? kB + (dV.has(u) ? LV : 0) : kB + md, tope) && !js.includes(U.j)) js.push(U.j);
     }
     js.sort((a, b) => a - b);
     let hecho = false, jm = Infinity, objetivo = Infinity, faltaR = false;
     for (let t = 0; t < js.length && t < 4 && !hecho; t++) {
       jm = js[t];
-      lista.length = 0; let cA = 0;
-      for (const u of us) { const U = g.unidades.get(u); if (!U || U.j !== jm) continue; if (jm > Math.min(dU.has(u) ? kB : kB + md, tope)) continue; lista.push(u); cA += costeU(u); }
+      lista.length = 0; let cA = 0, conV = false;
+      for (const u of us) { const U = g.unidades.get(u); if (!U || U.j !== jm) continue; const v = dV.has(u); if (jm > Math.min(dU.has(u) ? kB + (v ? LV : 0) : kB + md, tope)) continue; lista.push(u); cA += costeU(u); if (v && jm > kB) conV = true; }
       if (!lista.length) continue;
       /* (6y) LOS BLOQUES GRANDES (ver KG): por delante y sin nada al paso en
          este hilo. Con KG bloques libres, de una vez las que pueden; con
@@ -52718,12 +52862,13 @@ function bucleAdelanto() {
       }
       /* RESERVA, sólo al ritmo del aparato (en el banco sin ritmo, los
          bloques llegan más deprisa que un periodo y no habría hueco nunca). */
-      const cabe = !(RESERVA && hayD && kB >= 1 && jm > kB && dtB > 0.5 * PER) || cA <= tVisto + PER - performance.now() + RESERVA_F * PER - cD;
+      const cabe = !(RESERVA && hayD && kB >= 1 && jm > kB && !conV && dtB > 0.5 * PER) || cA <= tVisto + PER - performance.now() + RESERVA_F * PER - cD;
       if (!cabe) { reservas++; break; }
       if (vigila > 0 && MEDIR_CREAR_O && jm > kB) { vigila--; const ad = jm - Atomics.load(ctl, 0); if (ad < minAd) { minAd = ad; minAdK = jm; } }
       const t0 = performance.now(), e0 = g.espera, h0 = vent > 0 ? V8.getHeapStatistics().used_heap_size : 0; if (g.perfil) PV.c0 = cpuHilo();
       let n = 0;
-      try { n = g.renderUnidades(jm, lista, jm <= kB); } catch (e) { n = 1; log(e && e.stack || e); }
+      /* (18-dic) lo que tocas, por delante, espera a lo que le llega como al paso */
+      try { n = g.renderUnidades(jm, lista, jm <= kB || conV); } catch (e) { n = 1; log(e && e.stack || e); }
       if (!n) { faltas++; faltaR = true; continue; }
       apuntar(t0, e0);
       if (MEDIR_CREAR_O) { const d = performance.now() - t0; if (d > PER_MS && LENTOS.length < 40) LENTOS.push(jm + ':' + d.toFixed(1) + '/' + (jm - Atomics.load(ctl, 0))); }
@@ -52747,19 +52892,21 @@ function bucleAdelanto() {
     if (js.length && !hayD) {
       /* (15-dic-2026) sólo esperando sitio para el bloque grande: dormir hasta el bloque que hace falta */
       if (DORMIR_HILOS && objetivo !== Infinity && !faltaR && objetivo > kB) {
+        quizaSoltar();
         Atomics.store(ctl, PIDE, objetivo);
         const k1 = Atomics.load(ctl, 0);
         if (k1 >= 0 && k1 < objetivo) { PV.dormidas++; Atomics.wait(ctl, AVI, av, 20); }
         Atomics.store(ctl, PIDE, 0);
         continue;
       }
-      PV.espera02++; Atomics.wait(ctl, 0, kB, LEJOS && js[0] - kB > 4 ? 1 : 0.2); continue;
+      quizaSoltar(); PV.espera02++; Atomics.wait(ctl, 0, kB, LEJOS && js[0] - kB > 4 ? 1 : 0.2); continue;
     }
     if (g && g.depurar) { if (kB !== kDep) { kDep = kB; tDep = performance.now(); depDicho = false; } else if (!depDicho && performance.now() - tDep > 3000) { depDicho = true; g.depurar('quieto 3 s (jm ' + jm + ', tope ' + tope + ', minJ ' + minJ + ', hayD ' + hayD + ')'); } }
     /* (fase 6, 5-dic-2026) AL PASO, GIRAR: con unidades al paso, este hilo
        sabe cuándo llega el bloque siguiente (un periodo después del que vio):
        duerme hasta GIRO ms antes y da vueltas hasta verlo. */
     if (GIRO && hayD && quieto < 50) {
+      quizaSoltar();
       const falta = tVisto + PER - GIRO - performance.now();
       if (falta > 0.05) Atomics.wait(ctl, 0, kB, falta);
       const t1 = performance.now(); PV.giros++;
@@ -52767,7 +52914,7 @@ function bucleAdelanto() {
       if (Atomics.load(ctl, 0) === kB) quieto++;
       continue;
     }
-    Atomics.wait(ctl, 0, kB, quieto < 50 ? 2 : 20); quieto++;
+    quizaSoltar(); Atomics.wait(ctl, 0, kB, quieto < 50 ? 2 : 20); quieto++;
   }
 }
 if (ADEL) bucleAdelanto();
@@ -52787,8 +52934,10 @@ else for (;;) {
   try { if (g) g.renderHilo(k, false); } catch (e) { log(e && e.stack || e); }
   if (g) apuntar(t0, e0);
   Atomics.store(ctl, H, k); Atomics.notify(ctl, H);
+  quizaSoltar();                 // (18-dic) lo de la página, ya entregado el bloque
   if (g && g.aMirar && g.aMirar.length) try { g.mirarHueco(t0 + 0.6 * PER); } catch (e) { log(e && e.stack || e); }   // (fase 6w) lo grande, en el hueco
 }
+soltar();
 if (g) log('ocupado ' + ocupado.toFixed(0) + ' ms, esperando a otros ' + g.espera.toFixed(0) + ' ms en ' + Math.max(k, Atomics.load(ctl, H)) + ' bloques' + (ADEL ? ' · al paso ' + dU.size + ' unidades' + (KG > 1 ? ' · bloques grandes ' + grandes + (grandes ? ' (de ' + (gB / grandes).toFixed(1) + ' de media, hasta ' + KG + ')' : '') : '') + ' · reservas ' + reservas + ' · sin lo de otro hilo ' + faltas + (g.propias ? ' · ranuras propias calladas ' + g.propias : '') + (creadosAntes ? ' · creados antes ' + creadosAntes + ' en ' + msAntes.toFixed(0) + ' ms' : '') : '') + (g.plTarde ? ' · bloques de plugin perdidos ' + g.plTarde : '') + (g.huecosSueno ? ' · miradas en el hueco ' + g.huecosSueno + ' (' + g.msHueco.toFixed(0) + ' ms)' : ''));
 if (g && resumenCrear) { const t = resumenCrear(g); if (t) log(t + (LENT.length ? ' · al aplicar lo aplazado: ' + LENT.slice(0, 12).join(', ') + ' · lo menos por delante después: ' + (minAd === 1e9 ? '-' : minAd + ' bloques (en el ' + minAdK + ')') : '') + (VENT.length ? ' · bloques (ms/por delante): ' + VENT.join(' ') : '') + (LENTOS.length ? ' · los de más de un periodo: ' + LENTOS.join(' ') : '')); }
 if (D.addon) { try { require(D.addon).salir(); } catch (e) { globalThis.calla?.(e) } }
