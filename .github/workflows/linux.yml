@@ -102,3 +102,42 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: dawning-linux, path: "dawning-linux.tar.gz\ndawning-linux.png" }
+  loopai:
+    # LoopAI para Linux (fase 5): Stable Audio 3 en la CPU con LiteRT. Primero el
+    # protocolo en simulado; luego el instalador de verdad, que baja Small y
+    # Medium de Hugging Face, y generaciones por el WebSocket de DAWning.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { maquina: ubuntu-latest, modelos: "small medium", nombre: x64 }
+          - { maquina: ubuntu-24.04-arm, modelos: "small", nombre: arm64 }
+    runs-on: ${{ matrix.maquina }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: El protocolo, en simulado
+        run: |
+          python3 -m venv /tmp/ws && /tmp/ws/bin/pip -q install websockets
+          /tmp/ws/bin/python _pruebas/probar_loopai_cpu.py _parches/loopai_cpu/servidor.py
+      - name: El instalador de Linux, de verdad
+        run: |
+          python3 _parches/loopai_cpu/fabricar.py --modelos "${{ matrix.modelos }}" -o "$RUNNER_TEMP/instalar-loopai.sh"
+          bash "$RUNNER_TEMP/instalar-loopai.sh"
+      - name: Genera por el WebSocket, como DAWning
+        run: |
+          D="$HOME/.local/share/DAWning/LoopAI"
+          "$D/sa3/.venv/bin/python" _pruebas/probar_loopai_cpu_real.py 9912 "$D" "$(echo ${{ matrix.modelos }} | tr ' ' ,)"
+      - name: Pasar el instalador otra vez no repite nada
+        run: |
+          T0=$(date +%s); bash "$RUNNER_TEMP/instalar-loopai.sh" | tail -4; T1=$(date +%s)
+          echo "segunda pasada: $((T1 - T0)) s"; test $((T1 - T0)) -lt 90
+      - name: Desinstalar (sin borrar los modelos)
+        run: |
+          D="$HOME/.local/share/DAWning/LoopAI"
+          printf 'n\nn\n' | bash "$D/desinstalar.sh"
+          test ! -d "$D" && ! curl -fs http://127.0.0.1:9912/estado
+      - if: always()
+        run: cp "$HOME/.local/share/DAWning/LoopAI/loopai.log" . 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "loopai-linux-${{ matrix.nombre }}", path: "loopai-*.wav\nloopai.log", if-no-files-found: ignore }
