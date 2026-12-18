@@ -45,8 +45,9 @@ jobs:
           cd "$RUNNER_TEMP" && gh release download -R dechamps/FlexASIO -p 'FlexASIO-*.exe' -O flexasio.exe
           ./flexasio.exe //VERYSILENT //SUPPRESSMSGBOXES //NORESTART
           reg query 'HKLM\SOFTWARE\ASIO' //s
-          # por WASAPI (la tarjeta virtual va a 48 kHz), bloques de 128
-          printf 'backend = "Windows WASAPI"\nbufferSizeSamples = 128\n' > "$USERPROFILE/FlexASIO.toml"
+          # por WASAPI (la tarjeta virtual va a 48 kHz), bloques de 128; sin entrada
+          # (Windows le niega el micrófono en la máquina de CI: E_ACCESSDENIED)
+          printf 'backend = "Windows WASAPI"\nbufferSizeSamples = 128\n[input]\ndevice = ""\n' > "$USERPROFILE/FlexASIO.toml"
           touch "$USERPROFILE/FlexASIO.log"   # que FlexASIO cuente lo que hace
       - name: ASIO, 128 muestras a 48 kHz (FlexASIO sobre la tarjeta virtual)
         shell: bash
