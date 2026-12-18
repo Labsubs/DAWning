@@ -72,6 +72,14 @@ cat > "$DEST/DAWning" <<'LANZ'
 #!/bin/sh
 D="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"   # también desde /usr/bin/dawning (el .deb)
 S=""; [ "$(stat -c %u:%a "$D/chrome-sandbox" 2>/dev/null)" = "0:4755" ] || S="--no-sandbox"
+# Con PipeWire (Ubuntu, Fedora…), su libjack no está en la ruta de las
+# bibliotecas: la pone pw-jack. Si PipeWire está en marcha, la suya, para que
+# el motor suene sin instalar JACK. DAWNING_SIN_PWJACK=1 lo evita.
+if [ -z "${DAWNING_SIN_PWJACK:-}" ] && pgrep -u "$(id -u)" -x pipewire >/dev/null 2>&1; then
+  for J in /usr/lib/*/pipewire-0.3/jack /usr/lib64/pipewire-0.3/jack /usr/lib/pipewire-0.3/jack; do
+    if [ -e "$J/libjack.so.0" ]; then export LD_LIBRARY_PATH="$J${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"; break; fi
+  done
+fi
 exec "$D/dawning" $S "$@"
 LANZ
 chmod +x "$DEST/DAWning"
