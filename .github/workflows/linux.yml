@@ -1,0 +1,233 @@
+# DAWning en Linux (port, 18-dic-2026): compila el motor nativo en Ubuntu,
+# lo prueba con el aparato nulo y comprueba que el código del Mac sigue
+# compilando (cargo check para Apple Silicon).
+name: linux
+on:
+  push:
+    branches: [linux]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  motor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Rust
+        run: rustup target add aarch64-apple-darwin
+      - name: Motor (Linux x64)
+        working-directory: _mac/addon
+        run: cargo build --release && cp target/release/libmotor1.so motor1.node
+      - name: Aparato nulo
+        run: node _mac/linux/prueba-motor.js "$PWD/_mac/addon/motor1.node" nulo 64
+      - name: JACK (servidor de mentira) y un seno grabado de la salida
+        run: |
+          sudo apt-get install -y -q jackd2 >/dev/null
+          (jackd -d dummy -r 48000 -p 256 -C 2 -P 2 >/tmp/jackd.log 2>&1 &) ; sleep 2
+          (sleep 1.2; timeout 3 jack_rec -f /tmp/rec.wav -d 1.5 -b 16 DAWning:salida_1) &
+          node _mac/linux/prueba-motor.js "$PWD/_mac/addon/motor1.node" jack 128 1
+          wait
+          python3 -c "import wave,array;w=wave.open('/tmp/rec.wav');a=array.array('h',w.readframes(w.getnframes()));p=max(map(abs,a))/32768;print('pico',p);assert 0.2<p<0.3"
+      - name: MIDI por ALSA (puerto virtual)
+        continue-on-error: true
+        run: |
+          sudo apt-get update -q >/dev/null
+          sudo apt-get install -y -q alsa-utils >/dev/null
+          sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" >/dev/null || echo "sin linux-modules-extra para $(uname -r)"
+          sudo modprobe snd-seq && sudo modprobe snd-virmidi && sudo chmod -R a+rw /dev/snd
+          amidi -l
+          HW="$(amidi -l | awk '/VirMIDI/ {print $2; exit}')"
+          node _mac/linux/prueba-midi.js "$PWD/_mac/addon/motor1.node" "$HW"
+      - name: El Mac sigue compilando
+        working-directory: _mac/addon
+        run: cargo check --release --target aarch64-apple-darwin
+      - uses: actions/upload-artifact@v4
+        with: { name: motor1-linux-x64, path: _mac/addon/motor1.node }
+  motor-arm:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Rust
+        run: command -v cargo || { curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal; echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"; }
+      - name: Motor (Linux arm64)
+        working-directory: _mac/addon
+        run: cargo build --release && cp target/release/libmotor1.so motor1.node
+      - name: Aparato nulo
+        run: node _mac/linux/prueba-motor.js "$PWD/_mac/addon/motor1.node" nulo 64
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Montar DAWning (Linux), con el ayudante de plugins
+        run: |
+          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q cmake >/dev/null
+          TAR=1 bash _mac/linux/hacer.sh "$PWD/DAWning-linux-x64"
+      - name: Plugins libres (DPF, VST3 y CLAP) suenan y abren su ventana X11
+        run: |
+          sudo apt-get install -y -q dpf-plugins-clap dpf-plugins-vst3 xvfb imagemagick >/dev/null
+          M="$PWD/DAWning-linux-x64/resources/app/motor"
+          xvfb-run -a -s "-screen 0 1280x800x24" env CAPTURA="$PWD/plugin.png" DAWNING_PLUGIN_LOG="$PWD/plugins.log" \
+            node _mac/linux/prueba-plugin.js "$M/motor1.node" "$M/dawning-plugin" \
+            CLAP:/usr/lib/clap/Nekobi.clap VST3:/usr/lib/vst3/Nekobi.vst3 VST3:/usr/lib/vst3/MVerb.vst3 CLAP:/usr/lib/clap/Kars.clap
+      - name: Arranca y el motor suena por JACK
+        run: |
+          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q jackd2 xvfb >/dev/null
+          (jackd -d dummy -r 48000 -p 256 -C 2 -P 2 >/tmp/jackd.log 2>&1 &) ; sleep 2
+          npm i --no-save --silent playwright@1.63.0
+          # Como un usuario del grupo audio (limits.conf de jackd2): rtprio y memlock.
+          sudo prlimit --pid $$ --rtprio=95:95 --memlock=unlimited:unlimited
+          xvfb-run -a node _mac/linux/prueba-app.js "$PWD/DAWning-linux-x64"
+      - uses: actions/upload-artifact@v4
+        with: { name: DAWning-linux-x64, path: DAWning-linux-x64.tar.gz }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: plugins-linux, path: "plugin-*.png\nplugins.log", if-no-files-found: ignore }
+  pagina:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Paquete de Linux (Chrome)
+        run: bash _parches/app/linux/empaquetar.sh "$PWD/dawning-linux.tar.gz" && tar xzf dawning-linux.tar.gz
+      - name: Lanzador y página en Chrome
+        run: |
+          npm i --no-save --silent playwright@1.63.0
+          CHROME="$(command -v google-chrome)" node _parches/app/linux/prueba.mjs "$PWD/DAWning-linux"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: dawning-linux, path: "dawning-linux.tar.gz\ndawning-linux.png" }
+  loopai:
+    # LoopAI para Linux (fase 5): Stable Audio 3 en la CPU con LiteRT. Primero el
+    # protocolo en simulado; luego el instalador de verdad, que baja Small y
+    # Medium de Hugging Face, y generaciones por el WebSocket de DAWning.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { maquina: ubuntu-latest, modelos: "small medium", nombre: x64 }
+          - { maquina: ubuntu-24.04-arm, modelos: "small", nombre: arm64 }
+    runs-on: ${{ matrix.maquina }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: El protocolo, en simulado
+        run: |
+          python3 -m venv /tmp/ws && /tmp/ws/bin/pip -q install websockets
+          /tmp/ws/bin/python _pruebas/probar_loopai_cpu.py _parches/loopai_cpu/servidor.py
+      - name: El instalador de Linux, de verdad
+        run: |
+          python3 _parches/loopai_cpu/fabricar.py --modelos "${{ matrix.modelos }}" -o "$RUNNER_TEMP/instalar-loopai.sh"
+          bash "$RUNNER_TEMP/instalar-loopai.sh"
+      - name: Genera por el WebSocket, como DAWning
+        run: |
+          D="$HOME/.local/share/DAWning/LoopAI"
+          "$D/sa3/.venv/bin/python" _pruebas/probar_loopai_cpu_real.py 9912 "$D" "$(echo ${{ matrix.modelos }} | tr ' ' ,)"
+      - name: Pasar el instalador otra vez no repite nada
+        run: |
+          T0=$(date +%s); bash "$RUNNER_TEMP/instalar-loopai.sh" | tail -4; T1=$(date +%s)
+          echo "segunda pasada: $((T1 - T0)) s"; test $((T1 - T0)) -lt 90
+      - name: Desinstalar (sin borrar los modelos)
+        run: |
+          D="$HOME/.local/share/DAWning/LoopAI"
+          printf 'n\nn\n' | bash "$D/desinstalar.sh"
+          test ! -d "$D" && ! curl -fs http://127.0.0.1:9912/estado
+      - if: always()
+        run: cp "$HOME/.local/share/DAWning/LoopAI/loopai.log" . 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "loopai-linux-${{ matrix.nombre }}", path: "loopai-*.wav\nloopai.log", if-no-files-found: ignore }
+  ableton:
+    # Ableton para Linux (fase 5): DawVert y Link fuera del Mac. El instalador
+    # de verdad (uv, DawVert de GitHub, Python 3.10 con aalink) con
+    # systemd --user, y luego el programa con diálogos de zenity y kdialog de
+    # mentira y DawVert de verdad. Y la página: el diálogo de LoopAI y el de
+    # Ableton fuera del Mac, en Chrome.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: El instalador de Linux, de verdad
+        run: |
+          python3 _parches/_ableton_linux_bloque.py --fabricar "$RUNNER_TEMP/instalar-ableton.sh"
+          bash "$RUNNER_TEMP/instalar-ableton.sh"
+      - name: Arrancado por systemd --user, con Link
+        run: |
+          for i in $(seq 60); do curl -fs http://127.0.0.1:9913/estado > estado.json && break; sleep 1; done
+          cat estado.json; systemctl --user is-active dawning-ableton
+          python3 -c "import json; e = json.load(open('estado.json')); assert e['sistema'] == 'linux' and e['link'] and not e['simulado'], e"
+      - name: Diálogos, DawVert y el gestor de archivos
+        run: |
+          D="$HOME/.local/share/DAWning/Ableton"
+          ln -sfn "$D/.venv" "$D/DawVert/.venv"
+          ABLETON_DAWVERT="$D/DawVert" "$D/.venv/bin/python" _pruebas/probar_ableton_linux.py _parches/ableton_mac/servidor.py
+          ABLETON_DAWVERT="$D/DawVert" "$D/.venv/bin/python" _pruebas/probar_ableton_linux.py dawning.html
+      - name: Desinstalar
+        run: |
+          D="$HOME/.local/share/DAWning/Ableton"
+          cp "$D/ableton.log" . || true
+          bash "$D/desinstalar.sh"
+          test ! -d "$D" && ! curl -fs http://127.0.0.1:9913/estado
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: La página fuera del Mac (LoopAI y Ableton)
+        run: |
+          npm i --no-save --silent playwright@1.63.0
+          python3 -m venv /tmp/ws && /tmp/ws/bin/pip -q install websockets
+          CHROME="$(command -v google-chrome)" PY=/tmp/ws/bin/python node _pruebas/probar_loopai_linux.mjs "$PWD/dawning.html"
+      - name: EDITAR de Pd con la interfaz de Pd de Linux (puredata-gui)
+        run: |
+          sudo apt-get install -y -q puredata-gui xvfb >/dev/null
+          CHROME="$(command -v google-chrome)" xvfb-run -a node _mac/banco/prueba-pdgui-pagina.js "$PWD/dawning.html"
+      - if: failure()
+        run: cp "$HOME/.local/share/DAWning/Ableton/ableton.log" . 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ableton-linux, path: "*.log\nestado.json", if-no-files-found: ignore }
+  paquetes:
+    # Fase 6: el AppImage y el .deb de DAWning (Linux), en x64 y arm64. El
+    # .deb se instala con apt (menú, icono, tipos .dawning y .dawnpack,
+    # chrome-sandbox con setuid) y se abre por /usr/bin/dawning; el AppImage,
+    # tal cual. En los dos, la página sabe qué paquete es y Archivo ▸ Versión
+    # bajaría el suyo.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { maquina: ubuntu-latest, arq: x64 }
+          - { maquina: ubuntu-24.04-arm, arq: arm64 }
+    runs-on: ${{ matrix.maquina }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Montar DAWning (Linux) y sus paquetes
+        run: |
+          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q cmake desktop-file-utils xvfb >/dev/null
+          PAQUETES="$PWD/paquetes" bash _mac/linux/hacer.sh "$PWD/DAWning-linux-${{ matrix.arq }}"
+          ls -la paquetes
+      - name: El .deb se instala con apt
+        run: |
+          sudo apt-get install -y -q ./paquetes/dawning_*.deb >/dev/null
+          test "$(stat -c %u:%a /opt/DAWning/chrome-sandbox)" = 0:4755
+          desktop-file-validate /usr/share/applications/dawning.desktop
+          # Los tipos, en la base de datos de MIME, y DAWning, quien los abre
+          # (xdg-mime query filetype, sin escritorio, puede ir por `file`).
+          grep -E 'x-dawning:\*\.dawning$' /usr/share/mime/globs2
+          grep -E 'x-dawnpack:\*\.dawnpack$' /usr/share/mime/globs2
+          xdg-mime query default application/x-dawning | tee /dev/stderr | grep -qx dawning.desktop
+      - name: Abren, y saben qué paquete son
+        run: |
+          npm i --no-save --silent playwright@1.63.0
+          xvfb-run -a node _mac/linux/prueba-paquete.js /usr/bin/dawning deb
+          chmod +x paquetes/*.AppImage
+          xvfb-run -a node _mac/linux/prueba-paquete.js "$(ls "$PWD"/paquetes/*.AppImage)" appimage
+      - name: Y el .deb se quita
+        run: |
+          sudo apt-get remove -y -q dawning >/dev/null
+          test ! -e /opt/DAWning && test ! -e /usr/bin/dawning
+      - uses: actions/upload-artifact@v4
+        with: { name: "DAWning-linux-paquetes-${{ matrix.arq }}", path: "paquetes/*.AppImage\npaquetes/*.deb", compression-level: 0 }

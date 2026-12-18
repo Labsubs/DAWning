@@ -10,7 +10,8 @@
 # JACK/PipeWire y MIDI por ALSA) y deja una carpeta autónoma: el ejecutable
 # `dawning` y, en resources/app, la carcasa (_mac/app), el motor (_mac/motor),
 # servidor.py y dawning.html, con la marca `autonoma` (main.js no mira fuera).
-# Con TAR=1, además DAWning-linux-<arq>.tar.gz al lado.
+# Con TAR=1, además DAWning-linux-<arq>.tar.gz al lado; con PAQUETES=carpeta,
+# el AppImage y el .deb en esa carpeta (_mac/linux/empaquetar.sh).
 #
 # Pide cargo (Rust), curl y unzip; para los plugins, además cmake, g++, perl y git. Para sonar: JACK o PipeWire con su capa de
 # JACK (pipewire-jack); el motor carga libjack.so.0 y libasound.so.2 al vuelo,
@@ -69,12 +70,22 @@ cp "$CARPETA/_parches/app/linux/iconos/dawning-256.png" "$DEST/dawning.png" 2>/d
 # carpeta descomprimida a mano), el lanzador arranca con --no-sandbox.
 cat > "$DEST/DAWning" <<'LANZ'
 #!/bin/sh
-D="$(cd "$(dirname "$0")" && pwd)"
+D="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"   # también desde /usr/bin/dawning (el .deb)
 S=""; [ "$(stat -c %u:%a "$D/chrome-sandbox" 2>/dev/null)" = "0:4755" ] || S="--no-sandbox"
+# Con PipeWire (Ubuntu, Fedora…), su libjack no está en la ruta de las
+# bibliotecas: la pone pw-jack. Si PipeWire está en marcha, la suya, para que
+# el motor suene sin instalar JACK. DAWNING_SIN_PWJACK=1 lo evita.
+if [ -z "${DAWNING_SIN_PWJACK:-}" ] && pgrep -u "$(id -u)" -x pipewire >/dev/null 2>&1; then
+  for J in /usr/lib/*/pipewire-0.3/jack /usr/lib64/pipewire-0.3/jack /usr/lib/pipewire-0.3/jack; do
+    if [ -e "$J/libjack.so.0" ]; then export LD_LIBRARY_PATH="$J${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"; break; fi
+  done
+fi
 exec "$D/dawning" $S "$@"
 LANZ
 chmod +x "$DEST/DAWning"
 echo "Listo: $DEST/DAWning"
+# Con PAQUETES=carpeta, además el AppImage y el .deb (fase 6, empaquetar.sh).
+if [ -n "${PAQUETES:-}" ]; then bash "$AQUI/linux/empaquetar.sh" "$DEST" "$PAQUETES"; fi
 if [ -n "${TAR:-}" ]; then
   tar czf "$DEST.tar.gz" -C "$(dirname "$DEST")" "$(basename "$DEST")" && echo "y $DEST.tar.gz"
 fi

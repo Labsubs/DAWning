@@ -1,0 +1,326 @@
+/* ============================ ABLETON PARA MAC ============================
+   El puente con Ableton Live (11-oct-2026). Lord Labsubs: «vamos con la
+   opción 1»: un programa del Mac, propio, que hace de un paso lo que se hacía
+   a mano con DawVert —el conversor libre de SatyrDiamond, GPL-3.0— para pasar
+   un set de Live a DAWning y un proyecto de DAWning a Live. Eligió que el Mac
+   pregunte cada vez la carpeta con su diálogo —recordando la última—, el
+   diálogo del Mac también para elegir el .als —así las rutas relativas de las
+   muestras se resuelven—, «Mostrar en el Finder» y soltar un .als en el
+   arreglo.
+   EL PROGRAMA (`servidor.py`, dentro del instalador del bloque `ablmac`)
+   lleva DawVert en un commit fijo con los arreglos de DAWning y escucha por
+   WebSocket en 127.0.0.1:9913, sólo a orígenes de este ordenador. El camino
+   es el del DAWproject en los dos sentidos —Live ⇄ DAWproject ⇄ DAWning—:
+   lo que viaja y lo que no es lo de `dawprojectConstruir` y
+   `dawprojectLeer`, y DawVert pone lo suyo en medio.
+   AQUÍ, el cliente —`ablConectar`, `ablPedir`, como el de Loop Kreaitor para
+   Mac—, las dos entradas del menú, soltar un .als y el diálogo que fabrica el
+   instalador (`ablInstalador`). */
+const ABL = {
+  PUERTO: 9913, VERSION: '1.3', COMMIT: '__DAWVERT_COMMIT__',
+  ws: null, est: null, conectando: null, esperas: new Map(), n: 0, binario: null, mirado: 0, sec: 'instalar'
+};
+const ABL_VISTO = 'dawning.abletonMac';
+function ablConocido() { try { return localStorage.getItem(ABL_VISTO) === '1'; } catch (e) { return false; } }
+const ablVivo = () => !!(ABL.ws && ABL.ws.readyState === 1 && ABL.est);
+/* Conecta si no lo está —una vez a la vez, con un plazo— y dice si hay
+   programa. Sin programa no es un error: es lo normal en un ordenador que no
+   lo tiene, y sólo se le busca cuando se pide. */
+function ablConectar(espera) {
+  if (ablVivo()) return Promise.resolve(true);
+  if (ABL.conectando) return ABL.conectando;
+  ABL.mirado = Date.now();
+  ABL.conectando = new Promise(ok => {
+    let hecho = false, tm = null, ws = null;
+    const fin = v => { if (hecho) return; hecho = true; ABL.conectando = null; clearTimeout(tm); ok(v); };
+    try { ws = new WebSocket('ws://127.0.0.1:' + ABL.PUERTO); } catch (e) { ABL.est = null; fin(false); return; }
+    ws.binaryType = 'arraybuffer';
+    tm = setTimeout(() => { if (!ABL.est) { try { ws.close(); } catch (e) { } } fin(!!ABL.est); }, espera || 800);
+    ws.onopen = () => ws.send(JSON.stringify({ t: 'hola' }));
+    ws.onmessage = ev => { ablMensaje(ev); if (ABL.est) fin(true); };
+    ws.onerror = () => fin(false);
+    ws.onclose = () => {
+      if (ABL.ws === ws) { ABL.ws = null; ABL.est = null; ABL.binario = null; }
+      const err = new Error(T('Se ha perdido la conexión con Ableton para Mac'));
+      ABL.esperas.forEach(e => e.ko(err)); ABL.esperas.clear();
+      fin(false);
+    };
+    ABL.ws = ws;
+  });
+  return ABL.conectando;
+}
+function ablMensaje(ev) {
+  if (ev.data instanceof ArrayBuffer) {
+    const a = ABL.binario; ABL.binario = null;
+    const e = a && ABL.esperas.get(a.id);
+    if (!e) return;
+    ABL.esperas.delete(a.id);
+    e.ok(Object.assign({}, a, { datos: ev.data }));
+    return;
+  }
+  let m; try { m = JSON.parse(ev.data); } catch (er) { return; }
+  if (m.t === 'hola') { ABL.est = m; try { localStorage.setItem(ABL_VISTO, '1'); } catch (er) { } return; }
+  /* Ableton Link (ver ABLETON LINK): la hora del programa y la foto de la sesión. */
+  if (m.t === 'lr' || m.t === 'link') { linkMensaje(m); return; }
+  const e = ABL.esperas.get(m.id); if (!e) return;
+  if (m.t === 'fase') { if (e.aviso) e.aviso(m); return; }
+  if (m.t === 'proyecto') { ABL.binario = m; return; }
+  if (m.t === 'exportado' || m.t === 'hecho') { ABL.esperas.delete(m.id); e.ok(m); return; }
+  if (m.t === 'error') {
+    ABL.esperas.delete(m.id);
+    const er = new Error(m.codigo === 'cancelado' ? T('Cancelado') : ablTextoFallo(m));
+    er.codigo = m.codigo;
+    if (m.codigo === 'cancelado') er.cancelado = true;
+    e.ko(er);
+  }
+}
+function ablTextoFallo(m) {
+  if (m.codigo === 'version') return T('Ese set es de Live {v} y DawVert lee los de Live 11 y 12: ábrelo en Live, guárdalo y vuelve a importarlo').replace('{v}', m.msg);
+  if (m.codigo === 'dawvert') return T('DawVert no ha podido convertirlo') + (m.msg ? ': ' + m.msg : '');
+  const tx = {
+    ocupado: 'Ableton para Mac ya está convirtiendo otro proyecto',
+    als: 'Ese archivo no es un set de Live que se pueda leer',
+    dialogo: 'El Mac no ha podido abrir su diálogo',
+    carpeta: 'Esa carpeta no existe',
+    plazo: 'La conversión ha tardado demasiado',
+    finder: 'Ese proyecto ya no está donde se guardó'
+  }[m.codigo];
+  return tx ? T(tx) : T('Ableton para Mac: ') + (m.msg || m.codigo || T('Error'));
+}
+/* Una petición con su id y, si lleva, su binario detrás. `cancelado()` se
+   mira cada 150 ms y lo que pide se lo dice al programa, que cierra su
+   diálogo o para DawVert. */
+function ablPedir(m, binario, aviso, cancelado) {
+  const id = 'a' + (++ABL.n);
+  return new Promise((ok, ko) => {
+    let vigia = null;
+    const fin = f => v => { clearInterval(vigia); f(v); };
+    ABL.esperas.set(id, { ok: fin(ok), ko: fin(ko), aviso });
+    if (cancelado) vigia = setInterval(() => { if (cancelado() && ablVivo()) { ABL.ws.send(JSON.stringify({ t: 'cancelar', id })); clearInterval(vigia); } }, 150);
+    ABL.ws.send(JSON.stringify(Object.assign({ id }, m)));
+    if (binario) ABL.ws.send(binario);
+  });
+}
+/* ¿Está? Si no, se dice y se abre el diálogo que lo instala. */
+async function ablListo() {
+  if (await ablConectar(1500)) return true;
+  toast(T('Ableton para Mac no está funcionando en este ordenador'), 5000);
+  ablDialogo('instalar');
+  return false;
+}
+const ablLimpio = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+/* ---- DE LIVE A DAWNING ----
+   Con `archivo`, un .als soltado: llega sin su carpeta, así que las muestras
+   se buscan por la ruta completa que guarda el set. Sin él, el diálogo del
+   Mac, que sí la sabe. Lo que vuelve es un .dawproject que se abre como
+   cualquier otro, por `dawprojectAbrir`: se puede deshacer. */
+let ABL_CANCELAR = false;
+async function importarDeAbleton(archivo) {
+  if (!(await ablListo())) return;
+  ABL_CANCELAR = false;
+  modal('Importar de Ableton Live', `<div class="note-box" id="ablEstado"></div>`,
+    [['Cancelar', () => { ABL_CANCELAR = true; ablEstado(T('Cancelando…')); }, false, 'ablCancelar']]);
+  const ablEstado = t => { const e = $('#ablEstado'); if (e) e.textContent = t; };
+  ablEstado(archivo ? T('Enviando «{n}» al Mac…').replace('{n}', archivo.name) : T('Elige el set en la ventana del Mac…'));
+  const aviso = m => ablEstado(T('Convirtiendo «{n}» con DawVert…').replace('{n}', m.nombre || ''));
+  let r;
+  try {
+    r = archivo
+      ? await ablPedir({ t: 'importar_bytes', nombre: archivo.name }, await archivo.arrayBuffer(), aviso, () => ABL_CANCELAR)
+      : await ablPedir({ t: 'importar', titulo: T('Elige el set de Ableton Live que quieres abrir en DAWning') }, null, aviso, () => ABL_CANCELAR);
+  } catch (e) {
+    if (e.cancelado) { if ($('#ablEstado')) closeModal(); return; }
+    ablEstado(e.message);
+    const b = $('#ablCancelar'); if (b) b.style.display = 'none';
+    return;
+  }
+  ablEstado(T('Abriendo «{n}»…').replace('{n}', r.nombre));
+  let res;
+  try { res = await dawprojectAbrir(r.datos, r.nombre + '.dawproject'); }
+  catch (e) { ablEstado(T('No se pudo abrir: ') + e.message); return; }
+  const lineas = res.informe.map(([k, v]) => `<li>${T(k)}: <span translate="no">${ablLimpio(v)}</span></li>`);
+  if (r.faltan) lineas.push(`<li>${T('Audios del set que no están en este Mac')}: ${r.faltan}</li>`);
+  if (res.faltan.length) lineas.push(`<li>${T('Audios que faltan')}: <span translate="no">${ablLimpio(res.faltan.join(', '))}</span></li>`);
+  (P._avisos || []).forEach(a => lineas.push('<li>' + a + '</li>')); P._avisos = null;
+  if (lineas.length) modal('Importado de Ableton Live', `<div class="iomsg" style="margin:0">
+    <b translate="no">${ablLimpio(P.name)}</b> · ${P.tracks.length} ${T(P.tracks.length === 1 ? 'pista' : 'pistas')}, ${P.returns.length} ${T(P.returns.length === 1 ? 'retorno' : 'retornos')}
+    <ul style="margin:9px 0 0 18px">${lineas.join('')}</ul></div>`, [['Entendido', closeModal, true]]);
+  else { closeModal(); toast(T('Importado de Ableton Live') + ' · ' + P.name, 5000); }
+}
+
+/* ---- DE DAWNING A LIVE ----
+   El mismo diálogo que el DAWproject —qué hacer con el audio de los
+   instrumentos, cómo van las notas transportadas—, y el proyecto entero, con
+   sus audios, viaja al programa como un .dawproject. Allí el Mac pregunta la
+   carpeta y DawVert escribe «Nombre Project/Nombre.als» con las muestras en
+   Samples/Imported. */
+async function exportarAAbletonDialogo() {
+  if (!(await ablListo())) return;
+  const sig = midiTranspPistas();
+  let con = true, aud = true;
+  try { con = localStorage.getItem('dawning.midiTransp') !== '0'; aud = localStorage.getItem('dawning.dwpAudio') !== '0'; } catch (e) { }
+  const nInst = P.tracks.filter(dwpSinClips).length;
+  const m = modal('Exportar a Ableton Live', `
+    <div class="frow"><label>Audio de los instrumentos<div class="hint">Los instrumentos y efectos de DAWning no existen en Live</div></label>
+      <select class="num" id="xdAudio" style="width:260px">
+        <option value="1">${T('Renderizado, en una pista de audio al lado')}</option>
+        <option value="0">${T('Sin audio: sólo las notas')}</option>
+      </select></div>
+    ${sig.length ? `<div class="frow"><label>Notas</label>
+      <select class="num" id="xdTransp" style="width:260px">
+        <option value="1">${T('Como suenan, con la transposición')}</option>
+        <option value="0">${T('Como están escritas en los clips')}</option>
+      </select></div>` : ''}
+    <div class="frow"><label>Nombre del proyecto</label>
+      <input class="num" id="xdNombre" style="width:260px" value="${String(P.name || 'DAWning').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></div>
+    <div class="note-box" id="expEstado">${nInst} ${T(nInst === 1 ? 'pista suena sin clips —una MIDI con instrumento o una Drum Aux—.' : 'pistas suenan sin clips —MIDI con instrumento o Drum Aux—.')}
+      ${T('El Mac pregunta después dónde guardar el proyecto de Live.')}</div>
+    <div style="height:6px;background:var(--n1);border:1px solid var(--line);border-radius:2px;overflow:hidden;margin-top:-6px">
+      <div id="expBarra" style="height:100%;width:0;background:var(--amber);transition:width .12s linear"></div>
+    </div>
+  `, [['Cancelar exportación', () => { EXP_CANCELAR = true; const e = $('#expEstado'); if (e) e.textContent = T('Cancelando…'); }, false, 'expCancelar'],
+    ['Exportar', () => {
+      const op = { audio: $('#xdAudio').value === '1', conTransp: sig.length ? $('#xdTransp').value === '1' : false, nombre: $('#xdNombre').value.trim() };
+      try {
+        localStorage.setItem('dawning.dwpAudio', op.audio ? '1' : '0');
+        if (sig.length) localStorage.setItem('dawning.midiTransp', op.conTransp ? '1' : '0');
+      } catch (e) { }
+      exportarAAbleton(op);
+    }, true, 'expLanzar']]);
+  { const bx = $('#expCancelar'); if (bx) bx.style.display = 'none'; }
+  m.querySelector('#xdAudio').value = aud ? '1' : '0';
+  if (sig.length) m.querySelector('#xdTransp').value = con ? '1' : '0';
+}
+async function exportarAAbleton(op) {
+  if (EXPORTANDO) { toast('Ya hay una exportación en marcha'); return; }
+  const estado = m => { const e = $('#expEstado'); if (e) e.textContent = m; };
+  const barra = f => { const e = $('#expBarra'); if (e) e.style.width = clamp(f, 0, 1) * 100 + '%'; };
+  const cancelado = () => EXP_CANCELAR;
+  EXPORTANDO = true; EXP_CANCELAR = false;
+  { const bx = $('#expCancelar'); if (bx) bx.style.display = ''; const be = $('#expLanzar'); if (be) be.disabled = true; }
+  const terminar = () => {
+    EXPORTANDO = false;
+    const bx = $('#expCancelar'); if (bx) bx.style.display = 'none';
+    const be = $('#expLanzar'); if (be) be.disabled = false;
+  };
+  let r, x;
+  try {
+    r = await dawprojectConstruir(Object.assign({ estado: t => estado(T(t)), barra, cancelado }, op));
+    if (!(await ablConectar(1500))) throw new Error(T('Ableton para Mac no está funcionando en este ordenador'));
+    const datos = await zipWrite(r.archivos).arrayBuffer();
+    estado(T('Elige la carpeta en la ventana del Mac…'));
+    x = await ablPedir({ t: 'exportar', nombre: op.nombre || P.name || 'DAWning', titulo: T('Elige dónde guardar el proyecto de Live') }, datos,
+      () => estado(T('Convirtiendo a un set de Live con DawVert…')), cancelado);
+  } catch (e) {
+    /* Lo que dice el programa ya viene contado para quien lo lee; un fallo
+       de aquí, con su «Error:» delante. */
+    estado(e.cancelado || cancelado() ? T('Cancelado') : (e.codigo ? '' : T('Error: ')) + e.message);
+    barra(0); terminar(); return;
+  }
+  barra(1); terminar();
+  /* EL INFORME se queda en el diálogo, como en DAWproject, con el botón que
+     enseña el proyecto en el Finder. */
+  const e = $('#expEstado');
+  const donde = x.nombre + ' Project/' + x.nombre + '.als';
+  if (e) {
+    e.innerHTML = `<b>${T('Exportado')} «<span translate="no">${ablLimpio(donde)}</span>»</b> · ${r.pistas} ${T('pistas')}, ${r.clips} clips, ${x.muestras} ${T('muestras')}`
+      + (r.informe.length ? '<ul style="margin:6px 0 0 16px;padding:0">' + r.informe.map(([k, v]) => `<li>${T(k)}: <span translate="no">${ablLimpio(v)}</span></li>`).join('') + '</ul>' : '')
+      + `<div style="margin-top:8px"><button class="pill" data-ablfinder>${T('Mostrar en el Finder')}</button></div>`;
+    e.querySelector('[data-ablfinder]').onclick = () => ablFinder(x.ruta);
+  }
+  toast(`${T('Exportado')} «${donde}»`, 5000);
+}
+async function ablFinder(ruta) {
+  try {
+    if (!(await ablConectar(1500))) throw new Error(T('Ableton para Mac no está funcionando en este ordenador'));
+    await ablPedir({ t: 'finder', ruta });
+  } catch (e) { toast(e.message, 5000); }
+}
+
+/* EL INSTALADOR: el texto del bloque `ablmac` —un comentario de JavaScript,
+   para que el portero de sintaxis lo dé por bueno, con el programa, sus dos
+   ayudantes y los arreglos de DawVert dentro— con el puerto, el commit y la
+   versión puestos. Se descarga como .command y se abre en Terminal con
+   `bash`: un archivo bajado de una página no lleva permiso de ejecución. */
+function ablInstalador() {
+  const crudo = document.getElementById('ablmac').textContent;
+  const txt = crudo.slice(crudo.indexOf('/*') + 2, crudo.lastIndexOf('*/')).replace(/^\n/, '');
+  return txt.split('__PUERTO__').join(String(ABL.PUERTO)).split('__COMMIT__').join(ABL.COMMIT).split('__VERSION__').join(ABL.VERSION);
+}
+const ABL_ORDEN = 'bash ~/Downloads/instalar-ableton.command';
+const ABL_QUITAR = 'bash "$HOME/Library/Application Support/DAWning/Ableton/desinstalar.command"';
+const ABL_CARPETA = '~/Library/Application Support/DAWning/Ableton';
+
+/* EL DIÁLOGO: en acordeón, como el de Loop Kreaitor para Mac: Instalar,
+   Estado y Dónde está y cómo quitarlo. Mientras está abierto mira cada dos
+   segundos si el programa ha aparecido. */
+function ablCuerpo() {
+  const e = ABL.est, s = ABL.sec;
+  const sec = (k, titulo, html) => `<div class="mcpsec${s === k ? ' on' : ''}" data-sec="${k}"><button class="mcpcab" aria-expanded="${s === k}">${T(titulo)}</button><div class="mcpcue">${html}</div></div>`;
+  const cod = t => `<code translate="no">${ablLimpio(t)}</code>`;
+  const estado = e
+    ? `<p class="mcpest">✓ ${T('Funcionando')} · ${T('versión')} ${ablLimpio(e.version)}${e.simulado ? ' · simulado' : ''}</p>
+       <p class="mcpnota" translate="no">DawVert ${ablLimpio((e.dawvert || '').slice(0, 7))} · Python ${ablLimpio(e.python || '')}</p>
+       <p>${T('Si no eliges otra, los proyectos de Live se guardan en:')}<br>${cod(e.carpeta || '')}</p>
+       ${e.version !== ABL.VERSION ? `<p class="mcpnota">${T('Hay una versión nueva del programa: vuelve a pasar el instalador.')}</p>` : ''}`
+    : `<p class="mcpest">${T('No está funcionando en este ordenador. Si acabas de instalarlo, espera unos segundos.')}</p>`;
+  const ahora = e
+    ? `<p class="mcpest">${T('Ahora mismo sigue funcionando.')}</p>`
+    : `<p class="mcpest">${T('Ahora mismo no está funcionando en este ordenador.')}</p>`
+      + (ablConocido() ? `<p>${T('Si ya lo has quitado, que DAWning deje de buscarlo:')} <button class="pill" data-ablolvidar>${T('Olvidar Ableton para Mac')}</button></p>` : '');
+  return sec('instalar', 'Instalar en este Mac', `
+      <p>${T('Ableton para Mac es un programa pequeño que pasa los sets de Ableton Live a DAWning y los proyectos de DAWning a Live, con DawVert, el conversor libre de SatyrDiamond. Los diálogos para elegir el set y la carpeta son los del Mac.')}</p>
+      <p class="mcpnota">${T('Hace falta macOS 13 o posterior. No es un programa de Ableton: es de DAWning. Todo se queda en el ordenador: la primera vez se bajan DawVert de GitHub y su Python, unos 250 MB.')}</p>
+      <ol class="mcplista">
+        <li>${T('Descarga el instalador:')} <button class="pill on" data-abldesc>${T('Descargar el instalador')}</button></li>
+        <li>${T('Abre Terminal (Aplicaciones ▸ Utilidades), pega esta línea y pulsa Intro:')}<br>${cod(ABL_ORDEN)} <button class="pill" data-ablcopiar>${T('Copiar')}</button>
+          <br><span class="mcpnota">${T('Si el navegador lo guardó en otra carpeta, escribe «bash » y arrastra el archivo a la ventana de Terminal.')}</span></li>
+        <li>${T('Tarda un par de minutos. Cuando termine, DAWning lo encuentra solo y arranca con el Mac.')}</li>
+      </ol>`)
+    + sec('estado', 'Estado', estado)
+    + sec('quitar', 'Dónde está y cómo quitarlo', `
+      <p><b>${T('Dónde está')}</b></p>
+      <p>${cod(ABL_CARPETA)}</p>
+      <p class="mcpnota">${T('Es una carpeta oculta: en el Finder, ⌘⇧G y pega la ruta. No hay una aplicación con icono: es un programa sin ventana que arranca solo con la sesión.')}</p>
+      <p><b>${T('Cómo quitarlo')}</b></p>
+      <ol class="mcplista">
+        <li>${T('Abre Terminal (Aplicaciones ▸ Utilidades), pega esta línea y pulsa Intro:')}<br>${cod(ABL_QUITAR)} <button class="pill" data-ablcopiar2>${T('Copiar')}</button></li>
+        <li>${T('Para el programa, quita su arranque con la sesión y borra su carpeta, con DawVert y su Python. Los proyectos de Live que haya hecho se quedan donde los guardaste.')}</li>
+      </ol>
+      ${ahora}`);
+}
+function ablOlvidar() {
+  try { localStorage.removeItem(ABL_VISTO); } catch (e) { }
+  const ws = ABL.ws;
+  ABL.ws = null; ABL.est = null; ABL.binario = null;
+  if (ws) { try { ws.close(); } catch (e) { } }
+}
+function ablPintar() {
+  const caja = document.querySelector('#modal [data-abldlg]');
+  if (!caja) return false;
+  caja.innerHTML = ablCuerpo();
+  traducirDialogo && traducirDialogo(caja);
+  caja.querySelectorAll('.mcpcab').forEach(b => b.onclick = () => { const k = b.parentNode.dataset.sec; ABL.sec = ABL.sec === k ? null : k; ablPintar(); });
+  const q = s => caja.querySelector(s);
+  if (q('[data-abldesc]')) q('[data-abldesc]').onclick = () => dl(new Blob([ablInstalador()], { type: 'application/x-sh' }), 'instalar-ableton.command');
+  const copiar = t => { try { navigator.clipboard.writeText(t); toast(T('Copiado')); } catch (er) { } };
+  if (q('[data-ablcopiar]')) q('[data-ablcopiar]').onclick = () => copiar(ABL_ORDEN);
+  if (q('[data-ablcopiar2]')) q('[data-ablcopiar2]').onclick = () => copiar(ABL_QUITAR);
+  if (q('[data-ablolvidar]')) q('[data-ablolvidar]').onclick = () => { ablOlvidar(); toast(T('DAWning ha olvidado Ableton para Mac')); ablPintar(); };
+  return true;
+}
+function ablDialogo(sec) {
+  if (sec) ABL.sec = sec;
+  modal('Ableton para Mac', '<div data-abldlg></div>', []);
+  ablPintar();
+  let firma = '';
+  const mira = async () => {
+    if (!document.querySelector('#modal [data-abldlg]') || !$('#veil').classList.contains('on')) return;
+    await ablConectar(800);
+    const f = JSON.stringify(ABL.est);
+    if (f !== firma) { firma = f; if (ABL.est && ABL.sec === 'instalar' && f !== 'null') ABL.sec = 'estado'; ablPintar(); }
+    setTimeout(mira, 2000);
+  };
+  mira();
+}

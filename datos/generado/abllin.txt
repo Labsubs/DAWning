@@ -1,0 +1,2358 @@
+#!/bin/bash
+# =============================================================================
+#  Instalar Ableton para Linux — el puente de DAWning con Ableton Live y con
+#  Ableton Link. Este archivo lo ha fabricado DAWning (Archivo ▸ Conectar ▸
+#  Ableton para Linux…). Se abre en un terminal con:
+#
+#      bash "$(xdg-user-dir DOWNLOAD 2>/dev/null || echo ~/Downloads)/instalar-ableton.sh"
+#
+#  Live no tiene versión para Linux, pero los sets viajan igual (un .als de
+#  quien use Live, a DAWning; un proyecto de DAWning, a Live) y Link sincroniza
+#  el tempo con todo lo que lo hable en la red.
+#  Qué hace, en este orden, y nada más:
+#   1. comprueba que es Linux con sitio en el disco;
+#   2. instala uv (el gestor de Python de Astral) en ~/.local/bin si no está;
+#   3. baja DawVert de GitHub (SatyrDiamond/DawVert, GPL-3.0) en un commit fijo
+#      y le aplica los arreglos de DAWning;
+#   4. crea su Python (3.10) con lo que DawVert necesita —y websockets, y
+#      aalink (GPL-3.0+), que trae Ableton Link para la sincronización—;
+#   5. escribe el programa servidor.py y sus ayudantes;
+#   6. lo deja arrancando con la sesión (systemd --user; si no hay, con el
+#      arranque automático del escritorio) en 127.0.0.1:__PUERTO__, donde sólo
+#      DAWning en este ordenador puede hablarle.
+#  Los diálogos para elegir un set o una carpeta son los de zenity o kdialog.
+#  Todo queda en «${XDG_DATA_HOME:-~/.local/share}/DAWning/Ableton». Para quitarlo:
+#      bash "${XDG_DATA_HOME:-$HOME/.local/share}/DAWning/Ableton/desinstalar.sh"
+#  Licencias: aalink es GPL-3.0+ y Ableton Link, GPL-2.0+. DawVert es GPL-3.0 y va como programa aparte, con su código y
+#  los cambios que se le hacen (dawvert_parches.diff) en la misma carpeta.
+# =============================================================================
+set -euo pipefail
+
+PUERTO=__PUERTO__
+COMMIT=__COMMIT__
+VERSION=__VERSION__
+DIR="${XDG_DATA_HOME:-$HOME/.local/share}/DAWning/Ableton"
+UNIDAD=dawning-ableton.service
+UDIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+AUTO="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/dawning-ableton.desktop"
+PY="$DIR/.venv/bin/python"
+
+if [[ -t 1 ]]; then B=$'\033[1m'; V=$'\033[1;32m'; R=$'\033[1;31m'; C=$'\033[1;36m'; D=$'\033[2m'; N=$'\033[0m'; else B=; V=; R=; C=; D=; N=; fi
+paso() { printf '\n%s→ %s%s\n' "$C" "$1" "$N"; }
+bien() { printf '  %s✓%s %s\n' "$V" "$N" "$1"; }
+fallo() { printf '\n%s✗ %s%s\n\n' "$R" "$1" "$N" >&2; exit 1; }
+trap 'printf "\n%s✗ La instalación se ha parado en la línea %s.%s Puedes volver a lanzarla: lo hecho no se repite.\n\n" "$R" "$LINENO" "$N" >&2' ERR
+
+printf '\n%sAbleton para Linux %s%s · el puente de DAWning con Ableton Live y Link\n' "$B" "$VERSION" "$N"
+printf '%sCarpeta: %s%s\n' "$D" "$DIR" "$N"
+
+# ---------------------------------------------------------------- 1. el ordenador
+paso "Comprobando el ordenador"
+[[ "$(uname -s)" == Linux ]] || fallo "Este instalador es para Linux."
+for c in curl tar patch sha256sum; do command -v $c >/dev/null 2>&1 || fallo "Hace falta $c (por ejemplo: sudo apt install $c)."; done
+mkdir -p "$DIR"
+LIBRE=$(( $(df -Pk "$DIR" | awk 'NR==2 {print $4}') / 1048576 ))
+(( LIBRE >= 2 )) || fallo "Hacen falta unos 2 GB libres y hay $LIBRE GB."
+bien "$(. /etc/os-release 2>/dev/null && echo "${PRETTY_NAME:-Linux}" || echo Linux), $(uname -m), $LIBRE GB libres"
+if ! command -v zenity >/dev/null 2>&1 && ! command -v kdialog >/dev/null 2>&1; then
+  printf '  %sSin zenity ni kdialog no se pueden elegir sets ni carpetas (sí soltar un .als en DAWning): sudo apt install zenity%s\n' "$D" "$N"
+fi
+
+# ---------------------------------------------------------------- 2. uv
+paso "uv (gestor de Python)"
+export PATH="$HOME/.local/bin:$PATH"
+if command -v uv >/dev/null 2>&1; then
+  bien "ya estaba: $(uv --version)"
+else
+  curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh >/dev/null
+  command -v uv >/dev/null 2>&1 || fallo "No se pudo instalar uv."
+  bien "instalado: $(uv --version)"
+fi
+
+# ---------------------------------------------------------------- 3. DawVert
+paso "DawVert (SatyrDiamond, GitHub) con los arreglos de DAWning"
+cat > "$DIR/dawvert_parches.diff" <<'ABLETON_DIFF'
+diff --git a/functions/xtramath.py b/functions/xtramath.py
+index fc60dc58..022f7fd7 100644
+--- a/functions/xtramath.py
++++ b/functions/xtramath.py
+@@ -64,8 +64,8 @@ def do_math(inputv, mathtype, val1, val2, val3, val4):
+ 	elif mathtype == 'log_r': return math.log(val1,inputv)
+ 	elif mathtype == 'note2freq': return note_data.note_to_freq(inputv)
+ 	elif mathtype == 'freq2note': return note_data.freq_to_note(inputv)
+-	elif mathtype == 'from_db': return note_data.from_db(inputv)
+-	elif mathtype == 'to_db': return note_data.to_db(inputv)
++	elif mathtype == 'from_db': return from_db(inputv)
++	elif mathtype == 'to_db': return to_db(max(inputv, 1e-9))
+ 	elif mathtype == 'floatbyteint2float': return struct.unpack("<f", struct.pack("<I", int(inputv)))[0]
+ 	elif mathtype == 'freq_20k_to_one': return (math.log(max(20, inputv)/20) / math.log(1000)) if inputv != 0 else 0
+ 	elif mathtype == 'freq_20k_from_one': return 20 * 1000**inputv
+diff --git a/objects/convproj/automation.py b/objects/convproj/automation.py
+index 1759df63..7e8ecb86 100644
+--- a/objects/convproj/automation.py
++++ b/objects/convproj/automation.py
+@@ -53,18 +53,19 @@ class cvpj_s_automation:
+ 			self.u_pl_ticks = other.u_pl_ticks
+ 			self.pl_ticks = other.pl_ticks
+ 
++		# DAWning: la rama de los puntos marcaba `u_nopl_ticks` en vez de
++		# `u_nopl_points`, y luego se mezclaban unos ticks que no había (None);
++		# y sólo se mezcla lo que el otro trae (11-oct-2026).
+ 		if not self.u_nopl_points:
+ 			self.u_nopl_points = other.u_nopl_points
+ 			self.nopl_points = other.nopl_points
+-		else:
+-			self.u_nopl_ticks = True
++		elif other.u_nopl_points and other.nopl_points is not None:
+ 			self.nopl_points.merge(other.nopl_points)
+ 
+ 		if not self.u_nopl_ticks:
+ 			self.u_nopl_ticks = other.u_nopl_ticks
+ 			self.nopl_ticks = other.nopl_ticks
+-		else:
+-			self.u_nopl_ticks = True
++		elif other.u_nopl_ticks and other.nopl_ticks is not None:
+ 			self.nopl_ticks.merge(other.nopl_ticks)
+ 
+ 
+@@ -297,7 +298,8 @@ class cvpj_autoloc:
+ 		else: return False
+ 
+ 	def __str__(self):
+-		return ';'.join(self.autoloc)
++		# DAWning: un destino sin id (None) rompía al escribir el mensaje de depuración (11-oct-2026)
++		return ';'.join(str(x) for x in self.autoloc)
+ 
+ 	def __repr__(self):
+ 		return ';'.join(self.autoloc)
+diff --git a/objects/convproj/autopoints.py b/objects/convproj/autopoints.py
+index 34636405..21883d5b 100644
+--- a/objects/convproj/autopoints.py
++++ b/objects/convproj/autopoints.py
+@@ -5,6 +5,7 @@ from functions import xtramath
+ from objects.convproj import time
+ import bisect
+ import math
++import copy  # DAWning: `merge` usa copy.deepcopy y no se importaba (11-oct-2026)
+ 
+ class cvpj_s_autopoint:
+ 	__slots__ = ['pos','pos_real','value','type','tension','extra']
+diff --git a/objects/convproj/project.py b/objects/convproj/project.py
+index 875d4144..b272e9e4 100644
+--- a/objects/convproj/project.py
++++ b/objects/convproj/project.py
+@@ -116,6 +116,7 @@ class cvpj_fxchannel:
+ class cvpj_scene:
+ 	def __init__(self):
+ 		self.visual = visual.cvpj_visual()
++		self.tempo = None  # el tempo de la escena, en negras por minuto (parche DAWning)
+ 
+ class cvpj_scenepl:
+ 	def __init__(self):
+diff --git a/objects/convproj/tracks.py b/objects/convproj/tracks.py
+index c0af8474..f2cfc83b 100644
+--- a/objects/convproj/tracks.py
++++ b/objects/convproj/tracks.py
+@@ -327,6 +327,10 @@ class cvpj_track:
+ 		self.placements.change_timings(time_ppq, time_float)
+ 		for laneid, lane_obj in self.lanes.items():
+ 			lane_obj.placements.change_timings(time_ppq, time_float)
++		# las escenas también (parche DAWning)
++		for sceneid, scene_lanes in self.scenes.items():
++			for laneid, scene_pl in scene_lanes.items():
++				scene_pl.change_timings(time_ppq, time_float)
+ 		self.time_float = time_float
+ 		self.time_ppq = time_ppq
+ 		self.timemarkers.change_timings(time_ppq, time_float)
+diff --git a/objects/file_proj/_ableton/midiclip.py b/objects/file_proj/_ableton/midiclip.py
+index 1f38b02e..2bbf489c 100644
+--- a/objects/file_proj/_ableton/midiclip.py
++++ b/objects/file_proj/_ableton/midiclip.py
+@@ -145,9 +145,9 @@ class ableton_x_MidiNoteEvent:
+ 			self.Velocity = float(xmltag.get('Velocity'))
+ 			if VelocityDeviation != None: self.VelocityDeviation = float(VelocityDeviation)
+ 			if Probability != None: self.Probability = float(Probability)
+-			self.OffVelocity = int(xmltag.get('OffVelocity'))
+-			self.IsEnabled = bool(['false','true'].index(xmltag.get('IsEnabled')))
+-			self.NoteId = int(xmltag.get('NoteId'))
++			self.OffVelocity = int(float(xmltag.get('OffVelocity', 64)))
++			self.IsEnabled = xmltag.get('IsEnabled', 'true') != 'false'
++			self.NoteId = int(xmltag.get('NoteId', 0))
+ 
+ 	def write(self, xmltag):
+ 		x_MidiNoteEvent = ET.SubElement(xmltag, "MidiNoteEvent")
+@@ -208,7 +208,7 @@ class ableton_PerNoteEventList:
+ 	__slots__ = ['NoteId','CC','Events']
+ 	def __init__(self, xmltag):
+ 		if xmltag:
+-			self.NoteId = int(xmltag.get('NoteId'))
++			self.NoteId = int(xmltag.get('NoteId', 0))
+ 			self.CC = int(xmltag.get('CC'))
+ 			x_Events = xmltag.findall('Events')[0]
+ 			self.Events = [ableton_x_PerNoteEvent(x) for x in x_Events.findall('PerNoteEvent')]
+diff --git a/objects/file_proj/_ableton/samplepart.py b/objects/file_proj/_ableton/samplepart.py
+index 1b4286b4..8fc42392 100644
+--- a/objects/file_proj/_ableton/samplepart.py
++++ b/objects/file_proj/_ableton/samplepart.py
+@@ -77,7 +77,7 @@ class ableton_SampleWarpProperties:
+ 		self.FluctuationTexture = float(get_value(xmltag, 'FluctuationTexture', 25))
+ 		self.TransientResolution = int(get_value(xmltag, 'TransientResolution', 6))
+ 		self.TransientLoopMode = int(get_value(xmltag, 'TransientLoopMode', 2))
+-		self.TransientEnvelope = int(get_value(xmltag, 'TransientEnvelope', 100))
++		self.TransientEnvelope = int(float(get_value(xmltag, 'TransientEnvelope', 100)))  # DAWning: Live lo guarda con decimales (11-oct-2026)
+ 		self.ComplexProFormants = float(get_value(xmltag, 'ComplexProFormants', 100))
+ 		self.ComplexProEnvelope = int(get_value(xmltag, 'ComplexProEnvelope', 128))
+ 		self.IsWarped = get_bool(xmltag, 'IsWarped', False)
+diff --git a/objects/file_proj/_ableton/tracks.py b/objects/file_proj/_ableton/tracks.py
+index 349ed2df..5eb68e75 100644
+--- a/objects/file_proj/_ableton/tracks.py
++++ b/objects/file_proj/_ableton/tracks.py
+@@ -10,6 +10,9 @@ from objects.file_proj import proj_ableton
+ 
+ import xml.etree.ElementTree as ET
+ 
++# cuántas escenas tiene el set: lo cambia la salida de Live (parche DAWning)
++ESCENAS = [8]
++
+ class ableton_MainSequencer:
+ 	def __init__(self, xmltag, tracktype):
+ 		self.tracktype = tracktype
+@@ -187,15 +190,29 @@ class ableton_Recorder:
+ 		add_value(x_Recorder, 'TakeCounter', self.TakeCounter)
+ 
+ class ableton_ClipSlot:
+-	__slots__ = ['HasStop','NeedRefreeze']
++	# la ranura lleva su clip, si lo tiene (parche DAWning)
++	__slots__ = ['HasStop','NeedRefreeze','Clip','ClipType']
+ 	def __init__(self, xmltag):
+ 		self.HasStop = get_bool(xmltag, 'HasStop', True)
+ 		self.NeedRefreeze = get_bool(xmltag, 'NeedRefreeze', True)
++		self.Clip = None
++		self.ClipType = None
++		if xmltag is not None:
++			x_Value = xmltag.find('ClipSlot/Value')
++			if x_Value is not None:
++				for x_Clip in x_Value:
++					if x_Clip.tag == 'MidiClip': self.Clip, self.ClipType = ableton_MidiClip(x_Clip), 'MidiClip'
++					if x_Clip.tag == 'AudioClip': self.Clip, self.ClipType = ableton_AudioClip(x_Clip), 'AudioClip'
++					break
+ 
+ 	def write(self, xmltag):
+ 		add_value(xmltag, 'LomId', 0)
+ 		x_ClipSlot = ET.SubElement(xmltag, "ClipSlot")
+-		ET.SubElement(x_ClipSlot, "Value")
++		x_Value = ET.SubElement(x_ClipSlot, "Value")
++		if self.Clip is not None:
++			x_Clip = ET.SubElement(x_Value, self.ClipType)
++			x_Clip.set('Id', '0')
++			self.Clip.write(x_Clip)
+ 		add_bool(xmltag, 'HasStop', self.HasStop)
+ 		add_bool(xmltag, 'NeedRefreeze', self.NeedRefreeze)
+ 
+@@ -612,7 +629,7 @@ class ableton_GroupTrack:
+ 		add_value(x_AudioTrack, 'LinkedTrackGroupId', self.LinkedTrackGroupId)
+ 
+ 		x_Slots = ET.SubElement(x_AudioTrack, "Slots")
+-		for n in range(8):
++		for n in range(ESCENAS[0]):
+ 			x_GroupTrackSlot = ET.SubElement(x_Slots, "GroupTrackSlot")
+ 			x_GroupTrackSlot.set('Id', str(n))
+ 			add_value(x_GroupTrackSlot, 'LomId', 0)
+diff --git a/objects/file_proj/proj_ableton.py b/objects/file_proj/proj_ableton.py
+index 8a7e1259..9c2280a4 100644
+--- a/objects/file_proj/proj_ableton.py
++++ b/objects/file_proj/proj_ableton.py
+@@ -27,7 +27,7 @@ class ableton_Scene:
+ 		self.Name = get_value(xmltag, 'Name', '')
+ 		self.Annotation = get_value(xmltag, 'Annotation', '')
+ 		self.Color = int(get_value(xmltag, 'Color', -1))
+-		self.Tempo = int(get_value(xmltag, 'Tempo', 120))
++		self.Tempo = float(get_value(xmltag, 'Tempo', 120))  # con decimales (parche DAWning)
+ 		self.IsTempoEnabled = get_bool(xmltag, 'IsTempoEnabled', False)
+ 		self.TimeSignatureId = int(get_value(xmltag, 'TimeSignatureId', 201))
+ 		self.IsTimeSignatureEnabled = get_bool(xmltag, 'IsTimeSignatureEnabled', False)
+@@ -38,7 +38,7 @@ class ableton_Scene:
+ 		add_value(xmltag, 'Name', self.Name)
+ 		add_value(xmltag, 'Annotation', self.Annotation)
+ 		add_value(xmltag, 'Color', self.Color)
+-		add_value(xmltag, 'Tempo', self.Tempo)
++		add_value(xmltag, 'Tempo', int(self.Tempo) if float(self.Tempo).is_integer() else self.Tempo)
+ 		add_bool(xmltag, 'IsTempoEnabled', self.IsTempoEnabled)
+ 		add_value(xmltag, 'TimeSignatureId', self.TimeSignatureId)
+ 		add_bool(xmltag, 'IsTimeSignatureEnabled', self.IsTimeSignatureEnabled)
+diff --git a/objects/file_proj/proj_dawproject.py b/objects/file_proj/proj_dawproject.py
+index f5000be8..cdc6ced8 100644
+--- a/objects/file_proj/proj_dawproject.py
++++ b/objects/file_proj/proj_dawproject.py
+@@ -134,12 +134,84 @@ class dawproject_arrangement:
+ 		if self.timesignatureautomation: self.timesignatureautomation.write(tempxml, 'TimeSignatureAutomation')
+ 		if self.markers: self.markers.write(tempxml)
+ 
++# ----------------------------------------- SCENES (parche DAWning) -----------------------------------------
++
++class dawproject_clipslot:
++	def __init__(self):
++		self.id = ''
++		self.track = ''
++		self.hasStop = None
++		self.clip = None
++
++	def read(self, xml_data, track=''):
++		self.id = xml_data.attrib.get('id', '')
++		self.track = xml_data.attrib.get('track', track)
++		if 'hasStop' in xml_data.attrib: self.hasStop = xml_data.attrib['hasStop'] == 'true'
++		for x_part in xml_data:
++			if x_part.tag == 'Clip':
++				self.clip = clips.dawproject_clip()
++				self.clip.read(x_part)
++
++	def write(self, xmltag):
++		tempxml = ET.SubElement(xmltag, 'ClipSlot')
++		if self.id: tempxml.set('id', self.id)
++		if self.track: tempxml.set('track', self.track)
++		if self.hasStop != None: tempxml.set('hasStop', 'true' if self.hasStop else 'false')
++		if self.clip: self.clip.write(tempxml)
++
++class dawproject_scene:
++	def __init__(self):
++		self.id = ''
++		self.name = None
++		self.slots = []
++		self.tempo = None
++		self.tempo_param = None
++		self.puntos = []  # (parámetro, primer valor) de cada envolvente de la escena
++
++	def read(self, xml_data):
++		self.id = xml_data.attrib.get('id', '')
++		self.name = xml_data.attrib.get('name', None)
++		def baja(x, track):
++			for x_part in x:
++				if x_part.tag == 'Lanes': baja(x_part, x_part.attrib.get('track', track))
++				if x_part.tag == 'ClipSlot':
++					slot_obj = dawproject_clipslot()
++					slot_obj.read(x_part, track)
++					self.slots.append(slot_obj)
++				if x_part.tag == 'Points':
++					param, valor = None, None
++					for x_p in x_part:
++						if x_p.tag == 'Target': param = x_p.attrib.get('parameter')
++						if x_p.tag == 'RealPoint' and valor == None: valor = float(x_p.attrib.get('value', 'nan'))
++					if param and valor != None: self.puntos.append((param, valor))
++		baja(xml_data, '')
++
++	def write(self, xmltag):
++		tempxml = ET.SubElement(xmltag, 'Scene')
++		if self.id: tempxml.set('id', self.id)
++		if self.name: tempxml.set('name', self.name)
++		x_lanes = ET.SubElement(tempxml, 'Lanes')
++		if self.id: x_lanes.set('id', self.id+'__lanes')
++		x_lanes.set('timeUnit', 'beats')
++		if self.tempo and self.tempo_param:
++			x_pts = ET.SubElement(x_lanes, 'Points')
++			if self.id: x_pts.set('id', self.id+'__tempo')
++			x_pts.set('unit', 'bpm')
++			x_tg = ET.SubElement(x_pts, 'Target')
++			x_tg.set('parameter', self.tempo_param)
++			x_rp = ET.SubElement(x_pts, 'RealPoint')
++			x_rp.set('time', '0')
++			x_rp.set('value', str(self.tempo))
++			x_rp.set('interpolation', 'hold')
++		for x in self.slots: x.write(x_lanes)
++
+ class dawproject_song:
+ 	def __init__(self):
+ 		self.tracks = []
+ 		self.application = dawproject_application()
+ 		self.transport = dawproject_transport()
+ 		self.arrangement = dawproject_arrangement()
++		self.scenes = []
+ 		self.metadata = {}
+ 
+ 	def load_from_data(self, input_data):
+@@ -148,6 +220,12 @@ class dawproject_song:
+ 			if x_part.tag == 'Application': self.application.read(x_part)
+ 			if x_part.tag == 'Transport': self.transport.read(x_part)
+ 			if x_part.tag == 'Arrangement': self.arrangement.read(x_part)
++			if x_part.tag == 'Scenes':
++				for x_scene in x_part:
++					if x_scene.tag == 'Scene':
++						scene_obj = dawproject_scene()
++						scene_obj.read(x_scene)
++						self.scenes.append(scene_obj)
+ 			if x_part.tag == 'Structure': 
+ 				for x_trackpart in x_part:
+ 					if x_trackpart.tag == 'Track': 
+@@ -184,6 +262,9 @@ class dawproject_song:
+ 		xstructure = ET.SubElement(x_root, 'Structure')
+ 		for t in self.tracks: t.write(xstructure)
+ 		self.arrangement.write(x_root)
++		if self.scenes:
++			x_scenes = ET.SubElement(x_root, 'Scenes')
++			for x in self.scenes: x.write(x_scenes)
+ 
+ 		xmlstr = minidom.parseString(ET.tostring(x_root)).toprettyxml(indent="\t")
+ 		return xmlstr.encode("UTF-8")
+diff --git a/plugins/input/r_ableton.py b/plugins/input/r_ableton.py
+index b09211c2..3835b321 100644
+--- a/plugins/input/r_ableton.py
++++ b/plugins/input/r_ableton.py
+@@ -16,13 +16,20 @@ DEBUG_DISABLE_SAMPLER = False
+ 	
+ def sampleref__get(convproj_obj, alssampleref_obj):
+ 	filename = alssampleref_obj.FileRef.Path
+-	sampleref_obj = convproj_obj.sampleref__add(filename, filename, 'win')
++	sampleref_obj = convproj_obj.sampleref__add(filename, filename, 'unix' if filename.startswith('/') else 'win')
+ 	sampleref_obj.dur_samples = alssampleref_obj.DefaultDuration
+ 	sampleref_obj.hz = alssampleref_obj.DefaultSampleRate
+ 	sampleref_obj.timebase = sampleref_obj.hz
+ 	sampleref_obj.dur_sec = sampleref_obj.dur_samples / sampleref_obj.hz
+ 	return filename
+ 
++def con_ranuras(track_obj, mainseq, cliptype):
++	# el arreglo y, detrás, los clips de la vista Session (parche DAWning)
++	for ev in mainseq.ClipTimeable.Events: yield track_obj.placements, ev
++	for n, slot in (mainseq.ClipSlotList or {}).items():
++		if getattr(slot, 'Clip', None) is not None and slot.ClipType == cliptype:
++			yield track_obj.scene__add(str(n), 'main'), (0, slot.ClipType, slot.Clip)
++
+ def doparam(alsparam, varname, vartype, i_fallback, i_loc, i_addmul): 
+ 	global autoid_assoc
+ 	out_value = alsparam.Manual if alsparam.exists else i_fallback
+@@ -481,8 +488,8 @@ class input_ableton(plugins.base):
+ 
+ 				if not DEBUG_DISABLE_PLACEMENTS:
+ 					
+-					for clipid, cliptype, clipobj in mainseq.ClipTimeable.Events:
+-						placement_obj = track_obj.placements.add_audio()
++					for pls_obj, (clipid, cliptype, clipobj) in con_ranuras(track_obj, mainseq, 'AudioClip'):
++						placement_obj = pls_obj.add_audio()
+ 						placement_obj.time.set_startend(clipobj.CurrentStart*4, clipobj.CurrentEnd*4)
+ 						placement_obj.visual.name = clipobj.Name
+ 						placement_obj.visual.color.from_colorset_num(colordata, clipobj.Color)
+@@ -642,8 +649,8 @@ class input_ableton(plugins.base):
+ 
+ 				if not DEBUG_DISABLE_PLACEMENTS:
+ 					
+-					for clipid, cliptype, clipobj in als_track.DeviceChain.MainSequencer.ClipTimeable.Events:
+-						placement_obj = track_obj.placements.add_notes()
++					for pls_obj, (clipid, cliptype, clipobj) in con_ranuras(track_obj, als_track.DeviceChain.MainSequencer, 'MidiClip'):
++						placement_obj = pls_obj.add_notes()
+ 						placement_obj.time.set_startend(clipobj.CurrentStart*4, clipobj.CurrentEnd*4)
+ 						placement_obj.visual.name = clipobj.Name
+ 						placement_obj.visual.color.from_colorset_num(colordata, clipobj.Color)
+@@ -653,6 +660,9 @@ class input_ableton(plugins.base):
+ 							placement_obj.timesig_auto.add_point(t.Time, [t.Numerator, t.Denominator])
+ 
+ 						for _, e in clipobj.Envelopes.items():
++							# DAWning: una envolvente de clip que no es de un controlador MIDI
++							# (la de un parámetro de un dispositivo) dejaba `mpetype` sin definir (11-oct-2026)
++							mpetype = None
+ 							if int(e.PointeeId) in midictrls: 
+ 								ccnum = midictrls[int(e.PointeeId)]
+ 
+@@ -710,4 +720,18 @@ class input_ableton(plugins.base):
+ 												autopoint_obj.value = autopoints[1]/autodiv
+ 
+ 
++		# la vista Session: cada clip desde 0, y las escenas con su nombre (parche DAWning)
++		hay_escenas = False
++		for _, track_obj in convproj_obj.track__iter():
++			for _, scene_lanes in track_obj.scenes.items():
++				for _, scene_pl in scene_lanes.items():
++					for pl in list(scene_pl.pl_notes) + list(scene_pl.pl_audio):
++						pl.time.position = 0
++						hay_escenas = True
++		if hay_escenas or any(s.IsTempoEnabled for s in (project_obj.Scenes or {}).values()):
++			for n, als_scene in sorted((project_obj.Scenes or {}).items()):
++				scene_obj = convproj_obj.scene__add(str(n))
++				if als_scene.Name: scene_obj.visual.name = als_scene.Name
++				if als_scene.IsTempoEnabled: scene_obj.tempo = float(als_scene.Tempo)
++
+ 		autoid_assoc.output(convproj_obj)
+\ No newline at end of file
+diff --git a/plugins/input/r_dawproject.py b/plugins/input/r_dawproject.py
+index 687ec370..2ee7d251 100644
+--- a/plugins/input/r_dawproject.py
++++ b/plugins/input/r_dawproject.py
+@@ -55,9 +55,16 @@ def do_masterparams(convproj_obj, dp_channel, paramset):
+ 	do_param(convproj_obj, paramset, dp_channel.pan, 'pan', None, 'float', ['master', 'pan'])
+ 	do_param(convproj_obj, paramset, dp_channel.volume, 'vol', None, 'float', ['master', 'vol'])
+ 
++# los envíos apuntan al CANAL del retorno y los retornos se guardan por PISTA (parche DAWning)
++CANAL_A_PISTA = {}
++def mapa_canales(dp_tracks):
++	for dp_track in dp_tracks:
++		if dp_track.channel is not None and dp_track.channel.id: CANAL_A_PISTA[dp_track.channel.id] = dp_track.id
++		if getattr(dp_track, 'tracks', None): mapa_canales(dp_track.tracks)
++
+ def do_sends(convproj_obj, track_obj, dp_channel):
+ 	for send in dp_channel.sends:
+-		send_obj = track_obj.sends.add(send.destination, send.id, 1)
++		send_obj = track_obj.sends.add(CANAL_A_PISTA.get(send.destination, send.destination), send.id, 1)
+ 		do_param(convproj_obj, send_obj.params, send.volume, 'amount', None, 'float', ['send', send.id, 'amount'])
+ 
+ def do_devices(convproj_obj, track_obj, ismaster, dp_devices):
+@@ -140,7 +147,8 @@ def do_tracks(convproj_obj, dp_tracks, groupid):
+ 			if groupid: track_obj.group = groupid
+ 			if dp_channel.solo: track_obj.params.add('solo', dp_channel.solo=='true', 'bool')
+ 
+-		if dp_track.contentType == 'tracks' and dp_channel.role == 'master': 
++		# un grupo es «submix» en el esquema de DAWproject; DawVert sólo leía «master» (parche DAWning, 1.5)
++		if dp_track.contentType == 'tracks' and dp_channel.role in ('master', 'submix'): 
+ 			track_obj = convproj_obj.fx__group__add(dp_track.id)
+ 			do_visual(track_obj, dp_track)
+ 			do_groupparams(convproj_obj, dp_channel, track_obj.params, dp_track.id)
+@@ -224,13 +232,21 @@ def do_audio(convproj_obj, npa_obj, audio_obj):
+ 	npa_obj.sample.sampleref = filepath
+ 	return sampleref_obj
+ 
++# DAWning: el tempo del proyecto, para los clips de audio sin warp (11-oct-2026)
++TEMPO_PROYECTO = [120.0]
++
+ def do_audioclip(convproj_obj, npa_obj, inclip):
+ 	if inclip.fadeTimeUnit == 'beats':
+-		if inclip.fadeInTime: npa_obj.fade_in.set_dur(inclip.FadeInLength, 'beats')
+-		if inclip.fadeOutTime: npa_obj.fade_out.set_dur(inclip.FadeInLength, 'beats')
++		if inclip.fadeInTime: npa_obj.fade_in.set_dur(inclip.fadeInTime, 'beats')
++		if inclip.fadeOutTime: npa_obj.fade_out.set_dur(inclip.fadeOutTime, 'beats')
+ 
+ 	if inclip.audio: 
+ 		sampleref_obj = do_audio(convproj_obj, npa_obj, inclip.audio)
++		# DAWning: un clip de audio sin Warps suena a su velocidad. Sin decirle
++		# el tempo, la salida de Live ponía los marcadores como si el proyecto
++		# fuera a 120 y en Live sonaba a tempo/120 (11-oct-2026).
++		if not inclip.warps:
++			npa_obj.sample.stretch.set_rate_speed(TEMPO_PROYECTO[0], 1.0, False)
+ 	if inclip.warps:
+ 		if inclip.warps.audio:
+ 			stretch_algo = inclip.warps.audio.algorithm
+@@ -267,6 +283,8 @@ def do_audioauto(npa_obj, mpepoints):
+ 			if mpetype == 'pitch': 
+ 				npa_obj.sample.pitch = outval
+ 			if mpetype == 'gain': 
++				# DAWning: una ganancia en decibelios también vale (11-oct-2026)
++				if mpepoints.unit == 'decibel': outval = 10**(outval/20)
+ 				npa_obj.sample.vol = outval
+ 			if mpetype == 'formant': 
+ 				npa_obj.sample.stretch.params['formant'] = outval
+@@ -299,6 +317,19 @@ def do_clips(convproj_obj, track_obj, clip, clips):
+ 			for points in inclip.lanes.points:
+ 				do_audioauto(npa_obj, points)
+ 
++def do_clip(convproj_obj, track_obj, clip):
++	if clip.notes: do_notes(track_obj, clip, clip.notes)
++	if clip.clips: do_clips(convproj_obj, track_obj, clip, clip.clips)
++	# DAWning: un clip de audio con ganancia o transposición lleva su Audio o
++	# sus Warps dentro de un Lanes, junto a los Points (11-oct-2026)
++	elif clip.warps or clip.audio or (clip.lanes and (clip.lanes.warps or clip.lanes.audio)):
++		import copy
++		dentro = copy.copy(clip); dentro.time = 0
++		fuera = copy.copy(clip); fuera.playStart = 0
++		class _cs: pass
++		cs = _cs(); cs.clips = [dentro]
++		do_clips(convproj_obj, track_obj, fuera, cs)
++
+ class input_dawproject(plugins.base):
+ 	def __init__(self): pass
+ 	def is_dawvert_plugin(self): return 'input'
+@@ -368,15 +399,16 @@ class input_dawproject(plugins.base):
+ 		convproj_obj.timesig[1] = int(dp_timesig.denominator)
+ 
+ 		do_param(convproj_obj, convproj_obj.params, project_obj.transport.Tempo, 'bpm', None, 'float', ['main', 'bpm'])
++		try: TEMPO_PROYECTO[0] = float(project_obj.transport.Tempo.value) or 120.0
++		except (TypeError, ValueError): TEMPO_PROYECTO[0] = 120.0
++		CANAL_A_PISTA.clear(); mapa_canales(project_obj.tracks)
+ 		do_tracks(convproj_obj, project_obj.tracks, None)
+ 
+ 		for lane in project_obj.arrangement.lanes.lanes:
+ 			if lane.track in trackdata:
+ 				track_obj = trackdata[lane.track]
+ 				if track_obj:
+-					for clip in lane.clips.clips:
+-						if clip.notes: do_notes(track_obj, clip, clip.notes)
+-						if clip.clips: do_clips(convproj_obj, track_obj, clip, clip.clips)
++					for clip in lane.clips.clips: do_clip(convproj_obj, track_obj, clip)
+ 				for points in lane.points:
+ 					target_obj = points.target
+ 					if target_obj.parameter:
+@@ -386,6 +418,24 @@ class input_dawproject(plugins.base):
+ 						for point in points.points_bool: 
+ 							convproj_obj.automation.add_autopoint(autoloc, 'bool', point.time, point.value, 'instant')
+ 
++		# las escenas, a la vista Session: cada clip en su pista y su escena (parche DAWning)
++		id_tempo = project_obj.transport.Tempo.id
++		tempos = [next((v for p, v in scene.puntos if id_tempo and p == id_tempo), None) for scene in project_obj.scenes]
++		if any(slot.clip for scene in project_obj.scenes for slot in scene.slots) or any(tempos):
++			for n, scene in enumerate(project_obj.scenes):
++				scene_obj = convproj_obj.scene__add(str(n))
++				if scene.name: scene_obj.visual.name = scene.name
++				if tempos[n]: scene_obj.tempo = tempos[n]
++			for n, scene in enumerate(project_obj.scenes):
++				for slot in scene.slots:
++					if slot.clip == None: continue
++					track_obj = trackdata.get(CANAL_A_PISTA.get(slot.track, slot.track))
++					if not track_obj: continue
++					class _pista: pass
++					de_paso = _pista()
++					de_paso.placements = track_obj.scene__add(str(n), 'main')
++					do_clip(convproj_obj, de_paso, slot.clip)
++
+ 		timesigauto = project_obj.arrangement.timesignatureautomation
+ 		if timesigauto:
+ 			for point in timesigauto.points:
+diff --git a/plugins/output/ableton.py b/plugins/output/ableton.py
+index e9a044af..34bb37f0 100644
+--- a/plugins/output/ableton.py
++++ b/plugins/output/ableton.py
+@@ -13,6 +13,7 @@ from objects.file_proj._ableton.param import ableton_parampart
+ from objects.file_proj._ableton.samplepart import ableton_MultiSamplePart
+ from objects.file_proj._ableton.automation import ableton_AutomationEnvelope
+ from objects.file_proj._ableton.automation import ableton_ReceiveTarget
++from objects.file_proj._ableton import tracks as als_tracks
+ from objects import counter
+ from objects import globalstore
+ import numpy as np
+@@ -448,6 +449,26 @@ def do_effects(convproj_obj, als_track, fxslots_audio):
+ 
+ TIMESIGVALS = [1,2,4,8,16]
+ 
++# ---- la vista Session: track.scenes, a las ranuras (parche DAWning) ----
++def escenas_de(convproj_obj, track_obj, cual):
++	orden = {sid: n for n, sid in enumerate(convproj_obj.scenes)}
++	for sid, scene_lanes in track_obj.scenes.items():
++		if sid not in orden: continue
++		for _, scene_pl in scene_lanes.items():
++			if cual == 'pl_audio': scene_pl.remove_nested()
++			for pl in getattr(scene_pl, cual):
++				yield orden[sid], pl
++				break
++			break
++
++def a_ranura(als_track, n):
++	mainseq = als_track.DeviceChain.MainSequencer
++	_, cliptype, clip = mainseq.ClipTimeable.Events.pop()
++	slots = mainseq.ClipSlotList
++	while n not in slots: slots[len(slots)] = als_tracks.ableton_ClipSlot(None)
++	slots[n].Clip = clip
++	slots[n].ClipType = cliptype
++
+ def get_timesig(timesig):
+ 	timesig_numerator = timesig[0]-3
+ 	timesig_denominator = (TIMESIGVALS.index(timesig[1]) if timesig[1] in TIMESIGVALS else 1)
+@@ -625,7 +646,8 @@ def do_audioclips(convproj_obj, pls_audio, track_color, als_track):
+ 
+ 			warpmarker_obj = proj_ableton.ableton_WarpMarker(None)
+ 			warpmarker_obj.BeatTime = lastpoint.beat+0.03125
+-			warpmarker_obj.SecTime = lastpoint.second+((0.03125/2)/lastpoint.speed)
++			# DAWning: con un solo punto de warp no hay velocidad (None) (11-oct-2026)
++			warpmarker_obj.SecTime = lastpoint.second+((0.03125/2)/(lastpoint.speed or 1))
+ 			als_audioclip.WarpMarkers[len(stretch_obj.warppoints)+1] = warpmarker_obj
+ 
+ 			if AUDWARPVERBOSE: print(str(warpmarker_obj.BeatTime).ljust(18), warpmarker_obj.SecTime)
+@@ -746,8 +768,9 @@ def add_track(convproj_obj, project_obj, trackid, track_obj):
+ 
+ 		if not DEBUG_IGNORE_PLACEMENTS:
+ 			track_obj.placements.pl_notes.remove_overlaps()
+-			for clipid, notespl_obj in enumerate(track_obj.placements.pl_notes):
++			for clipid, notespl_obj, ranura in [(c, p, None) for c, p in enumerate(track_obj.placements.pl_notes)] + [(0, p, n) for n, p in escenas_de(convproj_obj, track_obj, 'pl_notes')]:
+ 				als_midiclip = als_track.add_midiclip(clipid)
++				if ranura is not None: a_ranura(als_track, ranura)
+ 				als_midiclip.Color = notespl_obj.visual.color.closest_color_index(colordata, track_color)
+ 				if notespl_obj.visual.name: als_midiclip.Name = fixtxt(notespl_obj.visual.name)
+ 				als_midiclip.Time = notespl_obj.time.position
+@@ -1089,6 +1112,9 @@ def add_track(convproj_obj, project_obj, trackid, track_obj):
+ 		if not DEBUG_IGNORE_PLACEMENTS:
+ 			track_obj.placements.pl_audio.sort()
+ 			do_audioclips(convproj_obj, track_obj.placements.pl_audio, track_color, als_track)
++			for ranura, audiopl_obj in escenas_de(convproj_obj, track_obj, 'pl_audio'):
++				do_audioclips(convproj_obj, [audiopl_obj], track_color, als_track)
++				a_ranura(als_track, ranura)
+ 
+ 	if track_obj.type in ['instrument', 'audio']:
+ 		do_effects(convproj_obj, als_track, track_obj.plugslots.slots_audio)
+@@ -1261,6 +1287,26 @@ class output_ableton(plugins.base):
+ 			returnid, return_obj = alsdata
+ 			project_obj.SendsPre[num] = False
+ 
++		# las escenas: su nombre, y tantas como haga falta (parche DAWning)
++		if convproj_obj.scenes:
++			total = max(8, len(convproj_obj.scenes))
++			als_tracks.ESCENAS[0] = total
++			for n in range(total):
++				if n not in project_obj.Scenes: project_obj.Scenes[n] = proj_ableton.ableton_Scene(None)
++			for n, sid in enumerate(convproj_obj.scenes):
++				nombre = convproj_obj.scenes[sid].visual.name
++				if nombre: project_obj.Scenes[n].Name = fixtxt(nombre)
++				tempo = getattr(convproj_obj.scenes[sid], 'tempo', None)
++				if tempo:
++					project_obj.Scenes[n].Tempo = float(tempo)
++					project_obj.Scenes[n].IsTempoEnabled = True
++			for tipo, als_track in project_obj.Tracks:
++				if tipo in ['midi', 'audio']:
++					for seq in [als_track.DeviceChain.MainSequencer, als_track.DeviceChain.FreezeSequencer]:
++						if seq.ClipSlotList:
++							for n in range(total):
++								if n not in seq.ClipSlotList: seq.ClipSlotList[n] = als_tracks.ableton_ClipSlot(None)
++
+ 		project_obj.Transport.LoopOn = convproj_obj.loop_active
+ 		project_obj.Transport.LoopStart = convproj_obj.loop_start
+ 		project_obj.Transport.LoopLength = convproj_obj.loop_end-convproj_obj.loop_start
+diff --git a/plugins/output/dawproject.py b/plugins/output/dawproject.py
+index 33d791f9..492e1624 100644
+--- a/plugins/output/dawproject.py
++++ b/plugins/output/dawproject.py
+@@ -175,6 +175,31 @@ def make_dp_audio(convproj_obj, samplepart_obj):
+ 				dp_warps.points.append(dp_warppoint)
+ 				maxlen = warppoint.beat
+ 
++			# DAWning: el clip sigue hasta el final del audio a la velocidad del
++			# último tramo. Live guarda esa velocidad en un marcador de más, 1/32
++			# de pulso detrás del último, que el lector de Live quita después de
++			# calcularla: sin este punto, un clip con un solo marcador llegaba sin
++			# velocidad y con el clip de dentro de duración 0 (12-oct-2026).
++			pts = stretch_obj.warppoints
++			dur = sampleref_obj.dur_sec
++			if pts and dur:
++				ult = pts[-1]
++				vel = ult.speed
++				if not vel and len(pts) > 1 and pts[-1].second != pts[-2].second:
++					vel = ((pts[-1].beat - pts[-2].beat) / 2) / (pts[-1].second - pts[-2].second)
++				if vel and vel > 0 and dur > ult.second + 1e-6:
++					dp_warppoint = clips.dawproject_warppoint()
++					dp_warppoint.time = ult.beat + (dur - ult.second) * 2 * vel
++					dp_warppoint.contentTime = dur
++					dp_warps.points.append(dp_warppoint)
++					maxlen = dp_warppoint.time
++		elif sampleref_obj.dur_sec:
++			# DAWning: sin warp el audio suena a su velocidad (y a la del tono, si
++			# es un clip de Live transportado): dura sus segundos al tempo del
++			# proyecto. Antes salía 0 y el clip de dentro no duraba nada (12-oct-2026).
++			tam = stretch_obj.calc_tempo_size if stretch_obj.calc_tempo_size != 1 or stretch_obj.bpm != 120 else bpm / 120
++			maxlen = sampleref_obj.dur_sec * 2 * tam
++
+ 		zip_filepath = 'audio/'+basename
+ 		dp_audio.file.set(zip_filepath)
+ 
+@@ -563,13 +588,16 @@ class output_dawproject(plugins.base):
+ 						send_obj = track_obj.sends.data[returnid]
+ 						dp_send = make_send(send_obj, returnid)
+ 						dp_track.channel.sends.append(dp_send)
++						# la automatización del envío iba al convproj y no salía (parche DAWning)
++						if send_obj.sendautoid:
++							from_cvpj_auto(convproj_obj, lane_obj.points, ['send', send_obj.sendautoid, 'amount'], 'float', dp_send.volume.id, None)
+ 
+ 		for returnid, return_obj in master_returns.items():
+ 			dp_track = maketrack_return(convproj_obj, return_obj, returnid)
+ 			for ireturnid, x in master_returns.items():
+ 				if ireturnid in return_obj.sends.data:
+ 					send_obj = return_obj.sends.data[ireturnid]
+-					dp_send = make_send(send_obj, returnid)
++					dp_send = make_send(send_obj, ireturnid)
+ 					dp_track.channel.sends.append(dp_send)
+ 			project_obj.tracks.append(dp_track)
+ 
+@@ -603,6 +631,43 @@ class output_dawproject(plugins.base):
+ 				point_obj.denominator = value[1]
+ 				dp_timesig.points.append(point_obj)
+ 
++		# la vista Session, como escenas (parche DAWning)
++		if convproj_obj.scenes:
++			orden = {sid: n for n, sid in enumerate(convproj_obj.scenes)}
++			escenas = []
++			for n, sid in enumerate(convproj_obj.scenes):
++				scene_obj = proj_dawproject.dawproject_scene()
++				scene_obj.id = 'scene__'+str(n)
++				nombre = convproj_obj.scenes[sid].visual.name
++				if nombre: scene_obj.name = nombre
++				tempo = getattr(convproj_obj.scenes[sid], 'tempo', None)
++				if tempo:
++					scene_obj.tempo = tempo
++					scene_obj.tempo_param = dp_tempo.id
++				escenas.append(scene_obj)
++			hay = False
++			for trackid, track_obj in convproj_obj.track__iter():
++				if track_obj.type not in ['instrument', 'audio', 'hybrid']: continue
++				for sid, scene_lanes in track_obj.scenes.items():
++					if sid not in orden: continue
++					for _, scene_pl in scene_lanes.items():
++						class _pista: pass
++						de_paso = _pista()
++						de_paso.placements = scene_pl
++						carril = _pista()
++						carril.clips = clips.dawproject_clips()
++						make_clips('track__'+trackid, convproj_obj, de_paso, carril, trackid)
++						if carril.clips.clips:
++							slot_obj = proj_dawproject.dawproject_clipslot()
++							slot_obj.id = 'slot__'+trackid+'__'+str(orden[sid])
++							slot_obj.track = 'track__'+trackid
++							slot_obj.hasStop = True
++							slot_obj.clip = carril.clips.clips[0]
++							escenas[orden[sid]].slots.append(slot_obj)
++							hay = True
++						break
++			if hay or any(x.tempo for x in escenas): project_obj.scenes = escenas
++
+ 		dp_obj = project_obj.metadata
+ 		meta_obj = convproj_obj.metadata
+ 
+ABLETON_DIFF
+FIRMA="$COMMIT $(sha256sum "$DIR/dawvert_parches.diff" | cut -c1-16)"
+if [[ -f "$DIR/DawVert/.firma" && "$(cat "$DIR/DawVert/.firma")" == "$FIRMA" ]]; then
+  bien "ya estaba (${COMMIT:0:7})"
+else
+  TMP="$(mktemp -d)"
+  curl -fL --progress-bar "https://codeload.github.com/SatyrDiamond/DawVert/tar.gz/$COMMIT" -o "$TMP/dv.tgz"
+  tar -xzf "$TMP/dv.tgz" -C "$TMP"
+  (cd "$TMP/DawVert-$COMMIT" && patch -p1 --forward --silent < "$DIR/dawvert_parches.diff") || fallo "Los arreglos de DAWning no casan con DawVert ${COMMIT:0:7}."
+  rm -rf "$DIR/DawVert"
+  mv "$TMP/DawVert-$COMMIT" "$DIR/DawVert"
+  echo "$COMMIT" > "$DIR/DawVert/.commit"
+  echo "$FIRMA" > "$DIR/DawVert/.firma"
+  rm -rf "$TMP"
+  bien "bajado y arreglado (${COMMIT:0:7})"
+fi
+
+# ---------------------------------------------------------------- 4. Python y librerías
+paso "Python 3.10 y librerías"
+[[ -x "$PY" ]] || uv venv --quiet --python 3.10 "$DIR/.venv"
+# Las versiones con las que se probó en el Mac; `av` y aalink, sólo en rueda
+# (las hay para Linux x86-64 y ARM64).
+uv pip install --quiet --python "$PY" --only-binary av \
+  "varint==1.0.2" "numpy==2.2.6" "mido==1.3.3" "lxml==6.1.3" "chardet==7.6.0" "av>=15.1,<18" \
+  "beautifulsoup4==4.15.0" "blackboxprotobuf==1.0.1" "protobuf==3.10.0" "pypng==0.20220715.0" "rpp==0.5" \
+  "websockets>=13,<16" "aalink==0.2.3"
+(cd "$DIR/DawVert" && "$PY" -c 'from objects import core; import websockets, av, aalink; print("DawVert listo · websockets", websockets.__version__, "· av", av.__version__, "· Link")') > "$DIR/.prueba" 2>&1 \
+  || { cat "$DIR/.prueba" >&2; fallo "DawVert no arranca con este Python."; }
+bien "$(tail -1 "$DIR/.prueba")"
+rm -f "$DIR/.prueba"
+
+# ---------------------------------------------------------------- 5. el programa
+paso "El programa Ableton para Linux"
+cat > "$DIR/servidor.py" <<'ABLETON_SERVIDOR_PY'
+#!/usr/bin/env python3
+"""Ableton para Mac — el puente de DAWning con Ableton Live (11-oct-2026).
+
+Lord Labsubs: «vamos con la opción 1»: un programa del Mac, propio, que hace en
+un paso lo que hasta ahora se hacía a mano con DawVert —el .als de Live a
+DAWning y DAWning a un proyecto de Live—, con los diálogos del Mac para elegir
+el set y la carpeta.
+
+Lo fabrica e instala DAWning (Archivo ▸ Ableton Live… ▸ Instalar), como LoopAI
+para Mac. Vive en «~/Library/Application Support/DAWning/Ableton» con su
+Python, DawVert (github.com/SatyrDiamond/DawVert, GPL-3.0, en un commit fijo y
+con los arreglos de DAWning aplicados) y tres ayudantes: `l12a11.py` (un set de
+Live 12 a la forma de Live 11, que es la que DawVert lee, con las rutas de las
+muestras resueltas), `als_muestras.py` (después de DawVert, las muestras al
+`Samples/Imported` del proyecto, como lo deja Live) y `als_plugins.py` (los
+plugins VST3 y AU con su estado, que DawVert no pasa: ver PLUGINS, abajo).
+
+Escucha por WebSocket en 127.0.0.1, sólo a orígenes de este ordenador:
+  hola                         → su estado
+  importar {titulo}            → diálogo del Mac para elegir el .als; vuelve
+                                 `proyecto` —con `plugins` y `pluginsFuera`— y,
+                                 detrás, el .dawproject en binario
+  importar_bytes {nombre} + ‹binario .als›
+                               → lo mismo con un .als soltado en DAWning, que
+                                 llega sin su ruta: las muestras se buscan por
+                                 la ruta absoluta que guarda el set
+  exportar {nombre, titulo} + ‹binario .dawproject›
+                               → diálogo del Mac para elegir la carpeta;
+                                 escribe «‹carpeta›/‹nombre› Project/‹nombre›.als»
+                                 —sin pisar nada: «‹nombre› 2»…— y vuelve
+                                 `exportado` —con `plugins`, `pluginsFuera`
+                                 (los nombres de los que no van) y `carriles`—
+  finder {ruta}                → enseña en el Finder un proyecto que ha hecho él
+  cancelar {id}                → para lo que esté haciendo esa petición
+ABLETON LINK (1.3, 21-oct-2026). Lord Labsubs pidió Link en DAWning; una página
+no puede abrir sockets UDP, así que lo hace este programa con aalink (Artem
+Popov, GPL-3.0+, sobre la librería de Ableton, GPL-2.0+), y DAWning le habla
+por esta misma conexión:
+  lr {a}                       → lr {a, h}: el reloj de Link en microsegundos,
+                                 para que la página sepa qué hora es aquí
+  link_on {on, bpm, q, ss}     → entra en la sesión o sale; vuelve `link`
+  link_tempo {bpm} · link_q {q} · link_ss {on}
+  link_jugar {on, h?, b?}      → arrancar (en el instante h, con el pulso b
+                                 de Link) o parar la sesión
+Mientras está dentro, manda `link {h, b, bpm, peers, playing, q, ss}` cada
+100 ms: el pulso b de Link en el instante h. Sólo una conexión manda en Link a
+la vez —la última que lo encendió— y al cerrarse sale de la sesión: un DAWning
+cerrado no se queda de participante fantasma.
+PLUGINS (1.5, 8-dic-2026). Lord Labsubs: «si importo un proyecto de Ableton Live
+con VST, también se cargaran esos VST con los ajustes del proyecto original … y
+al revés». DawVert no los pasa (sin su base de plugins no sabe el id de un
+VST3, no conoce los AU y se cae con un Vst3Plugin sin estado), así que van
+aparte, con `als_plugins.py`: al importar, `meter` los lee del set y los pone
+en el .dawproject que ha hecho DawVert; al exportar, `apartar` los quita del
+.dawproject antes de DawVert y `poner` los escribe en el .als que sale. En la
+1.5 DawVert lee también los grupos de DAWning (`role="submix"`), que antes se
+perdían con todas sus pistas.
+Los fallos vuelven como `error {codigo, msg}`; `cancelado` si se canceló o se
+cerró el diálogo. Una conversión a la vez.
+
+LINUX (18-dic-2026, port a Linux, fase 5): el mismo programa, con su
+instalador de Linux (`instalar-linux.sh`, systemd --user). Live no hay para
+Linux, pero los sets sí viajan (de y para quien use Live en otro ordenador) y
+Link sincroniza con todo lo que lo hable en la red (Bitwig, Renoise, otros
+DAWning…). Los diálogos, con zenity o kdialog (el que haya); «Mostrar en el
+Finder», con el gestor de archivos (FileManager1 por D-Bus, o xdg-open de la
+carpeta). En el Mac no cambia nada: por eso sigue siendo la 1.6.
+
+WINDOWS (18-dic-2026, port a Windows, fase 6): el mismo programa, con su
+instalador de PowerShell (`instalar-windows.ps1`, arranque al iniciar sesión
+con pythonw, sin ventana). Live para Windows sí existe: los sets se abren allí
+igual que en el Mac. Los diálogos son los de Windows (los de Windows Forms, por
+PowerShell); «Mostrar en el Finder», el Explorador con el archivo marcado. Los
+programas que lanza van sin ventana de consola.
+
+Con --simulado no abre diálogos ni el Finder: los diálogos contestan lo que
+digan --prueba-als y --prueba-carpeta (o se dan por cancelados). DawVert sí
+corre de verdad: es lo que prueban las pruebas de DAWning.
+"""
+import argparse, asyncio, datetime, json, os, re, shutil, subprocess, sys, time, uuid
+from pathlib import Path
+try:
+    import aalink               # Ableton Link: sin él, todo lo demás sigue igual
+except Exception:
+    aalink = None
+
+# 1.4 (8-nov-2026): el tempo de cada escena de la vista Sesión, de ida y de vuelta
+#   (los arreglos de DawVert: `IsTempoEnabled`/`Tempo` ⇄ una envolvente del tempo en la escena).
+# 1.5 (8-dic-2026): los plugins VST3 y AU, de ida y de vuelta (`als_plugins.py`), y los
+#   grupos de DAWning, que DawVert no leía (`role="submix"`).
+VERSION = '1.6'
+PROTOCOLO = 1
+AQUI = Path(__file__).resolve().parent
+PUERTO = 9913
+MAX_MENSAJE = 4 * 2**30         # un .dawproject con todo su audio dentro
+PLAZO_DAWVERT = 900             # segundos
+SISTEMA = 'windows' if os.name == 'nt' else 'mac' if sys.platform == 'darwin' else 'linux'
+NOMBRE = 'Ableton para ' + {'windows': 'Windows', 'mac': 'Mac', 'linux': 'Linux'}[SISTEMA]
+
+
+def carpeta_musica():
+    """La carpeta de Música: en Linux, la que diga xdg-user-dir (va en el
+    idioma del escritorio: «Música», «Musik»…); en Windows, la de la cuenta
+    (puede estar en OneDrive o movida a otro disco)."""
+    if SISTEMA == 'windows':
+        try:
+            import ctypes
+            b = ctypes.create_unicode_buffer(260)
+            if ctypes.windll.shell32.SHGetFolderPathW(None, 13, None, 0, b) == 0 and Path(b.value).is_dir():   # CSIDL_MYMUSIC
+                return Path(b.value)
+        except Exception:
+            pass
+    if SISTEMA == 'linux':
+        try:
+            d = subprocess.run(['xdg-user-dir', 'MUSIC'], capture_output=True, text=True, timeout=3).stdout.strip()
+            if d and Path(d).is_dir() and Path(d) != Path.home():
+                return Path(d)
+        except Exception:
+            pass
+    return Path.home() / 'Music'
+
+
+class Cancelado(Exception):
+    pass
+
+
+class Fallo(Exception):
+    def __init__(self, codigo, msg=''):
+        super().__init__(msg or codigo)
+        self.codigo, self.msg = codigo, msg
+
+
+# Con pythonw (Windows, arranque sin ventana) no hay consola: sys.stdout y
+# sys.stderr son None, y el registro va a ableton.log junto al programa.
+if sys.stdout is None or sys.stderr is None:
+    _registro = open(AQUI / 'ableton.log', 'a', encoding='utf-8', buffering=1)
+    sys.stdout = sys.stdout or _registro
+    sys.stderr = sys.stderr or _registro
+# En Windows, lo que lanza este programa (DawVert, los diálogos) va sin
+# ventana de consola, que si no se abriría y cerraría a cada paso.
+SIN_VENTANA = {'creationflags': 0x08000000} if os.name == 'nt' else {}   # CREATE_NO_WINDOW
+
+
+def log(*a):
+    print(time.strftime('%Y-%m-%d %H:%M:%S'), *a, flush=True)
+
+
+def limpio(nombre, largo=80):
+    """Un nombre de archivo sin barras, dos puntos ni caracteres de control
+    (en Windows, tampoco < > " | ? * ni los nombres reservados: CON, NUL…)."""
+    n = re.sub(r'[\x00-\x1f/:\\]+' if SISTEMA != 'windows' else r'[\x00-\x1f/:\\<>"|?*]+', ' ', str(nombre or '')).strip().strip('.')
+    n = re.sub(r'\s+', ' ', n)[:largo].strip()
+    if SISTEMA == 'windows' and re.fullmatch(r'(?i)(con|prn|aux|nul|com\d|lpt\d)(\..*)?', n):
+        n = n + '_'
+    return n or 'DAWning'
+
+
+def ultima_linea(texto):
+    """La línea que explica un fallo de DawVert: la última que no es INFO."""
+    ls = [l.strip() for l in texto.splitlines() if l.strip() and ' INFO |' not in l and 'Daw Conversion Tool' not in l]
+    return ls[-1][:300] if ls else ''
+
+
+class Servidor:
+    def __init__(self, a):
+        self.simulado = a.simulado
+        self.puerto = a.puerto
+        self.dawvert = Path(a.dawvert).resolve() if a.dawvert else AQUI / 'DawVert'
+        self.datos = Path(a.datos).resolve() if a.datos else AQUI
+        self.trabajo = self.datos / 'trabajo'
+        self.prueba_als = a.prueba_als
+        self.prueba_carpeta = a.prueba_carpeta
+        self.prueba_espera = a.prueba_espera or 0
+        self.py = sys.executable
+        # Arrancado con pythonw, DawVert y los ayudantes van con python.exe (el
+        # de al lado): con salida que se pueda leer, y sin ventana (SIN_VENTANA).
+        if Path(self.py).name.lower() == 'pythonw.exe' and (Path(self.py).parent / 'python.exe').is_file():
+            self.py = str(Path(self.py).parent / 'python.exe')
+        self.ocupado = None
+        self.cancelados = set()
+        self.proc = {}               # id → proceso en marcha (osascript o DawVert)
+        self.creados = set()         # lo que se puede enseñar en el Finder
+        self.revelados = []          # en simulado, lo que se habría enseñado
+        self.link = None             # la sesión de Ableton Link, una para todas las conexiones
+        self.link_ws = None          # la conexión que manda en ella
+        self.link_tarea = None
+        shutil.rmtree(self.trabajo, ignore_errors=True)
+
+    # ------------------------------------------------------------ ajustes
+    def ajustes(self):
+        try:
+            return json.loads((self.datos / 'ajustes.json').read_text(encoding='utf-8'))
+        except Exception:
+            return {}
+
+    def guardar(self, **kv):
+        a = self.ajustes()
+        a.update(kv)
+        try:
+            (self.datos / 'ajustes.json').write_text(json.dumps(a, ensure_ascii=False), encoding='utf-8')
+        except Exception as e:
+            log('no se pudieron guardar los ajustes:', e)
+
+    def carpeta_exportar(self):
+        c = self.ajustes().get('carpeta')
+        if c and Path(c).is_dir():
+            return Path(c)
+        return carpeta_musica() / 'Ableton' / 'DAWning'
+
+    def carpeta_importar(self):
+        c = self.ajustes().get('carpeta_als')
+        if c and Path(c).is_dir():
+            return Path(c)
+        for d in (carpeta_musica() / 'Ableton', carpeta_musica(), Path.home()):
+            if d.is_dir():
+                return d
+        return Path.home()
+
+    def commit(self):
+        try:
+            return (self.dawvert / '.commit').read_text().strip()
+        except Exception:
+            return ''
+
+    def estado(self):
+        return {'t': 'hola', 'v': PROTOCOLO, 'version': VERSION, 'simulado': self.simulado,
+                'dawvert': self.commit(), 'ocupado': bool(self.ocupado),
+                'carpeta': str(self.carpeta_exportar()),
+                'python': '.'.join(map(str, sys.version_info[:3])),
+                'link': aalink is not None, 'sistema': SISTEMA}
+
+    # ------------------------------------------------------------ procesos
+    async def correr(self, id_, args, cwd=None, plazo=120):
+        """Un proceso que se puede cancelar desde DAWning: devuelve su código y
+        su salida. Cancelar lo mata y levanta Cancelado."""
+        p = await asyncio.create_subprocess_exec(*[str(x) for x in args], cwd=str(cwd) if cwd else None,
+                                                 stdin=asyncio.subprocess.DEVNULL,
+                                                 stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, **SIN_VENTANA)
+        self.proc[id_] = p
+        try:
+            out, _ = await asyncio.wait_for(p.communicate(), plazo)
+        except asyncio.TimeoutError:
+            p.kill()
+            await p.wait()
+            raise Fallo('plazo', 'Ha tardado demasiado')
+        finally:
+            self.proc.pop(id_, None)
+        if id_ in self.cancelados:
+            raise Cancelado()
+        return p.returncode, out.decode('utf-8', 'replace')
+
+    @staticmethod
+    def ficha():
+        """El nombre del archivo que ve DawVert, y con él la carpeta donde saca
+        las muestras: con el número del proceso, para saber de quién es."""
+        return f'dv{os.getpid()}-' + uuid.uuid4().hex[:12]
+
+    def nuevo_tmp(self):
+        d = self.trabajo / uuid.uuid4().hex[:12]
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+
+    def limpiar(self, tmp, ficha):
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
+        # DawVert saca las muestras de un .dawproject a __samples_extracted/<nombre del archivo>
+        for k in ('extracted', 'downloaded', 'generated', 'converted'):
+            shutil.rmtree(self.dawvert / f'__samples_{k}' / ficha, ignore_errors=True)
+
+    # ------------------------------------------------------------ diálogos
+    async def osascript(self, id_, guion, *args):
+        try:
+            code, out = await self.correr(id_, ['/usr/bin/osascript', '-e', guion, *args], plazo=3600)
+        except FileNotFoundError:
+            raise Fallo('dialogo', 'No hay osascript: ¿es un Mac?')
+        if code != 0:
+            if '-128' in out:
+                raise Cancelado()
+            raise Fallo('dialogo', out.strip()[:300])
+        return out.strip()
+
+    async def simular_dialogo(self, id_):
+        """En simulado, el diálogo «tarda» --prueba-espera segundos, y se
+        puede cancelar mientras tanto, como el de verdad."""
+        fin = time.time() + self.prueba_espera
+        while time.time() < fin:
+            if id_ in self.cancelados:
+                raise Cancelado()
+            await asyncio.sleep(0.05)
+
+    # -- fuera del Mac: zenity o kdialog
+    @staticmethod
+    def entorno_grafico():
+        """El servicio de systemd --user puede haber arrancado antes que el
+        escritorio, sin DISPLAY: se toma del gestor de la sesión."""
+        env = dict(os.environ)
+        if env.get('DISPLAY') or env.get('WAYLAND_DISPLAY'):
+            return env
+        try:
+            out = subprocess.run(['systemctl', '--user', 'show-environment'], capture_output=True, text=True, timeout=3).stdout
+            for linea in out.splitlines():
+                k, _, v = linea.partition('=')
+                if k in ('DISPLAY', 'WAYLAND_DISPLAY', 'XAUTHORITY', 'DBUS_SESSION_BUS_ADDRESS', 'XDG_RUNTIME_DIR', 'XDG_CURRENT_DESKTOP'):
+                    env[k] = v
+        except Exception:
+            pass
+        return env
+
+    async def dialogo_linux(self, id_, titulo, inicio, carpeta=False):
+        env = self.entorno_grafico()
+        if not (env.get('DISPLAY') or env.get('WAYLAND_DISPLAY')):
+            raise Fallo('dialogo', 'No hay escritorio donde abrir el diálogo')
+        kde = 'KDE' in env.get('XDG_CURRENT_DESKTOP', '').upper()
+        ordenes = []
+        zen = shutil.which('zenity')
+        kdi = shutil.which('kdialog')
+        if zen:
+            ordenes.append([zen, '--file-selection', '--title', titulo, '--filename', str(inicio) + '/']
+                           + (['--directory'] if carpeta else ['--file-filter', 'Ableton Live (*.als) | *.als *.ALS']))
+        if kdi:
+            k = [kdi, '--title', titulo] + (['--getexistingdirectory', str(inicio)] if carpeta else ['--getopenfilename', str(inicio), 'Ableton Live (*.als)'])
+            ordenes.insert(0 if kde else len(ordenes), k)
+        if not ordenes:
+            raise Fallo('dialogo', 'Hace falta zenity o kdialog para elegir archivos (por ejemplo: sudo apt install zenity)')
+        p = await asyncio.create_subprocess_exec(*ordenes[0], stdin=asyncio.subprocess.DEVNULL, env=env,
+                                                 stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+        self.proc[id_] = p
+        try:
+            out, err = await p.communicate()
+        finally:
+            self.proc.pop(id_, None)
+        if id_ in self.cancelados or p.returncode == 1:
+            raise Cancelado()
+        if p.returncode != 0:
+            raise Fallo('dialogo', err.decode('utf-8', 'replace').strip()[:300] or f'el diálogo salió con {p.returncode}')
+        ruta = out.decode('utf-8', 'replace').strip().splitlines()
+        if not ruta:
+            raise Cancelado()
+        return Path(ruta[-1])
+
+    # -- en Windows: los diálogos de Windows Forms, por PowerShell. El guion va
+    # en -EncodedCommand y lo que cambia, en variables de entorno: nada que
+    # entrecomillar. Sale con 1 si se cierra el diálogo. Con
+    # DAWNING_DLG_PROBAR=1 prepara el diálogo y sale sin enseñarlo (el CI).
+    DIALOGO_WIN = r"""$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+[Windows.Forms.Application]::EnableVisualStyles()
+if ($env:DAWNING_DLG_CARPETA -eq '1') {
+  $d = New-Object Windows.Forms.FolderBrowserDialog
+  $d.Description = $env:DAWNING_DLG_TITULO; $d.SelectedPath = $env:DAWNING_DLG_INICIO; $d.ShowNewFolderButton = $true
+} else {
+  $d = New-Object Windows.Forms.OpenFileDialog
+  $d.Title = $env:DAWNING_DLG_TITULO; $d.InitialDirectory = $env:DAWNING_DLG_INICIO
+  $d.Filter = 'Ableton Live (*.als)|*.als'; $d.Multiselect = $false
+}
+if ($env:DAWNING_DLG_PROBAR -eq '1') { [Console]::Out.Write('listo'); exit 0 }
+# Una ventana invisible siempre delante, de dueña: que el diálogo no se quede
+# detrás del navegador.
+$f = New-Object Windows.Forms.Form
+$f.TopMost = $true; $f.ShowInTaskbar = $false; $f.Opacity = 0; $f.StartPosition = 'CenterScreen'
+$f.Size = New-Object Drawing.Size 1, 1
+$f.Show(); $f.Activate()
+$r = $d.ShowDialog($f)
+$f.Close()
+$ruta = if ($env:DAWNING_DLG_CARPETA -eq '1') { $d.SelectedPath } else { $d.FileName }
+if ($r -ne [Windows.Forms.DialogResult]::OK -or -not $ruta) { exit 1 }
+[Console]::Out.Write($ruta)
+"""
+
+    async def dialogo_windows(self, id_, titulo, inicio, carpeta=False):
+        import base64
+        ps = shutil.which('powershell') or os.path.join(os.environ.get('SystemRoot', r'C:\Windows'), r'System32\WindowsPowerShell\v1.0\powershell.exe')
+        env = dict(os.environ, DAWNING_DLG_TITULO=str(titulo), DAWNING_DLG_INICIO=str(inicio), DAWNING_DLG_CARPETA='1' if carpeta else '0')
+        guion = base64.b64encode(self.DIALOGO_WIN.encode('utf-16-le')).decode('ascii')
+        p = await asyncio.create_subprocess_exec(ps, '-NoProfile', '-NonInteractive', '-STA', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', guion,
+                                                 stdin=asyncio.subprocess.DEVNULL, env=env,
+                                                 stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, **SIN_VENTANA)
+        self.proc[id_] = p
+        try:
+            out, err = await p.communicate()
+        finally:
+            self.proc.pop(id_, None)
+        if id_ in self.cancelados or p.returncode == 1:
+            raise Cancelado()
+        if p.returncode != 0:
+            raise Fallo('dialogo', err.decode('utf-8', 'replace').strip()[:300] or f'el diálogo salió con {p.returncode}')
+        ruta = out.decode('utf-8', 'replace').strip()
+        if not ruta:
+            raise Cancelado()
+        return Path(ruta)
+
+    async def elegir_als(self, id_, titulo):
+        if self.simulado:
+            await self.simular_dialogo(id_)
+            if self.prueba_als:
+                return Path(self.prueba_als)
+            raise Cancelado()
+        if SISTEMA != 'mac':
+            dialogo = self.dialogo_windows if SISTEMA == 'windows' else self.dialogo_linux
+            ruta = await dialogo(id_, titulo or 'Elige un set de Ableton Live', self.carpeta_importar())
+            if ruta.suffix.lower() != '.als':
+                raise Fallo('als', 'No es un .als')
+            self.guardar(carpeta_als=str(ruta.parent))
+            return ruta
+        guion = '''on run argv
+  activate
+  set f to choose file with prompt (item 1 of argv) of type {"als"} default location ((POSIX file (item 2 of argv)) as alias)
+  return POSIX path of f
+end run'''
+        # Si este macOS no entiende el filtro o la carpeta, el diálogo sencillo.
+        sencillo = '''on run argv
+  activate
+  return POSIX path of (choose file with prompt (item 1 of argv))
+end run'''
+        titulo = titulo or 'Elige un set de Ableton Live'
+        try:
+            ruta = Path(await self.osascript(id_, guion, titulo, str(self.carpeta_importar())))
+        except Fallo as e:
+            log('el diálogo con filtro falló, va el sencillo:', e.msg)
+            ruta = Path(await self.osascript(id_, sencillo, titulo))
+        if ruta.suffix.lower() != '.als':
+            raise Fallo('als', 'No es un .als')
+        self.guardar(carpeta_als=str(ruta.parent))
+        return ruta
+
+    async def elegir_carpeta(self, id_, titulo):
+        if self.simulado:
+            await self.simular_dialogo(id_)
+            if self.prueba_carpeta:
+                return Path(self.prueba_carpeta)
+            raise Cancelado()
+        defecto = self.carpeta_exportar()
+        defecto.mkdir(parents=True, exist_ok=True)
+        if SISTEMA != 'mac':
+            dialogo = self.dialogo_windows if SISTEMA == 'windows' else self.dialogo_linux
+            return await dialogo(id_, titulo or 'Elige dónde guardar el proyecto de Live', defecto, carpeta=True)
+        guion = '''on run argv
+  activate
+  set f to choose folder with prompt (item 1 of argv) default location ((POSIX file (item 2 of argv)) as alias)
+  return POSIX path of f
+end run'''
+        sencillo = '''on run argv
+  activate
+  return POSIX path of (choose folder with prompt (item 1 of argv))
+end run'''
+        titulo = titulo or 'Elige dónde guardar el proyecto de Live'
+        try:
+            return Path(await self.osascript(id_, guion, titulo, str(defecto)))
+        except Fallo as e:
+            log('el diálogo con carpeta falló, va el sencillo:', e.msg)
+            return Path(await self.osascript(id_, sencillo, titulo))
+
+    # ------------------------------------------------------------ Live → DAWning
+    async def als_a_dawproject(self, id_, als, tmp):
+        ficha = self.ficha()
+        l11 = tmp / (ficha + '.als')
+        code, out = await self.correr(id_, [self.py, AQUI / 'l12a11.py', als, l11])
+        m = re.search(r'VERSION (\d+)', out)
+        if code == 3 and m:
+            raise Fallo('version', m.group(1))
+        if code != 0:
+            raise Fallo('als', ultima_linea(out) or 'No es un set de Live')
+        m = re.search(r'audio encontrado (\d+) sin encontrar (\d+)', out)
+        hallados, faltan = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+        salida = tmp / (ficha + '.dawproject')
+        try:
+            code, out = await self.correr(id_, [self.py, 'dawvert_cmd.py', '-it', 'ableton', '-i', l11,
+                                                '-ot', 'dawproject', '-o', salida, '-y'], cwd=self.dawvert, plazo=PLAZO_DAWVERT)
+            if not salida.is_file():
+                raise Fallo('dawvert', ultima_linea(out))
+            # PLUGINS: los del set, con su estado, al .dawproject. Si algo va
+            # mal, el proyecto entra igual, sin ellos, como antes de la 1.5.
+            plugins, fuera = 0, 0
+            con = tmp / (ficha + '-plugins.dawproject')
+            code, out = await self.correr(id_, [self.py, AQUI / 'als_plugins.py', 'meter', als, salida, con])
+            mp = re.search(r'plugins (\d+) fuera (\d+)', out)
+            if code == 0 and mp and con.is_file():
+                salida, plugins, fuera = con, int(mp.group(1)), int(mp.group(2))
+            else:
+                log('plugins sin meter: ' + ultima_linea(out))
+            return salida.read_bytes(), hallados, faltan, plugins, fuera
+        finally:
+            self.limpiar(None, ficha)
+
+    async def importar(self, ws, m, datos=None):
+        id_ = m.get('id')
+        tmp = None
+        try:
+            if datos is None:
+                als = await self.elegir_als(id_, m.get('titulo'))
+                nombre = als.stem
+                if not als.is_file():
+                    raise Fallo('als', 'No se encuentra el archivo')
+                await ws.send(json.dumps({'t': 'fase', 'id': id_, 'f': 'convirtiendo', 'nombre': nombre}))
+                tmp = self.nuevo_tmp()
+            else:
+                nombre = limpio(Path(str(m.get('nombre') or 'Set')).stem)
+                tmp = self.nuevo_tmp()
+                als = tmp / 'soltado.als'
+                als.write_bytes(datos)
+            t0 = time.time()
+            b, hallados, faltan, plugins, fuera = await self.als_a_dawproject(id_, als, tmp)
+            await ws.send(json.dumps({'t': 'proyecto', 'id': id_, 'nombre': nombre, 'n': len(b),
+                                      'hallados': hallados, 'faltan': faltan,
+                                      'plugins': plugins, 'pluginsFuera': fuera,
+                                      'ruta': str(als) if datos is None else None}))
+            await ws.send(b)
+            log(f'importado «{nombre}» ({len(b) / 1e6:.1f} MB, {hallados} audios, {faltan} sin encontrar) en {time.time() - t0:.1f} s')
+        finally:
+            if tmp:
+                shutil.rmtree(tmp, ignore_errors=True)
+
+    # ------------------------------------------------------------ DAWning → Live
+    async def exportar(self, ws, m, datos):
+        id_ = m.get('id')
+        nombre = limpio(m.get('nombre'))
+        carpeta = await self.elegir_carpeta(id_, m.get('titulo'))
+        if not carpeta.is_dir():
+            raise Fallo('carpeta', 'Esa carpeta no existe')
+        self.guardar(carpeta=str(carpeta))
+        await ws.send(json.dumps({'t': 'fase', 'id': id_, 'f': 'convirtiendo', 'nombre': nombre}))
+        # Lo que ya está no se pisa: «nombre 2 Project/nombre 2.als»…
+        base, k = nombre, 2
+        while (carpeta / f'{base} Project').exists():
+            base = f'{nombre} {k}'
+            k += 1
+        proyecto = carpeta / f'{base} Project'
+        als = proyecto / f'{base}.als'
+        ficha = self.ficha()
+        tmp = self.nuevo_tmp()
+        hecho = False
+        t0 = time.time()
+        try:
+            entrada = tmp / (ficha + '-dawning.dawproject')
+            entrada.write_bytes(datos)
+            # PLUGINS: fuera del .dawproject antes de DawVert, que se cae con ellos. Lo
+            # que lee DawVert se llama como la ficha: así `limpiar` encuentra sus muestras.
+            sin, lista = tmp / (ficha + '.dawproject'), tmp / (ficha + '-plugins.json')
+            code, out = await self.correr(id_, [self.py, AQUI / 'als_plugins.py', 'apartar', entrada, sin, lista])
+            mp = re.search(r'plugins (\d+) carriles (\d+)', out)
+            if code != 0 or not mp or not sin.is_file():
+                raise Fallo('plugins', ultima_linea(out))
+            carriles = int(mp.group(2))
+            proyecto.mkdir(parents=True)
+            code, out = await self.correr(id_, [self.py, 'dawvert_cmd.py', '-it', 'dawproject', '-i', sin,
+                                                '-ot', 'ableton', '-o', als, '-y'], cwd=self.dawvert, plazo=PLAZO_DAWVERT)
+            if not als.is_file():
+                raise Fallo('dawvert', ultima_linea(out))
+            # … y a su pista en el .als, antes de als_muestras.py, que sube NextPointeeId.
+            code, out = await self.correr(id_, [self.py, AQUI / 'als_plugins.py', 'poner', als, lista])
+            mp = re.search(r'plugins (\d+) fuera (\d+)', out)
+            if code != 0 or not mp:
+                raise Fallo('plugins', ultima_linea(out))
+            plugins = int(mp.group(1))
+            mf = re.search(r'^fuera: (.*)$', out, re.M)
+            pfuera = mf.group(1) if mf else ''
+            code, out = await self.correr(id_, [self.py, AQUI / 'als_muestras.py', als, proyecto, proyecto])
+            if code != 0:
+                raise Fallo('muestras', ultima_linea(out))
+            mm = re.search(r'muestras (\d+)', out)
+            muestras = int(mm.group(1)) if mm else 0
+            hecho = True
+        finally:
+            self.limpiar(tmp, ficha)
+            if not hecho:
+                shutil.rmtree(proyecto, ignore_errors=True)
+        self.creados.update({str(als), str(proyecto)})
+        await ws.send(json.dumps({'t': 'exportado', 'id': id_, 'ruta': str(als), 'carpeta': str(proyecto),
+                                  'nombre': base, 'muestras': muestras,
+                                  'plugins': plugins, 'pluginsFuera': pfuera, 'carriles': carriles}))
+        log(f'exportado «{als}» ({muestras} muestras, {plugins} plugins) en {time.time() - t0:.1f} s')
+
+    # ------------------------------------------------------------ el Finder
+    async def finder(self, ws, m):
+        ruta = str(m.get('ruta') or '')
+        if ruta not in self.creados or not Path(ruta).exists():
+            raise Fallo('finder', 'Eso no lo ha hecho este programa')
+        if self.simulado:
+            self.revelados.append(ruta)
+        elif SISTEMA == 'windows':
+            self.revelar_windows(ruta)
+        elif SISTEMA != 'mac':
+            self.revelar_linux(ruta)
+        else:
+            p = await asyncio.create_subprocess_exec('/usr/bin/open', '-R', ruta, stdin=asyncio.subprocess.DEVNULL,
+                                                     stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
+            await p.wait()
+        await ws.send(json.dumps({'t': 'hecho', 'id': m.get('id'), 'revelados': len(self.revelados)}))
+
+    @staticmethod
+    def revelar_windows(ruta):
+        """El Explorador con el archivo marcado. explorer quiere `/select,"ruta"`
+        tal cual: la línea se escribe a mano, sin las comillas de Python."""
+        exe = shutil.which('explorer') or os.path.join(os.environ.get('SystemRoot', r'C:\Windows'), 'explorer.exe')
+        subprocess.Popen(f'"{exe}" /select,"{Path(ruta).resolve()}"', stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def revelar_linux(self, ruta):
+        """El archivo marcado en el gestor de archivos (FileManager1, el que
+        entienden Nautilus, Dolphin, Nemo, Thunar…) y, si no, su carpeta."""
+        env = self.entorno_grafico()
+        uri = Path(ruta).resolve().as_uri()
+        try:
+            r = subprocess.run(['gdbus', 'call', '--session', '--dest', 'org.freedesktop.FileManager1',
+                                '--object-path', '/org/freedesktop/FileManager1',
+                                '--method', 'org.freedesktop.FileManager1.ShowItems', f"['{uri}']", ''],
+                               env=env, capture_output=True, timeout=5)
+            if r.returncode == 0:
+                return
+        except Exception:
+            pass
+        d = Path(ruta) if Path(ruta).is_dir() else Path(ruta).parent
+        subprocess.Popen(['xdg-open', str(d)], env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    # ------------------------------------------------------------ Ableton Link
+    def link_us(self):
+        return self.link.time.total_seconds() * 1e6 if self.link is not None else None
+
+    def link_foto(self):
+        L = self.link
+        if L is None or not L.enabled or self.link_ws is None:
+            return {'t': 'link', 'on': False}
+        # El pulso y su instante, tan juntos como se pueda: el instante es el
+        # punto medio de dos lecturas del reloj a ambos lados del pulso.
+        h0 = L.time.total_seconds(); b = L.beat; h1 = L.time.total_seconds()
+        return {'t': 'link', 'on': True, 'h': (h0 + h1) * 5e5, 'b': b, 'bpm': L.tempo,
+                'peers': L.num_peers, 'playing': bool(L.playing), 'q': L.quantum,
+                'ss': bool(L.start_stop_sync_enabled)}
+
+    async def link_enviar(self):
+        try:
+            while self.link_ws is not None:
+                await self.link_ws.send(json.dumps(self.link_foto()))
+                await asyncio.sleep(0.1)
+        except Exception:
+            pass
+
+    def link_apagar(self, ws):
+        if ws is not self.link_ws:
+            return
+        self.link_ws = None
+        if self.link is not None:
+            try:
+                self.link.enabled = False
+            except Exception:
+                pass
+        if self.link_tarea and not self.link_tarea.done():
+            self.link_tarea.cancel()
+        self.link_tarea = None
+        log('Link: fuera de la sesión')
+
+    async def link_orden(self, ws, m):
+        t = m.get('t')
+        num = lambda k, d, lo, hi: min(hi, max(lo, float(m.get(k) if m.get(k) is not None else d)))
+        if aalink is None:
+            await ws.send(json.dumps({'t': 'error', 'id': m.get('id'), 'codigo': 'link', 'msg': 'Falta aalink'}))
+            return
+        if t == 'link_on':
+            if m.get('on'):
+                if self.link is None:
+                    self.link = aalink.Link(num('bpm', 120, 20, 999))
+                L = self.link
+                L.quantum = num('q', 4, 1, 64)
+                L.start_stop_sync_enabled = bool(m.get('ss', True))
+                L.enabled = True
+                self.link_ws = ws
+                if not self.link_tarea or self.link_tarea.done():
+                    self.link_tarea = asyncio.ensure_future(self.link_enviar())
+                log('Link: en la sesión')
+            else:
+                self.link_apagar(ws)
+            await ws.send(json.dumps(self.link_foto()))
+            return
+        L = self.link
+        if L is None or ws is not self.link_ws:
+            return
+        if t == 'link_tempo':
+            L.tempo = num('bpm', 120, 20, 999)
+        elif t == 'link_q':
+            L.quantum = num('q', 4, 1, 64)
+        elif t == 'link_ss':
+            L.start_stop_sync_enabled = bool(m.get('on'))
+        elif t == 'link_jugar':
+            # Con `h`: que el pulso `b` de Link caiga en el instante `h` —con más
+            # gente en la sesión, Link sólo lo alinea a su fase—; sin `on`, el
+            # Arrancar/Parar se queda como esté.
+            if m.get('h') is not None:
+                jugar = bool(m['on']) if 'on' in m else bool(L.playing)
+                L.set_is_playing_and_request_beat_at_time(
+                    jugar, datetime.timedelta(microseconds=float(m['h'])), float(m.get('b') or 0))
+            else:
+                L.playing = bool(m.get('on'))
+
+    # ------------------------------------------------------------ la conexión
+    @staticmethod
+    def origen_valido(origen):
+        """Sólo DAWning en este ordenador: localhost o 127.0.0.1, que es desde
+        donde lo sirven DAWning.app y DAWning (Mac). Sin cabecera Origin es un
+        programa de este ordenador, no un navegador: vale. «null» y file:// ya
+        no (14-dic-2026): los manda también cualquier web dentro de un iframe
+        con sandbox o abierta como data:, y así podía mandarle trabajos al
+        programa. Con ABLETON_ORIGEN_NULO=1 en el entorno vuelven a valer."""
+        if origen is None:
+            return True
+        if origen in ('null', 'file://'):
+            return os.environ.get('ABLETON_ORIGEN_NULO') == '1'
+        o = origen.lower()
+        for base in ('http://localhost', 'https://localhost', 'http://127.0.0.1', 'https://127.0.0.1'):
+            if o == base or o.startswith(base + ':'):
+                return True
+        return False
+
+    def http(self, conexion, peticion):
+        origen = peticion.headers.get('Origin')
+        if peticion.path.split('?')[0] == '/estado':
+            return conexion.respond(200, json.dumps(self.estado()) + '\n')
+        if not self.origen_valido(origen):
+            log('rechazado el origen', origen)
+            return conexion.respond(403, 'Origen no permitido\n')
+        return None
+
+    async def trabajo_(self, ws, m, fn, *args):
+        """Una conversión: de una en una, y cualquier fallo vuelve como error."""
+        id_ = m.get('id')
+        if self.ocupado:
+            await ws.send(json.dumps({'t': 'error', 'id': id_, 'codigo': 'ocupado', 'msg': 'Ya está convirtiendo'}))
+            return
+        self.ocupado = id_
+        try:
+            await fn(ws, m, *args)
+        except Cancelado:
+            await ws.send(json.dumps({'t': 'error', 'id': id_, 'codigo': 'cancelado'}))
+        except Fallo as e:
+            log('fallo:', e.codigo, e.msg)
+            await ws.send(json.dumps({'t': 'error', 'id': id_, 'codigo': e.codigo, 'msg': e.msg}))
+        except Exception as e:
+            log('fallo:', repr(e))
+            try:
+                await ws.send(json.dumps({'t': 'error', 'id': id_, 'codigo': 'otro', 'msg': str(e)[:300]}))
+            except Exception:
+                pass
+        finally:
+            self.ocupado = None
+            self.cancelados.discard(id_)
+
+    async def atender(self, ws):
+        pendiente = None             # la cabecera que espera su binario
+        mios = set()                 # lo que ha pedido esta conexión
+        try:
+            async for crudo in ws:
+                if isinstance(crudo, bytes):
+                    if pendiente is not None:
+                        m, pendiente = pendiente, None
+                        mios.add(m.get('id'))
+                        fn = self.exportar if m.get('t') == 'exportar' else (lambda w, mm, d: self.importar(w, mm, d))
+                        asyncio.ensure_future(self.trabajo_(ws, m, fn, crudo))
+                    continue
+                try:
+                    m = json.loads(crudo)
+                except Exception:
+                    continue
+                t = m.get('t')
+                if t == 'hola':
+                    await ws.send(json.dumps(self.estado()))
+                elif t == 'lr':
+                    # La hora de Link, lo antes posible: es una medida de reloj.
+                    await ws.send(json.dumps({'t': 'lr', 'a': m.get('a'), 'h': self.link_us()}))
+                elif t in ('link_on', 'link_tempo', 'link_q', 'link_ss', 'link_jugar'):
+                    await self.link_orden(ws, m)
+                elif t == 'cancelar':
+                    id_ = m.get('id')
+                    self.cancelados.add(id_)
+                    p = self.proc.get(id_)
+                    if p and p.returncode is None:
+                        try:
+                            p.kill()
+                        except ProcessLookupError:
+                            pass
+                elif t == 'importar':
+                    mios.add(m.get('id'))
+                    asyncio.ensure_future(self.trabajo_(ws, m, self.importar))
+                elif t in ('importar_bytes', 'exportar'):
+                    pendiente = m
+                elif t == 'prueba' and self.simulado:
+                    # Sólo en simulado: las pruebas cambian lo que «eligen» los diálogos.
+                    for k in ('als', 'carpeta', 'espera'):
+                        if k in m:
+                            setattr(self, 'prueba_' + k, m[k])
+                    await ws.send(json.dumps({'t': 'hecho', 'id': m.get('id'), 'revelados': len(self.revelados)}))
+                elif t == 'finder':
+                    try:
+                        await self.finder(ws, m)
+                    except Fallo as e:
+                        await ws.send(json.dumps({'t': 'error', 'id': m.get('id'), 'codigo': e.codigo, 'msg': e.msg}))
+        except Exception as e:
+            log('conexión cerrada:', e)
+        finally:
+            self.link_apagar(ws)
+            # Lo que pidió esta conexión ya no tiene a quién contestar.
+            for id_, p in list(self.proc.items()):
+                if id_ not in mios:
+                    continue
+                self.cancelados.add(id_)
+                try:
+                    p.kill()
+                except ProcessLookupError:
+                    pass
+
+    async def correr_servidor(self):
+        from websockets.asyncio.server import serve
+        async with serve(self.atender, '127.0.0.1', self.puerto, process_request=self.http,
+                         max_size=MAX_MENSAJE, ping_interval=20, ping_timeout=120):
+            log(f'{NOMBRE} {VERSION} escuchando en 127.0.0.1:{self.puerto}'
+                + (' (simulado)' if self.simulado else '') + f' · DawVert {self.commit()[:7]}')
+            await asyncio.Future()
+
+
+def main():
+    ap = argparse.ArgumentParser(description=f'{NOMBRE} (DAWning)')
+    ap.add_argument('--puerto', type=int, default=int(os.environ.get('ABLETON_PUERTO', PUERTO)))
+    ap.add_argument('--dawvert', help='la carpeta de DawVert (por omisión, ./DawVert)')
+    ap.add_argument('--datos', help='dónde guarda sus ajustes y su trabajo (por omisión, su carpeta)')
+    ap.add_argument('--simulado', action='store_true', help='sin diálogos ni Finder, para pruebas')
+    ap.add_argument('--prueba-als', help='con --simulado, el .als que «elige» el diálogo')
+    ap.add_argument('--prueba-carpeta', help='con --simulado, la carpeta que «elige» el diálogo')
+    ap.add_argument('--prueba-espera', type=float, help='con --simulado, los segundos que «tarda» el diálogo')
+    ap.add_argument('--version', action='store_true')
+    a = ap.parse_args()
+    if a.version:
+        print(VERSION)
+        return
+    try:
+        asyncio.run(Servidor(a).correr_servidor())
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == '__main__':
+    main()
+ABLETON_SERVIDOR_PY
+cat > "$DIR/l12a11.py" <<'ABLETON_L12A11_PY'
+#!/usr/bin/env python3
+"""l12a11.py SET.als SALIDA.als ["ruta=ruta" …] — un set de Live 12 a la forma
+de Live 11, que es la que lee DawVert, con las rutas de las muestras resueltas.
+
+  · Live 12 cambió dos nombres (MainTrack, IsSongTempoLeader) y la versión.
+  · Una muestra cuya ruta absoluta ya no existe se busca por su ruta relativa
+    desde cada carpeta por encima del set: un proyecto movido de sitio o de
+    disco sigue encontrando su audio.
+  · Un set de Live 9 o 10 DawVert no lo lee: sale con el código 3 y
+    «VERSION 9», para que el programa lo diga claro.
+Los pares «ruta=ruta» cambian un principio de ruta por otro (pruebas).
+Escribe «audio encontrado N sin encontrar M», en archivos."""
+import gzip, html, os, re, sys
+
+src, dst = sys.argv[1], sys.argv[2]
+MAPA = [a.split('=', 1) for a in sys.argv[3:] if '=' in a]
+crudo = open(src, 'rb').read()
+try:
+    x = (gzip.decompress(crudo) if crudo[:2] == b'\x1f\x8b' else crudo).decode('utf-8')
+except Exception:
+    print('No es un set de Live')
+    sys.exit(2)
+cab = re.search(r'<Ableton\b[^>]*>', x[:2000])
+if not cab:
+    print('No es un set de Live')
+    sys.exit(2)
+v = re.search(r'MinorVersion="(\d+)\.', cab.group(0))
+if v and int(v.group(1)) < 11:
+    print('VERSION', v.group(1))
+    sys.exit(3)
+x = re.sub(r'MinorVersion="12\.[^"]*"', 'MinorVersion="11.0_433"', x, count=1)
+for a, b in [('MainTrack', 'MasterTrack'), ('IsSongTempoLeader', 'IsSongTempoMaster')]:
+    x = re.sub(r'(</?)%s\b' % a, r'\g<1>%s' % b, x)
+if '<SongMasterValues' not in x:
+    x = x.replace('</LiveSet>', '<SongMasterValues><SessionScrollerPos X="0" Y="0" /></SongMasterValues></LiveSet>', 1)
+
+padres = []
+d = os.path.dirname(os.path.abspath(src))
+while True:
+    padres.append(d)
+    n = os.path.dirname(d)
+    if n == d:
+        break
+    d = n
+hallados, faltan = set(), set()   # por archivo: un set nombra varias veces la misma muestra
+AUDIO = ('.wav', '.aif', '.aiff', '.flac', '.mp3', '.ogg')
+
+
+def fileref(m):
+    blk = m.group(0)
+    rp = re.search(r'<RelativePath Value="([^"]*)"', blk)
+    ap = re.search(r'<Path Value="([^"]*)"', blk)
+    if not ap:
+        return blk
+    p = html.unescape(ap.group(1))
+    if not p.lower().endswith(AUDIO):
+        return blk
+    for mac, vm in MAPA:
+        if p.startswith(mac) and os.path.exists(vm + p[len(mac):]):
+            hallados.add(p)
+            return blk.replace(ap.group(0), '<Path Value="%s"' % html.escape(vm + p[len(mac):], quote=True))
+    if os.path.exists(p):
+        hallados.add(p)
+        return blk
+    if rp and rp.group(1):
+        r = html.unescape(rp.group(1))
+        for d in padres:
+            c = os.path.normpath(os.path.join(d, r))
+            if os.path.exists(c):
+                hallados.add(p)
+                return blk.replace(ap.group(0), '<Path Value="%s"' % html.escape(c, quote=True))
+    faltan.add(p)
+    return blk
+
+
+x = re.sub(r'<FileRef>.*?</FileRef>', fileref, x, flags=re.S)
+with gzip.open(dst, 'wb') as f:
+    f.write(x.encode('utf-8'))
+print('ok', dst, 'audio encontrado', len(hallados), 'sin encontrar', len(faltan - hallados))
+ABLETON_L12A11_PY
+cat > "$DIR/als_muestras.py" <<'ABLETON_MUESTRAS_PY'
+#!/usr/bin/env python3
+"""als_muestras.py SET.als RAIZ_MAC RAIZ_AQUI — después de DawVert: copia las
+muestras a «‹proyecto›/Samples/Imported» y apunta el set ahí, con la ruta
+absoluta y la relativa al proyecto, como lo deja Live; lo comprime como Live.
+
+  · DawVert deja `Type` a 1 y Live da la muestra por desconectada: va 2.
+  · Live exige `NextPointeeId` mayor que el Id más alto (DawVert lo deja a 0).
+  · Sin «Ableton Project Info» Live no ve un proyecto ni resuelve las rutas
+    relativas.
+  · Dos muestras distintas con el mismo nombre no se pisan: «nombre 2.wav».
+RAIZ_MAC y RAIZ_AQUI son la misma carpeta en el Mac; distintas, cuando el
+script corre en otra máquina que ve el proyecto por otra ruta (pruebas).
+Escribe «referencias N muestras M»."""
+import gzip, html, os, re, shutil, sys
+
+als, mac_raiz, vm_raiz = sys.argv[1], sys.argv[2], sys.argv[3]
+proj = os.path.dirname(als)
+os.makedirs(os.path.join(proj, 'Ableton Project Info'), exist_ok=True)
+dest = os.path.join(proj, 'Samples', 'Imported')
+os.makedirs(dest, exist_ok=True)
+raw = open(als, 'rb').read()
+x = (gzip.decompress(raw) if raw[:2] == b'\x1f\x8b' else raw).decode('utf-8')
+n = 0
+copias = {}           # ruta de origen → nombre en Samples/Imported
+usados = set()
+AUDIO = r'\.(wav|aif|aiff|flac|mp3|ogg)$'
+
+
+def destino_de(local):
+    if local in copias:
+        return copias[local]
+    base = os.path.basename(local)
+    raiz, ext = os.path.splitext(base)
+    k = 2
+    while base in usados:
+        base = '%s %d%s' % (raiz, k, ext)
+        k += 1
+    usados.add(base)
+    shutil.copyfile(local, os.path.join(dest, base))
+    copias[local] = base
+    return base
+
+
+def fr(m):
+    global n
+    blk = m.group(0)
+    ap = re.search(r'<Path Value="([^"]*)"', blk)
+    if not ap:
+        return blk
+    p = html.unescape(ap.group(1))
+    if not re.search(AUDIO, p, re.I):
+        return blk
+    local = re.sub(r'^[A-Za-z]:', '', p).replace('\\', '/')
+    if not os.path.exists(local):
+        return blk
+    base = destino_de(local)
+    n += 1
+    mac = os.path.join(dest, base).replace(vm_raiz, mac_raiz, 1)
+    blk = blk.replace(ap.group(0), '<Path Value="%s"' % html.escape(mac, quote=True))
+    blk = re.sub(r'<RelativePathType Value="\d+"', '<RelativePathType Value="3"', blk)
+    blk = re.sub(r'<Type Value="\d+"', '<Type Value="2"', blk)
+    blk = re.sub(r'<OriginalFileSize Value="\d+"', '<OriginalFileSize Value="%d"' % os.path.getsize(local), blk)
+    blk = re.sub(r'<RelativePath Value="[^"]*"', '<RelativePath Value="%s"' % html.escape('Samples/Imported/' + base, quote=True), blk)
+    return blk
+
+
+x = re.sub(r'<FileRef>.*?</FileRef>', fr, x, flags=re.S)
+
+
+def fija(m):
+    blk = m.group(0)
+    ap = re.search(r'<Path Value="([^"]*)"', blk)
+    if not ap:
+        return blk
+    p = html.unescape(ap.group(1))
+    if not p.startswith(mac_raiz):
+        return blk
+    local = p.replace(mac_raiz, vm_raiz, 1)
+    if not os.path.exists(local):
+        return blk
+    blk = re.sub(r'<Type Value="\d+"', '<Type Value="2"', blk)
+    return re.sub(r'<OriginalFileSize Value="\d+"', '<OriginalFileSize Value="%d"' % os.path.getsize(local), blk)
+
+
+x = re.sub(r'<FileRef>.*?</FileRef>', fija, x, flags=re.S)
+x = re.sub(r'(</FileRef>\s*<LastModDate Value=")0(")', lambda m: m.group(1) + '1791720000' + m.group(2), x)
+ids = [int(v) for v in re.findall(r'\bId="(\d+)"', x)] + [int(v) for v in re.findall(r'<(?:PointeeId|Pointee Id|AutomationTarget Id)[^>]*?"(\d+)"', x)]
+if ids:
+    x = re.sub(r'<NextPointeeId Value="\d+"', '<NextPointeeId Value="%d"' % (max(ids) + 1), x, count=1)
+with gzip.open(als, 'wb') as f:
+    f.write(x.encode('utf-8'))
+print('referencias', n, 'muestras', len(copias))
+ABLETON_MUESTRAS_PY
+cat > "$DIR/als_plugins.py" <<'ABLETON_PLUGINS_PY'
+#!/usr/bin/env python3
+"""als_plugins.py — los plugins VST3 y AU entre un set de Live y un .dawproject
+(8-dic-2026, versión 1.5 del programa).
+
+Lord Labsubs: «si importo un proyecto de Ableton Live con VST, también se
+cargaran esos VST con los ajustes del proyecto original … y al revés». DawVert
+no los pasa: sin su base de plugins (que en el Mac no está) no sabe el id de un
+VST3, los AU no los conoce y se cae con un Vst3Plugin sin State. Van por aquí,
+aparte de DawVert, con su estado tal cual: en Live y en DAWning son los mismos
+bytes del plugin.
+
+  meter SET.als ENTRA.dawproject SALE.dawproject
+      Live → DAWning, después de DawVert. Cada PluginDevice (VST3; un VST2,
+      sólo con su nombre: DAWning no los aloja) y AuPluginDevice de una pista,
+      un grupo, un retorno o el máster —también dentro de un rack de una sola
+      rama— va al .dawproject como Vst3Plugin, Vst2Plugin o AuPlugin, con su
+      estado en plugins/ y en el orden de Live. La pista es la que DawVert
+      llamó track__‹Id›, group__group_‹Id›, return__return_‹n› o mastertrack.
+      Escribe «plugins N fuera M» (M: los de racks de más de una rama o de
+      baterías).
+  apartar ENTRA.dawproject SALE.dawproject PLUGINS.json
+      DAWning → Live, antes de DawVert: quita los plugins del .dawproject —y
+      los carriles de sus parámetros— y los apunta con su pista y su sitio en
+      la cadena. Escribe «plugins N carriles C».
+  poner SET.als PLUGINS.json
+      Después de DawVert y antes de als_muestras.py (que sube NextPointeeId
+      por encima de todos los Id): cada plugin, en su pista, como PluginDevice
+      o AuPluginDevice con su estado y la lista de parámetros vacía (Live la
+      rellena al cargar el plugin). Un CLAP no: Live no los carga. Escribe
+      «plugins N fuera M» y, si hay, «fuera: nombre, nombre…».
+Las pistas de DAWning y las de Live se casan por orden (DawVert las deja en el
+mismo) y, si no cuadra la cuenta, por nombre."""
+import base64, gzip, json, re, shutil, struct, sys, zipfile
+import xml.etree.ElementTree as ET
+from urllib.parse import unquote
+from xml.sax.saxutils import quoteattr
+
+PLUGINS = ('Vst3Plugin', 'Vst2Plugin', 'AuPlugin', 'ClapPlugin')
+RACKS = ('AudioEffectGroupDevice', 'InstrumentGroupDevice', 'MidiEffectGroupDevice')
+DE_LIVE = ('PluginDevice', 'AuPluginDevice')
+AU_INSTRUMENTO = (0x61756D75, 0x61756D66)          # 'aumu', 'aumf'
+
+
+# ---------------------------------------------------------------- utilidades
+def leer_als(ruta):
+    crudo = open(ruta, 'rb').read()
+    return ET.fromstring(gzip.decompress(crudo) if crudo[:2] == b'\x1f\x8b' else crudo)
+
+
+def xml_texto(raiz):
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(raiz, encoding='unicode')
+
+
+def valor(e, ruta, defecto=''):
+    x = e.find(ruta) if e is not None else None
+    return x.get('Value', defecto) if x is not None else defecto
+
+
+def hexa(e):
+    return bytes.fromhex(''.join((e.text or '').split())) if e is not None else b''
+
+
+def hex_texto(b):
+    # Como DawVert: 40 bytes por línea, en mayúsculas.
+    return ('\n' + ''.join(b[i:i + 40].hex().upper() + '\n' for i in range(0, len(b), 40))) if b else ''
+
+
+def limpio(nombre):
+    return (re.sub(r'[^\w .+-]', '_', nombre or 'plugin').strip() or 'plugin')[:60]
+
+
+def pista_principal(ls):
+    for t in ('MainTrack', 'MasterTrack'):
+        e = ls.find(t)
+        if e is not None:
+            return e
+    return None
+
+
+def nombre_live(t):
+    n = valor(t, 'Name/UserName') or valor(t, 'Name/EffectiveName')
+    return n
+
+
+# ---------------------------------------------------------------- VST3: id y .vstpreset
+def uid_hex(e):
+    return ''.join('%08X' % (int(valor(e, 'Fields.%d' % i, '0')) & 0xffffffff) for i in range(4))
+
+
+def uid_campos(hx):
+    return [struct.unpack('>i', bytes.fromhex(hx[i * 8:(i + 1) * 8]))[0] for i in range(4)]
+
+
+def id_vst3(hx):
+    return '-'.join((hx[:8], hx[8:12], hx[12:16], hx[16:20], hx[20:]))
+
+
+def hex_vst3(did):
+    h = re.sub(r'[^0-9A-Fa-f]', '', did or '').upper()
+    return h if len(h) == 32 else None
+
+
+def vstpreset(hx, comp, cont):
+    """El .vstpreset del SDK de Steinberg: «VST3», versión 1, el class ID en 32
+    letras, dónde está la lista, los datos y la lista con los trozos Comp (el
+    procesador) y Cont (el controlador, si hay)."""
+    trozos = [(b'Comp', comp)] + ([(b'Cont', cont)] if cont else [])
+    pos, datos, tabla = 48, b'', []
+    for tag, d in trozos:
+        tabla.append((tag, pos, len(d)))
+        datos += d
+        pos += len(d)
+    return (b'VST3' + struct.pack('<i', 1) + hx.encode('ascii') + struct.pack('<q', pos) + datos
+            + b'List' + struct.pack('<i', len(tabla)) + b''.join(t + struct.pack('<qq', o, n) for t, o, n in tabla))
+
+
+def vstpreset_leer(d):
+    try:
+        if d[:4] != b'VST3':
+            return None
+        lista = struct.unpack('<q', d[40:48])[0]
+        if d[lista:lista + 4] != b'List':
+            return None
+        tr = {}
+        for i in range(struct.unpack('<i', d[lista + 4:lista + 8])[0]):
+            p = lista + 8 + 20 * i
+            o, n = struct.unpack('<qq', d[p + 4:p + 20])
+            tr[d[p:p + 4]] = d[o:o + n]
+        return d[8:40].decode('ascii'), tr.get(b'Comp', b''), tr.get(b'Cont', b'')
+    except Exception:
+        return None
+
+
+# ---------------------------------------------------------------- meter: Live → DAWning
+def plugins_de(devices, fuera):
+    """Los plugins de una cadena de Live, en orden; dentro de un rack, sólo si
+    tiene una rama (los de más ramas, y los de una batería, se cuentan)."""
+    for d in devices:
+        if d.tag in DE_LIVE:
+            yield d
+        elif d.tag in RACKS:
+            ramas = d.find('Branches')
+            ramas = list(ramas) if ramas is not None else []
+            if len(ramas) == 1:
+                for dv in ramas[0].iter('Devices'):
+                    yield from plugins_de(list(dv), fuera)
+                    break
+            else:
+                fuera[0] += sum(1 for x in d.iter() if x.tag in DE_LIVE)
+        else:
+            fuera[0] += sum(1 for x in d.iter() if x.tag in DE_LIVE)
+
+
+def plugin_live(d):
+    on = valor(d, 'On/Manual', 'true') != 'false'
+    if d.tag == 'AuPluginDevice':
+        i = d.find('PluginDesc/AuPluginInfo')
+        if i is None:
+            return None
+        tipo, sub, fab = (int(valor(i, k, '0')) & 0xffffffff for k in ('ComponentType', 'ComponentSubType', 'ComponentManufacturer'))
+        return {'tag': 'AuPlugin', 'id': '%08X-%08X-%08X' % (tipo, sub, fab), 'nombre': valor(i, 'Name'),
+                'vendor': valor(i, 'Manufacturer'), 'inst': tipo in AU_INSTRUMENTO, 'on': on,
+                'est': hexa(i.find('Preset/AuPreset/Buffer')), 'ext': 'aupreset'}
+    i = d.find('PluginDesc/Vst3PluginInfo')
+    if i is not None and i.find('Uid') is not None:
+        hx = uid_hex(i.find('Uid'))
+        pr = i.find('Preset/Vst3Preset')
+        comp, cont = hexa(pr.find('ProcessorState') if pr is not None else None), hexa(pr.find('ControllerState') if pr is not None else None)
+        # El fabricante, si lo dice el navegador de Live: «query:Plugins#VST3:Softube:Console%201».
+        ruta = valor(d, 'SourceContext/Value/BranchSourceContext/BrowserContentPath')
+        partes = ruta.split('#', 1)[1].split(':') if '#' in ruta else []
+        return {'tag': 'Vst3Plugin', 'id': id_vst3(hx), 'nombre': valor(i, 'Name'),
+                'vendor': unquote(partes[1]) if len(partes) >= 3 and partes[0] == 'VST3' else '',
+                'inst': valor(i, 'DeviceType') == '1', 'on': on,
+                'est': vstpreset(hx, comp, cont) if comp else b'', 'ext': 'vstpreset'}
+    i = d.find('PluginDesc/VstPluginInfo')
+    if i is not None:
+        return {'tag': 'Vst2Plugin', 'id': valor(i, 'UniqueId'), 'nombre': valor(i, 'PlugName'), 'vendor': '',
+                'inst': valor(i, 'Category') == '2', 'on': on, 'est': b'', 'ext': ''}
+    return None
+
+
+def meter(als, entra, sale):
+    ls = leer_als(als).find('LiveSet')
+    canales, nr = [], 0
+    for t in ls.find('Tracks'):
+        if t.tag in ('AudioTrack', 'MidiTrack'):
+            canales.append(('track__' + t.get('Id', ''), t))
+        elif t.tag == 'GroupTrack':
+            canales.append(('group__group_' + t.get('Id', ''), t))
+        elif t.tag == 'ReturnTrack':
+            nr += 1
+            canales.append(('return__return_%d' % nr, t))
+    m = pista_principal(ls)
+    if m is not None:
+        canales.append(('mastertrack', m))
+    z = zipfile.ZipFile(entra)
+    proj = ET.fromstring(z.read('project.xml'))
+    pistas = {tr.get('id'): tr for tr in proj.iter('Track')}
+    nuevos, n, k, fuera = {}, 0, 0, [0]
+    for did, t in canales:
+        dv = t.find('DeviceChain/DeviceChain/Devices')
+        if dv is None:
+            continue
+        lista = [p for p in (plugin_live(d) for d in plugins_de(list(dv), fuera)) if p]
+        if not lista:
+            continue
+        tr = pistas.get(did)
+        canal = tr.find('Channel') if tr is not None else None
+        if canal is None:
+            fuera[0] += len(lista)
+            continue
+        devs = canal.find('Devices')
+        if devs is None:
+            devs = ET.Element('Devices')
+            canal.insert(0, devs)
+        for x in list(devs):
+            if x.tag in PLUGINS:
+                devs.remove(x)
+        for p in lista:
+            k += 1
+            nom = p['nombre'] or 'Plugin'
+            e = ET.SubElement(devs, p['tag'], {'id': 'alsplugin%d' % k, 'name': nom, 'deviceID': p['id'], 'deviceName': nom,
+                                               'deviceRole': 'instrument' if p['inst'] else 'audioFX', 'loaded': 'true'})
+            if p['vendor']:
+                e.set('deviceVendor', p['vendor'])
+            ET.SubElement(e, 'Enabled', {'id': 'alsplugin%d_on' % k, 'name': 'On/Off', 'value': 'true' if p['on'] else 'false'})
+            if p['est']:
+                ruta = 'plugins/%s %d.%s' % (limpio(nom), k, p['ext'])
+                nuevos[ruta] = p['est']
+                ET.SubElement(e, 'State', {'path': ruta, 'external': 'false'})
+            n += 1
+    copiar_zip(z, sale, {'project.xml': xml_texto(proj).encode('utf-8')}, nuevos, set())
+    print('plugins', n, 'fuera', fuera[0])
+
+
+def copiar_zip(z, sale, cambia, nuevos, quita):
+    """Copia el ZIP entero —el audio, a trozos, sin cargarlo en memoria— con
+    `cambia` en lugar de lo que había, sin `quita` y con `nuevos` al final."""
+    with zipfile.ZipFile(sale, 'w', zipfile.ZIP_DEFLATED, allowZip64=True) as o:
+        for it in z.infolist():
+            if it.filename in quita or it.filename in nuevos:
+                continue
+            if it.filename in cambia:
+                o.writestr(it.filename, cambia[it.filename])
+                continue
+            zi = zipfile.ZipInfo(it.filename, it.date_time)
+            zi.compress_type, zi.file_size = it.compress_type, it.file_size
+            with z.open(it) as a, o.open(zi, 'w', force_zip64=it.file_size > 0x7fffffff) as b:
+                shutil.copyfileobj(a, b, 1 << 20)
+        for r, b in nuevos.items():
+            o.writestr(r, b)
+
+
+# ---------------------------------------------------------------- apartar: DAWning → Live, antes de DawVert
+def lugares(proj):
+    """Las pistas del .dawproject en el orden en que DawVert las escribe en
+    Live: las pistas y los grupos (cada grupo delante de las suyas), los
+    retornos y el máster."""
+    pistas, retornos, master = [], [], []
+
+    def baja(padre):
+        for tr in padre.findall('Track'):
+            c = tr.find('Channel')
+            rol = c.get('role') if c is not None else ''
+            if rol == 'effect':
+                retornos.append(tr)
+            elif rol == 'master' and not tr.findall('Track') and 'tracks' not in (tr.get('contentType') or '') and not master:
+                master.append(tr)
+            else:
+                pistas.append(tr)
+            baja(tr)
+    est = proj.find('Structure')
+    if est is not None:
+        baja(est)
+    return (('pista', pistas), ('retorno', retornos), ('master', master))
+
+
+def apartar(entra, sale, js):
+    z = zipfile.ZipFile(entra)
+    proj = ET.fromstring(z.read('project.xml'))
+    grupos = lugares(proj)
+    salen, ids, rutas = [], set(), set()
+    for lugar, lista in grupos:
+        for i, tr in enumerate(lista):
+            c = tr.find('Channel')
+            devs = c.find('Devices') if c is not None else None
+            if devs is None:
+                continue
+            otros = 0
+            for d in list(devs):
+                if d.tag not in PLUGINS:
+                    otros += 1
+                    continue
+                st, b = d.find('State'), None
+                if st is not None and st.get('path'):
+                    try:
+                        b = z.read(st.get('path'))
+                        rutas.add(st.get('path'))
+                    except KeyError:
+                        b = None
+                en = d.find('Enabled')
+                salen.append({'lugar': lugar, 'i': i, 'pista': tr.get('name') or '', 'k': otros, 'tag': d.tag,
+                              'id': d.get('deviceID') or '', 'nombre': d.get('deviceName') or d.get('name') or 'Plugin',
+                              'vendor': d.get('deviceVendor') or '', 'inst': d.get('deviceRole') == 'instrument',
+                              'on': en is None or en.get('value') != 'false',
+                              'estado': base64.b64encode(b).decode('ascii') if b else None})
+                ids.update(x.get('id') for x in d.iter() if x.get('id'))
+                devs.remove(d)
+            if not len(devs):
+                c.remove(devs)
+    carriles = 0
+    for padre in list(proj.iter()):
+        for h in list(padre):
+            if h.tag == 'Points' and h.find('Target') is not None and h.find('Target').get('parameter') in ids:
+                padre.remove(h)
+                carriles += 1
+    with open(js, 'w', encoding='utf-8') as f:
+        json.dump({'pistas': [t.get('name') or '' for t in grupos[0][1]],
+                   'retornos': [t.get('name') or '' for t in grupos[1][1]], 'plugins': salen}, f)
+    copiar_zip(z, sale, {'project.xml': xml_texto(proj).encode('utf-8')}, {}, rutas)
+    print('plugins', len(salen), 'carriles', carriles)
+
+
+# ---------------------------------------------------------------- poner: en el .als que ha hecho DawVert
+def casar(nombres, lista):
+    if len(nombres) == len(lista):
+        return dict(enumerate(lista))
+    mapa, usadas = {}, set()
+    for i, nm in enumerate(nombres):
+        for j, t in enumerate(lista):
+            if j not in usadas and nombre_live(t) == nm:
+                mapa[i] = t
+                usadas.add(j)
+                break
+    return mapa
+
+
+CABEZA = ('<{tag} Id="{did}"><LomId Value="0" /><LomIdView Value="0" /><IsExpanded Value="true" />'
+          '<On><LomId Value="0" /><Manual Value="{on}" /><AutomationTarget Id="{a}"><LockEnvelope Value="0" /></AutomationTarget>'
+          '<MidiCCOnOffThresholds><Min Value="64" /><Max Value="127" /></MidiCCOnOffThresholds></On>'
+          '<ModulationSourceCount Value="0" /><ParametersListWrapper LomId="0" /><Pointee Id="{b}" />'
+          '<LastSelectedTimeableIndex Value="0" /><LastSelectedClipEnvelopeIndex Value="0" />'
+          '<LastPresetRef><Value /></LastPresetRef><LockedScripts /><IsFolded Value="false" />'
+          '<ShouldShowPresetName Value="false" /><UserName Value="" /><Annotation Value="" />'
+          '<SourceContext><Value /></SourceContext><PluginDesc>')
+PRESET = ('<OverwriteProtectionNumber Value="2816" /><ParameterSettings /><IsOn Value="true" />'
+          '<PowerMacroControlIndex Value="-1" /><PowerMacroMappingRange><Min Value="64" /><Max Value="127" /></PowerMacroMappingRange>'
+          '<IsFolded Value="false" /><StoredAllParameters Value="false" /><DeviceLomId Value="0" />'
+          '<DeviceViewLomId Value="0" /><IsOnLomId Value="0" /><ParametersListWrapperLomId Value="0" />')
+COLA = '</PluginDesc><MpeEnabled Value="false" /><ParameterList /></{tag}>'
+
+
+def dispositivo(p, did, nuevo_id):
+    est = base64.b64decode(p['estado']) if p.get('estado') else b''
+    nom = quoteattr(p['nombre'] or 'Plugin')
+    if p['tag'] == 'Vst3Plugin':
+        hx = hex_vst3(p['id'])
+        if not hx:
+            return None
+        comp, cont = est, b''
+        leido = vstpreset_leer(est) if est else None
+        if leido:
+            comp, cont = leido[1], leido[2]
+        uid = '<Uid>' + ''.join('<Fields.%d Value="%d" />' % (i, v) for i, v in enumerate(uid_campos(hx))) + '</Uid>'
+        tipo = '<DeviceType Value="%d" />' % (1 if p['inst'] else 2)
+        x = (CABEZA.format(tag='PluginDevice', did=did, on='true' if p['on'] else 'false', a=nuevo_id(), b=nuevo_id())
+             + '<Vst3PluginInfo Id="0"><WinPosX Value="0" /><WinPosY Value="0" /><Preset><Vst3Preset Id="0">' + PRESET
+             + uid + tipo + '<ProcessorState>' + hex_texto(comp) + '</ProcessorState><ControllerState>' + hex_texto(cont)
+             + '</ControllerState><Name Value="" /><PresetRef /></Vst3Preset></Preset><Name Value=' + nom + ' />' + uid + tipo
+             + '</Vst3PluginInfo>' + COLA.format(tag='PluginDevice'))
+    elif p['tag'] == 'AuPlugin':
+        partes = re.findall(r'[0-9A-Fa-f]{8}', p['id'] or '')
+        if len(partes) != 3:
+            return None
+        tipo, sub, fab = (int(h, 16) for h in partes)
+        x = (CABEZA.format(tag='AuPluginDevice', did=did, on='true' if p['on'] else 'false', a=nuevo_id(), b=nuevo_id())
+             + '<AuPluginInfo Id="0"><WinPosX Value="0" /><WinPosY Value="0" />'
+             + '<ComponentType Value="%d" /><ComponentSubType Value="%d" /><ComponentManufacturer Value="%d" />' % (tipo, sub, fab)
+             + '<ComponentFlags Value="0" /><Name Value=' + nom + ' /><Manufacturer Value=' + quoteattr(p.get('vendor') or '') + ' />'
+             + '<Preset><AuPreset Id="0">' + PRESET + '<Buffer>' + hex_texto(est) + '</Buffer><Name Value="" />'
+             + '<Manufacturer Value="%d" /><SubType Value="%d" /><Type Value="%d" />' % (fab, sub, tipo)
+             + '</AuPreset></Preset></AuPluginInfo>' + COLA.format(tag='AuPluginDevice'))
+    else:
+        return None
+    return ET.fromstring(x)
+
+
+def poner(als, js):
+    raiz = leer_als(als)
+    ls = raiz.find('LiveSet')
+    J = json.load(open(js, encoding='utf-8'))
+    pistas = [t for t in ls.find('Tracks') if t.tag in ('AudioTrack', 'MidiTrack', 'GroupTrack')]
+    retornos = [t for t in ls.find('Tracks') if t.tag == 'ReturnTrack']
+    m = pista_principal(ls)
+    mapas = {'pista': casar(J.get('pistas', []), pistas), 'retorno': casar(J.get('retornos', []), retornos),
+             'master': {0: m} if m is not None else {}}
+    alto = [max([int(e.get('Id')) for e in raiz.iter() if (e.get('Id') or '').isdigit()] + [0])]
+
+    def nuevo_id():
+        alto[0] += 1
+        return alto[0]
+    por_pista = {}
+    for p in J.get('plugins', []):
+        por_pista.setdefault((p['lugar'], p['i']), []).append(p)
+    n, fuera = 0, []
+    for (lugar, i), lista in por_pista.items():
+        t = mapas.get(lugar, {}).get(i)
+        dv = t.find('DeviceChain/DeviceChain/Devices') if t is not None else None
+        if dv is None:
+            fuera += [p['nombre'] for p in lista]
+            continue
+        n0, puestos = len(dv), 0
+        did = max([int(x.get('Id')) for x in dv if (x.get('Id') or '').isdigit()] + [-1]) + 1
+        for p in lista:
+            e = None if (p['inst'] and t.tag != 'MidiTrack') else dispositivo(p, did, nuevo_id)
+            if e is None:
+                fuera.append(p['nombre'])
+                continue
+            dv.insert(min(p['k'], n0) + puestos, e)
+            did += 1
+            puestos += 1
+            n += 1
+    with open(als, 'w', encoding='utf-8') as f:
+        f.write(xml_texto(raiz))
+    print('plugins', n, 'fuera', len(fuera))
+    if fuera:
+        print('fuera:', ', '.join(fuera))
+
+
+if __name__ == '__main__':
+    orden = sys.argv[1] if len(sys.argv) > 1 else ''
+    if orden == 'meter' and len(sys.argv) == 5:
+        meter(*sys.argv[2:5])
+    elif orden == 'apartar' and len(sys.argv) == 5:
+        apartar(*sys.argv[2:5])
+    elif orden == 'poner' and len(sys.argv) == 4:
+        poner(*sys.argv[2:4])
+    else:
+        print(__doc__)
+        sys.exit(2)
+ABLETON_PLUGINS_PY
+echo "$VERSION" > "$DIR/version"
+bien "servidor.py $VERSION"
+
+# ---------------------------------------------------------------- 6. arranque con la sesión
+cat > "$DIR/desinstalar.sh" <<ABLETON_DESINSTALAR
+#!/bin/bash
+# Quita Ableton para Linux: el programa, DawVert y su Python. Los proyectos de
+# Live que haya hecho se quedan donde los guardaste.
+systemctl --user disable --now $UNIDAD 2>/dev/null || true
+rm -f "$UDIR/$UNIDAD" "$AUTO"
+systemctl --user daemon-reload 2>/dev/null || true
+pkill -f "$DIR/servidor.py" 2>/dev/null || true
+rm -rf "$DIR"
+echo "Ableton para Linux quitado."
+ABLETON_DESINSTALAR
+
+vivo() { curl -fs "http://127.0.0.1:$PUERTO/estado" >/dev/null 2>&1; }
+esperar() { for i in $(seq 1 60); do vivo && return 0; sleep 0.5; done; return 1; }
+COMO=
+if [[ -z "${ABLETON_SIN_SYSTEMD:-}" ]] && systemctl --user show-environment >/dev/null 2>&1; then
+  paso "Arranque con la sesión (systemd --user)"
+  mkdir -p "$UDIR"
+  rm -f "$AUTO"
+  # Que los diálogos encuentren el escritorio aunque el servicio arranque antes.
+  systemctl --user import-environment DISPLAY WAYLAND_DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP 2>/dev/null || true
+  cat > "$UDIR/$UNIDAD" <<ABLETON_UNIDAD
+[Unit]
+Description=Ableton para Linux (DAWning): DawVert y Link en 127.0.0.1:$PUERTO
+After=network.target
+
+[Service]
+ExecStart="$PY" "$DIR/servidor.py" --puerto $PUERTO
+WorkingDirectory=$DIR
+Restart=on-failure
+RestartSec=3
+StandardOutput=append:$DIR/ableton.log
+StandardError=append:$DIR/ableton.log
+
+[Install]
+WantedBy=default.target
+ABLETON_UNIDAD
+  systemctl --user daemon-reload
+  systemctl --user enable $UNIDAD >/dev/null 2>&1
+  systemctl --user restart $UNIDAD
+  esperar && COMO="systemd --user ($UNIDAD)"
+fi
+if [[ -z "$COMO" ]]; then
+  paso "Arranque con la sesión (inicio automático del escritorio)"
+  pkill -f "$DIR/servidor.py" 2>/dev/null || true
+  mkdir -p "$(dirname "$AUTO")"
+  cat > "$AUTO" <<ABLETON_AUTO
+[Desktop Entry]
+Type=Application
+Name=Ableton para Linux (DAWning)
+Comment=DawVert y Ableton Link para DAWning, en 127.0.0.1:$PUERTO
+Exec=sh -c 'cd "$DIR" && exec "$PY" "$DIR/servidor.py" --puerto $PUERTO >>"$DIR/ableton.log" 2>&1'
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+ABLETON_AUTO
+  (cd "$DIR" && nohup "$PY" "$DIR/servidor.py" --puerto "$PUERTO" >>"$DIR/ableton.log" 2>&1 &)
+  esperar && COMO="inicio automático del escritorio"
+fi
+[[ -n "$COMO" ]] || fallo "El programa no ha arrancado. Mira $DIR/ableton.log"
+bien "funcionando en 127.0.0.1:$PUERTO, y arrancará solo con la sesión ($COMO)"
+
+printf '\n%s✓ Ableton para Linux está listo.%s Vuelve a DAWning: lo detecta solo.\n' "$V" "$N"
+printf '%s  Para quitarlo: bash "%s/desinstalar.sh"%s\n\n' "$D" "$DIR" "$N"
+trap - ERR

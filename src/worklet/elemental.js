@@ -238,7 +238,10 @@ class ElementalProcessor extends AudioWorkletProcessor {
     }
     if (this.q.length && !this.corte) {
       const q = this.q; let w = 0;
-      q.sort((a, b) => a.f - b.f);
+      /* (18-dic-2026) Ordenar sólo si hace falta: sort deja basura en cada
+         bloque, y casi siempre ya están en orden (o hay una sola). */
+      let enOrden = true; for (let k = 1; k < q.length; k++) if (q[k - 1].f > q[k].f) { enOrden = false; break; }
+      if (!enOrden) q.sort((a, b) => a.f - b.f);
       for (let k = 0; k < q.length; k++) {
         const ev = q[k];
         const t = (ev.f - this.f0) * ELM_FS / sampleRate;
@@ -319,7 +322,7 @@ class ElementalProcessor extends AudioWorkletProcessor {
     const out = outputs[0], L = out[0], R = out[1] || out[0];
     if (this.f0 < 0) this.f0 = currentFrame;
     if (!this.src) this.gen(L, R, L.length);
-    else this.src.saca(L, R, L.length, (l, r, k) => this.gen(l, r, k));
+    else this.src.saca(L, R, L.length, this.genF || (this.genF = (l, r, k) => this.gen(l, r, k)));   // (18-dic) la función, una vez
     return true;
   }
 }

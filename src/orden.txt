@@ -144,9 +144,25 @@ src/costuras/abre-ablmac.html
 # generado por _parches/_ableton_mac_bloque.py desde _parches/ableton_mac/: no se edita a mano
 datos/generado/ablmac.txt
 
+src/costuras/abre-abllin.html
+# generado por _parches/_ableton_linux_bloque.py desde _parches/ableton_mac/: no se edita a mano
+datos/generado/abllin.txt
+
+src/costuras/abre-ablwin.html
+# generado por _parches/_ableton_linux_bloque.py desde _parches/ableton_mac/: no se edita a mano
+datos/generado/ablwin.txt
+
 src/costuras/abre-laimac.html
 # generado por _parches/_loopai_mac.py desde _parches/loopai_mac/: no se edita a mano
 datos/generado/laimac.txt
+
+src/costuras/abre-laicpu.html
+# generado por _parches/_loopai_cpu_bloque.py desde _parches/loopai_cpu/: no se edita a mano
+datos/generado/laicpu.txt
+
+src/costuras/abre-laicpuwin.html
+# generado por _parches/_loopai_cpu_bloque.py desde _parches/loopai_cpu/: no se edita a mano
+datos/generado/laicpuwin.txt
 
 src/costuras/abre-laiwk.html
 src/loopai/worker.js

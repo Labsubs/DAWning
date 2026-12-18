@@ -881,11 +881,26 @@ perdían con todas sus pistas.
 Los fallos vuelven como `error {codigo, msg}`; `cancelado` si se canceló o se
 cerró el diálogo. Una conversión a la vez.
 
+LINUX (18-dic-2026, port a Linux, fase 5): el mismo programa, con su
+instalador de Linux (`instalar-linux.sh`, systemd --user). Live no hay para
+Linux, pero los sets sí viajan (de y para quien use Live en otro ordenador) y
+Link sincroniza con todo lo que lo hable en la red (Bitwig, Renoise, otros
+DAWning…). Los diálogos, con zenity o kdialog (el que haya); «Mostrar en el
+Finder», con el gestor de archivos (FileManager1 por D-Bus, o xdg-open de la
+carpeta). En el Mac no cambia nada: por eso sigue siendo la 1.6.
+
+WINDOWS (18-dic-2026, port a Windows, fase 6): el mismo programa, con su
+instalador de PowerShell (`instalar-windows.ps1`, arranque al iniciar sesión
+con pythonw, sin ventana). Live para Windows sí existe: los sets se abren allí
+igual que en el Mac. Los diálogos son los de Windows (los de Windows Forms, por
+PowerShell); «Mostrar en el Finder», el Explorador con el archivo marcado. Los
+programas que lanza van sin ventana de consola.
+
 Con --simulado no abre diálogos ni el Finder: los diálogos contestan lo que
 digan --prueba-als y --prueba-carpeta (o se dan por cancelados). DawVert sí
 corre de verdad: es lo que prueban las pruebas de DAWning.
 """
-import argparse, asyncio, datetime, json, os, re, shutil, sys, time, uuid
+import argparse, asyncio, datetime, json, os, re, shutil, subprocess, sys, time, uuid
 from pathlib import Path
 try:
     import aalink               # Ableton Link: sin él, todo lo demás sigue igual
@@ -902,6 +917,30 @@ AQUI = Path(__file__).resolve().parent
 PUERTO = 9913
 MAX_MENSAJE = 4 * 2**30         # un .dawproject con todo su audio dentro
 PLAZO_DAWVERT = 900             # segundos
+SISTEMA = 'windows' if os.name == 'nt' else 'mac' if sys.platform == 'darwin' else 'linux'
+NOMBRE = 'Ableton para ' + {'windows': 'Windows', 'mac': 'Mac', 'linux': 'Linux'}[SISTEMA]
+
+
+def carpeta_musica():
+    """La carpeta de Música: en Linux, la que diga xdg-user-dir (va en el
+    idioma del escritorio: «Música», «Musik»…); en Windows, la de la cuenta
+    (puede estar en OneDrive o movida a otro disco)."""
+    if SISTEMA == 'windows':
+        try:
+            import ctypes
+            b = ctypes.create_unicode_buffer(260)
+            if ctypes.windll.shell32.SHGetFolderPathW(None, 13, None, 0, b) == 0 and Path(b.value).is_dir():   # CSIDL_MYMUSIC
+                return Path(b.value)
+        except Exception:
+            pass
+    if SISTEMA == 'linux':
+        try:
+            d = subprocess.run(['xdg-user-dir', 'MUSIC'], capture_output=True, text=True, timeout=3).stdout.strip()
+            if d and Path(d).is_dir() and Path(d) != Path.home():
+                return Path(d)
+        except Exception:
+            pass
+    return Path.home() / 'Music'
 
 
 class Cancelado(Exception):
@@ -914,14 +953,28 @@ class Fallo(Exception):
         self.codigo, self.msg = codigo, msg
 
 
+# Con pythonw (Windows, arranque sin ventana) no hay consola: sys.stdout y
+# sys.stderr son None, y el registro va a ableton.log junto al programa.
+if sys.stdout is None or sys.stderr is None:
+    _registro = open(AQUI / 'ableton.log', 'a', encoding='utf-8', buffering=1)
+    sys.stdout = sys.stdout or _registro
+    sys.stderr = sys.stderr or _registro
+# En Windows, lo que lanza este programa (DawVert, los diálogos) va sin
+# ventana de consola, que si no se abriría y cerraría a cada paso.
+SIN_VENTANA = {'creationflags': 0x08000000} if os.name == 'nt' else {}   # CREATE_NO_WINDOW
+
+
 def log(*a):
     print(time.strftime('%Y-%m-%d %H:%M:%S'), *a, flush=True)
 
 
 def limpio(nombre, largo=80):
-    """Un nombre de archivo sin barras, dos puntos ni caracteres de control."""
-    n = re.sub(r'[\x00-\x1f/:\\]+', ' ', str(nombre or '')).strip().strip('.')
+    """Un nombre de archivo sin barras, dos puntos ni caracteres de control
+    (en Windows, tampoco < > " | ? * ni los nombres reservados: CON, NUL…)."""
+    n = re.sub(r'[\x00-\x1f/:\\]+' if SISTEMA != 'windows' else r'[\x00-\x1f/:\\<>"|?*]+', ' ', str(nombre or '')).strip().strip('.')
     n = re.sub(r'\s+', ' ', n)[:largo].strip()
+    if SISTEMA == 'windows' and re.fullmatch(r'(?i)(con|prn|aux|nul|com\d|lpt\d)(\..*)?', n):
+        n = n + '_'
     return n or 'DAWning'
 
 
@@ -942,6 +995,10 @@ class Servidor:
         self.prueba_carpeta = a.prueba_carpeta
         self.prueba_espera = a.prueba_espera or 0
         self.py = sys.executable
+        # Arrancado con pythonw, DawVert y los ayudantes van con python.exe (el
+        # de al lado): con salida que se pueda leer, y sin ventana (SIN_VENTANA).
+        if Path(self.py).name.lower() == 'pythonw.exe' and (Path(self.py).parent / 'python.exe').is_file():
+            self.py = str(Path(self.py).parent / 'python.exe')
         self.ocupado = None
         self.cancelados = set()
         self.proc = {}               # id → proceso en marcha (osascript o DawVert)
@@ -971,13 +1028,13 @@ class Servidor:
         c = self.ajustes().get('carpeta')
         if c and Path(c).is_dir():
             return Path(c)
-        return Path.home() / 'Music' / 'Ableton' / 'DAWning'
+        return carpeta_musica() / 'Ableton' / 'DAWning'
 
     def carpeta_importar(self):
         c = self.ajustes().get('carpeta_als')
         if c and Path(c).is_dir():
             return Path(c)
-        for d in (Path.home() / 'Music' / 'Ableton', Path.home() / 'Music', Path.home()):
+        for d in (carpeta_musica() / 'Ableton', carpeta_musica(), Path.home()):
             if d.is_dir():
                 return d
         return Path.home()
@@ -993,7 +1050,7 @@ class Servidor:
                 'dawvert': self.commit(), 'ocupado': bool(self.ocupado),
                 'carpeta': str(self.carpeta_exportar()),
                 'python': '.'.join(map(str, sys.version_info[:3])),
-                'link': aalink is not None}
+                'link': aalink is not None, 'sistema': SISTEMA}
 
     # ------------------------------------------------------------ procesos
     async def correr(self, id_, args, cwd=None, plazo=120):
@@ -1001,7 +1058,7 @@ class Servidor:
         su salida. Cancelar lo mata y levanta Cancelado."""
         p = await asyncio.create_subprocess_exec(*[str(x) for x in args], cwd=str(cwd) if cwd else None,
                                                  stdin=asyncio.subprocess.DEVNULL,
-                                                 stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+                                                 stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, **SIN_VENTANA)
         self.proc[id_] = p
         try:
             out, _ = await asyncio.wait_for(p.communicate(), plazo)
@@ -1054,12 +1111,121 @@ class Servidor:
                 raise Cancelado()
             await asyncio.sleep(0.05)
 
+    # -- fuera del Mac: zenity o kdialog
+    @staticmethod
+    def entorno_grafico():
+        """El servicio de systemd --user puede haber arrancado antes que el
+        escritorio, sin DISPLAY: se toma del gestor de la sesión."""
+        env = dict(os.environ)
+        if env.get('DISPLAY') or env.get('WAYLAND_DISPLAY'):
+            return env
+        try:
+            out = subprocess.run(['systemctl', '--user', 'show-environment'], capture_output=True, text=True, timeout=3).stdout
+            for linea in out.splitlines():
+                k, _, v = linea.partition('=')
+                if k in ('DISPLAY', 'WAYLAND_DISPLAY', 'XAUTHORITY', 'DBUS_SESSION_BUS_ADDRESS', 'XDG_RUNTIME_DIR', 'XDG_CURRENT_DESKTOP'):
+                    env[k] = v
+        except Exception:
+            pass
+        return env
+
+    async def dialogo_linux(self, id_, titulo, inicio, carpeta=False):
+        env = self.entorno_grafico()
+        if not (env.get('DISPLAY') or env.get('WAYLAND_DISPLAY')):
+            raise Fallo('dialogo', 'No hay escritorio donde abrir el diálogo')
+        kde = 'KDE' in env.get('XDG_CURRENT_DESKTOP', '').upper()
+        ordenes = []
+        zen = shutil.which('zenity')
+        kdi = shutil.which('kdialog')
+        if zen:
+            ordenes.append([zen, '--file-selection', '--title', titulo, '--filename', str(inicio) + '/']
+                           + (['--directory'] if carpeta else ['--file-filter', 'Ableton Live (*.als) | *.als *.ALS']))
+        if kdi:
+            k = [kdi, '--title', titulo] + (['--getexistingdirectory', str(inicio)] if carpeta else ['--getopenfilename', str(inicio), 'Ableton Live (*.als)'])
+            ordenes.insert(0 if kde else len(ordenes), k)
+        if not ordenes:
+            raise Fallo('dialogo', 'Hace falta zenity o kdialog para elegir archivos (por ejemplo: sudo apt install zenity)')
+        p = await asyncio.create_subprocess_exec(*ordenes[0], stdin=asyncio.subprocess.DEVNULL, env=env,
+                                                 stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+        self.proc[id_] = p
+        try:
+            out, err = await p.communicate()
+        finally:
+            self.proc.pop(id_, None)
+        if id_ in self.cancelados or p.returncode == 1:
+            raise Cancelado()
+        if p.returncode != 0:
+            raise Fallo('dialogo', err.decode('utf-8', 'replace').strip()[:300] or f'el diálogo salió con {p.returncode}')
+        ruta = out.decode('utf-8', 'replace').strip().splitlines()
+        if not ruta:
+            raise Cancelado()
+        return Path(ruta[-1])
+
+    # -- en Windows: los diálogos de Windows Forms, por PowerShell. El guion va
+    # en -EncodedCommand y lo que cambia, en variables de entorno: nada que
+    # entrecomillar. Sale con 1 si se cierra el diálogo. Con
+    # DAWNING_DLG_PROBAR=1 prepara el diálogo y sale sin enseñarlo (el CI).
+    DIALOGO_WIN = r"""$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+[Windows.Forms.Application]::EnableVisualStyles()
+if ($env:DAWNING_DLG_CARPETA -eq '1') {
+  $d = New-Object Windows.Forms.FolderBrowserDialog
+  $d.Description = $env:DAWNING_DLG_TITULO; $d.SelectedPath = $env:DAWNING_DLG_INICIO; $d.ShowNewFolderButton = $true
+} else {
+  $d = New-Object Windows.Forms.OpenFileDialog
+  $d.Title = $env:DAWNING_DLG_TITULO; $d.InitialDirectory = $env:DAWNING_DLG_INICIO
+  $d.Filter = 'Ableton Live (*.als)|*.als'; $d.Multiselect = $false
+}
+if ($env:DAWNING_DLG_PROBAR -eq '1') { [Console]::Out.Write('listo'); exit 0 }
+# Una ventana invisible siempre delante, de dueña: que el diálogo no se quede
+# detrás del navegador.
+$f = New-Object Windows.Forms.Form
+$f.TopMost = $true; $f.ShowInTaskbar = $false; $f.Opacity = 0; $f.StartPosition = 'CenterScreen'
+$f.Size = New-Object Drawing.Size 1, 1
+$f.Show(); $f.Activate()
+$r = $d.ShowDialog($f)
+$f.Close()
+$ruta = if ($env:DAWNING_DLG_CARPETA -eq '1') { $d.SelectedPath } else { $d.FileName }
+if ($r -ne [Windows.Forms.DialogResult]::OK -or -not $ruta) { exit 1 }
+[Console]::Out.Write($ruta)
+"""
+
+    async def dialogo_windows(self, id_, titulo, inicio, carpeta=False):
+        import base64
+        ps = shutil.which('powershell') or os.path.join(os.environ.get('SystemRoot', r'C:\Windows'), r'System32\WindowsPowerShell\v1.0\powershell.exe')
+        env = dict(os.environ, DAWNING_DLG_TITULO=str(titulo), DAWNING_DLG_INICIO=str(inicio), DAWNING_DLG_CARPETA='1' if carpeta else '0')
+        guion = base64.b64encode(self.DIALOGO_WIN.encode('utf-16-le')).decode('ascii')
+        p = await asyncio.create_subprocess_exec(ps, '-NoProfile', '-NonInteractive', '-STA', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', guion,
+                                                 stdin=asyncio.subprocess.DEVNULL, env=env,
+                                                 stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, **SIN_VENTANA)
+        self.proc[id_] = p
+        try:
+            out, err = await p.communicate()
+        finally:
+            self.proc.pop(id_, None)
+        if id_ in self.cancelados or p.returncode == 1:
+            raise Cancelado()
+        if p.returncode != 0:
+            raise Fallo('dialogo', err.decode('utf-8', 'replace').strip()[:300] or f'el diálogo salió con {p.returncode}')
+        ruta = out.decode('utf-8', 'replace').strip()
+        if not ruta:
+            raise Cancelado()
+        return Path(ruta)
+
     async def elegir_als(self, id_, titulo):
         if self.simulado:
             await self.simular_dialogo(id_)
             if self.prueba_als:
                 return Path(self.prueba_als)
             raise Cancelado()
+        if SISTEMA != 'mac':
+            dialogo = self.dialogo_windows if SISTEMA == 'windows' else self.dialogo_linux
+            ruta = await dialogo(id_, titulo or 'Elige un set de Ableton Live', self.carpeta_importar())
+            if ruta.suffix.lower() != '.als':
+                raise Fallo('als', 'No es un .als')
+            self.guardar(carpeta_als=str(ruta.parent))
+            return ruta
         guion = '''on run argv
   activate
   set f to choose file with prompt (item 1 of argv) of type {"als"} default location ((POSIX file (item 2 of argv)) as alias)
@@ -1089,6 +1255,9 @@ end run'''
             raise Cancelado()
         defecto = self.carpeta_exportar()
         defecto.mkdir(parents=True, exist_ok=True)
+        if SISTEMA != 'mac':
+            dialogo = self.dialogo_windows if SISTEMA == 'windows' else self.dialogo_linux
+            return await dialogo(id_, titulo or 'Elige dónde guardar el proyecto de Live', defecto, carpeta=True)
         guion = '''on run argv
   activate
   set f to choose folder with prompt (item 1 of argv) default location ((POSIX file (item 2 of argv)) as alias)
@@ -1232,11 +1401,40 @@ end run'''
             raise Fallo('finder', 'Eso no lo ha hecho este programa')
         if self.simulado:
             self.revelados.append(ruta)
+        elif SISTEMA == 'windows':
+            self.revelar_windows(ruta)
+        elif SISTEMA != 'mac':
+            self.revelar_linux(ruta)
         else:
             p = await asyncio.create_subprocess_exec('/usr/bin/open', '-R', ruta, stdin=asyncio.subprocess.DEVNULL,
                                                      stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
             await p.wait()
         await ws.send(json.dumps({'t': 'hecho', 'id': m.get('id'), 'revelados': len(self.revelados)}))
+
+    @staticmethod
+    def revelar_windows(ruta):
+        """El Explorador con el archivo marcado. explorer quiere `/select,"ruta"`
+        tal cual: la línea se escribe a mano, sin las comillas de Python."""
+        exe = shutil.which('explorer') or os.path.join(os.environ.get('SystemRoot', r'C:\Windows'), 'explorer.exe')
+        subprocess.Popen(f'"{exe}" /select,"{Path(ruta).resolve()}"', stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def revelar_linux(self, ruta):
+        """El archivo marcado en el gestor de archivos (FileManager1, el que
+        entienden Nautilus, Dolphin, Nemo, Thunar…) y, si no, su carpeta."""
+        env = self.entorno_grafico()
+        uri = Path(ruta).resolve().as_uri()
+        try:
+            r = subprocess.run(['gdbus', 'call', '--session', '--dest', 'org.freedesktop.FileManager1',
+                                '--object-path', '/org/freedesktop/FileManager1',
+                                '--method', 'org.freedesktop.FileManager1.ShowItems', f"['{uri}']", ''],
+                               env=env, capture_output=True, timeout=5)
+            if r.returncode == 0:
+                return
+        except Exception:
+            pass
+        d = Path(ruta) if Path(ruta).is_dir() else Path(ruta).parent
+        subprocess.Popen(['xdg-open', str(d)], env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     # ------------------------------------------------------------ Ableton Link
     def link_us(self):
@@ -1436,13 +1634,13 @@ end run'''
         from websockets.asyncio.server import serve
         async with serve(self.atender, '127.0.0.1', self.puerto, process_request=self.http,
                          max_size=MAX_MENSAJE, ping_interval=20, ping_timeout=120):
-            log(f'Ableton para Mac {VERSION} escuchando en 127.0.0.1:{self.puerto}'
+            log(f'{NOMBRE} {VERSION} escuchando en 127.0.0.1:{self.puerto}'
                 + (' (simulado)' if self.simulado else '') + f' · DawVert {self.commit()[:7]}')
             await asyncio.Future()
 
 
 def main():
-    ap = argparse.ArgumentParser(description='Ableton para Mac (DAWning)')
+    ap = argparse.ArgumentParser(description=f'{NOMBRE} (DAWning)')
     ap.add_argument('--puerto', type=int, default=int(os.environ.get('ABLETON_PUERTO', PUERTO)))
     ap.add_argument('--dawvert', help='la carpeta de DawVert (por omisión, ./DawVert)')
     ap.add_argument('--datos', help='dónde guarda sus ajustes y su trabajo (por omisión, su carpeta)')

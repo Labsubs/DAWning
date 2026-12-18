@@ -95,7 +95,7 @@ const MENU_PLANO = {
     { n: 'Guardar', quita: 1, k: ['Guardar en «*', 'Guardar en carpeta…', 'Guardar en otra carpeta…', 'Guardar paquete .dawnpack…', 'Guardar solo el proyecto…'] },
     { n: 'Importar', quita: 1, k: ['Importar audio…', 'Importar MIDI…', 'Importar DAWproject…', 'Importar de Ableton Live…'] },
     { n: 'Exportar', quita: 1, aplanar: 'Exportar' },
-    { n: 'Conectar', k: ['Ableton para Mac…', 'Control desde un agente…'] },
+    { n: 'Conectar', k: [laiTL('Ableton para Mac…'), 'Control desde un agente…'] },   // «para Linux» fuera del Mac (laiTL)
     { n: 'Versión', k: ['Acerca de DAWning…', 'Buscar versión nueva…', 'Avisar de versiones nuevas al abrir'] },   // VIGÍA y ACERCA DE DAWNING
   ],
   editar: () => [
@@ -617,7 +617,7 @@ const MENUS = {
     ['Revincular audios que faltan…', relink],
     ['Ajustes del proyecto…', filesModal],
     '-',
-    ['Ableton para Mac…', () => ablDialogo(ABL.est ? 'estado' : 'instalar')],
+    [laiTL('Ableton para Mac…'), () => ablDialogo(ABL.est ? 'estado' : 'instalar'), null, null, 1],
     /* Con un agente conectado lleva un punto delante, como las opciones
        puestas de los submenús: se compone aquí y entra como nombre propio. */
     [(MCP.conectado ? '● ' : '') + T('Control desde un agente…'), mcpDialogo, null, null, 1],

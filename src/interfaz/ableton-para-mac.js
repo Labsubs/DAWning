@@ -24,6 +24,24 @@ const ABL = {
   ws: null, est: null, conectando: null, esperas: new Map(), n: 0, binario: null, mirado: 0, sec: 'instalar'
 };
 const ABL_VISTO = 'dawning.abletonMac';
+/* FUERA DEL MAC (18-dic-2026, port a Linux, fase 5): el mismo programa, con su
+   instalador de Linux en el bloque `abllin` (systemd --user; diálogos con
+   zenity o kdialog). Live no hay para Linux, pero los sets viajan y Link
+   sincroniza. Los textos «para Mac» pasan por `laiTL` (src/modelo/loopai.js),
+   que pone el sistema; se prueba desde el Mac con
+   localStorage['dawning.loopaiSO'] = 'linux', como Loop Kreaitor.
+   WINDOWS (18-dic-2026, port a Windows, fase 6): bloque `ablwin`, un .ps1 que
+   se baja con BOM (PowerShell 5.1 lee como ANSI un UTF-8 sin él) y deja el
+   programa arrancando al iniciar sesión; diálogos de Windows y el Explorador. */
+const ABL_SO = (() => {
+  let f = '';
+  try { f = localStorage.getItem('dawning.loopaiSO') || ''; } catch (e) { globalThis.calla?.(e) }
+  if (f === 'mac' || f === 'linux' || f === 'windows') return f;
+  const p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  return /Win/i.test(p) ? 'windows' : /Mac|iPhone|iPad|iPod/i.test(p) ? 'mac' : 'linux';
+})();
+const ABL_FUERA = ABL_SO !== 'mac';
+const ABL_BLOQUE = { mac: 'ablmac', linux: 'abllin', windows: 'ablwin' }[ABL_SO];
 function ablConocido() { try { return localStorage.getItem(ABL_VISTO) === '1'; } catch (e) { return false; } }
 const ablVivo = () => !!(ABL.ws && ABL.ws.readyState === 1 && ABL.est);
 /* Conecta si no lo está —una vez a la vez, con un plazo— y dice si hay
@@ -44,7 +62,7 @@ function ablConectar(espera) {
     ws.onerror = () => fin(false);
     ws.onclose = () => {
       if (ABL.ws === ws) { ABL.ws = null; ABL.est = null; ABL.binario = null; }
-      const err = new Error(T('Se ha perdido la conexión con Ableton para Mac'));
+      const err = new Error(laiTL('Se ha perdido la conexión con Ableton para Mac'));
       ABL.esperas.forEach(e => e.ko(err)); ABL.esperas.clear();
       fin(false);
     };
@@ -89,7 +107,7 @@ function ablTextoFallo(m) {
     plazo: 'La conversión ha tardado demasiado',
     finder: 'Ese proyecto ya no está donde se guardó'
   }[m.codigo];
-  return tx ? T(tx) : T('Ableton para Mac: ') + (m.msg || m.codigo || T('Error'));
+  return tx ? T(tx) : laiTL('Ableton para Mac: ') + (m.msg || m.codigo || T('Error'));
 }
 /* Una petición con su id y, si lleva, su binario detrás. `cancelado()` se
    mira cada 150 ms y lo que pide se lo dice al programa, que cierra su
@@ -108,7 +126,7 @@ function ablPedir(m, binario, aviso, cancelado) {
 /* ¿Está? Si no, se dice y se abre el diálogo que lo instala. */
 async function ablListo() {
   if (await ablConectar(1500)) return true;
-  toast(T('Ableton para Mac no está funcionando en este ordenador'), 5000);
+  toast(laiTL('Ableton para Mac no está funcionando en este ordenador'), 5000);
   ablDialogo('instalar');
   return false;
 }
@@ -223,7 +241,7 @@ async function exportarAAbleton(op) {
   let r, x;
   try {
     r = await dawprojectConstruir(Object.assign({ estado: t => estado(T(t)), barra, cancelado, sinPlugins: !ablConPlugins() }, op));   // (PLUGINS A LIVE) un programa anterior a la 1.5, no: DawVert se cae con ellos
-    if (!(await ablConectar(1500))) throw new Error(T('Ableton para Mac no está funcionando en este ordenador'));
+    if (!(await ablConectar(1500))) throw new Error(laiTL('Ableton para Mac no está funcionando en este ordenador'));
     const datos = await zipWrite(r.archivos).arrayBuffer();
     estado(T('Elige la carpeta en la ventana del Mac…'));
     x = await ablPedir({ t: 'exportar', nombre: op.nombre || P.name || 'DAWning', titulo: T('Elige dónde guardar el proyecto de Live') }, datos,
@@ -250,7 +268,7 @@ async function exportarAAbleton(op) {
   if (e) {
     e.innerHTML = `<b>${T('Exportado')} «<span translate="no">${ablLimpio(donde)}</span>»</b> · ${r.pistas} ${T('pistas')}, ${r.clips} clips, ${x.muestras} ${T('muestras')}`
       + (r.informe.length ? '<ul style="margin:6px 0 0 16px;padding:0">' + r.informe.map(([k, v]) => `<li>${T(k)}: <span translate="no">${ablLimpio(v)}</span></li>`).join('') + '</ul>' : '')
-      + `<div style="margin-top:8px"><button class="pill" data-ablfinder>${T('Mostrar en el Finder')}</button></div>`;
+      + `<div style="margin-top:8px"><button class="pill" data-ablfinder>${ABL_SO === 'windows' ? T('Mostrar en el Explorador') : ABL_FUERA ? T('Mostrar en el gestor de archivos') : T('Mostrar en el Finder')}</button></div>`;
     e.querySelector('[data-ablfinder]').onclick = () => ablFinder(x.ruta);
   }
   toast(`${T('Exportado')} «${donde}»`, 5000);
@@ -279,7 +297,7 @@ async function exportarAAbleton(op) {
 })();
 async function ablFinder(ruta) {
   try {
-    if (!(await ablConectar(1500))) throw new Error(T('Ableton para Mac no está funcionando en este ordenador'));
+    if (!(await ablConectar(1500))) throw new Error(laiTL('Ableton para Mac no está funcionando en este ordenador'));
     await ablPedir({ t: 'finder', ruta });
   } catch (e) { toast(e.message, 5000); }
 }
@@ -290,33 +308,53 @@ async function ablFinder(ruta) {
    versión puestos. Se descarga como .command y se abre en Terminal con
    `bash`: un archivo bajado de una página no lleva permiso de ejecución. */
 function ablInstalador() {
-  const crudo = document.getElementById('ablmac').textContent;
+  const nodo = ABL_BLOQUE && document.getElementById(ABL_BLOQUE);
+  if (!nodo) return null;
+  const crudo = nodo.textContent;
   const txt = crudo.slice(crudo.indexOf('/*') + 2, crudo.lastIndexOf('*/')).replace(/^\n/, '');
   return txt.split('__PUERTO__').join(String(ABL.PUERTO)).split('__COMMIT__').join(ABL.COMMIT).split('__VERSION__').join(ABL.VERSION);
 }
-const ABL_ORDEN = 'bash ~/Downloads/instalar-ableton.command';
-const ABL_QUITAR = 'bash "$HOME/Library/Application Support/DAWning/Ableton/desinstalar.command"';
-const ABL_CARPETA = '~/Library/Application Support/DAWning/Ableton';
+const ABL_ORDEN = ABL_SO === 'windows' ? 'powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\\Downloads\\instalar-ableton.ps1"' : ABL_FUERA ? 'bash "$(xdg-user-dir DOWNLOAD 2>/dev/null || echo ~/Downloads)/instalar-ableton.sh"' : 'bash ~/Downloads/instalar-ableton.command';
+const ABL_QUITAR = ABL_SO === 'windows' ? 'powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\\DAWning\\Ableton\\desinstalar.ps1"' : ABL_FUERA ? 'bash "${XDG_DATA_HOME:-$HOME/.local/share}/DAWning/Ableton/desinstalar.sh"' : 'bash "$HOME/Library/Application Support/DAWning/Ableton/desinstalar.command"';
+const ABL_CARPETA = ABL_SO === 'windows' ? '%LOCALAPPDATA%\\DAWning\\Ableton' : ABL_FUERA ? '~/.local/share/DAWning/Ableton' : '~/Library/Application Support/DAWning/Ableton';
+const ablTerminal = () => ABL_SO === 'windows' ? T('Abre PowerShell (en el menú Inicio, escribe «PowerShell»), pega esta línea y pulsa Intro:') : ABL_FUERA ? T('Abre un terminal, pega esta línea y pulsa Intro:') : T('Abre Terminal (Aplicaciones ▸ Utilidades), pega esta línea y pulsa Intro:');
 
 /* EL DIÁLOGO: en acordeón, como el de Loop Kreaitor para Mac: Instalar,
    Estado y Dónde está y cómo quitarlo. Mientras está abierto mira cada dos
    segundos si el programa ha aparecido. */
 function ablCuerpo() {
   const e = ABL.est, s = ABL.sec;
-  const sec = (k, titulo, html) => `<div class="mcpsec${s === k ? ' on' : ''}" data-sec="${k}"><button class="mcpcab" aria-expanded="${s === k}">${T(titulo)}</button><div class="mcpcue">${html}</div></div>`;
+  const sec = (k, titulo, html) => `<div class="mcpsec${s === k ? ' on' : ''}" data-sec="${k}"><button class="mcpcab" aria-expanded="${s === k}">${laiTL(titulo)}</button><div class="mcpcue">${html}</div></div>`;
   const cod = t => `<code translate="no">${ablLimpio(t)}</code>`;
   const estado = e
     ? `<p class="mcpest">✓ ${T('Funcionando')} · ${T('versión')} ${ablLimpio(e.version)}${e.simulado ? ' · simulado' : ''}</p>
        <p class="mcpnota" translate="no">DawVert ${ablLimpio((e.dawvert || '').slice(0, 7))} · Python ${ablLimpio(e.python || '')}</p>
        <p>${T('Si no eliges otra, los proyectos de Live se guardan en:')}<br>${cod(e.carpeta || '')}</p>
        ${e.version !== ABL.VERSION ? `<p class="mcpnota">${T('Hay una versión nueva del programa: vuelve a pasar el instalador.')}</p>` : ''}`
-    : `<p class="mcpest">${T('No está funcionando en este ordenador. Si acabas de instalarlo, espera unos segundos.')}</p>${location.protocol === 'file:' ? `<p class="mcpnota">${T('DAWning está abierto como archivo: el programa sólo atiende a DAWning servido desde este ordenador (DAWning.app o DAWning (Mac)).')}</p>` : ''}`;
+    : `<p class="mcpest">${T('No está funcionando en este ordenador. Si acabas de instalarlo, espera unos segundos.')}</p>${location.protocol === 'file:' ? `<p class="mcpnota">${ABL_FUERA ? T('DAWning está abierto como archivo: el programa sólo atiende a DAWning servido desde este ordenador (el lanzador de DAWning o la aplicación).') : T('DAWning está abierto como archivo: el programa sólo atiende a DAWning servido desde este ordenador (DAWning.app o DAWning (Mac)).')}</p>` : ''}`;
   const ahora = e
     ? `<p class="mcpest">${T('Ahora mismo sigue funcionando.')}</p>`
     : `<p class="mcpest">${T('Ahora mismo no está funcionando en este ordenador.')}</p>`
-      + (ablConocido() ? `<p>${T('Si ya lo has quitado, que DAWning deje de buscarlo:')} <button class="pill" data-ablolvidar>${T('Olvidar Ableton para Mac')}</button></p>` : '');
-  return sec('instalar', 'Instalar en este Mac', `
-      <p>${T('Ableton para Mac es un programa pequeño que pasa los sets de Ableton Live a DAWning y los proyectos de DAWning a Live, con DawVert, el conversor libre de SatyrDiamond. Los diálogos para elegir el set y la carpeta son los del Mac.')}</p>
+      + (ablConocido() ? `<p>${T('Si ya lo has quitado, que DAWning deje de buscarlo:')} <button class="pill" data-ablolvidar>${laiTL('Olvidar Ableton para Mac')}</button></p>` : '');
+  const instalar = !ABL_FUERA ? null : !ABL_BLOQUE ? `<p>${T('Todavía no hay instalador para este sistema')}.</p>` : ABL_SO === 'windows' ? `
+      <p>${T('Ableton para Windows es un programa pequeño que pasa los sets de Ableton Live a DAWning y los proyectos de DAWning a Live, con DawVert, el conversor libre de SatyrDiamond, y sincroniza el tempo con Ableton Link. Los diálogos para elegir el set y la carpeta son los de Windows.')}</p>
+      <p class="mcpnota">${T('Hace falta Windows 10 o 11. No pide permisos de administrador. No es un programa de Ableton: es de DAWning. Todo se queda en el ordenador: la primera vez se bajan DawVert de GitHub y su Python, unos 250 MB. La primera vez que enciendas Link, Windows puede preguntar si deja a Python usar la red: acepta en redes privadas.')}</p>
+      <ol class="mcplista">
+        <li>${T('Descarga el instalador:')} <button class="pill on" data-abldesc>${T('Descargar el instalador')}</button></li>
+        <li>${ablTerminal()}<br>${cod(ABL_ORDEN)} <button class="pill" data-ablcopiar>${T('Copiar')}</button>
+          <br><span class="mcpnota">${T('Si el navegador lo guardó en otra carpeta, cambia la ruta por la del archivo (en el Explorador: clic derecho en el archivo ▸ Copiar como ruta de acceso).')}</span></li>
+        <li>${T('Tarda un par de minutos. Cuando termine, DAWning lo encuentra solo y arranca con la sesión.')}</li>
+      </ol>` : `
+      <p>${T('Ableton para Linux es un programa pequeño que pasa sets de Ableton Live a DAWning y proyectos de DAWning a Live, con DawVert, el conversor libre de SatyrDiamond, y sincroniza el tempo con Ableton Link. Live no tiene versión para Linux: los sets van y vienen de quien lo use en otro ordenador. Los diálogos para elegir el set y la carpeta son los de zenity o kdialog.')}</p>
+      <p class="mcpnota">${T('Hace falta Linux con curl, tar y patch, y zenity o kdialog para los diálogos. No es un programa de Ableton: es de DAWning. Todo se queda en el ordenador: la primera vez se bajan DawVert de GitHub y su Python, unos 250 MB.')}</p>
+      <ol class="mcplista">
+        <li>${T('Descarga el instalador:')} <button class="pill on" data-abldesc>${T('Descargar el instalador')}</button></li>
+        <li>${ablTerminal()}<br>${cod(ABL_ORDEN)} <button class="pill" data-ablcopiar>${T('Copiar')}</button>
+          <br><span class="mcpnota">${T('Si el navegador lo guardó en otra carpeta, escribe «bash » y arrastra el archivo al terminal.')}</span></li>
+        <li>${T('Tarda un par de minutos. Cuando termine, DAWning lo encuentra solo y arranca con la sesión.')}</li>
+      </ol>`;
+  return sec('instalar', 'Instalar en este Mac', instalar || `
+      <p>${laiTL('Ableton para Mac es un programa pequeño que pasa los sets de Ableton Live a DAWning y los proyectos de DAWning a Live, con DawVert, el conversor libre de SatyrDiamond. Los diálogos para elegir el set y la carpeta son los del Mac.')}</p>
       <p class="mcpnota">${T('Hace falta macOS 13 o posterior. No es un programa de Ableton: es de DAWning. Todo se queda en el ordenador: la primera vez se bajan DawVert de GitHub y su Python, unos 250 MB.')}</p>
       <ol class="mcplista">
         <li>${T('Descarga el instalador:')} <button class="pill on" data-abldesc>${T('Descargar el instalador')}</button></li>
@@ -328,10 +366,10 @@ function ablCuerpo() {
     + sec('quitar', 'Dónde está y cómo quitarlo', `
       <p><b>${T('Dónde está')}</b></p>
       <p>${cod(ABL_CARPETA)}</p>
-      <p class="mcpnota">${T('Es una carpeta oculta: en el Finder, ⌘⇧G y pega la ruta. No hay una aplicación con icono: es un programa sin ventana que arranca solo con la sesión.')}</p>
+      <p class="mcpnota">${ABL_SO === 'windows' ? T('Para abrir la carpeta, pega su ruta en la barra de direcciones del Explorador. No hay una aplicación con icono: es un programa sin ventana que arranca solo al iniciar sesión. También se puede quitar desde Configuración ▸ Aplicaciones.') : ABL_FUERA ? T('Es una carpeta oculta (empieza por punto): en el gestor de archivos, Ctrl+H la enseña. No hay una aplicación con icono: es un programa sin ventana que arranca solo con la sesión.') : T('Es una carpeta oculta: en el Finder, ⌘⇧G y pega la ruta. No hay una aplicación con icono: es un programa sin ventana que arranca solo con la sesión.')}</p>
       <p><b>${T('Cómo quitarlo')}</b></p>
       <ol class="mcplista">
-        <li>${T('Abre Terminal (Aplicaciones ▸ Utilidades), pega esta línea y pulsa Intro:')}<br>${cod(ABL_QUITAR)} <button class="pill" data-ablcopiar2>${T('Copiar')}</button></li>
+        <li>${ablTerminal()}<br>${cod(ABL_QUITAR)} <button class="pill" data-ablcopiar2>${T('Copiar')}</button></li>
         <li>${T('Para el programa, quita su arranque con la sesión y borra su carpeta, con DawVert y su Python. Los proyectos de Live que haya hecho se quedan donde los guardaste.')}</li>
       </ol>
       ${ahora}`);
@@ -349,16 +387,21 @@ function ablPintar() {
   traducirDialogo && traducirDialogo(caja);
   caja.querySelectorAll('.mcpcab').forEach(b => b.onclick = () => { const k = b.parentNode.dataset.sec; ABL.sec = ABL.sec === k ? null : k; ablPintar(); });
   const q = s => caja.querySelector(s);
-  if (q('[data-abldesc]')) q('[data-abldesc]').onclick = () => dl(new Blob([ablInstalador()], { type: 'application/x-sh' }), 'instalar-ableton.command');
+  if (q('[data-abldesc]')) q('[data-abldesc]').onclick = () => {
+    const t = ablInstalador();
+    if (!t) return;
+    if (ABL_SO === 'windows') dl(new Blob(['\uFEFF' + t], { type: 'text/plain' }), 'instalar-ableton.ps1');
+    else dl(new Blob([t], { type: 'application/x-sh' }), ABL_FUERA ? 'instalar-ableton.sh' : 'instalar-ableton.command');
+  };
   const copiar = t => { try { navigator.clipboard.writeText(t); toast(T('Copiado')); } catch (er) { globalThis.calla?.(er) } };
   if (q('[data-ablcopiar]')) q('[data-ablcopiar]').onclick = () => copiar(ABL_ORDEN);
   if (q('[data-ablcopiar2]')) q('[data-ablcopiar2]').onclick = () => copiar(ABL_QUITAR);
-  if (q('[data-ablolvidar]')) q('[data-ablolvidar]').onclick = () => { ablOlvidar(); toast(T('DAWning ha olvidado Ableton para Mac')); ablPintar(); };
+  if (q('[data-ablolvidar]')) q('[data-ablolvidar]').onclick = () => { ablOlvidar(); toast(laiTL('DAWning ha olvidado Ableton para Mac')); ablPintar(); };
   return true;
 }
 function ablDialogo(sec) {
   if (sec) ABL.sec = sec;
-  modal('Ableton para Mac', '<div data-abldlg></div>', []);
+  modal(laiTL('Ableton para Mac'), '<div data-abldlg></div>', []);
   ablPintar();
   let firma = '';
   const mira = async () => {

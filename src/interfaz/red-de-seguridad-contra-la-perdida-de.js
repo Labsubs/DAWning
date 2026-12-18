@@ -1224,7 +1224,9 @@ async function nativoAbrir(x) {
     'EDITAR': ['EDIT', 'EDITAR'],
     'Abre el parche en Pd de escritorio, enganchado al que suena: lo que cambias allí suena al momento y se guarda en el proyecto': ['Opens the patch in desktop Pd, hooked to the one that plays: what you change there sounds at once and is saved in the project', 'Obre el pedaç al Pd d\'escriptori, enganxat al que sona: el que hi canvies sona de seguida i es desa al projecte'],
     'Para editarlo, el dispositivo tiene que estar en una pista que suene': ['To edit it, the device has to be on a track that plays', 'Per editar-lo, el dispositiu ha d\'estar en una pista que soni'],
+    'Para editar hace falta la interfaz de Pd: sudo apt install puredata-gui (o Pd vanilla de puredata.info)': ['Editing needs the Pd interface: sudo apt install puredata-gui (or Pd vanilla from puredata.info)', 'Per editar cal la interfície de Pd: sudo apt install puredata-gui (o Pd vanilla de puredata.info)'],
     'Para editar hace falta Pd vanilla (0.56 o posterior) en Aplicaciones: puredata.info': ['Editing needs Pd vanilla (0.56 or later) in Applications: puredata.info', 'Per editar cal Pd vanilla (0.56 o posterior) a Aplicacions: puredata.info'],
+    'Para editar hace falta Pd vanilla (0.56 o posterior) instalado en este ordenador: puredata.info': ['Editing needs Pd vanilla (0.56 or later) installed on this computer: puredata.info', 'Per editar cal Pd vanilla (0.56 o posterior) instal·lat en aquest ordinador: puredata.info'],
     'No se ha podido abrir Pd': ['Could not open Pd', 'No s\'ha pogut obrir Pd'],
     '{x}: cambios en Pd': ['{x}: changes in Pd', '{x}: canvis a Pd']
   };

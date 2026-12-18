@@ -87,7 +87,7 @@ for h in "" " (GPU)" " (Plugin)" " (Renderer)"; do
 done
 # La carcasa entera, sin arranque: package.json apunta a main.js.
 A="$R/app"; mkdir -p "$A/motor"
-cp "$AQUI/app/main.js" "$AQUI/app/preload.js" "$AQUI/app/pdgui.js" "$A/"
+cp "$AQUI/app/main.js" "$AQUI/app/preload.js" "$AQUI/app/pdgui.js" "$AQUI/app/plataforma.js" "$A/"
 cp "$AQUI/app/package.json" "$A/package.json"
 cp "$CARPETA/_parches/app/servidor.py" "$CARPETA/_parches/app/entradas.py" "$A/"
 cp "$AQUI"/motor/*.js "$A/motor/"

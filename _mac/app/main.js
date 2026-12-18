@@ -49,6 +49,8 @@ const { pathToFileURL } = require('url');
 const { Readable } = require('stream');
 /* (18-dic-2026) Lo que cambia de un sistema a otro: rutas, Python, quién escucha en el puerto. */
 const PLATAFORMA = require('./plataforma');
+const PAQUETE = (() => { try { return fs.readFileSync(path.join(__dirname, 'paquete'), 'utf8').trim(); } catch (e) { return ''; } })()
+  || (process.env.APPIMAGE ? 'appimage' : 'carpeta');
 
 const PUERTO = +(process.env.DAWNING_PUERTO || 8080);
 /* La versión la dice el propio servidor.py (14-dic-2026): con el número
@@ -434,6 +436,11 @@ function crearVentana(url) {
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true, nodeIntegration: false, sandbox: true,
+      /* Qué paquete es (Linux, fase 6): la marca `paquete` que deja
+         _mac/linux/empaquetar.sh (appimage o deb), o «carpeta». La página lo
+         lee (dawningNativo.paquete) para bajar lo suyo al avisar de una
+         versión nueva. */
+      additionalArguments: ['--dawning-paquete=' + PAQUETE],
       /* Que la página no se frene con la ventana detrás de otra: el
          planificador de DAWning va con temporizadores. */
       backgroundThrottling: false,

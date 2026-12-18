@@ -30,7 +30,8 @@
 (() => { // ── nombres propios (16-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 /* Un solo nombre hacia fuera (el tope de `probar_globales`): `VIGIA.version`,
    `.buscar(aMano)`, `.menu()` y `.comparar(a, b)`; para Acerca de DAWning
-   (acerca.js), `.estado()`, `.avisar(u)` y `.donde()`. */
+   (acerca.js), `.estado()`, `.avisar(u)` y `.donde()`; para las pruebas de
+   los paquetes de Linux, `.pieza(donde)` y `.resumir(release)`. */
 Object.defineProperties(globalThis, { VIGIA: { get: () => VIGIA, enumerable: true, configurable: true } });
 
 const DAWNING_VERSION = '0.9.2';
@@ -60,6 +61,18 @@ Object.assign(EN, {
   'GitHub no ha contestado. Puede que no haya red, o que se haya preguntado demasiadas veces en la última hora: prueba más tarde.':
     'GitHub did not answer. There may be no network, or it has been asked too many times in the last hour: try again later.',
   'Buscando versión nueva…': 'Looking for a new version…',
+  'Baja el AppImage nuevo, hazlo ejecutable y úsalo en lugar del que tienes. Tus proyectos, presets y ajustes se quedan como están.':
+    'Download the new AppImage, make it executable and use it instead of the one you have. Your projects, presets and settings stay as they are.',
+  'Instala el .deb nuevo encima del que tienes (sudo apt install ./ y el archivo). Tus proyectos, presets y ajustes se quedan como están.':
+    'Install the new .deb over the one you have (sudo apt install ./ and the file). Your projects, presets and settings stay as they are.',
+  'Descomprime el .tar.gz nuevo y úsalo en lugar de la carpeta que tienes. Tus proyectos, presets y ajustes se quedan como están.':
+    'Unpack the new .tar.gz and use it instead of the folder you have. Your projects, presets and settings stay as they are.',
+  'Descomprime el .tar.gz nuevo en lugar de tu carpeta DAWning-linux (si la cambias de sitio, vuelve a pasar instalar.sh). Tus proyectos, presets y ajustes se quedan como están.':
+    'Unpack the new .tar.gz in place of your DAWning-linux folder (if you move it, run instalar.sh again). Your projects, presets and settings stay as they are.',
+  'Pasa el instalador nuevo: se pone encima del que tienes. Tus proyectos, presets y ajustes se quedan como están.':
+    'Run the new installer: it goes over the one you have. Your projects, presets and settings stay as they are.',
+  'Descomprime el .zip nuevo en lugar de la carpeta que tienes. Tus proyectos, presets y ajustes se quedan como están.':
+    'Unzip the new .zip in place of the folder you have. Your projects, presets and settings stay as they are.',
 });
 Object.assign(CATALA, {
   'Buscar versión nueva…': 'Cercar una versió nova…',
@@ -79,6 +92,18 @@ Object.assign(CATALA, {
   'GitHub no ha contestado. Puede que no haya red, o que se haya preguntado demasiadas veces en la última hora: prueba más tarde.':
     'GitHub no ha contestat. Potser no hi ha xarxa, o s’hi ha preguntat massa vegades en l’última hora: torna-ho a provar més tard.',
   'Buscando versión nueva…': 'Cercant una versió nova…',
+  'Baja el AppImage nuevo, hazlo ejecutable y úsalo en lugar del que tienes. Tus proyectos, presets y ajustes se quedan como están.':
+    'Baixa l’AppImage nou, fes-lo executable i fes-lo servir en lloc del que tens. Els teus projectes, presets i ajustaments es queden com estan.',
+  'Instala el .deb nuevo encima del que tienes (sudo apt install ./ y el archivo). Tus proyectos, presets y ajustes se quedan como están.':
+    'Instal·la el .deb nou a sobre del que tens (sudo apt install ./ i el fitxer). Els teus projectes, presets i ajustaments es queden com estan.',
+  'Descomprime el .tar.gz nuevo y úsalo en lugar de la carpeta que tienes. Tus proyectos, presets y ajustes se quedan como están.':
+    'Descomprimeix el .tar.gz nou i fes-lo servir en lloc de la carpeta que tens. Els teus projectes, presets i ajustaments es queden com estan.',
+  'Descomprime el .tar.gz nuevo en lugar de tu carpeta DAWning-linux (si la cambias de sitio, vuelve a pasar instalar.sh). Tus proyectos, presets y ajustes se quedan como están.':
+    'Descomprimeix el .tar.gz nou en lloc de la teva carpeta DAWning-linux (si la canvies de lloc, torna a passar instalar.sh). Els teus projectes, presets i ajustaments es queden com estan.',
+  'Pasa el instalador nuevo: se pone encima del que tienes. Tus proyectos, presets y ajustes se quedan como están.':
+    'Passa l’instal·lador nou: es posa a sobre del que tens. Els teus projectes, presets i ajustaments es queden com estan.',
+  'Descomprime el .zip nuevo en lugar de la carpeta que tienes. Tus proyectos, presets y ajustes se quedan como están.':
+    'Descomprimeix el .zip nou en lloc de la carpeta que tens. Els teus projectes, presets i ajustaments es queden com estan.',
 });
 
 const leer = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -97,13 +122,41 @@ function vigiaComparar(a, b) {
   return 0;
 }
 
-/* Qué DAWning es este, para descargar lo suyo. */
+/* Qué DAWning es este, para descargar lo suyo (18-dic-2026, fase 6 de Linux:
+   también Linux y Windows). mac, windows, linux-appimage, linux-deb y
+   linux-carpeta son la app; chrome (el del Mac), chrome-linux y
+   chrome-windows, el paquete de Chrome servido desde localhost; html, un
+   dawning.html suelto. */
+function sistemaNavegador() {
+  const p = String((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '') + ' ' + navigator.userAgent;
+  return /Win/i.test(p) ? 'windows' : /Linux|X11|CrOS/i.test(p) && !/Android/i.test(p) ? 'linux' : 'mac';
+}
 function dondeSoy() {
-  if (typeof window !== 'undefined' && window.dawningNativo) return 'mac';
-  if (/^https?:$/.test(location.protocol) && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return 'chrome';
+  const n = typeof window !== 'undefined' ? window.dawningNativo : null;
+  if (n) {
+    const s = typeof n.so === 'string' ? n.so : 'mac';
+    return s === 'linux' ? 'linux-' + (/^(appimage|deb)$/.test(n.paquete) ? n.paquete : 'carpeta') : s;
+  }
+  if (/^https?:$/.test(location.protocol) && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
+    const s = sistemaNavegador();
+    return s === 'mac' ? 'chrome' : 'chrome-' + s;
+  }
   return 'html';
 }
-const PIEZA = { mac: /\.dmg$/i, chrome: /chrome.*\.zip$/i, html: /^dawning\.html$/i };
+/* La pieza de la release: en Linux, además, la de su arquitectura. */
+const pieza = donde => donde.startsWith('linux-')
+  ? donde + '-' + ((typeof window !== 'undefined' && window.dawningNativo && window.dawningNativo.arq) === 'arm64' ? 'arm64' : 'x64') : donde;
+/* Los nombres de los archivos de una release (los que hacen _mac/repartir.sh,
+   _mac/linux/empaquetar.sh y _parches/app/linux/empaquetar.sh; los de Windows,
+   los de _windows/). */
+const PIEZA = {
+  mac: /\.dmg$/i, chrome: /^(?!.*(windows|linux)).*chrome.*\.zip$/i, html: /^dawning\.html$/i,
+  'linux-appimage-x64': /linux-x64\.AppImage$/i, 'linux-appimage-arm64': /linux-arm64\.AppImage$/i,
+  'linux-deb-x64': /_amd64\.deb$/i, 'linux-deb-arm64': /_arm64\.deb$/i,
+  'linux-carpeta-x64': /linux-x64\.tar\.gz$/i, 'linux-carpeta-arm64': /linux-arm64\.tar\.gz$/i,
+  'chrome-linux': /^dawning-linux\.tar\.gz$|linux-chrome\.tar\.gz$/i,
+  windows: /windows.*\.exe$/i, 'chrome-windows': /windows.*chrome.*\.zip$/i,
+};
 
 /* Lo que interesa de la release, en pequeño (se guarda en localStorage). */
 function resumir(r) {
@@ -159,10 +212,16 @@ function notasCortas(md) {
 const abrirFuera = url => { try { window.open(url, '_blank', 'noopener'); } catch (e) { globalThis.calla?.(e) } };
 
 function avisar(u) {
-  const donde = dondeSoy(), bajar = u.piezas[donde] || u.url;
+  const donde = dondeSoy(), bajar = u.piezas[pieza(donde)] || u.url;
   const como = { mac: 'Se instala como siempre: abre el .dmg y arrastra la aplicación a Aplicaciones, encima de la que tienes. Tus proyectos, presets y ajustes se quedan como están.',
     chrome: 'Se instala como siempre: descomprime el .zip y arrastra DAWning.app a Aplicaciones, encima de la que tienes. Tus proyectos, presets y ajustes se quedan como están.',
-    html: 'Sustituye tu dawning.html por el nuevo. Tus proyectos, presets y ajustes se quedan como están.' }[donde];
+    html: 'Sustituye tu dawning.html por el nuevo. Tus proyectos, presets y ajustes se quedan como están.',
+    'linux-appimage': 'Baja el AppImage nuevo, hazlo ejecutable y úsalo en lugar del que tienes. Tus proyectos, presets y ajustes se quedan como están.',
+    'linux-deb': 'Instala el .deb nuevo encima del que tienes (sudo apt install ./ y el archivo). Tus proyectos, presets y ajustes se quedan como están.',
+    'linux-carpeta': 'Descomprime el .tar.gz nuevo y úsalo en lugar de la carpeta que tienes. Tus proyectos, presets y ajustes se quedan como están.',
+    'chrome-linux': 'Descomprime el .tar.gz nuevo en lugar de tu carpeta DAWning-linux (si la cambias de sitio, vuelve a pasar instalar.sh). Tus proyectos, presets y ajustes se quedan como están.',
+    windows: 'Pasa el instalador nuevo: se pone encima del que tienes. Tus proyectos, presets y ajustes se quedan como están.',
+    'chrome-windows': 'Descomprime el .zip nuevo en lugar de la carpeta que tienes. Tus proyectos, presets y ajustes se quedan como están.' }[donde];
   const notas = notasCortas(u.notas);
   CFG.sesion = u.tag;
   modal(T('Versión nueva de DAWning'), `<div class="iomsg" style="margin:0">
@@ -221,7 +280,7 @@ function vigiaEstado() {
 }
 
 const VIGIA = { version: DAWNING_VERSION, buscar: vigiaBuscar, menu: vigiaMenu, comparar: vigiaComparar, cfg: CFG,
-  estado: vigiaEstado, avisar: avisar, donde: dondeSoy };
+  estado: vigiaEstado, avisar: avisar, donde: dondeSoy, pieza, resumir };
 
 if (typeof window !== 'undefined' && !navigator.webdriver)
   window.addEventListener('load', () => setTimeout(() => vigiaBuscar(false), CFG.espera), { once: true });

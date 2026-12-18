@@ -251,8 +251,8 @@ class Param {
     }
     if (this.ent.length) {
       const m = precisa ? n : 1;
-      for (const c of this.ent) {
-        const sal = c.n.salida(c.o), nc = Math.min(c.n.canalesSalida(c.o), sal.length);
+      for (let ie = 0; ie < this.ent.length; ie++) {
+        const c = this.ent[ie], sal = c.n.salida(c.o), nc = Math.min(c.n.canalesSalida(c.o), sal.length);
         if (!nc || sal[0].length !== n) continue;
         if (nc === 1) { const s = sal[0]; for (let i = 0; i < m; i++) vals[i] += s[i]; }
         else if (nc === 2) { const L = sal[0], R = sal[1]; for (let i = 0; i < m; i++) vals[i] += 0.5 * L[i]; for (let i = 0; i < m; i++) vals[i] += 0.5 * R[i]; }
@@ -513,7 +513,7 @@ class Nodo {
      ha acabado y nadie tiene). Sin esto, cada voz de cada nota se quedaba
      para siempre en la lista de su pista. */
   puedeMorir() {
-    for (const l of this.ent) if (l.length) return false;
+    for (let i = 0; i < this.ent.length; i++) if (this.ent[i].length) return false;
     for (const k in this.params) if (this.params[k].ent.length) return false;
     /* y su cola ya ha callado (un filtro, un retardo, una reverb suenan un
        rato sin nada a la entrada, como en Chromium) */
@@ -523,7 +523,7 @@ class Nodo {
   canalesBus(i) {
     const cs = this.ent[i]; if (!cs.length) return 0;
     if (this.ccm === 'explicit') return this.cc;
-    let m = 1; for (const c of cs) { const k = c.n.canalesSalida(c.o); if (k > m) m = k; }
+    let m = 1; for (let j = 0; j < cs.length; j++) { const c = cs[j], k = c.n.canalesSalida(c.o); if (k > m) m = k; }
     return this.ccm === 'clamped-max' ? Math.min(m, this.cc) : m;
   }
   /* Los búferes de un bus o una salida, del tamaño del bloque. */
@@ -588,7 +588,9 @@ class Nodo {
          0 + x (igual bit a bit que sumarlo a un cero, también el signo de un
          cero: 0 + −0 = 0). Si no, a cero y a sumar, como antes. */
       let lleno = false;
-      for (const c of this.ent[i]) {
+      const le = this.ent[i];
+      for (let ie = 0; ie < le.length; ie++) {   // (18-dic) con índice: el for…of dejaba un iterador por bloque
+        const c = le[ie];
         if (PROPAGA && c.n.mudas[c.o]) continue;          // (6c) lo que llega mudo no se suma
         const src = c.n.salida(c.o); const k = Math.min(c.n.canalesSalida(c.o), src.length);
         if (k && src[0].length === n) {

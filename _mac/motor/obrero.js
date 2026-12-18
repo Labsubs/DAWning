@@ -236,6 +236,18 @@ let vigila = 0, minAd = 1e9, minAdK = 0, vent = MEDIR_CREAR_O ? 12 : 0, reservas
 const KG_ENV = process.env.DAWNING_BLOQUE_GRANDE, KG_MUESTRAS = KG_ENV != null && KG_ENV !== '' ? Math.max(0, +KG_ENV || 0) : 512;
 const KG = ADEL ? Math.max(1, Math.min(Math.floor(KG_MUESTRAS / B), Math.floor((ADEL + 1) / 2))) : 1;
 let grandes = 0, gB = 0;
+/* (18-dic-2026) AL PASAR AL PASO, SIN BLOQUES GRANDES ANTES. Una unidad que
+   pasa al paso (la seleccionada cuando empiezas a tocar) aún tiene por delante
+   lo que ya calculó (hasta ADEL bloques) y no le toca hasta que el que suena
+   llega allí; mientras, el hilo seguía con los bloques grandes de las demás
+   (KG de una vez: a 32, 16 bloques de una pista con plugins, unos 4 ms) y,
+   si uno de esos coincidía con su primer bloque al paso, éste llegaba tarde y
+   detrás 12–13 más («el anterior seguía en marcha»): el tropiezo al empezar a
+   tocar. Medido en su Mac (cola 525–532, 8 pistas × 5 plugins, 96k/32): 13–14
+   cortes en cada paso, 0 sin bloques grandes. Ahora, CERCA bloques antes de
+   que le toque, el hilo calcula de uno en uno, y los plugins de las demás, con
+   el plazo de al paso. DAWNING_CERCA=0, como antes. */
+const CERCA_E = process.env.DAWNING_CERCA, CERCA = CERCA_E != null && CERCA_E !== '' ? Math.max(0, +CERCA_E || 0) : 2 * KG + 2;
 const BG_FASE = process.env.DAWNING_BG_FASE !== '0';    // (R2) cada hilo, a su fase (ver arriba)
 const RESERVA = process.env.DAWNING_RESERVA !== '0', RESERVA_F = process.env.DAWNING_RESERVA_F != null && process.env.DAWNING_RESERVA_F !== '' ? +process.env.DAWNING_RESERVA_F : 0.3;
 const costeU = u => costes[u % costes.length] || 0;
@@ -287,15 +299,17 @@ function bucleAdelanto() {
     }
     /* Los relojes: las nuevas, donde se aplicó lo que las trae; las que se
        han quedado atrás, al que suena. Y lo que necesitan las del paso. */
-    let minJ = Infinity, hayD = false, cD = 0;
+    let minJ = Infinity, hayD = false, cD = 0, cerca = false;
     for (const u of us) {
       const U = g.unidades.get(u); if (!U) continue;
       if (U.j == null) U.j = jNuevo;
       if (kB >= 1 && U.j < kB) U.j = kB;
       if (U.j < minJ) minJ = U.j;
-      if (dU.has(u) && U.j <= kB + 1 + (dV.has(u) ? LV : 0)) { hayD = true; cD += costeU(u); }
+      if (dU.has(u)) { const lim = kB + 1 + (dV.has(u) ? LV : 0); if (U.j <= lim) { hayD = true; cD += costeU(u); } else if (U.j <= lim + CERCA) cerca = true; }
     }
-    g.conPaso = hayD;     // (6-dic) un plugin por delante puede esperar más a su ayudante si no hay nada al paso (grafo.js)
+    /* (18-dic) cerca: una que acaba de pasar al paso y aún tiene por delante
+       lo calculado; le toca en menos de CERCA bloques (ver CERCA, arriba) */
+    g.conPaso = hayD || cerca;     // (6-dic) un plugin por delante puede esperar más a su ayudante si no hay nada al paso (grafo.js)
     /* Lo guardado, cuando todas han llegado a su bloque (ver arriba). */
     if (pend.length && pend[0].k <= minJ) {
       const ta = performance.now();
@@ -327,7 +341,7 @@ function bucleAdelanto() {
          este hilo. Con KG bloques libres, de una vez las que pueden; con
          menos y KG o más ya calculados, se espera; si no, de uno en uno. */
       let nb = 1;
-      const kgH = KG > 1 && !hayD && jm > kB ? Math.min(KG, Math.floor((md + 1) / 2)) : 1;
+      const kgH = KG > 1 && !hayD && !cerca && jm > kB ? Math.min(KG, Math.floor((md + 1) / 2)) : 1;
       if (kgH > 1) {
         grande.length = 0; uno.length = 0;
         for (const u of lista) (g.grandeOk(g.unidades.get(u)) ? grande : uno).push(u);

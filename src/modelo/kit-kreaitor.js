@@ -171,8 +171,8 @@ async function aioMotor(dev) {
 }
 function aioMotorTexto(dev) {
   const m = clamp(Math.round(+dev.params.mod || 0), 0, 2);
-  if (m === 2 || (m === 0 && (laiNativo() || laiMacVivo()))) return laiNativo() ? T('Medium, motor nativo') : T('Medium en el Mac');
-  return laiMacVivo() && m === 1 && laiMotorGuardado() !== 'webgpu' && laiMotorGuardado() !== 'wasm' ? T('Small en el Mac') : T('Small en el navegador');
+  if (m === 2 || (m === 0 && (laiNativo() || laiMacVivo()))) return laiNativo() ? T('Medium, motor nativo') : laiTL('Medium en el Mac');
+  return laiMacVivo() && m === 1 && laiMotorGuardado() !== 'webgpu' && laiMotorGuardado() !== 'wasm' ? laiTL('Small en el Mac') : T('Small en el navegador');
 }
 const aioCancelado = () => { if (LAI.cancelar) throw Object.assign(new Error(LAI_CANCELADO), { cancelado: true }); };
 /* Un golpe en crudo, del motor que toque. */
@@ -180,14 +180,14 @@ async function aioCrudo(dev, mi, prompt, segundos, sem) {
   const nomMod = LAI_MODELO_NOMBRE[mi.modelo];
   if (mi.motor === 'mac' || mi.motor === 'nativo') {
     const gen = mi.motor === 'mac' ? laiMacGenerar : q => window.dawningNativo.generarLoop(q);
-    const txGen = mi.motor === 'mac' ? T('Generando {m} en el Mac…').replace('{m}', nomMod) : T('Generando con el motor nativo…');
+    const txGen = mi.motor === 'mac' ? laiTL('Generando {m} en el Mac…').replace('{m}', nomMod) : T('Generando con el motor nativo…');
     laiEstado(dev.id, txGen, null);
     const x = await gen({
       prompt, segundos, semilla: sem, pasos: LAI.PASOS, modelo: mi.modelo,
-      progreso: (f, m) => laiEstado(dev.id, m ? T('Generando {m} en el Mac… paso {i} de {n}').replace('{m}', nomMod).replace('{i}', m.i).replace('{n}', m.n) : txGen, f),
+      progreso: (f, m) => laiEstado(dev.id, m ? laiTL('Generando {m} en el Mac… paso {i} de {n}').replace('{m}', nomMod).replace('{i}', m.i).replace('{n}', m.n) : txGen, f),
       fase: m => laiEstado(dev.id, m.f === 'bajando'
-        ? T('Bajando {m} al Mac… {n} de {t}').replace('{m}', nomMod).replace('{n}', laiGB(m.n || 0)).replace('{t}', laiGB(m.total || 0))
-        : T('Cargando {m} en el Mac…').replace('{m}', nomMod), m.f === 'bajando' && m.total ? m.n / m.total : null),
+        ? laiTL('Bajando {m} al Mac… {n} de {t}').replace('{m}', nomMod).replace('{n}', laiGB(m.n || 0)).replace('{t}', laiGB(m.total || 0))
+        : laiTL('Cargando {m} en el Mac…').replace('{m}', nomMod), m.f === 'bajando' && m.total ? m.n / m.total : null),
       cancelado: () => LAI.cancelar
     });
     aioCancelado();
@@ -311,7 +311,7 @@ async function aioGenerar(dev) {
     const buenas = r.tomas.filter(Boolean).length, s = (performance.now() - t0) / 1000;
     if (!buenas) laiEstado(dev.id, T('Todas han salido mudas: prueba otra descripción'), null, true);
     else laiEstado(dev.id, T('{n} tomas en {s} s · {m}').replace('{n}', buenas).replace('{s}', aioCifra(s))
-      .replace('{m}', LAI_MODELO_NOMBRE[mi.modelo] + ' · ' + T(LAI_NOMBRE_MOTOR[mi.motor] || mi.motor)), null);
+      .replace('{m}', LAI_MODELO_NOMBRE[mi.modelo] + ' · ' + laiTL(LAI_NOMBRE_MOTOR[mi.motor] || mi.motor)), null);
     return r;
   } catch (e) {
     aioFallo(dev, e, 'Kit Kreaitor');
@@ -419,8 +419,8 @@ function aioPanelPeticion(dev, apply) {
      que se pediría: Small con SMALL; Medium con MEDIUM o AUTOMÁTICO, que lo
      prefiere. */
   const fm = el('div', 'laifila aiomac');
-  const ins = el('button', 'sw'); ins.type = 'button'; ins.textContent = T('Loop Kreaitor para Mac…');
-  ins.title = T('Instalar Loop Kreaitor para Mac, ver cómo está o quitarlo');
+  const ins = el('button', 'sw'); ins.type = 'button'; ins.textContent = laiTL('Loop Kreaitor para Mac…');
+  ins.title = laiTL('Instalar Loop Kreaitor para Mac, ver cómo está o quitarlo');
   ins.onclick = () => laiMacDialogo(LAI_MAC.est ? 'estado' : 'instalar');
   const mac = el('div', 'laimod laimacl');
   fm.append(ins, mac);

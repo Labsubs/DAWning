@@ -67,6 +67,8 @@ Every version is on the [Releases](https://github.com/Labsubs/DAWning/releases) 
 
 The Mac apps are not signed with an Apple Developer ID, so macOS asks you to allow them the first time. [How to open them](docs/installation-macos.md).
 
+**Linux:** DAWning (Linux) is coming as an AppImage and a `.deb` for x86-64 and ARM64. It has the native engine with JACK or PipeWire, MIDI through ALSA and VST3 and CLAP plugins. The packages will be on the Releases page from the next release. Until then, you can build it from source. [Installing on Linux](docs/installation-linux.md).
+
 ## Highlights
 
 - **One file, no install.** About 180,000 lines of HTML, JavaScript and embedded WebAssembly, with some 80 AudioWorklet processors. Copy the file and you have the whole studio.
@@ -88,6 +90,7 @@ The Mac apps are not signed with an Apple Developer ID, so macOS asks you to all
 - **Browser version:** a recent Chromium-based browser (Chrome, Edge, Brave, Arc) on macOS, Windows or Linux. Other browsers are not supported: DAWning relies on AudioWorklet, the File System Access API, WebGPU and WebMIDI as Chrome implements them.
 - **AI tools:** the models are downloaded the first time you use them (from a few hundred MB to a few GB). WebGPU makes them much faster.
 - **DAWning (Mac):** Apple silicon and macOS 13 Ventura or later.
+- **DAWning (Linux):** x86-64 or ARM64, and JACK or PipeWire with its JACK layer (`pipewire-jack`).
 - **Recording with all the inputs of a multichannel interface** in Chrome needs Python 3 (the helper in DAWning (Chrome) uses it).
 
 ## Getting started
@@ -109,10 +112,10 @@ DAWning is already used to make complete tracks, but it is young: it went from n
 |---|---|
 | `dawning.html` | The application. This file **is** the source code of DAWning: open it in any text editor. |
 | `_fuentes/` | Sources of the third-party engines compiled to WebAssembly and embedded in `dawning.html` (Pure Data, Elements, LXR, OB-Xf, Dexed, setBfree, CRT-4…), with their licences and build scripts, plus DAWning's preset sources. |
-| `_mac/` | DAWning for Mac: the Electron shell, the native audio engine (Rust and Node), the plugin host and the build and packaging scripts. |
+| `_mac/` | DAWning for Mac and Linux: the Electron shell, the native audio engine (Rust and Node), the plugin host and the build and packaging scripts (`_mac/linux/` for Linux). |
 | `mcp/` | The MCP server that lets an AI agent drive DAWning, its Claude extension (`.mcpb`) and its Claude Code plugin. |
 | `touchdawn/` | TouchDAWn, a touch remote for tablets and phones. |
-| `stream_deck/` | A Stream Deck profile and icon pack. |
+| `stream_deck/` | A Stream Deck profile and icon pack, and pages for StreamController on Linux. |
 | `docs/` | Documentation and images. |
 
 Most code comments and internal notes are in Spanish; the documentation and the app itself are available in English. See [docs/repository.md](docs/repository.md) for how the pieces fit and how to build them.

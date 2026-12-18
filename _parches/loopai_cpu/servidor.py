@@ -60,13 +60,13 @@ NOMBRE = 'LoopAI para ' + {'windows': 'Windows', 'mac': 'Mac', 'linux': 'Linux'}
 
 # Lo que hace falta de cada modelo: la DiT, el decodificador y el codificador
 # de texto, que comparten los dos. Tamaños de Hugging Face, para el progreso.
-T5 = ('models/tflite/t5gemma/encoder_fp16.tflite', 567_604_720)
-DEC = ('models/tflite/same-s/dec_w8a8.tflite', 84_590_144)
+T5 = ('models/tflite/t5gemma/encoder_fp16.tflite', 563_818_608)
+DEC = ('models/tflite/same-s/dec_w8a8.tflite', 94_092_016)
 MODELOS = {
     'small':  {'dit': 'sm-music', 'nombre': 'Small', 'max_s': 120.0,
-               'archivos': [T5, ('models/tflite/sa3-sm-music/dit_w8a8.tflite', 473_544_656), DEC]},
+               'archivos': [T5, ('models/tflite/sa3-sm-music/dit_w8a8.tflite', 539_350_360), DEC]},
     'medium': {'dit': 'medium', 'nombre': 'Medium', 'max_s': 380.0,
-               'archivos': [T5, ('models/tflite/sa3-m/dit_w8a8.tflite', 1_520_000_000), DEC]},
+               'archivos': [T5, ('models/tflite/sa3-m/dit_w8a8.tflite', 1_667_708_664), DEC]},
 }
 DESCARGAS = MODELOS
 DECODER = 'same-s'
