@@ -132,7 +132,7 @@ try:
     ok(r['cancel'].get('codigo') == 'cancelado', 'cancelar para al final del paso', r['cancel'])
     ok(r['modelo'].get('codigo') == 'modelo', 'un modelo que no existe se rechaza diciéndolo', r['modelo'])
     leer = lambda rel: (Path(d) / rel).read_text().strip() if (Path(d) / rel).exists() else None
-    todos = sorted(str(p.relative_to(d)) for p in Path(d).rglob('*') if p.is_file() and p.suffix in ('.wav', '.txt', '.exe'))
+    todos = sorted(p.relative_to(d).as_posix() for p in Path(d).rglob('*') if p.is_file() and p.suffix in ('.wav', '.txt', '.exe'))
     ok(all(f.startswith('material/') for f in todos) and r['m1'].get('t') == 'guardado', 'el material nunca sale de material/, mande DAWning el nombre que mande', todos)
     ok(r['m2'].get('archivo') == 'clip.wav' and r['m3'].get('archivo') == 'clip 2.wav' and leer('material/Mi set/clip.txt') == 'uno' and leer('material/Mi set/clip 2.txt') == 'dos', 'lo que ya está no se pisa, y cada audio lleva su .txt', [r['m2'], r['m3']])
     ok(r['m4'].get('archivo') == 'raro.exe.wav' and not (Path(d) / 'material/Mi set/raro.exe.txt').exists(), 'una extensión que no es de audio pasa a .wav; sin descripción, sin .txt', r['m4'])

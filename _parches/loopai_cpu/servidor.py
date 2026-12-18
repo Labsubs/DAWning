@@ -363,7 +363,7 @@ def estilos() -> list:
         m = re.search(r'step=(\d+)', p.name)
         paso = int(m.group(1)) if m else cfg.get('step')
         nombre = re.sub(r'-step=\d+.*$', '', p.stem) if m else p.stem
-        out.append({'id': str(p.relative_to(AQUI)), 'nombre': nombre, 'paso': paso,
+        out.append({'id': p.relative_to(AQUI).as_posix(), 'nombre': nombre, 'paso': paso,
                     'modelo': modelo_de_base(cfg.get('base_model')), 'origen': 'underfit' if run else 'carpeta',
                     'fecha': int(st.st_mtime)})
     out.sort(key=lambda e: (e['nombre'].lower(), e['paso'] or 0))
@@ -645,7 +645,7 @@ class Servidor:
         if not e:
             return None
         try:
-            return {'id': str(Path(e[0]).relative_to(AQUI)), 'fuerza': e[1]}
+            return {'id': Path(e[0]).relative_to(AQUI).as_posix(), 'fuerza': e[1]}
         except ValueError:
             return None
 
