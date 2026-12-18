@@ -32,7 +32,9 @@ jobs:
       - name: MIDI por ALSA (puerto virtual)
         continue-on-error: true
         run: |
-          sudo apt-get install -y -q alsa-utils "linux-modules-extra-$(uname -r)" >/dev/null || true
+          sudo apt-get update -q >/dev/null
+          sudo apt-get install -y -q alsa-utils >/dev/null
+          sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" >/dev/null || echo "sin linux-modules-extra para $(uname -r)"
           sudo modprobe snd-seq && sudo modprobe snd-virmidi && sudo chmod -R a+rw /dev/snd
           amidi -l
           HW="$(amidi -l | awk '/VirMIDI/ {print $2; exit}')"
@@ -55,6 +57,22 @@ jobs:
         run: cargo build --release && cp target/release/libmotor1.so motor1.node
       - name: Aparato nulo
         run: node _mac/linux/prueba-motor.js "$PWD/_mac/addon/motor1.node" nulo 64
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Montar DAWning (Linux)
+        run: TAR=1 bash _mac/linux/hacer.sh "$PWD/DAWning-linux-x64"
+      - name: Arranca y el motor suena por JACK
+        run: |
+          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q jackd2 xvfb >/dev/null
+          (jackd -d dummy -r 48000 -p 256 -C 2 -P 2 >/tmp/jackd.log 2>&1 &) ; sleep 2
+          npm i --no-save --silent playwright@1.63.0
+          xvfb-run -a node _mac/linux/prueba-app.js "$PWD/DAWning-linux-x64"
+      - uses: actions/upload-artifact@v4
+        with: { name: DAWning-linux-x64, path: DAWning-linux-x64.tar.gz }
   pagina:
     runs-on: ubuntu-latest
     steps:

@@ -18,11 +18,19 @@ const fs = require('fs'), path = require('path'), os = require('os');
 const { spawn } = require('child_process');
 
 const CASA = os.homedir();
-const CARPETAS = {
+/* Dónde busca cada sistema: en Linux, las rutas de las especificaciones de
+   VST3 y CLAP (más CLAP_PATH); la caché, junto a los ajustes de la app. */
+const LINUX = process.platform === 'linux';
+const CARPETAS = LINUX ? {
+  VST3: [path.join(CASA, '.vst3'), '/usr/lib/vst3', '/usr/local/lib/vst3'],
+  CLAP: [...(process.env.CLAP_PATH || '').split(':').filter(Boolean), path.join(CASA, '.clap'), '/usr/lib/clap', '/usr/local/lib/clap']
+} : {
   VST3: ['/Library/Audio/Plug-Ins/VST3', path.join(CASA, 'Library/Audio/Plug-Ins/VST3')],
   CLAP: ['/Library/Audio/Plug-Ins/CLAP', path.join(CASA, 'Library/Audio/Plug-Ins/CLAP')]
 };
-const CACHE = process.env.DAWNING_PLUGINS_CACHE || path.join(CASA, 'Library/Application Support/DAWning (Mac)/plugins.json');
+const CACHE = process.env.DAWNING_PLUGINS_CACHE || (LINUX
+  ? path.join(process.env.XDG_CONFIG_HOME || path.join(CASA, '.config'), 'DAWning', 'plugins.json')
+  : path.join(CASA, 'Library/Application Support/DAWning (Mac)/plugins.json'));
 const A_LA_VEZ = 4;
 
 /* Los paquetes con esa extensión, bajando por subcarpetas (Elektron/,

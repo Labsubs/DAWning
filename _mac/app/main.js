@@ -47,6 +47,8 @@ const path = require('path');
 const { spawn, execFileSync } = require('child_process');
 const { pathToFileURL } = require('url');
 const { Readable } = require('stream');
+/* (18-dic-2026) Lo que cambia de un sistema a otro: rutas, Python, quién escucha en el puerto. */
+const PLATAFORMA = require('./plataforma');
 
 const PUERTO = +(process.env.DAWNING_PUERTO || 8080);
 /* La versión la dice el propio servidor.py (14-dic-2026): con el número
@@ -58,17 +60,7 @@ let VERSION_SERVIDOR = '4';      // se lee de servidor.py al empezar servir()
    este usuario, y un servidor de DAWning? Cualquiera puede contestar
    «dawning» (14-dic-2026), y esta página tiene los puentes al Mac.
    'py' servidor.py · 'app' otra DAWning (Mac), que no se mata · null otro. */
-function deQuien(pid) {
-  if (!/^\d+$/.test(String(pid))) return null;
-  try {
-    const l = execFileSync(process.env.DAWNING_LSOF || '/usr/sbin/lsof', ['-nP', '-iTCP:' + PUERTO, '-sTCP:LISTEN', '-t'], { encoding: 'utf8', timeout: 3000 });
-    if (!l.split('\n').includes(String(pid))) return null;
-    const [uid, ...cmd] = execFileSync('/bin/ps', ['-o', 'uid=,command=', '-p', String(pid)], { encoding: 'utf8', timeout: 3000 }).trim().split(/\s+/);
-    if (+uid !== process.getuid()) return null;
-    const c = cmd.join(' ');
-    return /servidor\.py/.test(c) ? 'py' : /DAWning/.test(c) ? 'app' : null;
-  } catch (e) { return null; }
-}
+function deQuien(pid) { return PLATAFORMA.deQuien(pid, PUERTO); }
 const ORIGEN = 'http://localhost:' + PUERTO;
 
 /* QUIÉN HABLA CON LA CARCASA (14-dic-2026, auditoría completa). La API del
@@ -107,11 +99,11 @@ const BUNDLE = ES_MAC && /\.app\/Contents\/MacOS\/[^/]+$/.test(process.execPath)
 const AUTONOMA = fs.existsSync(path.join(__dirname, 'autonoma'));
 const CARPETA = process.env.DAWNING_CARPETA || (AUTONOMA ? __dirname : BUNDLE ? path.dirname(BUNDLE) : path.resolve(__dirname, '..', '..'));
 const HTML = [path.join(CARPETA, 'dawning.html'), path.join(__dirname, 'dawning.html')].find(f => fs.existsSync(f)) || null;
-const REGISTRO = path.join(os.homedir(), 'Library', 'Logs', 'DAWning');
+const REGISTRO = PLATAFORMA.registro();
 /* LA CARPETA DE DAWNING (6-dic-2026): la elige la página la primera vez
    (Archivo ▸ Carpeta de DAWning…) y aquí se apunta su ruta (carpeta.json);
    de fábrica, ~/Música/DAWning. */
-const CARPETA_DEF = path.join(os.homedir(), 'Music', 'DAWning');
+const CARPETA_DEF = path.join(PLATAFORMA.musica(), 'DAWning');
 const CARPETA_CONF = path.join(app.getPath('userData'), 'carpeta.json');
 function carpetaLeer() {
   try { const j = JSON.parse(fs.readFileSync(CARPETA_CONF, 'utf8')); if (j && typeof j.raiz === 'string' && path.isAbsolute(j.raiz)) return j.raiz; } catch (e) { globalThis.calla?.(e) }
@@ -205,8 +197,8 @@ function buscarPython() {
   const prueba = ['-c', 'import http.server; http.server.ThreadingHTTPServer'];
   const ok = p => { try { execFileSync(p, prueba, { stdio: 'ignore', timeout: 5000 }); return true; } catch (e) { return false; } };
   if (process.env.DAWNING_PYTHON) return process.env.DAWNING_PYTHON !== 'ninguno' && ok(process.env.DAWNING_PYTHON) ? process.env.DAWNING_PYTHON : null;
-  for (const p of ['/opt/homebrew/bin/python3', '/usr/local/bin/python3', '/Library/Frameworks/Python.framework/Versions/Current/bin/python3'])
-    if (fs.existsSync(p) && ok(p)) return p;
+  for (const p of PLATAFORMA.pythons())
+    if ((!path.isAbsolute(p) || fs.existsSync(p)) && ok(p)) return p;
   if (ES_MAC) {
     try { execFileSync('/usr/bin/xcode-select', ['-p'], { stdio: 'ignore' }); if (ok('/usr/bin/python3')) return '/usr/bin/python3'; } catch (e) { globalThis.calla?.(e) }
   } else if (ok('python3')) return 'python3';
@@ -811,7 +803,7 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 app.whenReady().then(async () => {
   if (!UNICA) return;
-  log('DAWning para Mac' + (AUTONOMA ? ' (autónoma)' : ''), app.getVersion(), '· Electron', process.versions.electron, '· Chromium', process.versions.chrome, '· carpeta', CARPETA);
+  log('DAWning para ' + ({ darwin: 'Mac', linux: 'Linux', win32: 'Windows' }[process.platform] || process.platform) + (AUTONOMA ? ' (autónoma)' : ''), app.getVersion(), '· Electron', process.versions.electron, '· Chromium', process.versions.chrome, '· carpeta', CARPETA);
   menu();
   permisos(session.defaultSession);
   protocol.handle('dawning-archivo', q => {

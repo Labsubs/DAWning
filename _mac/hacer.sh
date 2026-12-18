@@ -67,7 +67,7 @@ R="$DEST/Contents/Resources"
 rm -f "$R/default_app.asar"
 mkdir -p "$R/app/motor"
 # El arranque (main de la app) y, de paracaídas, una copia de la carcasa.
-cp "$AQUI/app/arranque.js" "$AQUI/app/main.js" "$AQUI/app/preload.js" "$AQUI/app/pdgui.js" "$R/app/"
+cp "$AQUI/app/arranque.js" "$AQUI/app/main.js" "$AQUI/app/preload.js" "$AQUI/app/pdgui.js" "$AQUI/app/plataforma.js" "$R/app/"
 sed 's/"main": *"main.js"/"main": "arranque.js"/' "$AQUI/app/package.json" > "$R/app/package.json"
 cp "$CARPETA/_parches/app/servidor.py" "$CARPETA/_parches/app/entradas.py" "$R/app/"
 cp "$AQUI"/motor/*.js "$R/app/motor/"     # motor, hilo, obrero, reparto, lanzar, grafo, escaner…

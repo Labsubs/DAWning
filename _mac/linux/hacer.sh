@@ -1,0 +1,67 @@
+#!/bin/bash
+# ============================================================================
+# DAWning para Linux · monta «DAWning (Linux)» con el motor nativo (port a
+# Linux, fase 3, 18-dic-2026)
+#
+#   bash _mac/linux/hacer.sh [destino]        (de fábrica, ./DAWning-linux-<arq>)
+#
+# Lo mismo que _mac/hacer.sh en el Mac, para Linux x64 y arm64: baja Electron
+# (el mismo, 45.3.2) a ~/.cache/dawning, compila el addon (_mac/addon, con
+# JACK/PipeWire y MIDI por ALSA) y deja una carpeta autónoma: el ejecutable
+# `dawning` y, en resources/app, la carcasa (_mac/app), el motor (_mac/motor),
+# servidor.py y dawning.html, con la marca `autonoma` (main.js no mira fuera).
+# Con TAR=1, además DAWning-linux-<arq>.tar.gz al lado.
+#
+# Pide cargo (Rust), curl y unzip. Para sonar: JACK o PipeWire con su capa de
+# JACK (pipewire-jack); el motor carga libjack.so.0 y libasound.so.2 al vuelo,
+# así que sin ellos la app abre igual y el motor dice que no hay aparato.
+# ============================================================================
+set -euo pipefail
+AQUI="$(cd "$(dirname "$0")/.." && pwd)"          # _mac
+CARPETA="$(dirname "$AQUI")"
+EV=45.3.2
+case "$(uname -m)" in x86_64) ARQ=x64 ;; aarch64|arm64) ARQ=arm64 ;; *) echo "arquitectura no soportada: $(uname -m)"; exit 1 ;; esac
+DEST="${1:-$CARPETA/DAWning-linux-$ARQ}"
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/dawning"
+ZIP="$CACHE/electron-v$EV-linux-$ARQ.zip"
+
+echo "== 1 · Electron $EV ($ARQ)"
+mkdir -p "$CACHE"
+if [ ! -f "$ZIP" ]; then
+  curl -fL --progress-bar -o "$ZIP.part" "https://github.com/electron/electron/releases/download/v$EV/electron-v$EV-linux-$ARQ.zip"
+  mv "$ZIP.part" "$ZIP"
+fi
+
+echo "== 2 · el addon (JACK / PipeWire, MIDI por ALSA)"
+export PATH="$HOME/.cargo/bin:$PATH"
+OBJ="${CARGO_TARGET_DIR:-$CACHE/motor1-target}"
+CARGO_TARGET_DIR="$OBJ" cargo build --release --quiet --manifest-path "$AQUI/addon/Cargo.toml"
+cp "$OBJ/release/libmotor1.so" "$AQUI/motor/motor1.node" && echo "motor1.node compilado"
+
+echo "== 3 · la app en $DEST"
+rm -rf "$DEST"; mkdir -p "$DEST"
+unzip -q "$ZIP" -d "$DEST"
+mv "$DEST/electron" "$DEST/dawning"
+rm -f "$DEST/resources/default_app.asar"
+A="$DEST/resources/app"; mkdir -p "$A/motor"
+cp "$AQUI/app/main.js" "$AQUI/app/preload.js" "$AQUI/app/pdgui.js" "$AQUI/app/plataforma.js" "$AQUI/app/package.json" "$A/"
+cp "$CARPETA/_parches/app/servidor.py" "$CARPETA/_parches/app/entradas.py" "$A/"
+cp "$AQUI"/motor/*.js "$A/motor/"; rm -f "$A/motor/prueba-addon.js"
+cp "$AQUI/motor/motor1.node" "$A/motor/"
+[ -f "$AQUI/motor/dawning-plugin" ] && cp "$AQUI/motor/dawning-plugin" "$A/motor/"   # el ayudante de plugins (fase 4)
+cp "$CARPETA/dawning.html" "$A/"
+touch "$A/autonoma"
+cp "$CARPETA/_parches/app/linux/iconos/dawning-256.png" "$DEST/dawning.png" 2>/dev/null || true
+# El sandbox de Chromium pide chrome-sandbox con setuid root; sin él (una
+# carpeta descomprimida a mano), el lanzador arranca con --no-sandbox.
+cat > "$DEST/DAWning" <<'LANZ'
+#!/bin/sh
+D="$(cd "$(dirname "$0")" && pwd)"
+S=""; [ "$(stat -c %u:%a "$D/chrome-sandbox" 2>/dev/null)" = "0:4755" ] || S="--no-sandbox"
+exec "$D/dawning" $S "$@"
+LANZ
+chmod +x "$DEST/DAWning"
+echo "Listo: $DEST/DAWning"
+if [ -n "${TAR:-}" ]; then
+  tar czf "$DEST.tar.gz" -C "$(dirname "$DEST")" "$(basename "$DEST")" && echo "y $DEST.tar.gz"
+fi

@@ -34,6 +34,9 @@ mod ca;
 /// El aparato de Core Audio (macOS).
 #[cfg(target_os = "macos")]
 mod coreaudio;
+/// El aparato de WASAPI (Windows).
+#[cfg(windows)]
+mod wasapi;
 /// El aparato de JACK / PipeWire (Linux).
 #[cfg(target_os = "linux")]
 mod jack;
@@ -243,6 +246,8 @@ pub fn aparatos() -> Vec<Aparato> {
     let mut v: Vec<Aparato> = Vec::new();
     #[cfg(target_os = "macos")]
     v.extend(coreaudio::aparatos());
+    #[cfg(windows)]
+    v.extend(wasapi::aparatos());
     #[cfg(target_os = "linux")]
     v.extend(jack::aparatos());
     if let Some(a) = nulo::aparato() { v.push(a); }
@@ -293,11 +298,13 @@ pub fn abrir(id: u32, buffer: u32, frecuencia: f64, hilos: u32, ganancia: f64) -
 /// El aparato de verdad de cada sistema.
 #[cfg(target_os = "macos")]
 fn preparar_sistema(id: u32, buffer: u32, frecuencia: f64) -> Result<Preparado> { coreaudio::preparar(id, buffer, frecuencia) }
+#[cfg(windows)]
+fn preparar_sistema(id: u32, buffer: u32, frecuencia: f64) -> Result<Preparado> { wasapi::preparar(id, buffer, frecuencia) }
 #[cfg(target_os = "linux")]
 fn preparar_sistema(id: u32, buffer: u32, frecuencia: f64) -> Result<Preparado> {
     if id == jack::ID { jack::preparar(buffer, frecuencia) } else { Err(Error::from_reason("no conozco ese aparato")) }
 }
-#[cfg(not(any(target_os = "macos", target_os = "linux")))]
+#[cfg(not(any(target_os = "macos", target_os = "linux", windows)))]
 fn preparar_sistema(_id: u32, _buffer: u32, _frecuencia: f64) -> Result<Preparado> {
     Err(Error::from_reason("aún no hay aparatos de audio de este sistema en el motor (sólo el nulo)"))
 }

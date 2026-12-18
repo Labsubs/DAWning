@@ -43,8 +43,10 @@ function rutaPluginBuena(f, r) {
   const path = require('path'), casa = require('os').homedir();
   const p = path.resolve(String(r));
   if (p !== String(r).replace(/\/+$/, '')) return false;           // nada de «..» ni rutas relativas
-  return ['VST3', 'CLAP'].some(d => ['/Library/Audio/Plug-Ins/' + d, path.join(casa, 'Library/Audio/Plug-Ins', d)]
-    .some(raiz => p.startsWith(raiz + '/')));
+  const raices = process.platform === 'linux'
+    ? [path.join(casa, '.vst3'), '/usr/lib/vst3', '/usr/local/lib/vst3', ...(process.env.CLAP_PATH || '').split(':').filter(Boolean), path.join(casa, '.clap'), '/usr/lib/clap', '/usr/local/lib/clap']
+    : ['VST3', 'CLAP'].flatMap(d => ['/Library/Audio/Plug-Ins/' + d, path.join(casa, 'Library/Audio/Plug-Ins', d)]);
+  return raices.some(raiz => p.startsWith(raiz + '/'));
 }
 
 const MAXC = 32;                       // canales como mucho en un bus
