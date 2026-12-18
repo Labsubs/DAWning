@@ -1,0 +1,41 @@
+# DAWning en Linux (port, 18-dic-2026): compila el motor nativo en Ubuntu,
+# lo prueba con el aparato nulo y comprueba que el código del Mac sigue
+# compilando (cargo check para Apple Silicon).
+name: linux
+on:
+  push:
+    branches: [linux]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  motor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Rust
+        run: rustup target add aarch64-apple-darwin
+      - name: Motor (Linux x64)
+        working-directory: _mac/addon
+        run: cargo build --release && cp target/release/libmotor1.so motor1.node
+      - name: Aparato nulo
+        run: node _mac/linux/prueba-nulo.js "$PWD/_mac/addon/motor1.node" 64
+      - name: El Mac sigue compilando
+        working-directory: _mac/addon
+        run: cargo check --release --target aarch64-apple-darwin
+      - uses: actions/upload-artifact@v4
+        with: { name: motor1-linux-x64, path: _mac/addon/motor1.node }
+  motor-arm:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Rust
+        run: command -v cargo || { curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal; echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"; }
+      - name: Motor (Linux arm64)
+        working-directory: _mac/addon
+        run: cargo build --release && cp target/release/libmotor1.so motor1.node
+      - name: Aparato nulo
+        run: node _mac/linux/prueba-nulo.js "$PWD/_mac/addon/motor1.node" 64
