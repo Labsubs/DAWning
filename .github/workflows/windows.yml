@@ -79,6 +79,20 @@ jobs:
           "$EXE" escanear vst3 "$(cygpath -w "$V")" | tee vst3.txt
           "$EXE" escanear clap "$(cygpath -w "$C")" | tee clap.txt
           grep -q '"f":"VST3"' vst3.txt && grep -q '"f":"CLAP"' clap.txt
+          echo "SURGE_VST3=$(cygpath -w "$PWD/$V")" >> "$GITHUB_ENV"
+          echo "SURGE_CLAP=$(cygpath -w "$PWD/$C")" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: El motor (para lanzar el ayudante)
+        working-directory: _mac/addon
+        shell: bash
+        run: cargo build --release && cp target/release/motor1.dll motor1.node
+      - name: Surge XT suena por el ayudante (VST3 y CLAP, bloques de 128)
+        shell: bash
+        run: |
+          EXE="$(cygpath -w "$GITHUB_WORKSPACE/_mac/ayudante/target/release/dawning-plugin.exe")"
+          node _windows/pruebas/prueba-plugin.js "$PWD/_mac/addon/motor1.node" "$EXE" VST3 "$SURGE_VST3" ABCDEF019182FAEB566D624153675854
+          node _windows/pruebas/prueba-plugin.js "$PWD/_mac/addon/motor1.node" "$EXE" CLAP "$SURGE_CLAP" org.surge-synth-team.surge-xt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: dawning-plugin-windows-x64, path: _mac/ayudante/target/release/dawning-plugin.exe, if-no-files-found: ignore }
