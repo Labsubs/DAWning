@@ -12,7 +12,7 @@
 # servidor.py y dawning.html, con la marca `autonoma` (main.js no mira fuera).
 # Con TAR=1, además DAWning-linux-<arq>.tar.gz al lado.
 #
-# Pide cargo (Rust), curl y unzip. Para sonar: JACK o PipeWire con su capa de
+# Pide cargo (Rust), curl y unzip; para los plugins, además cmake, g++, perl y git. Para sonar: JACK o PipeWire con su capa de
 # JACK (pipewire-jack); el motor carga libjack.so.0 y libasound.so.2 al vuelo,
 # así que sin ellos la app abre igual y el motor dice que no hay aparato.
 # ============================================================================
@@ -37,6 +37,19 @@ export PATH="$HOME/.cargo/bin:$PATH"
 OBJ="${CARGO_TARGET_DIR:-$CACHE/motor1-target}"
 CARGO_TARGET_DIR="$OBJ" cargo build --release --quiet --manifest-path "$AQUI/addon/Cargo.toml"
 cp "$OBJ/release/libmotor1.so" "$AQUI/motor/motor1.node" && echo "motor1.node compilado"
+
+echo "== 2b · el ayudante de plugins (VST3 y CLAP, con ventana X11)"
+# rack 0.4.8 parcheado (_mac/ayudante/rack/parche.sh; baja el SDK de VST3 con
+# git la primera vez) y el ayudante; pide cmake, g++ y perl. SIN_PLUGINS=1 se lo salta.
+if [ -z "${SIN_PLUGINS:-}" ]; then
+  cargo fetch -q --manifest-path "$AQUI/ayudante/Cargo.toml"
+  ORIG=$(ls -d "${CARGO_HOME:-$HOME/.cargo}"/registry/src/*/rack-0.4.8 | head -1)
+  RP="$CACHE/rack-parche"
+  bash "$AQUI/ayudante/rack/parche.sh" "$ORIG" "$RP" >/dev/null
+  if CARGO_TARGET_DIR="$CACHE/ayudante-target" cargo build --release --quiet --manifest-path "$AQUI/ayudante/Cargo.toml" --config "patch.crates-io.rack.path=\"$RP\""; then
+    cp "$CACHE/ayudante-target/release/dawning-plugin" "$AQUI/motor/dawning-plugin" && echo "dawning-plugin compilado"
+  else echo "AVISO: el ayudante no compila: DAWning (Linux) saldrá sin plugins"; fi
+fi
 
 echo "== 3 · la app en $DEST"
 rm -rf "$DEST"; mkdir -p "$DEST"

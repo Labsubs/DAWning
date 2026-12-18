@@ -42,6 +42,22 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+#if defined(__linux__)
+/* Linux (18-dic-2026): el IRunLoop que los VST3 piden al marco de su vista
+   (temporizadores y descriptores en el hilo principal; sin él, los de JUCE
+   no pintan). Lo atiende el bucle de la ventana (ventana_x11.rs) con
+   rack_dwn_vst3_bucle(). */
+#include "pluginterfaces/gui/iplugview.h"
+#include <poll.h>
+#include <chrono>
+#include <algorithm>
+#endif
 #ifdef __APPLE__
 #include <objc/message.h>
 #include <objc/runtime.h>
@@ -93,6 +109,64 @@ struct DwnV3 {
         for (auto& f : ne_id) for (auto& x : f) x = -1;
     }
 };
+#if defined(__linux__)
+extern "C" void dwn_x11_tamano(void* ventana, int ancho, int alto);   // ventana_x11.rs
+namespace {
+struct DwnFd { Steinberg::Linux::IEventHandler* h; int fd; };
+struct DwnTimer { Steinberg::Linux::ITimerHandler* h; uint64_t periodo_ms; std::chrono::steady_clock::time_point toca; };
+std::vector<DwnFd> dwn_fds;
+std::vector<DwnTimer> dwn_timers;
+}
+class BucleDAWning : public Steinberg::Linux::IRunLoop {
+public:
+    Steinberg::tresult PLUGIN_API registerEventHandler(Steinberg::Linux::IEventHandler* h, Steinberg::Linux::FileDescriptor fd) override {
+        if (!h) return Steinberg::kInvalidArgument;
+        h->addRef(); dwn_fds.push_back({ h, fd }); return Steinberg::kResultOk;
+    }
+    Steinberg::tresult PLUGIN_API unregisterEventHandler(Steinberg::Linux::IEventHandler* h) override {
+        for (auto it = dwn_fds.begin(); it != dwn_fds.end();) { if (it->h == h) { it->h->release(); it = dwn_fds.erase(it); } else ++it; }
+        return Steinberg::kResultOk;
+    }
+    Steinberg::tresult PLUGIN_API registerTimer(Steinberg::Linux::ITimerHandler* h, Steinberg::Linux::TimerInterval ms) override {
+        if (!h) return Steinberg::kInvalidArgument;
+        h->addRef(); uint64_t p = ms < 1 ? 1 : ms;
+        dwn_timers.push_back({ h, p, std::chrono::steady_clock::now() + std::chrono::milliseconds(p) });
+        return Steinberg::kResultOk;
+    }
+    Steinberg::tresult PLUGIN_API unregisterTimer(Steinberg::Linux::ITimerHandler* h) override {
+        for (auto it = dwn_timers.begin(); it != dwn_timers.end();) { if (it->h == h) { it->h->release(); it = dwn_timers.erase(it); } else ++it; }
+        return Steinberg::kResultOk;
+    }
+    // uno para todo el proceso: no se cuenta
+    Steinberg::tresult PLUGIN_API queryInterface(const Steinberg::TUID iid, void** obj) override {
+        if (Steinberg::FUnknownPrivate::iidEqual(iid, Steinberg::Linux::IRunLoop::iid) || Steinberg::FUnknownPrivate::iidEqual(iid, Steinberg::FUnknown::iid)) { *obj = this; return Steinberg::kResultOk; }
+        *obj = nullptr; return Steinberg::kNoInterface;
+    }
+    Steinberg::uint32 PLUGIN_API addRef() override { return 1000; }
+    Steinberg::uint32 PLUGIN_API release() override { return 1000; }
+};
+static BucleDAWning dwn_bucle;
+/// Una vuelta: los descriptores con algo (sin esperar) y los temporizadores vencidos.
+extern "C" void rack_dwn_vst3_bucle() {
+    if (!dwn_fds.empty()) {
+        std::vector<pollfd> p; for (auto& f : dwn_fds) p.push_back({ f.fd, POLLIN, 0 });
+        std::vector<DwnFd> copia = dwn_fds;
+        if (poll(p.data(), p.size(), 0) > 0)
+            for (size_t i = 0; i < p.size(); i++)
+                if (p[i].revents && std::find_if(dwn_fds.begin(), dwn_fds.end(), [&](const DwnFd& f) { return f.h == copia[i].h; }) != dwn_fds.end())
+                    copia[i].h->onFDIsSet(copia[i].fd);
+    }
+    if (!dwn_timers.empty()) {
+        auto ahora = std::chrono::steady_clock::now();
+        std::vector<Steinberg::Linux::ITimerHandler*> toca;
+        for (auto& t : dwn_timers) if (ahora >= t.toca) { toca.push_back(t.h); t.toca = ahora + std::chrono::milliseconds(t.periodo_ms); }
+        for (auto* h : toca)
+            if (std::find_if(dwn_timers.begin(), dwn_timers.end(), [&](const DwnTimer& t) { return t.h == h; }) != dwn_timers.end()) h->onTimer();
+    }
+}
+#else
+extern "C" void rack_dwn_vst3_bucle() {}
+#endif
 class MarcoDAWning : public Steinberg::IPlugFrame {
 public:
     DwnV3* d;
@@ -102,12 +176,37 @@ public:
         if (!vista || !r) return Steinberg::kInvalidArgument;
 #ifdef __APPLE__
         if (d && d->ventana) ((void (*)(void*, SEL, Tam))objc_msgSend)(d->ventana, sel_registerName("setContentSize:"), Tam{ (double)r->getWidth(), (double)r->getHeight() });
+#elif defined(_WIN32)
+        // Windows (18-dic-2026): la ventana del ayudante (HWND) crece con su borde y su título
+        if (d && d->ventana) {
+            HWND w = (HWND)d->ventana;
+            RECT rc = { 0, 0, (LONG)r->getWidth(), (LONG)r->getHeight() };
+            AdjustWindowRectEx(&rc, (DWORD)GetWindowLongW(w, GWL_STYLE), FALSE, (DWORD)GetWindowLongW(w, GWL_EXSTYLE));
+            SetWindowPos(w, nullptr, 0, 0, rc.right - rc.left, rc.bottom - rc.top, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+        }
+#elif defined(__linux__)
+        if (d && d->ventana) dwn_x11_tamano(d->ventana, r->getWidth(), r->getHeight());
 #endif
         return vista->onSize(r);
     }
+#if defined(__linux__)
+    // en Linux el marco da también el IRunLoop
+    Steinberg::tresult PLUGIN_API queryInterface(const Steinberg::TUID iid, void** obj) override {
+        if (Steinberg::FUnknownPrivate::iidEqual(iid, Steinberg::Linux::IRunLoop::iid)) { *obj = &dwn_bucle; return Steinberg::kResultOk; }
+        QUERY_INTERFACE(iid, obj, Steinberg::FUnknown::iid, Steinberg::IPlugFrame)
+        QUERY_INTERFACE(iid, obj, Steinberg::IPlugFrame::iid, Steinberg::IPlugFrame)
+        *obj = nullptr; return Steinberg::kNoInterface;
+    }
+    Steinberg::uint32 PLUGIN_API addRef() override { return ++__funknownRefCount; }
+    Steinberg::uint32 PLUGIN_API release() override { if (--__funknownRefCount == 0) { delete this; return 0; } return __funknownRefCount; }
+protected:
+    std::atomic<Steinberg::int32> __funknownRefCount{1};
+};
+#else
     DECLARE_FUNKNOWN_METHODS
 };
 IMPLEMENT_FUNKNOWN_METHODS(MarcoDAWning, Steinberg::IPlugFrame, Steinberg::IPlugFrame::iid)
+#endif
 
 /* Con DAWNING_TRAZA, lo que el plugin le cuenta al anfitrión, al registro. */
 bool dwn_traza_si() { static int si = getenv("DAWNING_TRAZA") ? 1 : 0; return si; }
@@ -151,12 +250,21 @@ DwnV3* dwn3(RackVST3Plugin* p) {
 }
 }
 
+/* El tipo de ventana del sistema donde se mete la vista: NSView en el Mac,
+   HWND en Windows (18-dic-2026), la ventana de X11 en Linux. */
+#if defined(_WIN32)
+#define DWN_VISTA Steinberg::kPlatformTypeHWND
+#elif defined(__APPLE__)
+#define DWN_VISTA Steinberg::kPlatformTypeNSView
+#else
+#define DWN_VISTA Steinberg::kPlatformTypeX11EmbedWindowID
+#endif
 /// Crea la vista de editor; devuelve la vista (o nullptr) y su tamaño en puntos.
 extern "C" void* rack_dwn_vst3_crear_vista(RackVST3Plugin* p, int* ancho, int* alto) {
     if (!p || !p->controller) return nullptr;
     Steinberg::IPlugView* v = p->controller->createView(Steinberg::Vst::ViewType::kEditor);
     if (!v) return nullptr;
-    if (v->isPlatformTypeSupported(Steinberg::kPlatformTypeNSView) != Steinberg::kResultTrue) { v->release(); return nullptr; }
+    if (v->isPlatformTypeSupported(DWN_VISTA) != Steinberg::kResultTrue) { v->release(); return nullptr; }
     v->setFrame(new MarcoDAWning(dwn3(p)));
     Steinberg::ViewRect r;
     if (v->getSize(&r) == Steinberg::kResultOk) { *ancho = r.getWidth(); *alto = r.getHeight(); } else { *ancho = 800; *alto = 500; }
@@ -167,7 +275,7 @@ extern "C" int rack_dwn_vst3_adjuntar(RackVST3Plugin* p, void* vista, void* nsvi
     auto* v = static_cast<Steinberg::IPlugView*>(vista);
     if (!v || !nsview || !p) return -1;
     dwn3(p)->ventana = nswindow;
-    return v->attached(nsview, Steinberg::kPlatformTypeNSView) == Steinberg::kResultOk ? 0 : -2;
+    return v->attached(nsview, DWN_VISTA) == Steinberg::kResultOk ? 0 : -2;
 }
 /// La quita (antes de cerrar la ventana).
 extern "C" void rack_dwn_vst3_quitar(RackVST3Plugin* p, void* vista) {

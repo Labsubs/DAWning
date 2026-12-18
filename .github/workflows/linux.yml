@@ -63,8 +63,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - name: Montar DAWning (Linux)
-        run: TAR=1 bash _mac/linux/hacer.sh "$PWD/DAWning-linux-x64"
+      - name: Montar DAWning (Linux), con el ayudante de plugins
+        run: |
+          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q cmake >/dev/null
+          TAR=1 bash _mac/linux/hacer.sh "$PWD/DAWning-linux-x64"
+      - name: Plugins libres (DPF, VST3 y CLAP) suenan y abren su ventana X11
+        run: |
+          sudo apt-get install -y -q dpf-plugins-clap dpf-plugins-vst3 xvfb imagemagick >/dev/null
+          M="$PWD/DAWning-linux-x64/resources/app/motor"
+          xvfb-run -a -s "-screen 0 1280x800x24" env CAPTURA="$PWD/plugin.png" DAWNING_PLUGIN_LOG="$PWD/plugins.log" \
+            node _mac/linux/prueba-plugin.js "$M/motor1.node" "$M/dawning-plugin" \
+            CLAP:/usr/lib/clap/Nekobi.clap VST3:/usr/lib/vst3/Nekobi.vst3 VST3:/usr/lib/vst3/MVerb.vst3 CLAP:/usr/lib/clap/Kars.clap
       - name: Arranca y el motor suena por JACK
         run: |
           sudo apt-get update -q >/dev/null && sudo apt-get install -y -q jackd2 xvfb >/dev/null
@@ -75,6 +84,9 @@ jobs:
           xvfb-run -a node _mac/linux/prueba-app.js "$PWD/DAWning-linux-x64"
       - uses: actions/upload-artifact@v4
         with: { name: DAWning-linux-x64, path: DAWning-linux-x64.tar.gz }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: plugins-linux, path: "plugin-*.png\nplugins.log", if-no-files-found: ignore }
   pagina:
     runs-on: ubuntu-latest
     steps:
