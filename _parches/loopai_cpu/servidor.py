@@ -41,7 +41,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-VERSION = '1.4'
+VERSION = '1.3'
 PROTOCOLO = 3
 AQUI = Path(__file__).resolve().parent
 SA3_DIR = AQUI / 'sa3'          # optimized/tflite de Stability, tal cual
