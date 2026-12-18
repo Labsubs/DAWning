@@ -226,8 +226,10 @@ fn enlace_solo(ruta: &Path) -> Result<std::path::PathBuf, String> { Ok(ruta.to_p
 /// El sistema, para los mensajes de la ventana.
 #[cfg(windows)]
 const SISTEMA: &str = "Windows";
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 const SISTEMA: &str = "macOS";
+#[cfg(target_os = "linux")]
+const SISTEMA: &str = "X11";
 
 // ───────────────────────────── VST3 (rack) ─────────────────────────────
 
@@ -638,7 +640,19 @@ use clack_host::events::{EventFlags, EventHeader, Match, Pckn};
 use clack_host::prelude::*;
 use clack_host::utils::{BeatTime, ClapId, SecondsTime};
 
-pub struct Comun { pedido: AtomicBool }
+pub struct Comun { pedido: AtomicBool, tam: std::sync::atomic::AtomicU64 }
+/* (Linux, 18-dic-2026) La parte del anfitrión de la ventana de CLAP: los de
+   DPF no crean su ventana sin ella. Un tamaño pedido se apunta aquí (de
+   cualquier hilo) y lo pone `ClapInst::atender` en el principal. */
+impl clack_extensions::gui::HostGuiImpl for Comun {
+    fn resize_hints_changed(&self) {}
+    fn request_resize(&self, t: GuiSize) -> Result<(), HostError> {
+        self.tam.store(((t.width as u64) << 32) | t.height as u64 | (1u64 << 63), Ordering::Release); self.pedido.store(true, Ordering::Release); Ok(())
+    }
+    fn request_show(&self) -> Result<(), HostError> { Ok(()) }
+    fn request_hide(&self) -> Result<(), HostError> { Ok(()) }
+    fn closed(&self, _destruida: bool) {}
+}
 impl<'a> SharedHandler<'a> for Comun {
     fn request_restart(&self) {}
     fn request_process(&self) {}
@@ -647,8 +661,48 @@ impl<'a> SharedHandler<'a> for Comun {
 pub struct Anfitrion;
 impl HostHandlers for Anfitrion {
     type Shared<'a> = Comun;
-    type MainThread<'a> = ();
+    type MainThread<'a> = Principal;
     type AudioProcessor<'a> = ();
+    /// (Linux) los temporizadores y descriptores del hilo principal: sin
+    /// ellos, la ventana de un CLAP de JUCE (Surge XT…) no se pinta.
+    #[cfg(target_os = "linux")]
+    fn declare_extensions(builder: &mut HostExtensions<Self>, _shared: &Self::Shared<'_>) {
+        builder.register::<clack_extensions::timer::HostTimer>().register::<clack_extensions::posix_fd::HostPosixFd>()
+            .register::<clack_extensions::gui::HostGui>();
+    }
+}
+
+/* LINUX (18-dic-2026): lo que un CLAP pide al hilo principal (su ventana):
+   temporizadores (id, periodo, cuándo toca) y descriptores (fd, banderas).
+   Lo atiende `ClapInst::atender` en cada vuelta del bucle (ventana_x11.rs). */
+#[derive(Default)]
+pub struct Principal {
+    timers: std::cell::RefCell<Vec<(u32, u32, std::time::Instant)>>,
+    sig: std::cell::Cell<u32>,
+    fds: std::cell::RefCell<Vec<(i32, u32)>>,
+}
+impl<'a> MainThreadHandler<'a> for Principal {}
+#[cfg(target_os = "linux")]
+impl clack_extensions::timer::HostTimerImpl for Principal {
+    fn register_timer(&self, periodo_ms: u32) -> Result<clack_extensions::timer::TimerId, HostError> {
+        let id = self.sig.get(); self.sig.set(id + 1);
+        let p = periodo_ms.max(1);
+        self.timers.borrow_mut().push((id, p, std::time::Instant::now() + std::time::Duration::from_millis(p as u64)));
+        Ok(clack_extensions::timer::TimerId(id))
+    }
+    fn unregister_timer(&self, id: clack_extensions::timer::TimerId) -> Result<(), HostError> {
+        self.timers.borrow_mut().retain(|t| t.0 != id.0); Ok(())
+    }
+}
+#[cfg(target_os = "linux")]
+impl clack_extensions::posix_fd::HostPosixFdImpl for Principal {
+    fn register_fd(&self, fd: i32, f: clack_extensions::posix_fd::FdFlags) -> Result<(), HostError> {
+        let mut v = self.fds.borrow_mut(); v.retain(|x| x.0 != fd); v.push((fd, f.bits())); Ok(())
+    }
+    fn modify_fd(&self, fd: i32, f: clack_extensions::posix_fd::FdFlags) -> Result<(), HostError> {
+        for x in self.fds.borrow_mut().iter_mut() { if x.0 == fd { x.1 = f.bits(); } } Ok(())
+    }
+    fn unregister_fd(&self, fd: i32) -> Result<(), HostError> { self.fds.borrow_mut().retain(|x| x.0 != fd); Ok(()) }
 }
 
 struct ClapProc {
@@ -810,12 +864,16 @@ impl Procesa for ClapProc {
 /// Algo tocado en el plugin CLAP (sus eventos de salida), para el historial.
 /* La ventana del sistema donde se mete un CLAP (18-dic-2026): Cocoa en el
    Mac, Win32 en Windows. */
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 const API_VENTANA: GuiApiType<'static> = GuiApiType::COCOA;
 #[cfg(windows)]
 const API_VENTANA: GuiApiType<'static> = GuiApiType::WIN32;
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+const API_VENTANA: GuiApiType<'static> = GuiApiType::X11;
+#[cfg(target_os = "macos")]
 unsafe fn ventana_clap(v: cocoa::Id) -> Window<'static, 'static> { Window::from_cocoa_nsview(v) }
+#[cfg(target_os = "linux")]
+unsafe fn ventana_clap(v: cocoa::Id) -> Window<'static, 'static> { Window::from_x11_handle(v as usize as std::ffi::c_ulong) }
 #[cfg(windows)]
 unsafe fn ventana_clap(v: cocoa::Id) -> Window<'static, 'static> { Window::from_win32_hwnd(v) }
 
@@ -902,12 +960,58 @@ impl Instancia for ClapInst {
     }
     fn atender(&mut self) {
         if self.inst.access_shared_handler(|s| s.pedido.swap(false, Ordering::AcqRel)) { self.inst.call_on_main_thread_callback(); }
+        #[cfg(target_os = "linux")]
+        self.bucle_linux();
+        // un tamaño que ha pedido el plugin (HostGui, Linux)
+        let t = self.inst.access_shared_handler(|s| s.tam.swap(0, Ordering::AcqRel));
+        if t >> 63 == 1 && self.creada {
+            let (w, h) = (((t >> 32) & 0x7FFF_FFFF) as u32, (t & 0xFFFF_FFFF) as u32);
+            cocoa::tamano(self.ventana, w as f64, h as f64);
+            let hh = self.inst.plugin_handle();
+            if let Some(g) = hh.get_extension::<PluginGui>() { let _ = g.set_size(&hh, GuiSize { width: w, height: h }); }
+        }
     }
     /// Un CLAP no activa puertos: el lateral recibe la fuente o silencio.
     fn lateral_canales(&mut self) -> u32 { self.lat }
     fn lateral(&mut self, _on: bool) -> Result<(), String> { if self.lat > 0 { Ok(()) } else { Err("no tiene entrada lateral".into()) } }
     fn expresiones(&mut self) -> Option<[String; 3]> { if self.ne { Some(["Tuning".into(), "Brightness".into(), "Pressure".into()]) } else { None } }
     fn salidas(&mut self) -> Vec<(String, u32)> { self.aux.clone() }
+}
+
+#[cfg(target_os = "linux")]
+impl ClapInst {
+    /// Los temporizadores vencidos y los descriptores con algo (sin esperar).
+    fn bucle_linux(&mut self) {
+        use clack_extensions::posix_fd::{FdFlags, PluginPosixFd};
+        use clack_extensions::timer::{PluginTimer, TimerId};
+        let ahora = std::time::Instant::now();
+        let (toca, fds) = self.inst.access_handler(|p| {
+            let mut v = vec![];
+            for t in p.timers.borrow_mut().iter_mut() { if ahora >= t.2 { v.push(t.0); t.2 = ahora + std::time::Duration::from_millis(t.1 as u64); } }
+            (v, p.fds.borrow().clone())
+        });
+        if toca.is_empty() && fds.is_empty() { return; }
+        let h = self.inst.plugin_handle();
+        if !toca.is_empty() {
+            if let Some(t) = h.get_extension::<PluginTimer>() { for id in toca { t.on_timer(&h, TimerId(id)); } }
+        }
+        if !fds.is_empty() {
+            let mut p: Vec<libc::pollfd> = fds.iter().map(|&(fd, f)| libc::pollfd {
+                fd, events: (if f & 1 != 0 { libc::POLLIN } else { 0 }) | (if f & 2 != 0 { libc::POLLOUT } else { 0 }), revents: 0 }).collect();
+            if unsafe { libc::poll(p.as_mut_ptr(), p.len() as libc::nfds_t, 0) } > 0 {
+                if let Some(x) = h.get_extension::<PluginPosixFd>() {
+                    for q in &p {
+                        if q.revents == 0 { continue; }
+                        let mut f = FdFlags::empty();
+                        if q.revents & libc::POLLIN != 0 { f |= FdFlags::READ; }
+                        if q.revents & libc::POLLOUT != 0 { f |= FdFlags::WRITE; }
+                        if q.revents & (libc::POLLERR | libc::POLLHUP) != 0 { f |= FdFlags::ERROR; }
+                        x.on_fd(&h, q.fd, f);
+                    }
+                }
+            }
+        }
+    }
 }
 
 /// Canales de cada puerto y cuál es el principal (y el nombre de cada uno).
@@ -961,7 +1065,7 @@ fn clap(ruta: &Path, uid: &str, sr: f64, maxb: usize, salidas: bool) -> Result<C
     let nombre = d.name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let fabricante = d.vendor().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let info = HostInfo::new("DAWning", "Labsubs", "https://labsubs.com", "2026.12").map_err(|e| format!("{e:?}"))?;
-    let mut inst = PluginInstance::<Anfitrion>::new(|_| Comun { pedido: AtomicBool::new(false) }, |_| (), &entrada, &id, &info)
+    let mut inst = PluginInstance::<Anfitrion>::new(|_| Comun { pedido: AtomicBool::new(false), tam: Default::default() }, |_| Principal::default(), &entrada, &id, &info)
         .map_err(|e| format!("instancia: {e:?}"))?;
     let ((ce, pe, _), (cs, ps, nsal)) = (canales(&mut inst, true), canales(&mut inst, false));
     // las salidas de más (fase 6l): los puertos de salida que no son el principal, en orden

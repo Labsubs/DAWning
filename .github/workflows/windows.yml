@@ -71,7 +71,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/surge" && cd "$RUNNER_TEMP/surge"
           gh release download -R surge-synthesizer/releases-xt -p '*win64*pluginsonly*.zip' || gh release download -R surge-synthesizer/releases-xt -p '*win*x64*.zip'
-          unzip -q -o *.zip
+          7z x -y *.zip > /dev/null
           EXE="$GITHUB_WORKSPACE/_mac/ayudante/target/release/dawning-plugin.exe"
           V=$(find . -maxdepth 4 -name '*.vst3' | grep -i 'surge xt\.vst3' | head -1)
           C=$(find . -maxdepth 4 -name '*.clap' | grep -i 'surge xt\.clap' | head -1)

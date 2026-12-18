@@ -58,6 +58,7 @@ mod ara;
 mod caida;
 // la ventana del plugin: Cocoa en el Mac; en Windows (18-dic-2026) la de Win32, con los mismos nombres
 #[cfg_attr(windows, path = "ventana_win.rs")]
+#[cfg_attr(target_os = "linux", path = "ventana_x11.rs")]
 mod cocoa;
 mod plug;
 mod sistema;
@@ -117,6 +118,16 @@ fn huella_de(c: &mut plug::Cargado, d: &[u8]) -> u64 {
    su memoria, su semáforo y su hilo de audio, como si estuviera solo; en la
    cadena, si el siguiente vive en este mismo proceso, el hilo del de delante
    lo calcula ahí mismo (`Audio::hacer`), sin despertar a nadie. */
+/// Lo que malloc tiene libre, de vuelta al sistema; cuánto (si lo dice).
+#[cfg(target_os = "macos")]
+fn devolver_memoria() -> usize {
+    extern "C" { fn malloc_zone_pressure_relief(zone: *mut std::ffi::c_void, goal: usize) -> usize; }
+    unsafe { malloc_zone_pressure_relief(std::ptr::null_mut(), 0) }
+}
+#[cfg(all(target_os = "linux", target_env = "gnu"))]
+fn devolver_memoria() -> usize { unsafe { libc::malloc_trim(0) }; 0 }
+#[cfg(not(any(target_os = "macos", all(target_os = "linux", target_env = "gnu"))))]
+fn devolver_memoria() -> usize { 0 }
 const AISLAR: &str = "(aislar)";
 #[cfg(not(windows))]
 fn huerfano(etiquetas: Arc<std::sync::Mutex<Vec<String>>>) {
@@ -467,13 +478,7 @@ impl Alojado {
             caida::haciendo("soltando un plugin quitado");
             if self.c.inst.soltar() {
                 // lo que ha dejado libre, devuelto al sistema (malloc se lo guardaba)
-                #[cfg(target_vendor = "apple")]
-                extern "C" { fn malloc_zone_pressure_relief(zone: *mut std::ffi::c_void, goal: usize) -> usize; }
-                #[cfg(target_vendor = "apple")]
-                let n = unsafe { malloc_zone_pressure_relief(std::ptr::null_mut(), 0) };
-                // (fuera del Mac, malloc no tiene esa llamada: no se sabe cuánto)
-                #[cfg(not(target_vendor = "apple"))]
-                let n = 0usize;
+                let n = devolver_memoria();
                 eprintln!("[dawning-plugin] soltado: {} ({} MB devueltos)", self.c.nombre, n >> 20);
             }
         }

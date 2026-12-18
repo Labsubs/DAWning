@@ -12,8 +12,12 @@ use std::os::raw::{c_char, c_int, c_void};
 extern "C" {
     fn backtrace(buf: *mut *mut c_void, size: c_int) -> c_int;
     fn backtrace_symbols_fd(buf: *const *mut c_void, size: c_int, fd: c_int);
+    #[cfg(target_os = "macos")]
     fn pthread_main_np() -> c_int;
 }
+/// (Linux) el hilo principal es el que tiene el número del proceso.
+#[cfg(not(target_os = "macos"))]
+unsafe fn pthread_main_np() -> c_int { (libc::getpid() as i64 == libc::syscall(libc::SYS_gettid) as i64) as c_int }
 
 static mut QUE: [u8; 160] = [0; 160];
 static mut QUE_N: usize = 0;
@@ -51,10 +55,16 @@ fn donde(etiqueta: &[u8], a: u64) {
     escribir(b"\n");
 }
 
+/// La dirección del fallo: en el libc de Linux `si_addr` es un método.
+#[cfg(target_os = "linux")]
+unsafe fn direccion(info: *mut libc::siginfo_t) -> *mut c_void { (*info).si_addr() }
+#[cfg(not(target_os = "linux"))]
+unsafe fn direccion(info: *mut libc::siginfo_t) -> *mut c_void { (*info).si_addr }
+
 extern "C" fn al_caer(sig: c_int, info: *mut libc::siginfo_t, ctx: *mut c_void) {
     unsafe {
         escribir(b"[dawning-plugin] CAE con la senal "); dec(sig as u64);
-        if !info.is_null() { escribir(b" en "); hex((*info).si_addr as u64); }
+        if !info.is_null() { escribir(b" en "); hex(direccion(info) as u64); }
         let qn = QUE_N; if qn > 0 { escribir(" · ".as_bytes()); let q = &*std::ptr::addr_of!(QUE); escribir(&q[..qn]); }
         escribir(b"\n[dawning-plugin]   hilo: ");
         let mut nom = [0 as c_char; 64];
@@ -62,7 +72,7 @@ extern "C" fn al_caer(sig: c_int, info: *mut libc::siginfo_t, ctx: *mut c_void) 
         cstr(nom.as_ptr());
         escribir(if pthread_main_np() != 0 { b" (el principal)\n" } else { b" (otro)\n" });
         // arm64: ucontext → uc_mcontext (+48) → __ss del estado: fp +248, lr +256, sp +264, pc +272
-        #[cfg(target_arch = "aarch64")]
+        #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
         if !ctx.is_null() {
             let mc = *((ctx as *const u8).add(48) as *const *const u8);
             if !mc.is_null() {

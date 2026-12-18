@@ -8,10 +8,10 @@
 use std::ffi::CString;
 use std::sync::atomic::{AtomicI64, AtomicU32, AtomicU64, Ordering};
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 #[repr(C)] #[derive(Default)]
 pub struct Timebase { pub numer: u32, pub denom: u32 }
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 extern "C" {
     pub fn mach_absolute_time() -> u64;
     pub fn mach_timebase_info(info: *mut Timebase) -> i32;
@@ -20,7 +20,7 @@ extern "C" {
 }
 
 pub struct Reloj { pub n: u64, pub d: u64 }
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 impl Reloj {
     pub fn nuevo() -> Self { let mut t = Timebase::default(); unsafe { mach_timebase_info(&mut t) }; Reloj { n: t.numer.max(1) as u64, d: t.denom.max(1) as u64 } }
     pub fn ahora(&self) -> u64 { unsafe { mach_absolute_time() } }
@@ -57,11 +57,32 @@ pub fn tiempo_real(_r: &Reloj, _periodo_ns: u64) -> i32 {
 
 /// Política de tiempo real de Mach para el hilo actual (periodo, cómputo la
 /// mitad, plazo). 0 = sí.
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 pub fn tiempo_real(r: &Reloj, periodo_ns: u64) -> i32 {
     let p = r.de_ns(periodo_ns) as u32;
     let pol = [p, p / 2, p, 1u32];
     unsafe { thread_policy_set(mach_thread_self(), 2, pol.as_ptr(), 4) }
+}
+
+/// LINUX (18-dic-2026): el reloj es CLOCK_MONOTONIC en ns, como el motor
+/// (`_mac/addon/src/plataforma/linux.rs`), y el tiempo real, SCHED_FIFO (60 o
+/// DAWNING_PRIORIDAD; hace falta rtprio: grupo audio o rtkit).
+#[cfg(all(unix, not(target_os = "macos")))]
+impl Reloj {
+    pub fn nuevo() -> Self { Reloj { n: 1, d: 1 } }
+    pub fn ahora(&self) -> u64 {
+        let mut t: libc::timespec = unsafe { std::mem::zeroed() };
+        unsafe { libc::clock_gettime(libc::CLOCK_MONOTONIC, &mut t) };
+        t.tv_sec as u64 * 1_000_000_000 + t.tv_nsec as u64
+    }
+    pub fn a_ns(&self, a: u64) -> u64 { a }
+    pub fn de_ns(&self, ns: u64) -> u64 { ns }
+}
+#[cfg(all(unix, not(target_os = "macos")))]
+pub fn tiempo_real(_r: &Reloj, _periodo_ns: u64) -> i32 {
+    let prio = std::env::var("DAWNING_PRIORIDAD").ok().and_then(|v| v.parse().ok()).unwrap_or(60);
+    let p = libc::sched_param { sched_priority: prio };
+    unsafe { libc::pthread_setschedparam(libc::pthread_self(), libc::SCHED_FIFO, &p) }
 }
 
 /// El bloque más grande (el buffer del aparato llega a 2048; exportar, 128).
