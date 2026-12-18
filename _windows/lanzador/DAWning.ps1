@@ -19,7 +19,8 @@
      atajo de la Microsoft Store no cuenta: se prueba que importe
      http.server). Sin él, se ofrece instalarlo con winget.
    · Registro: %LOCALAPPDATA%\DAWning\Logs\servidor.log.
-   · Para las pruebas: DAWNING_SOLO_URL=1 escribe la URL y no abre nada;
+   · Para las pruebas: DAWNING_SOLO_URL=1 escribe la URL y no abre nada (con
+     una ruta, la deja en ese archivo);
      DAWNING_CHROME, DAWNING_PUERTO y DAWNING_PYTHON cambian lo de siempre.
    =========================================================================== #>
 $ErrorActionPreference = 'Continue'
@@ -214,5 +215,10 @@ if ($ESTADO -eq 0) {
   }
 }
 
-if ($SOLO_URL) { Write-Output $URL; exit $ESTADO }
+if ($SOLO_URL) {
+  # DAWNING_SOLO_URL=1 la escribe; con una ruta, la deja en ese archivo (las
+  # pruebas: capturar la salida no vale, el servidor hereda la tubería).
+  if ($env:DAWNING_SOLO_URL -ne '1') { Set-Content -LiteralPath $env:DAWNING_SOLO_URL -Value $URL -NoNewline } else { Write-Output $URL }
+  exit $ESTADO
+}
 Start-Process -FilePath $NAV -ArgumentList "--app=$URL", '--window-size=1600,1000'

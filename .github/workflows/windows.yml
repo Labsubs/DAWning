@@ -23,11 +23,13 @@ jobs:
       - name: El montaje cuadra (dawning.html = sus partes)
         run: python _parches/montaje/montaje.py comprobar HEAD
       - name: Lanzador y servidor.py
+        timeout-minutes: 5
         shell: powershell
         run: ./_windows/pruebas/probar_servidor.ps1
       - name: Playwright (con el Chrome instalado)
         run: npm install --no-save --no-package-lock playwright@1.66.1
       - name: La página en Chrome de Windows
+        timeout-minutes: 10
         shell: bash
         run: node _windows/pruebas/probar_pagina.mjs "$(cat url.txt)" capturas
       - name: Registro del servidor

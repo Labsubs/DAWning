@@ -1,4 +1,4 @@
-# DAWning para Windows · el lanzador y servidor.py en Windows (fase 1, 18-dic-2026).
+﻿# DAWning para Windows · el lanzador y servidor.py en Windows (fase 1, 18-dic-2026).
 #   powershell -File _windows/pruebas/probar_servidor.ps1
 # Arranca DAWning con el lanzador sin abrir el navegador (DAWNING_SOLO_URL) y
 # mira el servidor: quién es, la carga de los núcleos (la rama de Windows de
@@ -7,16 +7,23 @@
 $ErrorActionPreference = 'Stop'
 $mal = 0
 function Ok($c, $m) { if ($c) { Write-Host "OK  $m" } else { Write-Host "MAL $m"; $script:mal++ } }
-$env:DAWNING_SOLO_URL = '1'
-$url = & powershell -NoProfile -ExecutionPolicy Bypass -File _windows/lanzador/DAWning.ps1
-$url = ($url | Select-Object -Last 1).Trim()
+# El lanzador, como proceso aparte y esperando sólo a él: el servidor que deja
+# en marcha hereda las tuberías, así que capturar su salida no acabaría nunca.
+function Lanzar() {
+  $f = Join-Path $env:RUNNER_TEMP ('url-' + [guid]::NewGuid() + '.txt')
+  $env:DAWNING_SOLO_URL = $f
+  $p = Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', '_windows/lanzador/DAWning.ps1' -NoNewWindow -PassThru
+  if (-not $p.WaitForExit(60000)) { Write-Host 'MAL el lanzador no acaba'; exit 1 }
+  return (Get-Content -LiteralPath $f -Raw).Trim()
+}
+$url = Lanzar
 Ok ($url -eq 'http://localhost:8080/dawning.html') "el lanzador sirve desde localhost: $url"
 Set-Content -Path url.txt -Value $url -NoNewline
 $q = (Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8080/__dawning).Content -split "`n"
 Ok ($q[0] -eq 'dawning') "/__dawning: $($q[0]) v$($q[1]) pid $($q[2])"
 Ok ((Resolve-Path .).Path -eq $q[3].Trim()) "sirve esta carpeta: $($q[3])"
 # otra vez: tiene que reutilizar el mismo servidor, no arrancar otro
-$url2 = (& powershell -NoProfile -ExecutionPolicy Bypass -File _windows/lanzador/DAWning.ps1 | Select-Object -Last 1).Trim()
+$url2 = Lanzar
 $q2 = (Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8080/__dawning).Content -split "`n"
 Ok ($url2 -eq $url -and $q2[2] -eq $q[2]) "una segunda vez usa el mismo servidor (pid $($q2[2]))"
 $n1 = (Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8080/__nucleos).Content | ConvertFrom-Json
