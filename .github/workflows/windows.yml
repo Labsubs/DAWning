@@ -320,7 +320,7 @@ jobs:
           node _pruebas/pd/preparar-pdgui.js dawning.html "$RUNNER_TEMP/pdgui"
           TRAZA="$RUNNER_TEMP/traza.txt" node _mac/banco/pdgui-prueba.js "$RUNNER_TEMP/pdgui" || {
             sed 's#proc ::dw_textos {w} {#proc ::dw_textos {w} {return "n=[llength [$w.c find all]] w=[winfo exists $w.c] t=[lsort -unique [lmap i [$w.c find all] {$w.c type $i}]] c=[winfo children $w]"; #' _mac/banco/pdgui-prueba.js > _mac/banco/pdgui-prueba-dep.js
-            TRAZA="$RUNNER_TEMP/traza2.txt" node _mac/banco/pdgui-prueba-dep.js "$RUNNER_TEMP/pdgui" | grep -a "objetos\|textos"; grep -a -n " map \|delete all\|pdtk_text_new\|pdtk_canvas_new\|wm state\|__dw textos\|vis " "$RUNNER_TEMP/traza.txt" | cut -c1-200 | head -60; ls -l "$RUNNER_TEMP"/traza*; exit 1; }
+            TRAZA="$RUNNER_TEMP/traza2.txt" node _mac/banco/pdgui-prueba-dep.js "$RUNNER_TEMP/pdgui" | grep -a "objetos" || true; grep -a -n " map \|delete all\|pdtk_text_new\|pdtk_canvas_new\|wm state\|__dw textos\|vis " "$RUNNER_TEMP/traza.txt" | cut -c1-200 | head -60; ls -l "$RUNNER_TEMP"/traza*; exit 1; }
 
   pagina:
     name: Página, lanzador y servidor en Windows
