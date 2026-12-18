@@ -297,16 +297,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
-      - name: Pd vanilla de verdad (msp.ucsd.edu), como lo deja su .zip
+      - name: Pd vanilla de verdad, con su instalador (Chocolatey; msp.ucsd.edu no da bien su certificado)
         shell: powershell
         run: |
-          $h = (Invoke-WebRequest -UseBasicParsing https://msp.ucsd.edu/software.html).Content
-          $n = [regex]::Matches($h, 'pd-0\.\d+-\d+\.msw\.zip') | ForEach-Object Value | Sort-Object -Unique | Select-Object -Last 1
-          "Pd: $n"; if (-not $n) { exit 1 }
-          Invoke-WebRequest -UseBasicParsing "https://msp.ucsd.edu/Software/$n" -OutFile "$env:RUNNER_TEMP\pd.zip"
-          New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\Programs" | Out-Null
-          Expand-Archive "$env:RUNNER_TEMP\pd.zip" "$env:LOCALAPPDATA\Programs" -Force
-          Get-ChildItem "$env:LOCALAPPDATA\Programs" | Select-Object Name
+          choco install puredata -y --no-progress | Select-Object -Last 5
+          Get-ChildItem "$env:ProgramFiles" | Where-Object Name -like 'Pd*' | Select-Object Name
       - name: DAWning la encuentra sola
         shell: bash
         run: node -e "const p=require('./_mac/app/pdgui.js'); const e=p.buscarPd(); console.log(e, p.argumentosPd(e||'', 1)); if (!e) process.exit(1)"
