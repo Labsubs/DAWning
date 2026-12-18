@@ -219,6 +219,56 @@ jobs:
         if: always()
         with: { name: loopai-windows, path: "loopai-*.wav\nloopai.log", if-no-files-found: ignore }
 
+  ableton:
+    # Ableton para Windows (fase 6): DawVert y Ableton Link, con el programa
+    # de _parches/ableton_mac/. El instalador de PowerShell de verdad; luego el
+    # programa con DawVert de verdad y los diálogos y el Explorador de mentira.
+    name: Ableton (DawVert y Link) en Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - name: Fabricar el instalador de Windows
+        shell: bash
+        run: python _parches/_ableton_linux_bloque.py --fabricar-windows "$RUNNER_TEMP/instalar-ableton.ps1"
+      - name: El instalador de Windows, de verdad
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File "%RUNNER_TEMP%\instalar-ableton.ps1"
+      - name: Arranca solo al iniciar sesión, sale en Aplicaciones y contesta
+        shell: powershell
+        run: |
+          $r = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').'DAWning Ableton'
+          "Run: $r"; if (-not ($r -like '*pythonw.exe*servidor.py*--puerto 9913*')) { exit 1 }
+          $u = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DAWning-Ableton'
+          "$($u.DisplayName) $($u.DisplayVersion)"; if (-not $u.UninstallString) { exit 1 }
+          $e = Invoke-RestMethod http://127.0.0.1:9913/estado
+          $e | ConvertTo-Json -Compress
+          if ($e.sistema -ne 'windows' -or -not $e.link -or -not $e.dawvert) { exit 1 }
+      - name: Importar y exportar con DawVert, diálogos y Explorador
+        shell: bash
+        run: |
+          D="$LOCALAPPDATA/DAWning/Ableton"
+          "$D/.venv/Scripts/python" _pruebas/probar_ableton_windows.py "$D" _parches/ableton_mac/servidor.py
+      - name: Pasar el instalador otra vez no repite nada
+        shell: powershell
+        run: |
+          $t = Measure-Command { powershell -NoProfile -ExecutionPolicy Bypass -File "$env:RUNNER_TEMP\instalar-ableton.ps1" | Select-Object -Last 4 | Out-Host }
+          "segunda pasada: $([int]$t.TotalSeconds) s"
+          if ($LASTEXITCODE -ne 0 -or $t.TotalSeconds -ge 60) { exit 1 }
+      - if: always()
+        shell: bash
+        run: cat "$LOCALAPPDATA/DAWning/Ableton/ableton.log" 2>/dev/null | tail -20 || true
+      - name: Desinstalar
+        shell: powershell
+        run: |
+          $D = "$env:LOCALAPPDATA\DAWning\Ableton"
+          powershell -NoProfile -ExecutionPolicy Bypass -File "$D\desinstalar.ps1"
+          if (Test-Path $D) { "queda la carpeta"; exit 1 }
+          if (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'DAWning Ableton' -ErrorAction SilentlyContinue) { "queda el arranque"; exit 1 }
+          try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://127.0.0.1:9913/estado | Out-Null; "sigue funcionando"; exit 1 } catch { "parado" }
+          exit 0
+
   pagina:
     name: Página, lanzador y servidor en Windows
     runs-on: windows-latest
