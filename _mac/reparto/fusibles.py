@@ -28,10 +28,18 @@ APAGAR = (0, 2, 3)
 
 
 def marco(app):
-    f = Path(app) / 'Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework'
-    if not f.is_file():
-        sys.exit('No encuentro el Electron Framework en ' + str(f))
-    return f
+    """Dónde están los fusibles. En el Mac, en el Electron Framework de la .app.
+    En Windows y Linux (19-dic-2026, auditoría de los ports, punto 2), en el
+    propio ejecutable: se puede dar el ejecutable o la carpeta de la app
+    (DAWning.exe en Windows, `dawning` en Linux)."""
+    a = Path(app)
+    mac = a / 'Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework'
+    for f in (mac, a / 'DAWning.exe', a / 'dawning', a / 'electron.exe', a / 'electron'):
+        if f.is_file():
+            return f
+    if a.is_file():
+        return a
+    sys.exit('No encuentro el Electron Framework ni el ejecutable de Electron en ' + str(a))
 
 
 def main():

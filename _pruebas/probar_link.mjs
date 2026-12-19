@@ -24,6 +24,7 @@ const { chromium } = pw; import http from 'http'; import fs from 'fs'; import pa
 import { spawn } from 'child_process';
 const HTML = fs.readFileSync(process.argv[2] || '/home/claude/w/dawning.html');
 const PUERTO = +(process.argv[3] || 12730);
+process.env.DAWNING_PUERTOS = String(PUERTO); // los servidores sólo aceptan el Origin de los puertos de DAWning (auditoría de los ports, punto 4)
 const PY = process.env.LINK_PY || 'python3';
 const fallos = []; let n = 0;
 const ok = (c, t, x) => {
@@ -37,7 +38,7 @@ const html = String(HTML);
 const blq = (/<script type="text\/plain" id="ablmac">([\s\S]*?)<\/script>/.exec(html) || [, ''])[1];
 const inst = blq.slice(blq.indexOf('/*') + 2, blq.lastIndexOf('*/'));
 const servidor = (/<<'ABLETON_SERVIDOR_PY'\n([\s\S]*?)\nABLETON_SERVIDOR_PY\n/.exec(inst) || [, ''])[1];
-ok(/VERSION = '1\.6'/.test(servidor) && /import aalink/.test(servidor) && /"aalink==0\.2\.3"/.test(inst) && /import websockets, av, aalink/.test(inst),
+ok(/VERSION = '1\.7'/.test(servidor) && /import aalink/.test(servidor) && /"aalink==0\.2\.3"/.test(inst) && /import websockets, av, aalink/.test(inst),
   'el instalador lleva el programa 1.3 con Link y pone aalink');
 const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'link-'));
 fs.writeFileSync(path.join(DIR, 'servidor.py'), servidor + '\n');
@@ -73,7 +74,7 @@ const parOrden = o => new Promise(z => { parCola.push(z); par.stdin.write(o + '\
 arrancarPar();
 ok(await arrancarProg(), 'el programa arranca en simulado', progLog.slice(-300));
 const est = await (await fetch('http://127.0.0.1:' + PM + '/estado')).json();
-ok(est.version === '1.6' && est.link === true, 'dice que lleva Link', est);
+ok(est.version === '1.7' && est.link === true, 'dice que lleva Link', est);
 
 const srv = http.createServer((q, s) => { s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); s.end(HTML); });
 await new Promise(z => srv.listen(PUERTO, z));

@@ -8,8 +8,9 @@
 # con el ejecutable `dawning`, el lanzador `DAWning` y resources/app) y hace,
 # en `salida` (de fábrica, al lado de la carpeta):
 #   · DAWning-<versión>-linux-<arq>.AppImage: un solo archivo, sin instalar
-#     (chmod +x y doble clic). Va sin el sandbox de Chromium (un AppImage no
-#     puede llevar chrome-sandbox con setuid), como la carpeta suelta.
+#     (chmod +x y doble clic). Un AppImage no puede llevar chrome-sandbox con
+#     setuid: como la carpeta suelta, usa el sandbox de espacios de usuario si
+#     el sistema lo deja y, si no, va sin sandbox y lo avisa (hacer.sh).
 #   · dawning_<versión>_<amd64|arm64>.deb: para Debian y Ubuntu (sudo apt
 #     install ./dawning_….deb). Se instala en /opt/DAWning, con /usr/bin/dawning,
 #     el menú de aplicaciones, el icono y los tipos .dawning y .dawnpack (doble
@@ -97,8 +98,9 @@ if [[ " $QUE " == *" appimage "* ]]; then
   echo appimage > "$AD/opt/DAWning/resources/app/paquete"
   cat > "$AD/AppRun" <<'RUN'
 #!/bin/sh
-# DAWning (Linux) en AppImage: sin chrome-sandbox con setuid, el lanzador
-# arranca con --no-sandbox.
+# DAWning (Linux) en AppImage: sin chrome-sandbox con setuid. El lanzador usa
+# el sandbox de espacios de usuario si el sistema lo deja y, si no, va con
+# --no-sandbox y la app lo avisa (ver hacer.sh).
 HERE="$(dirname "$(readlink -f "$0")")"
 exec "$HERE/opt/DAWning/DAWning" "$@"
 RUN

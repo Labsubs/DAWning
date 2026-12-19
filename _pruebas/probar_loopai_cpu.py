@@ -52,8 +52,8 @@ try:
         except Exception: return False
     async def todo():
         r = {}
-        r['buenos'] = [await origen(o) for o in (None, 'http://localhost:8080', 'http://127.0.0.1')]
-        r['malos'] = [await origen(o) for o in ('null', 'file://', 'https://ejemplo.com', 'http://localhost.ejemplo.com', 'http://127.0.0.1.nip.io')]
+        r['buenos'] = [await origen(o) for o in (None, 'http://localhost:8080', 'http://127.0.0.1:8080')]
+        r['malos'] = [await origen(o) for o in ('null', 'file://', 'https://ejemplo.com', 'http://localhost.ejemplo.com', 'http://127.0.0.1.nip.io', 'http://127.0.0.1', 'http://localhost:9999')]
         async with connect(f'ws://127.0.0.1:{P}', origin='http://localhost:8080', max_size=None) as ws:
             await ws.send(json.dumps({'t': 'generar', 'id': 'a', 'prompt': 'x', 'segundos': 3, 'semilla': 1, 'pasos': 8, 'modelo': 'small'}))
             await ws.send(json.dumps({'t': 'generar', 'id': 'b', 'prompt': 'y', 'segundos': 3, 'semilla': 2, 'pasos': 8, 'modelo': 'small'}))
@@ -125,7 +125,7 @@ try:
         return r
     r = asyncio.run(todo())
     ok(all(r['buenos']), 'acepta a DAWning desde localhost, y a un programa sin Origin', r['buenos'])
-    ok(not any(r['malos']), 'rechaza cualquier web de fuera, también las que se disfrazan de localhost y las de origen null o file://', r['malos'])
+    ok(not any(r['malos']), 'rechaza cualquier web de fuera y cualquier otro puerto de este ordenador, también las que se disfrazan de localhost y las de origen null o file://', r['malos'])
     ok(r['ocupado'], 'una generación a la vez: la segunda dice que está ocupado')
     ok(r['pasos'] == list(range(1, 9)), 'cuenta los ocho pasos', r['pasos'])
     ok(r['audio'] == (3 * 44100, 44100, 3 * 44100 * 2 * 4), 'el audio llega entero: L y R en Float32, detrás de su cabecera', r['audio'])

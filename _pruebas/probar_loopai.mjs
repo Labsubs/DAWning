@@ -47,6 +47,7 @@ const { chromium } = pw; import http from 'http'; import fs from 'fs'; import pa
 const AQUI = path.dirname(new URL(import.meta.url).pathname);
 const HTML = fs.readFileSync(process.argv[2] || AQUI + '/../dawning.html');
 const PUERTO = +(process.argv[3] || 12470);
+process.env.DAWNING_PUERTOS = String(PUERTO); // los servidores sólo aceptan el Origin de los puertos de DAWning (auditoría de los ports, punto 4)
 const DIR = AQUI + '/loopai', FALSOS = DIR + '/falsos';
 if (!fs.existsSync(DIR + '/ort/ort.min.mjs')) { console.log('MAL falta loopai/ort: sh loopai/traer.sh'); process.exit(1); }
 if (!fs.existsSync(FALSOS + '/onnx/dit_q4.onnx')) execFileSync('python3', [DIR + '/hacer_falsos.py', FALSOS, 'malo']);

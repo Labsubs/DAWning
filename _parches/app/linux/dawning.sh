@@ -103,12 +103,31 @@ RAIZ="$(cd "$(dirname "$HTML")" && pwd -P)"
 NOMBRE="$(basename "$HTML")"
 
 quien() { pedir __dawning; }
+# ¿El pid escucha de verdad en el puerto? (19-dic-2026, auditoría de los
+# ports, punto 3) El pid sale de la respuesta de /__dawning, y esa respuesta la
+# puede dar cualquiera que haya cogido antes el puerto —otro usuario del mismo
+# ordenador—: diría el pid de un servidor.py nuestro (el de LoopAI o Ableton) y
+# su página se abriría con el origen de DAWning. Se mira, como plataforma.js,
+# que alguno de los sockets en escucha de ese puerto (/proc/net/tcp y tcp6,
+# estado 0A) sea un descriptor de ese pid. Los de otro usuario no se ven.
+escucha_en() {
+  local p="$1" h ino f l
+  h="$(printf '%04X' "$PUERTO")"
+  for ino in $(awk -v h=":$h" 'FNR > 1 && $4 == "0A" && substr($2, length($2) - 4) == h { print $10 }' /proc/net/tcp /proc/net/tcp6 2>/dev/null); do
+    for f in /proc/"$p"/fd/*; do
+      l="$(readlink "$f" 2>/dev/null)" || continue
+      [ "$l" = "socket:[$ino]" ] && return 0
+    done
+  done
+  return 1
+}
 # ¿El pid es un servidor.py nuestro (0), otro DAWning nuestro (1) u otra cosa (2)?
 de_quien() {
   local p="$1" c
   case "$p" in ''|*[!0-9]*) return 2 ;; esac
   [ -d "/proc/$p" ] || return 2
   [ "$(stat -c %u "/proc/$p" 2>/dev/null)" = "$(id -u)" ] || return 2
+  escucha_en "$p" || return 2
   c="$(tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null)"
   case "$c" in *servidor.py*) return 0 ;; *DAWning*) return 1 ;; esac
   return 2

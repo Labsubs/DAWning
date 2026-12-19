@@ -72,6 +72,12 @@ if [ -z "${SIN_RCEDIT:-}" ]; then
     --set-version-string CompanyName Labsubs --set-file-version "$VERSION" --set-product-version "$VERSION" \
     && echo "icono puesto" || echo "AVISO: sin icono (rcedit)"
 fi
+# Los fusibles de Electron, como en el .dmg (19-dic-2026, auditoría de los
+# ports, punto 2): sin ELECTRON_RUN_AS_NODE, NODE_OPTIONS ni --inspect, la app
+# no sirve de Node cualquiera. Después de rcedit, que reescribe el ejecutable.
+PY=$(command -v python3 || command -v python)
+"$PY" "$CARPETA/_mac/reparto/fusibles.py" "$DEST" --fundir >/dev/null && echo "fusibles apagados" \
+  || { echo "MAL: no se han podido apagar los fusibles de Electron"; exit 1; }
 echo "Listo: $DEST/DAWning.exe"
 
 if [ -n "${INSTALADOR:-}" ]; then

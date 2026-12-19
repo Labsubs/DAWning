@@ -16,6 +16,7 @@ const HTML = path.resolve(process.argv[2] || AQUI + '/../dawning.html');
 const PY = process.env.PY || 'python3';
 const DIRWEB = fs.mkdtempSync('/tmp/laiweb-'); fs.symlinkSync(HTML, DIRWEB + '/dawning.html');
 const fallos = []; const ok = (c, t, x) => { console.log((c ? 'OK  ' : 'MAL ') + t + (x === undefined ? '' : ' · ' + String(x).slice(0, 300))); if (!c) fallos.push(t); };
+process.env.DAWNING_PUERTOS = '8765'; // los servidores sólo aceptan el Origin de los puertos de DAWning (auditoría de los ports, punto 4)
 const web = spawn('python3', ['-m', 'http.server', '8765', '-d', DIRWEB], { stdio: 'ignore' });
 const html = fs.readFileSync(HTML, 'utf8');
 const blq = html.match(/<script type="text\/plain" id="laicpu">([\s\S]*?)<\/script>/)[1];

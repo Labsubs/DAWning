@@ -170,6 +170,12 @@ impl Memoria {
                 libc::close(fd);
                 return Err(format!("la memoria compartida mide {} bytes y este ayudante espera {tam}: el motor y el ayudante no son de la misma versión", st.st_size));
             }
+            // (19-dic-2026, auditoría de los ports, punto 5) la creó el motor de
+            // este usuario y nadie más la puede abrir: si no, no se usa
+            if st.st_uid != libc::geteuid() || (st.st_mode as u32) & 0o077 != 0 {
+                libc::close(fd);
+                return Err(format!("la memoria compartida no es sólo de este usuario (dueño {}, permisos {:o})", st.st_uid, (st.st_mode as u32) & 0o777));
+            }
             let p = libc::mmap(std::ptr::null_mut(), tam, libc::PROT_READ | libc::PROT_WRITE, libc::MAP_SHARED, fd, 0);
             libc::close(fd);
             if p == libc::MAP_FAILED { return Err(format!("mmap: {}", std::io::Error::last_os_error())); }

@@ -80,9 +80,24 @@ if ($uv) {
 } else {
     $UV = Join-Path $DIR 'uv\uv.exe'
     if (-not (Test-Path $UV)) {
-        $env:UV_INSTALL_DIR = Join-Path $DIR 'uv'
-        $env:UV_NO_MODIFY_PATH = '1'
-        Invoke-RestMethod https://astral.sh/uv/install.ps1 | Invoke-Expression | Out-Null
+        # (19-dic-2026, auditoría de los ports, punto 6) versión fija de uv con
+        # su huella, en vez de ejecutar el guion de astral.sh tal como llegue:
+        # la rueda de PyPI lleva uv.exe; si la huella no casa, no se usa
+        $UVV = '0.14.0'
+        if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64') {
+            $UVW = 'win_arm64'; $UVH = 'f16a8c333b11056609b5827f2ea7fe863fd73b6110cc8626bcb4ff1e848f34c5'
+        } else {
+            $UVW = 'win_amd64'; $UVH = 'bf2aa77b0798ddc74520593c4a89f37deca603761eec08a792587a934f42ecb3'
+        }
+        $whl = Join-Path $env:TEMP "dawning-uv-$UVV.zip"
+        Invoke-WebRequest -UseBasicParsing "https://files.pythonhosted.org/packages/py3/u/uv/uv-$UVV-py3-none-$UVW.whl" -OutFile $whl
+        $UVS = (Get-FileHash $whl -Algorithm SHA256).Hash
+        if ($UVS -ne $UVH) { Remove-Item $whl -Force; Fallo "uv bajado no casa con su huella (SHA-256 $UVS): no se usa." }
+        New-Item -ItemType Directory -Force (Split-Path $UV) | Out-Null
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $zip = [IO.Compression.ZipFile]::OpenRead($whl)
+        try { [IO.Compression.ZipFileExtensions]::ExtractToFile($zip.GetEntry("uv-$UVV.data/scripts/uv.exe"), $UV, $true) }
+        finally { $zip.Dispose(); Remove-Item $whl -Force }
         if (-not (Test-Path $UV)) { Fallo 'No se pudo instalar uv.' }
     }
     Bien "instalado: $(& $UV --version)"

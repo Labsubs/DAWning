@@ -146,6 +146,8 @@ const IDIOMA = (() => {
   return l.startsWith('ca') ? 'ca' : l.startsWith('es') ? 'es' : 'en';
 })();
 const TX = {
+  sinSandbox: { es: 'DAWning va sin el aislamiento de Chromium', en: 'DAWning is running without Chromium’s sandbox', ca: 'DAWning va sense l’aïllament de Chromium' },
+  sinSandboxD: { es: 'Este sistema no deja a las aplicaciones crear espacios de usuario (Ubuntu 24.04 lo cierra con AppArmor) y esta copia no lleva chrome-sandbox con setuid. Funciona igual, pero una página con un fallo tendría menos barreras. Para tenerlo: instala el paquete .deb de DAWning, que sí lo lleva.', en: 'This system does not let apps create user namespaces (Ubuntu 24.04 blocks them with AppArmor) and this copy has no setuid chrome-sandbox. Everything works, but a faulty page would face fewer barriers. To get it: install DAWning’s .deb package, which has it.', ca: 'Aquest sistema no deixa que les aplicacions creïn espais d’usuari (Ubuntu 24.04 ho tanca amb AppArmor) i aquesta còpia no porta chrome-sandbox amb setuid. Funciona igual, però una pàgina amb una errada tindria menys barreres. Per tenir-lo: instal·la el paquet .deb de DAWning, que sí que el porta.' },
   sinGuardar: { es: 'Hay cambios sin guardar', en: 'There are unsaved changes', ca: 'Hi ha canvis sense desar' },
   sinGuardarD: { es: 'Si cierras ahora, se pierden.', en: 'If you close now, they will be lost.', ca: 'Si tanques ara, es perden.' },
   cerrar: { es: 'Cerrar sin guardar', en: 'Close without saving', ca: 'Tancar sense desar' },
@@ -835,7 +837,21 @@ app.whenReady().then(async () => {
     url = pathToFileURL(HTML).toString();
   }
   crearVentana(url);
+  avisoSinSandbox();
 });
+/* SIN SANDBOX EN LINUX (19-dic-2026, auditoría de los ports, punto 1). El
+   lanzador (_mac/linux/hacer.sh) sólo arranca con --no-sandbox si el sistema
+   no deja ni el chrome-sandbox con setuid ni los espacios de usuario, y lo
+   dice con DAWNING_SIN_SANDBOX=1. Se avisa una vez, con cómo arreglarlo. */
+function avisoSinSandbox() {
+  if (process.platform !== 'linux' || process.env.DAWNING_SIN_SANDBOX !== '1') return;
+  if (process.env.CI) { log('sin el sandbox de Chromium (CI)'); return; }
+  log('sin el sandbox de Chromium: el sistema no deja crear espacios de usuario y no hay chrome-sandbox con setuid');
+  const marca = path.join(REGISTRO, '.aviso-sin-sandbox');
+  if (fs.existsSync(marca)) return;
+  try { fs.mkdirSync(REGISTRO, { recursive: true }); fs.writeFileSync(marca, new Date().toISOString() + '\n'); } catch (e) { globalThis.calla?.(e) }
+  dialog.showMessageBox({ type: 'warning', message: tx('sinSandbox'), detail: tx('sinSandboxD'), buttons: [tx('vale')] }).catch(() => {});
+}
 /* ------------------------------------------ el .dmg al día (8-dic-2026) --- */
 /* El gancho post-commit (_mac/reparto/al-commit.sh) rehace el .dmg, pero si
    el commit lo hace una sesión de Claude con caja de arena no puede: deja

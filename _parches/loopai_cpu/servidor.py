@@ -41,7 +41,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-VERSION = '1.3'
+VERSION = '1.4'
 PROTOCOLO = 3
 AQUI = Path(__file__).resolve().parent
 SA3_DIR = AQUI / 'sa3'          # optimized/tflite de Stability, tal cual
@@ -670,9 +670,15 @@ class Servidor:
             return True
         if origen in ('null', 'file://'):
             return os.environ.get('LOOPAI_ORIGEN_NULO') == '1'
+        # (19-dic-2026, auditoría de los ports, punto 4) Sólo los puertos desde
+        # los que DAWning sirve la página: antes valía cualquier puerto de
+        # localhost, y en un ordenador con varios usuarios la web local de otro
+        # (localhost:9999) podía mandar trabajos. DAWNING_PUERTOS=8080,8081 en
+        # el entorno los cambia (las pruebas lo usan).
         o = origen.lower()
+        puertos = [p.strip() for p in os.environ.get('DAWNING_PUERTOS', '8080').split(',') if p.strip()]
         for base in ('http://localhost', 'https://localhost', 'http://127.0.0.1', 'https://127.0.0.1'):
-            if o == base or o.startswith(base + ':'):
+            if any(o == base + ':' + p for p in puertos):
                 return True
         return False
 

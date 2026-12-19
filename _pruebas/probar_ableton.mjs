@@ -40,6 +40,7 @@ import { spawn, execFileSync } from 'child_process';
 const AQUI = path.dirname(new URL(import.meta.url).pathname);
 const HTML = fs.readFileSync(process.argv[2] || AQUI + '/../dawning.html');
 const PUERTO = +(process.argv[3] || 12530);
+process.env.DAWNING_PUERTOS = String(PUERTO); // los servidores sólo aceptan el Origin de los puertos de DAWning (auditoría de los ports, punto 4)
 const DV = process.env.ABLETON_DAWVERT || path.join(os.homedir(), '.cache/dawning-dawvert/DawVert');
 const FUENTES = process.env.ABLETON_FUENTES || AQUI + '/../_parches/ableton_mac';
 const FIJ = AQUI + '/ableton';
@@ -94,7 +95,7 @@ await pg.waitForTimeout(2600);
 /* el instalador relleno (con el puerto de siempre: la prueba lo cambia después) */
 {
   const r = await pg.evaluate(() => { const t = ablInstalador(); return { t, resto: (t.match(/__[A-Z0-9_]+__/g) || []).filter(x => x !== '__init__' && x !== '__main__' && x !== '__file__' && x !== '__name__') }; });
-  ok(!r.resto.length && /^PUERTO=9913$/m.test(r.t) && /^COMMIT=c6c8be9e0660d9e75a3acecce43a13b0dbe0029c$/m.test(r.t) && /^VERSION=1\.6$/m.test(r.t),
+  ok(!r.resto.length && /^PUERTO=9913$/m.test(r.t) && /^COMMIT=c6c8be9e0660d9e75a3acecce43a13b0dbe0029c$/m.test(r.t) && /^VERSION=1\.7$/m.test(r.t),
     'el instalador sale relleno: puerto, commit de DawVert y versión', r.resto);
   fs.writeFileSync(path.join(DIR, 'instalar.command'), r.t);
   let bien = true; try { execFileSync('bash', ['-n', path.join(DIR, 'instalar.command')]); } catch (e) { bien = false; }
@@ -105,14 +106,14 @@ await pg.evaluate(PM => { ABL.PUERTO = PM; try { localStorage.removeItem(ABL_VIS
 /* ---- 1 · conecta ---- */
 {
   const r = await pg.evaluate(async () => { const c = await ablConectar(2000); return { c, est: ABL.est, visto: ablConocido() }; });
-  ok(r.c && r.est.simulado && r.est.version === '1.6' && r.est.dawvert === 'c6c8be9e0660d9e75a3acecce43a13b0dbe0029c' && r.visto,
+  ok(r.c && r.est.simulado && r.est.version === '1.7' && r.est.dawvert === 'c6c8be9e0660d9e75a3acecce43a13b0dbe0029c' && r.visto,
     'conecta y dice qué tiene: simulado, versión, el commit de DawVert; y queda apuntado que está', r.est);
   const e = await (await fetch('http://127.0.0.1:' + PM + '/estado')).json();
   ok(e.t === 'hola' && e.v === 1, '/estado contesta por HTTP', e);
   const prueba = o => { try { return execFileSync(PY, ['-c', `import websockets.sync.client as c\ntry:\n  w=c.connect('ws://127.0.0.1:${PM}', origin='${o}'); w.send('{"t":"hola"}'); print('dentro', w.recv()[:20]); w.close()\nexcept Exception as e: print('fuera', type(e).__name__)`]).toString().trim(); } catch (e) { return 'error ' + e.message; } };
   const fuera = prueba('https://otra-web.example'), dentro = prueba('http://localhost:1234'), nulo = prueba('null'), archivo = prueba('file://');
   ok(/^fuera/.test(fuera) && /^dentro/.test(dentro), 'una web de fuera no entra; DAWning en este ordenador, sí', [fuera, dentro]);
-  ok(/^fuera/.test(nulo) && /^fuera/.test(archivo), 'una página de origen null o file:// no entra (1.6)', [nulo, archivo]);
+  ok(/^fuera/.test(nulo) && /^fuera/.test(archivo), 'una página de origen null o file:// no entra (1.7)', [nulo, archivo]);
 }
 
 const prueba = (o) => pg.evaluate(o => Promise.race([ablPedir(Object.assign({ t: 'prueba' }, o)), new Promise(z => setTimeout(() => z({}), 5000))]), o);

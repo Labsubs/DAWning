@@ -20,7 +20,7 @@
 Object.assign(globalThis, { ablConocido, ablConectar, ablMensaje, ablTextoFallo, ablPedir, ablListo, ablConPlugins, exportarAAbletonDialogo, exportarAAbleton, ablFinder, ablInstalador, ablPintar, ablDialogo });
 Object.defineProperties(globalThis, { ABL: { get: () => ABL, enumerable: true, configurable: true }, ABL_VISTO: { get: () => ABL_VISTO, enumerable: true, configurable: true }, ablVivo: { get: () => ablVivo, enumerable: true, configurable: true }, importarDeAbleton: { get: () => importarDeAbleton, set: v => { importarDeAbleton = v; }, enumerable: true, configurable: true } });
 const ABL = {
-  PUERTO: 9913, VERSION: '1.6', COMMIT: 'c6c8be9e0660d9e75a3acecce43a13b0dbe0029c',
+  PUERTO: 9913, VERSION: '1.7', COMMIT: 'c6c8be9e0660d9e75a3acecce43a13b0dbe0029c',
   ws: null, est: null, conectando: null, esperas: new Map(), n: 0, binario: null, mirado: 0, sec: 'instalar'
 };
 const ABL_VISTO = 'dawning.abletonMac';

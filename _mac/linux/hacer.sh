@@ -56,6 +56,10 @@ echo "== 3 · la app en $DEST"
 rm -rf "$DEST"; mkdir -p "$DEST"
 unzip -q "$ZIP" -d "$DEST"
 mv "$DEST/electron" "$DEST/dawning"
+# Los fusibles de Electron, como en el .dmg (19-dic-2026, auditoría de los
+# ports, punto 2): sin ELECTRON_RUN_AS_NODE, NODE_OPTIONS ni --inspect.
+python3 "$CARPETA/_mac/reparto/fusibles.py" "$DEST" --fundir >/dev/null && echo "fusibles apagados" \
+  || { echo "MAL: no se han podido apagar los fusibles de Electron"; exit 1; }
 rm -f "$DEST/resources/default_app.asar"
 A="$DEST/resources/app"; mkdir -p "$A/motor"
 cp "$AQUI/app/main.js" "$AQUI/app/preload.js" "$AQUI/app/pdgui.js" "$AQUI/app/plataforma.js" "$AQUI/app/package.json" "$A/"
@@ -66,12 +70,25 @@ cp "$AQUI/motor/motor1.node" "$A/motor/"
 cp "$CARPETA/dawning.html" "$A/"
 touch "$A/autonoma"
 cp "$CARPETA/_parches/app/linux/iconos/dawning-256.png" "$DEST/dawning.png" 2>/dev/null || true
-# El sandbox de Chromium pide chrome-sandbox con setuid root; sin él (una
-# carpeta descomprimida a mano), el lanzador arranca con --no-sandbox.
+# EL SANDBOX DE CHROMIUM (19-dic-2026, auditoría de los ports, punto 1).
+# Chromium aísla las páginas de dos maneras: con chrome-sandbox con setuid
+# root (lo pone el .deb) o, sin él, con espacios de nombres de usuario, si el
+# sistema los deja crear. Antes, sin setuid —el AppImage y la carpeta suelta—
+# se arrancaba SIEMPRE con --no-sandbox, aunque el sistema dejara el segundo.
+# Ahora se prueba (`unshare -Ur true`, lo mismo que necesita Chromium) y sólo
+# si no se puede —Ubuntu 24.04 lo cierra con AppArmor— va sin sandbox, con
+# DAWNING_SIN_SANDBOX=1 para que la app lo avise una vez.
 cat > "$DEST/DAWning" <<'LANZ'
 #!/bin/sh
 D="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"   # también desde /usr/bin/dawning (el .deb)
-S=""; [ "$(stat -c %u:%a "$D/chrome-sandbox" 2>/dev/null)" = "0:4755" ] || S="--no-sandbox"
+S=""
+if [ "$(stat -c %u:%a "$D/chrome-sandbox" 2>/dev/null)" != "0:4755" ]; then
+  if command -v unshare >/dev/null 2>&1 && unshare -Ur true >/dev/null 2>&1; then
+    S="--disable-setuid-sandbox"            # el de espacios de usuario, sin buscar chrome-sandbox
+  else
+    S="--no-sandbox"; export DAWNING_SIN_SANDBOX=1
+  fi
+fi
 # Con PipeWire (Ubuntu, Fedora…), su libjack no está en la ruta de las
 # bibliotecas: la pone pw-jack. Si PipeWire está en marcha, la suya, para que
 # el motor suene sin instalar JACK. DAWNING_SIN_PWJACK=1 lo evita.

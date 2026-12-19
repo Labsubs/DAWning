@@ -321,7 +321,7 @@ async function laiOlvidar() {
    DAWning lo encuentra solo. El análisis, la escucha y el volcado son los de
    siempre: lo que vuelve es audio, como del motor nativo. */
 const LAI_MAC = {
-  PUERTO: 9912, VERSION: '1.3', COMMIT: 'ed82872dbf6038dc1bf65b80329fcb19fd1de579',
+  PUERTO: 9912, VERSION: '1.4', COMMIT: 'ed82872dbf6038dc1bf65b80329fcb19fd1de579',
   ws: null, est: null, conectando: null, esperas: new Map(), n: 0, audio: null, mirado: 0, sec: 'instalar'
 };
 /* FUERA DEL MAC (18-dic-2026, port a Linux, fase 5): el mismo programa, con

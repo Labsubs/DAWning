@@ -23,21 +23,41 @@ mod sistema {
     use super::*;
     /// Crea la memoria de `tam` bytes (a cero) y la proyecta. Con `limpiar`,
     /// antes quita una que hubiera quedado con ese nombre.
+    ///
+    /// (19-dic-2026, auditoría de los ports, punto 5) El espacio de nombres de
+    /// shm_open es de todo el ordenador (/dev/shm en Linux) y el nombre se
+    /// adivina (pid y número). Con `limpiar`, después de quitar la vieja se
+    /// crea con O_EXCL: si alguien la ha creado entre medias, falla en vez de
+    /// usar la suya. Y en los dos casos tiene que ser nuestra y sólo nuestra
+    /// (dueño y permisos 0600): si no, otro usuario podría leer o escribir el
+    /// canal del plugin.
     pub unsafe fn memoria_crear(nombre: &CString, tam: usize, limpiar: bool) -> Result<*mut c_void, String> {
         if limpiar { libc::shm_unlink(nombre.as_ptr()); }
-        let fd = libc::shm_open(nombre.as_ptr(), libc::O_CREAT | libc::O_RDWR, 0o600 as libc::c_uint);
+        let excl = if limpiar { libc::O_EXCL } else { 0 };
+        let fd = libc::shm_open(nombre.as_ptr(), libc::O_CREAT | excl | libc::O_RDWR, 0o600 as libc::c_uint);
         if fd < 0 { return Err(format!("shm_open: {}", std::io::Error::last_os_error())); }
+        if let Err(e) = nuestra(fd) { libc::close(fd); return Err(e); }
         if libc::ftruncate(fd, tam as libc::off_t) != 0 { libc::close(fd); return Err("ftruncate".into()); }
         let p = libc::mmap(std::ptr::null_mut(), tam, libc::PROT_READ | libc::PROT_WRITE, libc::MAP_SHARED, fd, 0);
         libc::close(fd);
         if p == libc::MAP_FAILED { return Err("mmap".into()); }
         Ok(p)
     }
+    /// La memoria abierta en `fd` es de este usuario y nadie más la puede abrir.
+    pub unsafe fn nuestra(fd: libc::c_int) -> Result<(), String> {
+        let mut st: libc::stat = std::mem::zeroed();
+        if libc::fstat(fd, &mut st) != 0 { return Err(format!("fstat: {}", std::io::Error::last_os_error())); }
+        if st.st_uid != libc::geteuid() || (st.st_mode as u32) & 0o077 != 0 {
+            return Err(format!("la memoria compartida no es sólo de este usuario (dueño {}, permisos {:o}): no se usa", st.st_uid, (st.st_mode as u32) & 0o777));
+        }
+        Ok(())
+    }
     pub unsafe fn memoria_desligar(nombre: &CString) { libc::shm_unlink(nombre.as_ptr()); }
-    /// Crea el semáforo (a cero), quitando antes uno que hubiera quedado.
+    /// Crea el semáforo (a cero), quitando antes uno que hubiera quedado; con
+    /// O_EXCL, por lo mismo que la memoria.
     pub unsafe fn sem_crear(nombre: &CString) -> Result<SemCompartido, String> {
         libc::sem_unlink(nombre.as_ptr());
-        let s = libc::sem_open(nombre.as_ptr(), libc::O_CREAT, 0o600 as libc::c_uint, 0 as libc::c_uint);
+        let s = libc::sem_open(nombre.as_ptr(), libc::O_CREAT | libc::O_EXCL, 0o600 as libc::c_uint, 0 as libc::c_uint);
         if s == libc::SEM_FAILED { return Err("sem_open".into()); }
         Ok(SemCompartido(s as *mut c_void))
     }

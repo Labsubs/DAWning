@@ -56,7 +56,30 @@ export PATH="$HOME/.local/bin:$PATH"
 if command -v uv >/dev/null 2>&1; then
   bien "ya estaba: $(uv --version)"
 else
-  curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh >/dev/null
+  # (19-dic-2026, auditoría de los ports, punto 6) versión fija de uv con su
+  # huella, en vez de ejecutar el guion de astral.sh tal como llegue: la rueda
+  # de PyPI lleva el binario; si la huella no casa, no se usa
+  UVV=0.14.0
+  case "$(uname -s)-$(uname -m)" in
+    Linux-x86_64) UVW=manylinux2014_x86_64.manylinux_2_17_x86_64; UVH=db600d1278ae358b79cad74f956e1e147a9d234303dbf67c2749bb9f0446bb66;;
+    Linux-aarch64) UVW=manylinux2014_aarch64.manylinux_2_17_aarch64.musllinux_1_1_aarch64; UVH=8e0f49f43a6b8dffa1101e53543e751f8ef2b89e2554b820dfd556bc4a4ae3c3;;
+    Darwin-arm64) UVW=macosx_11_0_arm64; UVH=facb765f1064d5831935155ff350e181a691aeb57671edac3df03e4fc19c43ee;;
+    Darwin-x86_64) UVW=macosx_10_12_x86_64; UVH=278b26679b8213678e50c675d44fe374086ae4451c10503021fba1745af1317f;;
+    *) fallo "uv: no hay versión prevista para $(uname -s) $(uname -m)";;
+  esac
+  UVT=$(mktemp -d)
+  curl -LsSf -o "$UVT/uv.whl" "https://files.pythonhosted.org/packages/py3/u/uv/uv-$UVV-py3-none-$UVW.whl" \
+    || fallo "No se pudo bajar uv."
+  UVS=$( (command -v sha256sum >/dev/null && sha256sum "$UVT/uv.whl" || shasum -a 256 "$UVT/uv.whl") | cut -d' ' -f1)
+  [[ "$UVS" == "$UVH" ]] || { rm -rf "$UVT"; fallo "uv bajado no casa con su huella (SHA-256 $UVS): no se usa."; }
+  mkdir -p "$HOME/.local/bin"
+  if command -v unzip >/dev/null 2>&1; then
+    unzip -qjo "$UVT/uv.whl" "uv-$UVV.data/scripts/uv" -d "$HOME/.local/bin"
+  else
+    python3 -c 'import sys,zipfile; open(sys.argv[3],"wb").write(zipfile.ZipFile(sys.argv[1]).read(sys.argv[2]))' \
+      "$UVT/uv.whl" "uv-$UVV.data/scripts/uv" "$HOME/.local/bin/uv"
+  fi
+  chmod 755 "$HOME/.local/bin/uv"; rm -rf "$UVT"
   command -v uv >/dev/null 2>&1 || fallo "No se pudo instalar uv."
   bien "instalado: $(uv --version)"
 fi
