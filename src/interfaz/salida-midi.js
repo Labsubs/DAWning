@@ -111,7 +111,11 @@ function midiOutInst(ctx, t) {
      además lleva la latencia de salida: la nota le llega al aparato cuando el
      audio de DAWning sale por el altavoz, no cuando entró en la cola. */
   const marca = tt => midiMarca(ctx, tt);
+  /* EL PLAY DE CALENTAR (reloj-del-planificador.js) no llega al aparato: ni
+     sus notas ni el pánico o el soltar de su stop. */
+  const calentando = () => typeof E !== 'undefined' && E && E.calentando;
   const manda = (datos, tt) => {
+    if (calentando()) return true;
     const p = midiPuertoDe(t.midiOut); if (!p) return false;
     try { p.send(datos, tt == null ? undefined : Math.max(0, marca(tt) - midiAdelanto(p) + retPistaMs(t))); } catch (e) { globalThis.calla?.(e) }   // + RETARDO DE PISTA
     return true;
@@ -215,7 +219,7 @@ function midiOutInst(ctx, t) {
     soltar() {
       const ahora = ctx.currentTime;
       if (mpe) { Z.cola = []; Z.prog = false; Z.fin.fill(0); }
-      const p = midiPuertoDe(t.midiOut); if (!p) { live.clear(); return; }
+      const p = calentando() ? null : midiPuertoDe(t.midiOut); if (!p) { live.clear(); return; }
       if (p.clear) { try { p.clear(); } catch (e) { globalThis.calla?.(e) } }
       else corte = hastaOn;              // Chrome: lo encolado sale igual, no se repite
       /* En MPE, sólo lo que suena todavía (`live` guarda también lo ya acabado
@@ -232,7 +236,7 @@ function midiOutInst(ctx, t) {
          All Sound Off cubren lo que el aparato tuviera colgando. En MPE, en
          los dieciséis canales de la zona. */
       if (mpe) { Z.cola = []; Z.prog = false; Z.fin.fill(0); }
-      const p = midiPuertoDe(t.midiOut);
+      const p = calentando() ? null : midiPuertoDe(t.midiOut);
       if (p) { try { if (p.clear) p.clear(); } catch (e) { globalThis.calla?.(e) }
         try {
           if (mpe) for (let c = 0; c < 16; c++) p.send([0xB0 | c, 123, 0, 0xB0 | c, 120, 0, 0xE0 | c, 0, 64]);

@@ -508,6 +508,7 @@ class ContextoNativo {
       case 'error': { console.warn('motor nativo · error en el nodo ' + m.id + ':', m.e); const r = this._nodos.get(m.id), n = r && r.deref(); if (n && n.onprocessorerror) n.onprocessorerror({ message: m.e }); break; }
       case 'aviso': console.info('motor nativo · todavía no se imita:', m.q); break;
       case 'adelantadas': this.adelantadas = new Set(m.l || []); this.adelSeg = +m.s || 0; break;   // (6f)
+      case 'mudo': if (!m.on) this.callado = false; break;   // LA SALIDA CALLADA, ya suelta
       /* (6y) LO QUE CUESTA CADA PISTA, medido por el motor (lo más de hace
          poco, en µs por muestra): va con el proyecto y vuelve con el reparto
          al abrirlo, para repartir las pistas entre hilos con lo medido y no
@@ -596,6 +597,17 @@ class ContextoNativo {
     this._enviar({ o: 'directas', l });
   }
   adelantoDe(id) { return this.adelSeg && this.adelantadas.has(id) ? this.adelSeg : 0; }
+  /* (19-dic-2026) LA SALIDA CALLADA del motor (hilo.js), para EL PLAY DE
+     CALENTAR (reloj-del-planificador.js): con `on`, el aparato en silencio;
+     sin él, ya, o con `max` (ms) cuando se apague lo que sale. `callado`,
+     hasta que el motor diga que la ha soltado (`mudo` en `_llega`). */
+  mudo(on, max) {
+    clearTimeout(this._mudoT);
+    if (on) this.callado = true;
+    else if (max > 0) this._mudoT = setTimeout(() => { this.callado = false; }, max + 2000);   // por si el motor no contesta
+    else this.callado = false;
+    this._enviar({ o: 'mudo', on: !!on, max: !on && max > 0 ? max : 0 });
+  }
   get state() { return this._estado; }
   _cambiar(e) { if (this._estado === e) return; this._estado = e; this._relojOlvida(); const ev = { type: 'statechange', target: this }; if (this.onstatechange) this.onstatechange(ev); this._L.forEach(f => f(ev)); }
   async resume() { if (this._estado === 'closed') return; this._enviar({ o: 'estado', e: 'running' }); this._cambiar('running'); }

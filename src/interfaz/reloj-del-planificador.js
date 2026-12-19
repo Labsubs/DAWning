@@ -10,7 +10,7 @@
    segundo plano, que es lo único que se puede hacer sin él.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { modParado, clickEn, metronomo });
+Object.assign(globalThis, { modParado, clickEn, metronomo, calentarArranque, calentarFin });
 Object.defineProperties(globalThis, { RELOJ_AUTO: { get: () => RELOJ_AUTO, enumerable: true, configurable: true }, RELOJ_VENTANA: { get: () => RELOJ_VENTANA, enumerable: true, configurable: true }, ventana: { get: () => ventana, set: v => { ventana = v; }, enumerable: true, configurable: true }, pulso: { get: () => pulso, set: v => { pulso = v; }, enumerable: true, configurable: true }, relojArrancar: { get: () => relojArrancar, set: v => { relojArrancar = v; }, enumerable: true, configurable: true }, play: { get: () => play, set: v => { play = v; }, enumerable: true, configurable: true }, stop: { get: () => stop, set: v => { stop = v; }, enumerable: true, configurable: true } });
 /* RELOJ_TIC planifica audio con 350 ms de anticipación: 25 ms sobran.
    RELOJ_AUTO es otra cosa. Los parámetros de dispositivo que no tienen un
@@ -156,6 +156,92 @@ function stop() {
   cabezalPR(0);              // el cabezal del piano roll se retira con el transporte
   cabezalAE(0);              // y el del editor de audio, por lo mismo
   $('#bRec').classList.remove('on'); V.rec = false;
+}
+
+/* ---------- EL PLAY DE CALENTAR (19-dic-2026) ----------
+   El primer play de un proyecto grande cortaba y el segundo no: con el de
+   200 pistas (121 sonando a la vez), en el banco, de 117 a 194 bloques tarde
+   en su primer segundo, y en la app el medidor de CPU al 70 % un momento.
+   Lo frío no es sólo el código (eso ya lo calienta `calentar` del motor al
+   cargar): cada nodo prepara lo suyo la primera vez que suena —las voces de
+   warp y de los instrumentos, sus búferes, el camino de un compresor con
+   señal— y eso sólo lo toca un play de verdad. Un ensayo con copias de los
+   nodos, sin tocar los de verdad, no lo arreglaba; medio segundo de play y
+   stop, sí: el play de después, 0 bloques tarde en 4 de 4 (en el banco,
+   ver `claude/proyecto-grande.md`).
+   Así que al abrir un proyecto con el motor nativo, en cuanto el motor está
+   tranquilo, se toca CAL_MS desde el cabezal con la salida del aparato
+   callada (`ctx.mudo`, hilo.js) y se para. Nadie más se entera: `E.playing`
+   sólo vale true dentro de los tics de aquí, así que la interfaz, el
+   cabezal, las superficies de control y el Lanzador lo ven parado;
+   `E.calentando` calla la SALIDA MIDI y el reloj MIDI; no hay metrónomo; y
+   los medidores no se mueven hasta que el motor suelta la salida, cuando
+   las colas de reverb y delay ya no se oyen (como mucho CAL_COLA_MS).
+   Pulsar play lo corta y la salida vuelve en el acto (`calentarFin('play')`,
+   desde E.play); parar o abrir otro proyecto también lo corta, pero la
+   salida vuelve cuando se apague (`'para'`).
+   Para no hacerlo: localStorage `dawning.calentarPlay` = '0'. */
+const CAL_MS = 600, CAL_COLA_MS = 5000, CAL_ESPERA_MIN = 1500, CAL_ESPERA_MAX = 15000, CAL_CARGA = 25;
+const CAL = { espera: 0, tic: 0, fin: 0, on: false, ocupado: false, cargaT: 0, tranquilas: 0 };
+function calentarArranque() {
+  calentarFin('para');
+  const c = E && E.ctx;
+  if (!c || E.offline || !c.__nativo || typeof c.mudo !== 'function') return;
+  try { if (localStorage.getItem('dawning.calentarPlay') === '0') return; } catch (e) { globalThis.calla?.(e) }
+  if (!P || !P.tracks.some(t => t.clips && t.clips.length)) return;   // nada en el arreglo: nada que tocar
+  /* Tranquilo: dos medidas de carga seguidas (salen cada medio segundo) por
+     debajo de CAL_CARGA %, y al menos CAL_ESPERA_MIN después de abrir —el
+     motor aún está creando los nodos—. Si no se calma, a CAL_ESPERA_MAX. */
+  const t0 = performance.now();
+  CAL.tranquilas = 0; CAL.cargaT = c.cargaT || 0;
+  const mirar = () => {
+    CAL.espera = 0;
+    if (!E || E.ctx !== c || E.playing || CAL.on) return;
+    if (c.carga && c.cargaT > CAL.cargaT) { CAL.cargaT = c.cargaT; CAL.tranquilas = c.carga.m < CAL_CARGA ? CAL.tranquilas + 1 : 0; }
+    const dt = performance.now() - t0;
+    if (dt >= CAL_ESPERA_MAX || (dt >= CAL_ESPERA_MIN && CAL.tranquilas >= 2)) { calentarYa(); return; }
+    CAL.espera = setTimeout(mirar, 250);
+  };
+  CAL.espera = setTimeout(mirar, 250);
+}
+function calPulso() { natDirectas(); E.schedule(ventana); E.pushTransporte(); E.retempo(); E.aplicarAutoDirecta(); }
+function calentarYa() {
+  CAL.espera = 0;
+  const c = E && E.ctx;
+  if (!c || !c.__nativo || typeof c.mudo !== 'function' || E.playing || CAL.on || c.state !== 'running' || V.rec) return;
+  /* Con la ventana escondida, los temporizadores van a saltos: cuando se vea. */
+  if (document.hidden) { CAL.espera = setTimeout(calentarYa, 1000); return; }
+  /* Con algo del Lanzador lanzado o en escucha previa no: arrancar el
+     transporte lo tocaría. */
+  for (const st of E.lz.values()) if (st.enLanz || st.previa) return;
+  CAL.on = true; CAL.ocupado = true;
+  try { c.mudo(true); E.calentando = true; E.play(E.startBeat || 0); calPulso(); }
+  catch (e) { globalThis.calla?.(e) }
+  finally { E.playing = false; CAL.ocupado = false; }
+  CAL.fin = performance.now() + CAL_MS;
+  CAL.tic = setInterval(calTic, RELOJ_TIC);
+}
+function calTic() {
+  if (!CAL.on) return;
+  if (performance.now() >= CAL.fin) { calentarFin('para'); return; }
+  CAL.ocupado = true; E.playing = true;
+  try { calPulso(); } catch (e) { globalThis.calla?.(e) }
+  finally { E.playing = false; CAL.ocupado = false; }
+}
+/* `modo` 'play': lo corta un play de verdad, y la salida vuelve ya (también
+   si sólo quedaban colas); 'para': se acabó o lo corta un stop o abrir otro
+   proyecto, y la salida vuelve cuando se apague. */
+function calentarFin(modo) {
+  if (CAL.ocupado) return;
+  if (CAL.espera) { clearTimeout(CAL.espera); CAL.espera = 0; }
+  const c = E && E.ctx;
+  if (CAL.on) {
+    clearInterval(CAL.tic); CAL.tic = 0; CAL.on = false;
+    CAL.ocupado = true; E.playing = true;
+    try { E.stop(); } catch (e) { globalThis.calla?.(e) }
+    finally { E.playing = false; E.calentando = false; CAL.ocupado = false; }
+    if (c && c.mudo) c.mudo(false, modo === 'play' ? 0 : CAL_COLA_MS);
+  } else if (modo === 'play' && c && c.callado && c.mudo) c.mudo(false);
 }
 
 })(); // ── fin de los nombres propios

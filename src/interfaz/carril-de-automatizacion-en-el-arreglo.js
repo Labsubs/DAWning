@@ -404,7 +404,7 @@ function attachClip(d, t, c, ti) {
     if (e.shiftKey || e.metaKey || e.ctrlKey) {
       if (hermanos.length) { const dentro = V.sel.has(c.id); hermanos.forEach(id => dentro ? V.sel.delete(id) : V.sel.add(id)); V.selClipId = dentro ? [...V.sel][0] || null : c.id; }
       else toggleSelection(c.id);
-      renderLanes(); return;
+      pintarSeleccion(); return;
     }
     if (!V.sel.has(c.id)) setSelection(hermanos.length ? hermanos : [c.id], c.id);
     else V.selClipId = c.id;
@@ -421,10 +421,10 @@ function attachClip(d, t, c, ti) {
     const aPad = mode === 'mv' && drDianasALaVista();
     const mostrar = () => {
       V.selTrack = ti;
-      renderHeads(); renderLanes(); renderMixer();
+      pintarSeleccion();          // (19-dic-2026) sólo las clases: ver pintarSeleccion()
       showDetail(clipsDeAudio(t) ? 'ae' : 'pr');
     };
-    if (aPad) renderLanes(); else mostrar();
+    if (aPad) pintarSeleccion(); else mostrar();
 
     // con la herramienta de selección, el clip no se arrastra: manda el área
     if (V.tool === 'range') return;

@@ -184,7 +184,7 @@ const vampSr = () => (typeof E !== 'undefined' && E && E.ctx && E.ctx.sampleRate
 /* Un paso de deshacer, salvo que el gesto ya lo haya dado: el desplegable
    apila al pulsarse, y elegir de la carpeta tarda lo que tarda la copia. */
 function vampPush() {
-  if (!(H.u.length && H.u[H.u.length - 1] === H.snapshot())) H.push();
+  if (!(H.u.length && H.igual(H.u[H.u.length - 1], H.foto()))) H.push();
 }
 function vampPonerPropia(dev, apply, id, s) {
   s = s || '';

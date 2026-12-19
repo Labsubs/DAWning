@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 0.9.3.1" src="https://img.shields.io/badge/version-0.9.3.1-e8702a">
+  <img alt="Version 0.9.4" src="https://img.shields.io/badge/version-0.9.4-e8702a">
   <img alt="Licence GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-blue">
   <img alt="Runs in Chrome" src="https://img.shields.io/badge/runs%20in-Chrome%20%7C%20macOS-555">
 </p>
@@ -57,19 +57,19 @@ DAWning is a complete digital audio workstation that lives in **a single HTML fi
 
 ## Download
 
-Every version is on the [Releases](https://github.com/Labsubs/DAWning/releases) page. Version 0.9.3.1 comes in these forms:
+Every version is on the [Releases](https://github.com/Labsubs/DAWning/releases) page. Version 0.9.4 comes in these forms:
 
 | Download | What it is | Runs on |
 |---|---|---|
 | **`dawning.html`** | The whole DAW in one file. Open it in Chrome and start working. | Any desktop OS with Chrome, Edge, Brave or another Chromium browser |
-| **`DAWning-0.9.3.1-Chrome-macOS.zip`** | *DAWning (Chrome)*: a small Mac app that opens DAWning in Chrome as an app window, with a local helper for recording and multichannel interfaces. | macOS 11 or later, Intel or Apple silicon, with Chrome installed |
-| **`DAWning-0.9.3.1-macOS.dmg`** | *DAWning (Mac)*: the native app, with its own audio engine, every input and output of your interface and VST3/AU/CLAP plugins. The disk image also carries DAWning (Chrome). | macOS 13 or later, Apple silicon (M1 or later) |
+| **`DAWning-0.9.4-Chrome-macOS.zip`** | *DAWning (Chrome)*: a small Mac app that opens DAWning in Chrome as an app window, with a local helper for recording and multichannel interfaces. | macOS 11 or later, Intel or Apple silicon, with Chrome installed |
+| **`DAWning-0.9.4-macOS.dmg`** | *DAWning (Mac)*: the native app, with its own audio engine, every input and output of your interface and VST3/AU/CLAP plugins. The disk image also carries DAWning (Chrome). | macOS 13 or later, Apple silicon (M1 or later) |
 
 The Mac apps are not signed with an Apple Developer ID, so macOS asks you to allow them the first time. [How to open them](docs/installation-macos.md).
 
-**Linux:** *DAWning (Linux)*, with its own engine (JACK or PipeWire), MIDI through ALSA and VST3 and CLAP plugins, comes as `DAWning-0.9.3.1-linux-x64.AppImage`, `DAWning-0.9.3.1-linux-arm64.AppImage`, `dawning_0.9.3.1_amd64.deb` and `dawning_0.9.3.1_arm64.deb`; *DAWning (Chrome) for Linux* as `DAWning-linux-chrome.tar.gz`. [Installing on Linux](docs/installation-linux.md).
+**Linux:** *DAWning (Linux)*, with its own engine (JACK or PipeWire), MIDI through ALSA and VST3 and CLAP plugins, comes as `DAWning-0.9.4-linux-x64.AppImage`, `DAWning-0.9.4-linux-arm64.AppImage`, `dawning_0.9.4_amd64.deb` and `dawning_0.9.4_arm64.deb`; *DAWning (Chrome) for Linux* as `DAWning-linux-chrome.tar.gz`. [Installing on Linux](docs/installation-linux.md).
 
-**Windows (preview):** `DAWning-0.9.3.1-windows-x64-Setup.exe` installs *DAWning (Windows)*, with its own engine (WASAPI or ASIO) and VST3 and CLAP plugins. It is built and tested automatically but has not yet been tried on many real PCs. [Installing on Windows](docs/installation-windows.md).
+**Windows (preview):** `DAWning-0.9.4-windows-x64-Setup.exe` installs *DAWning (Windows)*, with its own engine (WASAPI or ASIO) and VST3 and CLAP plugins. It is built and tested automatically but has not yet been tried on many real PCs. [Installing on Windows](docs/installation-windows.md).
 
 ## Highlights
 
@@ -82,7 +82,7 @@ The Mac apps are not signed with an Apple Developer ID, so macOS asks you to all
 - **A project with memory**: the Log records every step and lets you go back to any moment; Catch-up writes a summary of each work session; Recipes turn a device, a channel or a mix into readable text you can share.
 - **Control from an AI agent** through the Model Context Protocol (MCP): Claude or any other MCP client can read and change the open project with more than sixty orders. [How to set it up](docs/mcp.md).
 - **Hardware**: Push 3 (with MPE), Launchpad, Launch Control, Mackie Control, Console 1 Fader, Ableton Link, CV out to Eurorack, outboard inserts, TouchDAWn on a tablet and a Stream Deck profile.
-- **Exchange**: import and export DAWproject, Ableton Live sets through DawVert, WAV/FLAC/MP3 export, stems, and *Bouncing Remix*: a self-contained HTML player of your track, part by part, that listeners can remix.
+- **Exchange**: import and export DAWproject, AAF (Pro Tools, Media Composer, Premiere, Resolve), Ableton Live sets through DawVert, WAV/FLAC/MP3 export, stems, and *Bouncing Remix*: a self-contained HTML player of your track, part by part, that listeners can remix.
 - **Three languages**: English, Spanish and Catalan, with a built-in reference guide for every device and feature.
 
 ![The mixer](docs/images/mixer.png)

@@ -384,22 +384,25 @@ function meters() {
       t._pkTx.classList.toggle('over', v > MTR_RED);
     }
   };
+  /* EL PLAY DE CALENTAR (reloj-del-planificador.js) no se ve: mientras la
+     salida del motor esté callada, lo medido se lee (y se tira) y se pinta 0. */
+  const calla = !!(E.calentando || (E.ctx && E.ctx.callado));
   const fromNode = t => {
     const h = E.nodes.get(t.id);
-    if (h && h.pico) { const v = leerPico(h.pico); paint(t, v[0], v[1]); }
-    else if (h && h.anL) paint(t, rd(h.anL, h.bufL), rd(h.anR, h.bufR));
+    if (h && h.pico) { const v = leerPico(h.pico); if (calla) paint(t, 0, 0); else paint(t, v[0], v[1]); }
+    else if (h && h.anL && !calla) paint(t, rd(h.anL, h.bufL), rd(h.anR, h.bufR));
     else paint(t, 0, 0);
   };
   P.tracks.forEach(fromNode);
   P.returns.forEach(fromNode);
   if (E.masterPico) {
     const v = leerPico(E.masterPico);
-    paint(P.master, v[0], v[1]);
+    if (calla) paint(P.master, 0, 0); else paint(P.master, v[0], v[1]);
   } else if (E.masterAnL) {
     if (!E._mbL) { E._mbL = new Float32Array(E.masterAnL.fftSize); E._mbR = new Float32Array(E.masterAnR.fftSize); }
-    paint(P.master, rd(E.masterAnL, E._mbL), rd(E.masterAnR, E._mbR));
+    if (calla) paint(P.master, 0, 0); else paint(P.master, rd(E.masterAnL, E._mbL), rd(E.masterAnR, E._mbR));
   }
-  stripMeters();
+  if (!calla) stripMeters();
 }
 /* Medidores del Labstrip visible: reducción de ganancia, entrada y salida */
 

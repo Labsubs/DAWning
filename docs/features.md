@@ -16,7 +16,7 @@ A tour of what DAWning 0.9 does. Every device and feature has its own article, i
 - **Groove** applied project-wide, scales and "scale only" mode, and a project clock in bars, time or SMPTE.
 - **Freeze and flatten**, **Capture MIDI**, track delay, and project and channel templates.
 - **Recording** from every input of your interface, with take recording and the native recorder in DAWning (Mac).
-- **Export** to WAV, FLAC and MP3, stems, MIDI, DAWproject, Ableton Live sets (through DawVert) and **Bouncing Remix**, an HTML player of your track part by part that anyone can remix in a browser.
+- **Export** to WAV, FLAC and MP3, stems, MIDI, DAWproject, **AAF** (Pro Tools, Media Composer, Premiere, Resolve), Ableton Live sets (through DawVert) and **Bouncing Remix**, an HTML player of your track part by part that anyone can remix in a browser.
 - **Five themes** (Cream, Graphite, Night, Atari and Amiga), seven house colours, five styles each for knobs, faders and waveforms, and the interface in English, Spanish or Catalan.
 
 ## A project with memory

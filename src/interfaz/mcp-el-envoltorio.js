@@ -57,10 +57,10 @@ function mcpApilar(foto) {
   bitApuntar(foto, 'm');                                  // BITÁCORA: lo que sigue lo hace el agente
   H.etq.set(foto, { pre: true });
   H.u.push(foto); if (H.u.length > H.max) H.u.shift();
-  H.r.length = 0; H.badge(); marcarModificado();
+  H.r.length = 0; H.podarEtq(); H.badge(); marcarModificado();
 }
 function mcpVolver(foto) {
-  if (H.snapshot() !== foto) { const u = H.u.slice(), r = H.r.slice(); H.apply(foto); H.u = u; H.r = r; H.badge(); }
+  if (!H.igual(H.foto(), foto)) { const u = H.u.slice(), r = H.r.slice(); H.apply(foto); H.u = u; H.r = r; H.badge(); }
 }
 function mcpDespues(topo, X) {
   /* CADENAS EN CALIENTE: si sólo cambia una cadena de audio, sin reconstruir
@@ -114,7 +114,7 @@ async function mcpAtender(m) {
        medirle el tempo— va ANTES de la foto. */
     const X = { rehacer: false, clips: false, top: false, luego: [] };
     if (f.prep) X.prep = await f.prep(a, m.bins || null);
-    const foto = H.snapshot(), topo = H.topologia(P);
+    const foto = H.foto(), topo = H.topologia(P);
     let r;
     try { r = f.fn(a, X); } catch (e) { mcpVolver(foto); if (X.top) syncTop(); renderAll(); throw e; }
     /* `X.nada`: la orden sólo ha leído (ver): ningún paso de deshacer. */
@@ -157,7 +157,7 @@ async function mcpLote(ordenes) {
     if (q) preguntas.push(q);
   });
   if (preguntas.length && !(await mcpConfirmar(preguntas))) mcpFallo('confirmacion', 'El usuario no ha confirmado el lote: no se ha hecho nada.');
-  const foto = H.snapshot(), topo = H.topologia(P), X = { rehacer: false, clips: false, top: false, luego: [] };
+  const foto = H.foto(), topo = H.topologia(P), X = { rehacer: false, clips: false, top: false, luego: [] };
   const res = [];
   const resolver = v => {
     if (typeof v === 'string') {

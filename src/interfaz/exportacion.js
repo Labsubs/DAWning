@@ -620,7 +620,7 @@ async function exportarDestino(stems, nombre, ext, tipo) {
       return { dir: await expHojaCentrada(() => window.showDirectoryPicker({ id: EXP_ID, mode: 'readwrite' })) };
     if (!stems && window.showSaveFilePicker)
       return { h: await expHojaCentrada(() => window.showSaveFilePicker({ id: EXP_ID, suggestedName: nombre,
-        types: [{ description: tipo, accept: { [ext === '.mid' ? 'audio/midi' : ext === '.dawproject' ? 'application/zip' : 'audio/*']: [ext] } }] })) };
+        types: [{ description: tipo, accept: { [ext === '.mid' ? 'audio/midi' : ext === '.dawproject' ? 'application/zip' : ext === '.aaf' ? 'application/octet-stream' : 'audio/*']: [ext] } }] })) };
   } catch (e) {
     if (e && e.name === 'AbortError') return 'cancelado';
   }

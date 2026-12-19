@@ -19,7 +19,7 @@
    aplicar. Ahí todas las pistas toman el estado de la que has pulsado.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { multiGrupo, multiEmpezar, multiAplicar, multiRefrescar, multiConmutar, soloExclusivo, seleccionarPistas, selectChannel, selectTrack, selectCanal, dropTarget });
+Object.assign(globalThis, { multiGrupo, multiEmpezar, multiAplicar, multiRefrescar, multiConmutar, soloExclusivo, seleccionarPistas, selectChannel, selectTrack, selectCanal, dropTarget, pintarSeleccion });
 Object.defineProperties(globalThis, { MULTI: { get: () => MULTI, set: v => { MULTI = v; }, enumerable: true, configurable: true }, SOLO_EXCL_AYUDA: { get: () => SOLO_EXCL_AYUDA, enumerable: true, configurable: true } });
 let MULTI = null;
 
@@ -44,7 +44,7 @@ function multiEmpezar(t, campo, idx) {
   MULTI = { campo, idx: idx == null ? -1 : idx, base, pivote: t.id, g };
   /* El gesto de grupo entra en el historial como uno solo, y una vez: la tira
      ya ha apilado su foto al pulsar, y dos iguales dejaban un ⌘Z en blanco. */
-  if (H.u[H.u.length - 1] !== H.snapshot()) H.push();
+  if (!H.igual(H.u[H.u.length - 1], H.foto())) H.push();
   return true;
 }
 /* Reparte el movimiento del pivote al resto. Devuelve true si ha tocado algo,
@@ -109,7 +109,7 @@ function seleccionarPistas(i, e) {
     V.pistasSel = new Set(P.tracks.slice(lo, hi + 1).map(x => x.id));
     V.selKind = 'trk'; V.selTrack = i;
     V.selClipId = null; V.sel.clear();
-    renderHeads(); renderLanes(); renderMixer();
+    pintarSeleccion();
     if (V.pane === 'ch') renderChain();
     $('#dTitle').textContent = V.pistasSel.size > 1 ? V.pistasSel.size + ' pistas' : t.name;
     return;
@@ -121,7 +121,7 @@ function seleccionarPistas(i, e) {
       V.selTrack = P.tracks.findIndex(x => V.pistasSel.has(x.id));
     }
     V.selKind = 'trk';
-    renderHeads(); renderLanes(); renderMixer();
+    pintarSeleccion();
     if (V.pane === 'ch') renderChain();
     $('#dTitle').textContent = V.pistasSel.size > 1 ? V.pistasSel.size + ' pistas' : t.name;
     return;
@@ -137,10 +137,47 @@ function selectChannel(kind, i) {
   V.pistasSel = new Set();
   if (kind === 'trk' && P.tracks[i]) V.pistasSel.add(P.tracks[i].id);
   V.selClipId = null; V.sel.clear();
-  renderHeads(); renderLanes(); renderMixer();
+  pintarSeleccion();
   if (V.pane === 'ch') renderChain();
   const ch = curChannel();
   $('#dTitle').textContent = ch ? ch.name : '';
+}
+/* (19-dic-2026) SELECCIONAR SIN VOLVER A PINTARLO TODO. Elegir una pista,
+   un retorno o un clip sólo cambia dos clases (`sel`, `foco`) en las
+   cabeceras, los clips y las tiras, pero se reconstruían enteros las
+   cabeceras, los carriles y el mezclador: con el proyecto de 200 pistas,
+   220–280 ms de página parada en cada clic (medido en el contenedor). Y el
+   planificador (reloj-del-planificador.js, 350 ms por delante) corre en
+   este mismo hilo: en su Mac, sonando, el sonido se paraba al cambiar de
+   pista o pulsar un clip (Lord Labsubs, 19-dic). Ahora se cambian las
+   clases de lo que ya está pintado (renderHeads y mixStrip apuntan en cada
+   elemento de qué pista o canal es, y renderLanes en cada carril; los
+   clips, en su caché).
+   Si lo pintado no casa con el proyecto (pistas o retornos nuevos, quitados
+   o en otro orden), esa parte se pinta entera, como antes; si no está a la
+   vista, se marca y se pinta cuando se vea (ver «LO QUE NO SE VE, CUANDO SE
+   VEA»). */
+function pintarSeleccion() {
+  const esTrk = V.selKind === 'trk';
+  const hb = $('#heads');
+  const ths = hb ? [...hb.querySelectorAll('.th')].filter(d => d._t) : [];
+  if (ths.length === P.tracks.length && ths.every((d, i) => d._t === P.tracks[i] && d._i === i)) {
+    ths.forEach((d, i) => { d.classList.toggle('sel', esTrk && pistaSeleccionada(d._t)); d.classList.toggle('foco', esTrk && i === V.selTrack); });
+  } else if (aLaVista('heads')) renderHeads(); else invalidar('heads');
+  const lanes = $('#lanes'), ls = lanes ? [...lanes.querySelectorAll('.lane')].filter(l => l._t) : [];
+  if (lanes && lanes._cache && ls.length === P.tracks.length && ls.every((l, i) => l._t === P.tracks[i])) {
+    for (const [id, d] of lanes._cache) if (d.isConnected) d.classList.toggle('sel', V.sel.has(id));
+  } else if (aLaVista('lanes')) renderLanes(); else invalidar('lanes');
+  const tiras = [...document.querySelectorAll('.strip')].filter(s => s._sel);
+  const de = k => tiras.filter(s => s._sel.kind === k);
+  const casa = (l, lista) => l.length === lista.length && l.every((s, i) => s._sel.t === lista[i] && s._sel.idx === i);
+  if (casa(de('trk'), P.tracks) && casa(de('ret'), P.returns) && de('mst').length === 1) {
+    for (const s of tiras) {
+      const { t, kind, idx } = s._sel;
+      s.classList.toggle('sel', kind === 'mst' ? V.selKind === 'mst' : kind === 'ret' ? V.selKind === 'ret' && idx === V.selRet : esTrk && pistaSeleccionada(t));
+      s.classList.toggle('foco', kind === 'trk' && esTrk && idx === V.selTrack);
+    }
+  } else if (aLaVista('mixer')) renderMixer(); else invalidar('mixer');
 }
 /* compatibilidad: índice de pista, o -1 para el máster */
 function selectTrack(i) { selectChannel(i === -1 ? 'mst' : 'trk', i); }

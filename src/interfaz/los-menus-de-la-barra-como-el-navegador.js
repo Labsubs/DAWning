@@ -93,7 +93,7 @@ const MENU_PLANO = {
     { n: 'Proyecto', k: ['Proyecto nuevo…', 'Ajustes del proyecto…', 'Revincular audios que faltan…', 'Plantillas', 'Carpeta de DAWning…', 'Guardar como proyecto por defecto…', 'Volver al proyecto por defecto de fábrica'] },
     { n: 'Abrir', quita: 1, k: ['Abrir carpeta de proyecto…', 'Abrir paquete .dawnpack…', 'Abrir archivo .dawning…', 'Abrir carpeta de audio…', 'Abrir recientes'] },
     { n: 'Guardar', quita: 1, k: ['Guardar en «*', 'Guardar en carpeta…', 'Guardar en otra carpeta…', 'Guardar paquete .dawnpack…', 'Guardar solo el proyecto…'] },
-    { n: 'Importar', quita: 1, k: ['Importar audio…', 'Importar MIDI…', 'Importar DAWproject…', 'Importar de Ableton Live…'] },
+    { n: 'Importar', quita: 1, k: ['Importar audio…', 'Importar MIDI…', 'Importar DAWproject…', 'Importar AAF…', 'Importar de Ableton Live…'] },
     { n: 'Exportar', quita: 1, aplanar: 'Exportar' },
     { n: 'Conectar', k: [laiTL('Ableton para Mac…'), 'Control desde un agente…'] },   // «para Linux» fuera del Mac (laiTL)
     { n: 'Versión', k: ['Acerca de DAWning…', 'Buscar versión nueva…', 'Avisar de versiones nuevas al abrir'] },   // VIGÍA y ACERCA DE DAWNING
@@ -576,6 +576,7 @@ const MENUS = {
     ['Importar audio…', () => $('#fileIn').click()],
     ['Importar MIDI…', () => $('#midIn').click()],
     ['Importar DAWproject…', importarDAWproject],
+    ['Importar AAF…', () => importarAAF()],          // AAF · IMPORTAR UNA SESIÓN
     ['Importar de Ableton Live…', () => importarDeAbleton()],
     ['Abrir carpeta de audio…', openFolder],
     '-',
@@ -607,6 +608,7 @@ const MENUS = {
       ['Exportar mezcla o pistas…', exportModal, '⌥E'],
       ['Exportar MIDI…', exportarMIDIDialogo],
       ['Exportar DAWproject…', exportarDAWprojectDialogo],
+      ['Exportar AAF…', exportarAAFDialogo],            // AAF · EXPORTAR UNA SESIÓN
       ['Bouncing Remix…', exportarDiscoDialogo],            // BOUNCING REMIX
       ['Exportar a Ableton Live…', exportarAAbletonDialogo],
       '-',

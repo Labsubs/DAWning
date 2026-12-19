@@ -19,7 +19,11 @@
    todo, y cada paso lleva el índice de su padre (`pa`, −1 = la base): eso
    hace de la bitácora un árbol, y cada rama es una cabeza (`ramas[i].c`).
    Los pasos seguidos sobre lo mismo en menos de 2 s se funden en uno.
-   Se calculan fuera del gesto, en tandas (`bitProcesar`).
+   Se calculan fuera del gesto, en tandas (`bitProcesar`). Desde el
+   19-dic-2026 las fotos son las de `H.foto()`, una por pista: sólo se leen y
+   se comparan las pistas que no son el mismo texto (`bitDifFotos`), y un
+   cambio en un proyecto de 200 pistas ya no lee el proyecto entero dos veces.
+   `base` y `presente` siguen siendo texto, como en el archivo.
 
    EN EL ARCHIVO. `bitacora` en el sobre del proyecto: `z` (la base y los
    pasos ya comprimidos con gzip, en base64), `mas` (los de después, en
@@ -80,6 +84,34 @@ function bitDif(a, b) {
   }
   return { v: b };
 }
+/* Lo mismo que bitDif(H.objeto(A), H.objeto(B)), pero leyendo sólo las pistas
+   que no son el mismo texto. `c`: lo ya leído en este paso (texto → objeto). */
+function bitDifFotos(A, B, c) {
+  const lee = s => { if (!c) return JSON.parse(s); let o = c.get(s); if (o === undefined) { o = JSON.parse(s); c.set(s, o); } return o; };
+  if (!H.esPartida(A) || !H.esPartida(B)) return bitDif(H.objeto(A), H.objeto(B));
+  let d = bitDif(lee(A.a + '[]' + A.z), lee(B.a + '[]' + B.z));
+  let dt = null;
+  if ((A.conIds || !A.p.length) && B.conIds) {
+    const pos = new Map(A.ids.map((id, i) => [id, i])), m = {}; let hay = false;
+    B.ids.forEach((id, j) => {
+      const i = pos.get(id);
+      if (i === undefined) { m[id] = { v: lee(B.p[j]) }; hay = true; return; }
+      if (A.p[i] === B.p[j]) return;
+      const x = bitDif(lee(A.p[i]), lee(B.p[j])); if (x) { m[id] = x; hay = true; }
+    });
+    const ord = A.ids.join('\u0001') !== B.ids.join('\u0001');
+    dt = hay || ord ? Object.assign({ i: m }, ord ? { ord: B.ids.slice() } : {}) : null;
+  } else if (A.p.length === B.p.length) {
+    const m = {}; let hay = false;
+    for (let i = 0; i < A.p.length; i++) {
+      if (A.p[i] === B.p[i]) continue;
+      const x = bitDif(lee(A.p[i]), lee(B.p[i])); if (x) { m[i] = x; hay = true; }
+    }
+    dt = hay ? { l: m } : null;
+  } else dt = { v: B.p.map(lee) };
+  if (dt) { if (!d) d = { o: {} }; d.o.tracks = dt; }
+  return d;
+}
 const bitCopia = v => (v === null || typeof v !== 'object') ? v : JSON.parse(JSON.stringify(v));
 function bitAplicar(a, d) {
   if (!d) return a;
@@ -105,8 +137,8 @@ function bitAplicar(a, d) {
 }
 /* ---------------------------------------------------------------- apuntar */
 function bitApuntar(foto, autor) {
-  if (!BIT || BIT.parado || !bitActiva() || typeof foto !== 'string') return;
-  if (BIT.base === null) { BIT.base = foto; BIT.ult = foto; BIT.prevA = autor || 'u'; BIT.prevT = Date.now(); bitSesion(); return; }
+  if (!BIT || BIT.parado || !bitActiva() || (typeof foto !== 'string' && !H.esFoto(foto))) return;
+  if (BIT.base === null) { BIT.base = H.texto(foto); BIT.ult = foto; BIT.prevA = autor || 'u'; BIT.prevT = Date.now(); bitSesion(); return; }
   /* Cambiar algo mientras se mira el pasado abre una rama desde ahí. */
   if (BIT.vista !== null) bitRamaDesde(BIT.vista, true);
   BIT.cola.push({ s: foto, t: Date.now(), a: autor || 'u' });
@@ -126,21 +158,21 @@ function bitProcesar(todo) {
   while (BIT.cola.length) {
     if (!todo && performance.now() - t0 > 14) { if (!BIT.tm) BIT.tm = setTimeout(() => { BIT.tm = null; bitProcesar(); }, 30); break; }
     const x = BIT.cola.shift();
-    if (x.s === BIT.ult) { BIT.prevA = x.a; BIT.prevT = x.t; continue; }
-    let a, b;
-    try { a = JSON.parse(BIT.ult); b = JSON.parse(x.s); } catch (e) { BIT.ult = x.s; continue; }
-    const d = bitDif(a, b);
+    if (H.igual(x.s, BIT.ult)) { BIT.prevA = x.a; BIT.prevT = x.t; continue; }
+    const leido = new Map();
+    let d;
+    try { d = bitDifFotos(BIT.ult, x.s, leido); } catch (e) { BIT.ult = x.s; continue; }
     if (!d) { BIT.ult = x.s; BIT.prevA = x.a; BIT.prevT = x.t; continue; }
     const e = H.etq && H.etq.get(BIT.ult);
     let n = null;
     if (e && e.txt) n = { k: e.txt };
-    else { try { n = HIST.describir(BIT.ult, x.s); } catch (er) { globalThis.calla?.(er) } HIST.parseados.delete(BIT.ult); HIST.parseados.delete(x.s); }
+    else { try { n = HIST.describir(BIT.ult, x.s, leido); } catch (er) { globalThis.calla?.(er) } HIST.parseados.delete(BIT.ult); HIST.parseados.delete(x.s); }
     const si = bitSesion(), cab = bitCabeza(), ul = BIT.pasos[cab];
     /* Fundir: el mismo mando, el mismo autor, en la misma rama y seguido. */
     const mismo = ul && cab === BIT.pasos.length - 1 && cab >= BIT.zN && ul.a === BIT.prevA && BIT.prevT - ul.t < BIT_FUNDIR_MS && n && ul.n
       && JSON.stringify(Object.assign({}, n, { v: 0, mas: 0 })) === JSON.stringify(Object.assign({}, ul.n, { v: 0, mas: 0 })) && BIT.antUlt;
     if (mismo) {
-      const d2 = bitDif(JSON.parse(BIT.antUlt), b);
+      const d2 = bitDifFotos(BIT.antUlt, x.s, leido);
       if (d2) { ul.d = d2; ul.n = n; ul.t2 = BIT.prevT; }
     } else {
       BIT.pasos.push({ pa: cab, t: BIT.prevT, s: si, a: BIT.prevA, n, d });
@@ -156,7 +188,7 @@ function bitProcesar(todo) {
 /* Lo de ahora mismo, apuntado: al guardar y al abrir el panel. */
 function bitAlDia() {
   if (!BIT || BIT.base === null || BIT.vista !== null) return;
-  bitApuntar(H.snapshot(), BIT.prevA);
+  bitApuntar(H.foto(), BIT.prevA);
   bitProcesar(true);
 }
 /* ---------------------------------------------------------------- reconstruir */
@@ -183,13 +215,15 @@ function bitEstado(k) {
 }
 function bitGuardarCache(k, s) {
   BIT.cache.set(k, s);
-  while (BIT.cache.size > 40) BIT.cache.delete(BIT.cache.keys().next().value);
+  /* Cuarenta estados de un proyecto de 33 MB eran 1,3 GB: también un tope de tamaño. */
+  let tam = 0; BIT.cache.forEach(v => { tam += v.length; });
+  while (BIT.cache.size > 1 && (BIT.cache.size > 40 || tam > 200e6)) { const k0 = BIT.cache.keys().next().value; tam -= BIT.cache.get(k0).length; BIT.cache.delete(k0); }
 }
 /* ---------------------------------------------------------------- mirar y ramas */
 function bitMirar(k) {
   if (!BIT) return false;
   const cab = bitCabeza();
-  if (BIT.vista === null) { bitAlDia(); BIT.presente = H.snapshot(); }
+  if (BIT.vista === null) { bitAlDia(); BIT.presente = H.foto(); }
   if (k === cab && BIT.vista !== null) return bitPresente();
   BIT.parado++;
   try { H.apply(bitEstado(k)); } finally { BIT.parado--; }
@@ -211,7 +245,7 @@ function bitRamaDesde(k, solo) {
   BIT.ramas.push({ n: T('Rama') + ' ' + n, c: k, t: Date.now() });
   BIT.rama = BIT.ramas.length - 1;
   BIT.vista = null; BIT.presente = null;
-  BIT.ult = H.snapshot(); BIT.antUlt = null;
+  BIT.ult = H.foto(); BIT.antUlt = null;
   if (!solo) toast(T('Rama nueva: {x}').replace('{x}', BIT.ramas[BIT.rama].n));
   if (BITUI.abierto) BITUI.programar();
 }
@@ -223,7 +257,7 @@ function bitCambiarRama(i) {
   const s = bitEstado(BIT.ramas[i].c);
   BIT.parado++;
   try { H.apply(s); } finally { BIT.parado--; }
-  BIT.ult = H.snapshot(); BIT.antUlt = null;
+  BIT.ult = H.foto(); BIT.antUlt = null;
   marcarModificado();
   if (BITUI.abierto) BITUI.programar();
 }
@@ -232,7 +266,7 @@ function bitVaciar() {
   if (BIT.vista !== null) bitPresente();
   const ses = BIT.ses;
   BIT = bitVacia();
-  BIT.base = H.snapshot(); BIT.ult = BIT.base; BIT.ses = ses.length ? [ses[ses.length - 1]] : []; bitSesion();
+  BIT.ult = H.foto(); BIT.base = H.texto(BIT.ult); BIT.ses = ses.length ? [ses[ses.length - 1]] : []; bitSesion();
   BIT.ses[BIT.ses.length - 1].n = 0;
   marcarModificado();
   if (BITUI.abierto) BITUI.programar();
@@ -258,7 +292,7 @@ function bitSobre() {
   else { o.base = BIT.base; o.mas = BIT.pasos; }
   /* Guardado mientras se mira el pasado: el proyecto del archivo es ese paso,
      y el presente va aparte para poder volver a él. */
-  if (BIT.vista !== null && BIT.presente) { o.vista = BIT.vista; o.presente = BIT.presente; }
+  if (BIT.vista !== null && BIT.presente) { o.vista = BIT.vista; o.presente = H.texto(BIT.presente); }
   if (BIT.diario && Object.keys(BIT.diario).length) o.diario = BIT.diario;   // DIARIO DE SESIÓN
   return o;
 }
@@ -282,8 +316,8 @@ async function bitAlAbrir(j) {
       }
     }
   } catch (e) { console.warn('[bitácora] no se pudo leer; empieza otra', e); nueva.pasos = []; nueva.base = null; nueva.ramas = [{ n: '', c: -1 }]; nueva.rama = 0; }
-  const ahora = H.snapshot();
-  if (nueva.base === null) { nueva.base = ahora; nueva.ult = ahora; }
+  const ahora = H.foto();
+  if (nueva.base === null) { nueva.base = H.texto(ahora); nueva.ult = ahora; }
   else {
     /* El proyecto que se abre tiene que ser la cabeza de su rama. Al abrir,
        DAWning lo pone al día (huecos del Lanzador, campos nuevos…): eso no es
@@ -292,12 +326,12 @@ async function bitAlAbrir(j) {
     try { cab = bitEstado(bitCabeza()); } catch (e) { globalThis.calla?.(e) }
     if (b && b.vista != null && typeof b.presente === 'string' && nueva.pasos[b.vista]) {
       nueva.vista = b.vista; nueva.presente = b.presente;
-    } else if (cab !== ahora) {
+    } else if (!H.igual(cab, ahora)) {
       const k = bitCabeza();
-      if (k < 0) nueva.base = ahora;
+      if (k < 0) nueva.base = H.texto(ahora);
       else {
         const q = nueva.pasos[k], pa = bitEstado(q.pa);
-        q.d = bitDif(JSON.parse(pa), JSON.parse(ahora)) || { o: {} };
+        q.d = bitDif(JSON.parse(pa), H.objeto(ahora)) || { o: {} };
         if (k < nueva.zN) { nueva.z = null; nueva.zN = 0; }
       }
       nueva.cache.clear();
@@ -308,7 +342,7 @@ async function bitAlAbrir(j) {
   nueva.ses.push({ t0: Date.now(), t1: Date.now(), n: 0 });
   if (BITUI.abierto) BITUI.programar();
 }
-function bitNuevo() { BIT = bitVacia(); BIT.base = H.snapshot(); BIT.ult = BIT.base; bitSesion(); if (BITUI.abierto) BITUI.programar(); }
+function bitNuevo() { BIT = bitVacia(); BIT.ult = H.foto(); BIT.base = H.texto(BIT.ult); bitSesion(); if (BITUI.abierto) BITUI.programar(); }
 /* Los audios de ahora, sin los de la bitácora (para no darle vueltas). */
 function usedBuffersPropios() { const b = BIT; BIT = null; try { return usedBuffers(); } finally { BIT = b; } }
 

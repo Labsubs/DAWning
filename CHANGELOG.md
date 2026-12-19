@@ -2,6 +2,21 @@
 
 All notable changes to DAWning are listed here. Versions follow `MAJOR.MINOR` (with a `.PATCH` for smaller releases); before 1.0, a minor version can change anything.
 
+## [0.9.4] — 2026-12-19
+
+### New
+
+- **AAF import and export**, to move sessions to and from Pro Tools, Media Composer, Premiere, Resolve and other programs that read AAF. File ▸ Import AAF… opens a session with its tracks, clips and markers; you can also drop a `.aaf` (with its audio files, or a folder that holds both) on the arrangement. File ▸ Export ▸ Export AAF… writes the arrangement with the audio inside: instrument tracks, and clips the other program could not play the same (stretched, transposed or with the sampler colour), are rendered first. AAF works in time, not beats, so an imported session opens at 120 BPM; MIDI notes do not fit in AAF, and the dialog offers to save them as `.mid`. Checked against the 65 test sessions of LibAAF and with pyaaf2; not yet tried in Pro Tools itself.
+
+### Large projects
+
+Tested with a 200-track, one-hour project (121 tracks playing at once), on a Mac at 48 kHz with 128-sample buffers.
+
+- **Undo and the Log** keep one snapshot per track and share the tracks that did not change: 100 undo steps went from 3.6 GB to 0.55 GB, and the Log no longer costs memory of its own.
+- **Engine**: exact shortcuts for a Delay at 0, a Gain at 1 (it passes the sound on without copying it), meters and silence, and parameters that do not move are no longer recomputed each block, bit-for-bit the same output. The look-ahead of the native engine no longer drops below four large blocks (15 blocks at 48 kHz with 128-sample buffers), which is what kept a big project from playing cleanly.
+- **Drawing**: selecting a track, a channel or a clip only changes what is highlighted, instead of drawing every track again; switching between Arrangement, Mixer and Launcher draws only what you see, and zooming draws once per frame. With 200 tracks none of these stops the sound any more.
+- **No glitch on the first play**: the first play of a big project used to stutter for a second while every track got going. Now, when you open a project, as soon as the engine is idle DAWning plays a fraction of a second from the playhead with its output muted, sending nothing to MIDI devices and without moving the interface, and stops. Pressing play earlier cuts it short and you hear your play at once.
+
 ## [0.9.3] — 2026-12-18
 
 ### New

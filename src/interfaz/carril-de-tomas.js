@@ -592,6 +592,12 @@ function renderLanes() {
      esta misma cuenta desde el principio; al ancho se le había olvidado. */
   const W = Math.max(totalBeats() * V.ppb, wrap.clientWidth), H = trackY(P.tracks.length) + vcaArrAlto();
   lanes.style.width = W + 'px'; lanes.style.height = Math.max(H, wrap.clientHeight) + 'px';
+  /* El zoom deja apuntado dónde tiene que quedar el desplazamiento (ver «EL
+     ZOOM, UNA VEZ POR FOTOGRAMA»): se pone aquí, con el ancho nuevo ya puesto y
+     antes de mirar qué clips se ven. `_sx` es el desplazamiento con el que se
+     decidió; el onscroll de #lanesWrap vuelve a pintar al alejarse medio ancho
+     de él. */
+  zoomAnclar(wrap); lanes._sx = wrap.scrollLeft;
 
   /* Antes esto eliminaba y recreaba cada carril, cada clip y cada canvas, y
      redibujaba la forma de onda de todos ellos, sin descartar lo que queda fuera
@@ -603,6 +609,16 @@ function renderLanes() {
   const vis0 = wrap.scrollLeft / V.ppb, vis1 = (wrap.scrollLeft + wrap.clientWidth) / V.ppb;
   const MARGEN = (wrap.clientWidth || 800) / V.ppb;   // un ancho de pantalla a cada lado
   const b0 = vis0 - MARGEN, b1 = vis1 + MARGEN;
+  /* (19-dic-2026) Y en vertical, lo mismo. Con 200 pistas, cambiar la altura
+     (zoomV) redibujaba el lienzo de todos los clips del ancho que se ve, de las
+     200 pistas, para enseñar ocho: ~70 ms de los ~100 del pintado. Ahora los
+     clips de las pistas a más de una pantalla de lo que se ve no se pintan;
+     el carril sí, que es barato y pintarSeleccion() cuenta con él. `_sy` es el
+     desplazamiento con el que se decidió: el onscroll de #lanesWrap vuelve a
+     pintar al alejarse media pantalla de él. */
+  const sy = wrap.scrollTop, alto = wrap.clientHeight || 800;
+  const y0V = sy - alto, y1V = sy + 2 * alto;
+  lanes._sy = sy;
 
   if (!lanes._cache) lanes._cache = new Map();
   const cache = lanes._cache, vivos = new Set();
@@ -614,7 +630,7 @@ function renderLanes() {
     const th = TH_BASE(t);
     const lane = el('div', 'lane' + (t.type === 'midi' ? ' midi' : ''));
     lane.style.top = trackY(i) + 'px'; lane.style.height = th + 'px';
-    lane.dataset.i = i;
+    lane.dataset.i = i; lane._t = t;   // (19-dic-2026) para pintarSeleccion(): de qué pista es
     lanes.appendChild(lane);
     /* Congelada: una raya bajo el carril donde suena su audio, cola incluida. */
     { const kc = congClip(t);
@@ -622,8 +638,9 @@ function renderLanes() {
     if (t.autoView) lanes.appendChild(construirCarrilAuto(t, i, trackY(i) + th, W));
     const nT = filasDeTomas(t);
     if (nT) construirCarrilTomas(lanes, t, trackY(i) + th + (t.autoView ? AUTO_H : 0), nT);
+    const fueraV = trackY(i) + th < y0V || trackY(i) > y1V;   // la pista, fuera de la vista
     t.clips.forEach(c => {
-      if (c.start + c.len < b0 || c.start > b1) return;      // fuera de la vista
+      if (fueraV || c.start + c.len < b0 || c.start > b1) return;      // fuera de la vista
       vivos.add(c.id);
       const looped = !!c.loop;
       const cw = Math.max(6, c.len * V.ppb), chh = th - 5 - 13;

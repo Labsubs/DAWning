@@ -34,7 +34,7 @@
    los paquetes de Linux, `.pieza(donde)` y `.resumir(release)`. */
 Object.defineProperties(globalThis, { VIGIA: { get: () => VIGIA, enumerable: true, configurable: true } });
 
-const DAWNING_VERSION = '0.9.3.1';
+const DAWNING_VERSION = '0.9.4';
 const CFG = {
   api: 'https://api.github.com/repos/Labsubs/DAWning/releases/latest',
   claveOn: 'dawning.vigia', claveSalta: 'dawning.vigia.salta', claveUltima: 'dawning.vigia.ultima',

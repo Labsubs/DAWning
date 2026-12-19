@@ -404,6 +404,7 @@ async function loadEnvelope(j, fetchAsset, blobAsset) {
 
   /* Fase 2: sustituir, con la sesión anterior guardada para poder volver. */
   const anterior = { P };
+  if (typeof calentarFin === 'function') calentarFin('para');   // EL PLAY DE CALENTAR del proyecto de antes, si iba
   H.push();
   P = proj; E.P = P; tempoInvalidar();
   E.lz.clear(); E.lzTempos = []; V.lzSel = null;
@@ -496,6 +497,9 @@ async function loadEnvelope(j, fetchAsset, blobAsset) {
   if (typeof rmpReabrirDisco === 'function') rmpReabrirDisco(true);
   await bitAlAbrir(j);                                    // BITÁCORA: la suya, o una que empieza aquí
   setTimeout(() => { try { diaAlAbrir(); } catch (e) { globalThis.calla?.(e) } }, 1200);   // DIARIO DE SESIÓN: la tarjeta
+  /* EL PLAY DE CALENTAR (reloj-del-planificador.js): para que el primer play
+     de verdad no corte, uno callado en cuanto el motor esté tranquilo. */
+  if (typeof calentarArranque === 'function') calentarArranque();
   return missing;
 }
 

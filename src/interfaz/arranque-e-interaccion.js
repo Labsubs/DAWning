@@ -1,6 +1,6 @@
 /* ============================ ARRANQUE E INTERACCIÓN ============================ */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { makeDrag, ppbMin, zoomH, zoomV, lzNodos, lzAsegurar, lzCompas0, lzNuevoMidi, lzPonerAudio, lzSeleccionar, lzPararPista, lzLanzarEscena, lzPararTodo, lzSobreConmutar, lzTomasModoConmutar, lzSobreBotones, lzSobreRep, lzSobreCerrarTodas, lzTomaPoner, lzTomasItems, lzTomasDialogo, lzSoltarHueco, lzSgReloj, lzSgDialogo, lzSgDialogoEscena, lzSgEncadenar, lzItemsLanzamiento, lzGrabandoEn, lzRecAbrirAudio, lzRecNatEmpezar, lzRecNatCerrar, lzRecNota, lzRecMeter, lzRecFin, lzRecDescartar, lzRecClip, lzRecPararTodo, lzRecCorrer, lzVolverAlArreglo, lzHayLanzador, lzInsertarEscena, lzBorrarEscena, lzBorrarSel, volcarDesde, lzHuecoLibre, volcarClip, lzGrabarEmpezar, lzGrabarFin, lzGrabarAviso, lzVolverTrasGrabar, lzGrabPlan, lzGrabCerrar, lzGrabVivo, lzSelClips, lzEscenaAlFinal, lzSeleccionarTodo, lzDuplicarSel, lzCopiar, lzPegar, lzRenombrar, lzMuestras, lzMenuClip, lzPonerTempoEscena, lzTempoAhora, lzCampoTempo, lzSoltar, renderLanzador, lzPintar, lzPintarUnaVez });
+Object.assign(globalThis, { makeDrag, ppbMin, zoomH, zoomV, zoomHEn, zoomAnclar, lzNodos, lzAsegurar, lzCompas0, lzNuevoMidi, lzPonerAudio, lzSeleccionar, lzPararPista, lzLanzarEscena, lzPararTodo, lzSobreConmutar, lzTomasModoConmutar, lzSobreBotones, lzSobreRep, lzSobreCerrarTodas, lzTomaPoner, lzTomasItems, lzTomasDialogo, lzSoltarHueco, lzSgReloj, lzSgDialogo, lzSgDialogoEscena, lzSgEncadenar, lzItemsLanzamiento, lzGrabandoEn, lzRecAbrirAudio, lzRecNatEmpezar, lzRecNatCerrar, lzRecNota, lzRecMeter, lzRecFin, lzRecDescartar, lzRecClip, lzRecPararTodo, lzRecCorrer, lzVolverAlArreglo, lzHayLanzador, lzInsertarEscena, lzBorrarEscena, lzBorrarSel, volcarDesde, lzHuecoLibre, volcarClip, lzGrabarEmpezar, lzGrabarFin, lzGrabarAviso, lzVolverTrasGrabar, lzGrabPlan, lzGrabCerrar, lzGrabVivo, lzSelClips, lzEscenaAlFinal, lzSeleccionarTodo, lzDuplicarSel, lzCopiar, lzPegar, lzRenombrar, lzMuestras, lzMenuClip, lzPonerTempoEscena, lzTempoAhora, lzCampoTempo, lzSoltar, renderLanzador, lzPintar, lzPintarUnaVez });
 Object.defineProperties(globalThis, { LZ_ARRASTRE: { get: () => LZ_ARRASTRE, set: v => { LZ_ARRASTRE = v; }, enumerable: true, configurable: true }, lzLanzar: { get: () => lzLanzar, set: v => { lzLanzar = v; }, enumerable: true, configurable: true }, LZSOB: { get: () => LZSOB, enumerable: true, configurable: true }, lzTomasModo: { get: () => lzTomasModo, enumerable: true, configurable: true }, LZREC: { get: () => LZREC, enumerable: true, configurable: true }, lzGrabable: { get: () => lzGrabable, enumerable: true, configurable: true }, lzGrabarHueco: { get: () => lzGrabarHueco, set: v => { lzGrabarHueco = v; }, enumerable: true, configurable: true }, lzRecComp: { get: () => lzRecComp, enumerable: true, configurable: true }, LZ_PORTA: { get: () => LZ_PORTA, set: v => { LZ_PORTA = v; }, enumerable: true, configurable: true }, lzClonar: { get: () => lzClonar, enumerable: true, configurable: true } });
 /* `alEmpezar` (15-dic-2026): se llama UNA vez, al primer movimiento de cada
    arrastre —donde va el H.push() de un campo del proyecto—, y el `change` que
@@ -50,14 +50,46 @@ function ppbMin() {
   const ancho = Math.max(100, (w && w.clientWidth) || 800) - 20;
   return Math.max(1e-3, Math.min(1.5, ancho / totalBeats()));
 }
+/* EL ZOOM, UNA VEZ POR FOTOGRAMA (19-dic-2026, Labsubs con el proyecto de 200
+   pistas sonando: «también ocurrían [los parones] al cambiar de vista o activar
+   los zooms de pista»). zoomH() y zoomV() pintaban los carriles —zoomV también
+   las cabeceras— en el acto, a cada paso, y un pellizco del trackpad o la rueda
+   con ⌘ mandan decenas de pasos por segundo. Con 200 pistas cada pintado cuesta
+   80–150 ms: el hilo de la página no soltaba, el planificador se quedaba sin
+   turno y el sonido se paraba. Ahora un paso sólo cambia la escala y apunta qué
+   pulso tiene que quedar bajo qué píxel (`ZOOM_ANCLA`); el pintado lo pide
+   invalidar() y lo hace repintar() una vez por fotograma, con todos los pasos
+   que hayan llegado juntos. renderLanes() pone el desplazamiento del ancla
+   ANTES de decidir qué clips se ven (`zoomAnclar`).
+   Dos pasos antes del pintado se encadenan bien: el segundo mide el pulso bajo
+   el puntero con el desplazamiento que dejará el primero (`zoomScroll`), no con
+   el que todavía enseña la pantalla. */
+let ZOOM_ANCLA = null;   // { b: pulso, px: píxel desde el borde izquierdo de #lanesWrap }
+function zoomScroll(w) { return ZOOM_ANCLA ? Math.max(0, ZOOM_ANCLA.b * V.ppb - ZOOM_ANCLA.px) : w.scrollLeft; }
+/* Zoom horizontal con el pulso que hay bajo el píxel `px` quieto. */
+function zoomHEn(px, f) {
+  const w = $('#lanesWrap'); if (!w) return;
+  const ppb = clamp(V.ppb * f, ppbMin(), 400);
+  if (ppb === V.ppb) return;
+  /* Con el arreglo oculto (otra vista, una superficie de control que hace zoom)
+     no hay píxeles que medir: se cambia la escala y el desplazamiento se queda. */
+  if (w.clientWidth) ZOOM_ANCLA = { b: (zoomScroll(w) + px) / V.ppb, px };
+  V.ppb = ppb;
+  invalidar('lanes');
+}
+/* La llama renderLanes() con el ancho de los carriles ya puesto. */
+function zoomAnclar(w) {
+  if (!ZOOM_ANCLA) return;
+  const a = ZOOM_ANCLA; ZOOM_ANCLA = null;
+  w.scrollLeft = Math.max(0, a.b * V.ppb - a.px);
+}
 function zoomH(f) {
-  const w = $('#lanesWrap'), cb = (w.scrollLeft + w.clientWidth / 2) / V.ppb;
-  V.ppb = clamp(V.ppb * f, ppbMin(), 400);
-  renderLanes(); w.scrollLeft = Math.max(0, cb * V.ppb - w.clientWidth / 2);
+  const w = $('#lanesWrap'); if (!w) return;
+  zoomHEn(w.clientWidth / 2, f);
 }
 function zoomV(f) {
   V.vz = clamp(V.vz * f, 0.3, 4);
-  renderHeads(); renderLanes();
+  invalidar('heads', 'lanes');
 }
 /* ============================================================================
    LANZADOR · la vista

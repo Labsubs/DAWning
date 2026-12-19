@@ -5,10 +5,10 @@
 | You have | Use |
 |---|---|
 | Any computer with Chrome (or Edge, Brave, Arc) | `dawning.html` |
-| A Mac with Apple silicon | `DAWning-0.9.3.1-macOS.dmg` → **DAWning (Mac)**, the native app |
-| An Intel Mac, or DAWning (Mac) gives you trouble | **DAWning (Chrome)**, in the `.dmg` or in `DAWning-0.9.3.1-Chrome-macOS.zip` |
+| A Mac with Apple silicon | `DAWning-0.9.4-macOS.dmg` → **DAWning (Mac)**, the native app |
+| An Intel Mac, or DAWning (Mac) gives you trouble | **DAWning (Chrome)**, in the `.dmg` or in `DAWning-0.9.4-Chrome-macOS.zip` |
 | Linux on x86-64 or ARM64 | The `.AppImage` or the `.deb` → **DAWning (Linux)**, the native app ([Installing on Linux](installation-linux.md)) |
-| Windows 10 or 11 on x86-64 (preview) | `DAWning-0.9.3.1-windows-x64-Setup.exe` → **DAWning (Windows)** ([Installing on Windows](installation-windows.md)) |
+| Windows 10 or 11 on x86-64 (preview) | `DAWning-0.9.4-windows-x64-Setup.exe` → **DAWning (Windows)** ([Installing on Windows](installation-windows.md)) |
 
 They are all the same DAWning: same interface, same devices, same `.dawning` projects. What changes is the audio engine.
 

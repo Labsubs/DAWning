@@ -81,6 +81,7 @@ const ES_NODE = typeof process !== 'undefined' && process && process.versions &&
 const X86 = W.ARQ_GRAFO ? W.ARQ_GRAFO === 'x86' : !(ES_NODE && (process.arch === 'arm64' || process.arch === 'arm'));
 const MAC = W.SO_GRAFO ? W.SO_GRAFO === 'mac' : !!(ES_NODE && process.platform === 'darwin');
 const T_SET = 0, T_LIN = 1, T_EXP = 2, T_TGT = 3, T_CUR = 4, T_CEND = 5, T_CAN = 6, T_FIN = 7;
+const QUIETOS = [1, 1, 1, 0, 0, 1, 0, 0];   // (19-dic-2026) los que, ya pasados, dejan el parámetro quieto (Param.calcular)
 const TC_CONV = 10, UMBRAL_TGT = fr(4.539992976248485e-05);
 function evt(tipo, v, t) {
   return { tipo, v: fr(v), t, v0: 0, tl: 0, tc: 0, dur: 0, curva: null, cpps: 0, cfin: 0, guardado: null, cancelado: false };
@@ -109,10 +110,12 @@ class Param {
     this.ent = [];       // conexiones { n: nodo, o: salida }
     this.buf = null; this.uno = new Float32Array(1); this.cte = true; this.ultimo = this.v;
     this.siempre = false; // el nodo pide siempre el bloque entero si es a-rate (DelayNode)
+    this.quieto = 0;      // (19-dic-2026) ver calcular()
   }
   clamp(x) { return x >= this.max ? this.max : x <= this.min ? this.min : x; }
   /* ------------------------------------------------- órdenes de la página -- */
   evento(m, ahora, f, sr) {
+    this.quieto = 0;
     const [tipo, a, b, c] = m;
     if (f === undefined) { sr = sr || 48000; f = Math.round(ahora * sr); }
     const T = t => (t < ahora ? ahora : t);             // ClampedToCurrentTime
@@ -235,6 +238,7 @@ class Param {
   }
   /* Calcula el bloque [f0, f0+n). `sr` la frecuencia. */
   calcular(f0, n, sr) {
+    if (this.quieto === n && !this.ent.length) return this.buf;
     if (!this.buf || this.buf.length !== n) this.buf = new Float32Array(n);
     const precisa = this.rate === 'a' && (this.siempre || this.muestraAMuestra(f0, n, sr));
     let vals;
@@ -266,6 +270,18 @@ class Param {
     }
     this.cte = !precisa;
     this.ultimo = this.buf[precisa ? n - 1 : 0];
+    /* (19-dic-2026, proyecto grande) QUIETO: sin nada conectado y sin eventos,
+       o con uno solo que ya pasó hace más de bloque y medio (el último de
+       una automatización, un valor puesto), el bloque que viene sale igual
+       que éste: rangoImpl() lo resuelve en HandleAllEventsInThePast, que
+       rellena con el valor de ahora y no toca nada más (la misma comparación,
+       con rq = n y ct = f0 / sr; con el tiempo, sigue siendo cierta). Así
+       que hasta el próximo evento (evento() lo apaga), una conexión o un
+       bloque de otro tamaño, se devuelve el búfer tal cual: sólo lo escribe
+       calcular(). Uno con su objetivo (T_TGT) o una curva, no. Eran 2.600 de
+       los 5.600 parámetros de cada bloque con 121 pistas. */
+    const ev = this.ev;
+    this.quieto = !this.ent.length && !this.nuevos.size && (!ev.length || (ev.length === 1 && QUIETOS[ev[0].tipo] === 1 && ev[0].t + 1.5 * n / sr < f0 / sr)) ? n : 0;
     return this.buf;
   }
   /* ValuesForFrameRange: la línea de tiempo y el recorte; devuelve el último. */
@@ -472,7 +488,7 @@ const PROPAGA = SALTA_CEROS && !(typeof process !== 'undefined' && process.env &
 /* (18-dic-2026) Un búfer del bloque, a cero. Con bloques de 32, `fill(0)` (una
    llamada a la función de V8, que no se mete en línea) costaba más que el
    bucle: era un 14 % de prepararBloque. Lo mismo, bit a bit. */
-function aCero(x, n) { for (let i = 0; i < n; i++) x[i] = 0; }
+function aCero(x, n) { x.fill(0, 0, n); }   // (19-dic-2026) de un golpe: cuatro veces más rápido que muestra a muestra
 function mezclarEn(dst, ndst, src, nsrc, n, interp) {
   if (nsrc === ndst) { for (let c = 0; c < ndst; c++) { const d = dst[c], s = src[c]; for (let i = 0; i < n; i++) d[i] += s[i]; } return; }
   if (interp === 'speakers') {
@@ -630,12 +646,50 @@ class Paso extends Nodo {
 }
 
 class Gain extends Nodo {
-  constructor(g, id, o) { super(g, id, 1, 1, o); this.params.gain = new Param(1, -3.4028234663852886e38, 3.4028234663852886e38); }
+  constructor(g, id, o) { super(g, id, 1, 1, o); this.params.gain = new Param(1, -3.4028234663852886e38, 3.4028234663852886e38); this.propia = this.sal[0]; this.pasa = null; this.pasaK = 0; }
+  /* (19-dic-2026, proyecto grande, 2.ª parte) Con UNA entrada, de sus mismos
+     canales, y el volumen a 1 y fijo (sin nada conectado al parámetro), la
+     salida ES la del nodo de delante: ni se copia a su bus (el 0 + x de
+     prepararBloque era la línea más cara del motor con 121 pistas) ni se
+     toca. Lo de delante ya está hecho en este bloque (`y.f === f0`; en un
+     ciclo no, y se copia como siempre) y nadie lo vuelve a escribir hasta el
+     bloque siguiente. Un Remoto no: lo suyo es de la ranura, que llena otro
+     hilo. Lo que llega es lo mismo bit a bit, salvo el signo de un cero
+     (−0 pasa como −0), que el siguiente bus deja en +0 (0 + −0 = 0). Si no
+     se puede, lo mismo que Nodo.prepararBloque con una entrada. */
+  prepararBloque(f0, n) {
+    this.pasa = null;
+    const l = this.ent[0], p = this.params.gain;
+    if (l.length !== 1 || p.ent.length) { super.prepararBloque(f0, n); return; }
+    const c = l[0], y = c.n;
+    if (y.muerto || y instanceof Remoto) { super.prepararBloque(f0, n); return; }
+    y.tirar(f0, n);
+    p.calcular(f0, n, this.g.sr);
+    const b = this.bus[0], kc = y.canalesSalida(c.o), m = kc > 1 ? kc : 1;
+    const nc = this.ccm === 'explicit' ? this.cc : this.ccm === 'clamped-max' ? Math.min(m, this.cc) : m;
+    b.nc = nc; b.mudo = true; this.marcadas = false;
+    const muda = PROPAGA && y.mudas[c.o], src = y.salida(c.o), k = Math.min(kc, src.length);
+    if (!muda && k === nc && src[0].length === n && p.cte && p.buf[0] === 1 && y.f === f0) { this.pasa = src; this.pasaK = k; b.mudo = false; return; }
+    const cs = this.canales(b.c, nc, n);
+    if (!muda && k && src[0].length === n) {
+      if (k === nc) { for (let q = 0; q < nc; q++) { const d = cs[q], x = src[q]; for (let j = 0; j < n; j++) d[j] = 0 + x[j]; } }
+      else { for (let q = 0; q < nc; q++) aCero(cs[q], n); mezclarEn(cs, nc, src, k, n, this.ci); }
+      b.mudo = false;
+    } else for (let q = 0; q < nc; q++) aCero(cs[q], n);
+  }
   procesar(f0, n) {
+    if (this.pasa) { this.sal[0] = this.pasa; this.nsal[0] = this.pasaK; return; }
     const b = this.bus[0], nc = b.nc || 1;
+    this.sal[0] = this.propia;
     if (b.mudo) { this.ponerSalida(0, nc, n); this.callada(); return; }            // (6c) también sin nada conectado
     const p = this.params.gain;
     if (p.cte && p.buf[0] === 0) { this.ponerSalida(0, nc, n); this.callada(); return; }
+    /* (19-dic-2026, proyecto grande) A 1 y fijo, la salida ES su bus (x · 1 =
+       x, bit a bit, también −0 y NaN): sin copiar ni multiplicar. El bus es
+       suyo y no se vuelve a escribir hasta su bloque siguiente (como la
+       ranura de Remoto). Más de la mitad de los 4.739 Gain del proyecto de
+       200 pistas están así (el 15 % del motor). */
+    if (p.cte && p.buf[0] === 1) { this.sal[0] = b.c; this.nsal[0] = nc; return; }
     const s = this.salidaEntera(0, nc, n);
     if (p.cte) { const k = p.buf[0]; for (let c = 0; c < nc; c++) { const d = s[c], x = b.c[c]; for (let i = 0; i < n; i++) d[i] = x[i] * k; } }
     else { const g = p.buf; for (let c = 0; c < nc; c++) { const d = s[c], x = b.c[c]; for (let i = 0; i < n; i++) d[i] = x[i] * g[i]; } }
@@ -706,6 +760,8 @@ class Merger extends Nodo {
    posición de lectura sale en coma flotante de 32 bits (medido: el factor de
    interpolación de Chromium va a saltos de 1/256 con un retardo máximo de 1 s):
    w + L − D, con w + L entre L y 2L. */
+/* (19-dic-2026) ¿todo el bloque de un parámetro a 0 o por debajo? (NaN, no) */
+function todoCero(v, n) { for (let i = 0; i < n; i++) if (!(v[i] <= 0)) return false; return true; }
 class Delay extends Nodo {
   constructor(g, id, o) {
     super(g, id, 1, 1, o);
@@ -731,10 +787,30 @@ class Delay extends Nodo {
     if (cero && this.ceros >= L) { this.ponerSalida(0, nc, n); this.w = (this.w + n) % L; this.callada(); return; }
     const s = this.salidaEntera(0, nc, n);
     const p = this.params.delayTime, sr = Math.fround(this.g.sr), fr = Math.fround, max = this.max;
+    /* (19-dic-2026, proyecto grande) Retardo fijo a 0 (o por debajo, que se
+       recorta a 0): la compensación de latencia de las pistas y envíos sin
+       latencia, 712 de los 718 Delay del proyecto de 200 pistas, el 17 % del
+       motor. Con D = 0 la lectura cae justo donde se acaba de escribir
+       (rp = w, sin redondeo: w + L < 2^24) y el factor es 0, así que la
+       fórmula de abajo se queda en s1 + 0 · (s2 − s1), con s1 la entrada de
+       esa muestra y s2 la siguiente del anillo. Es lo mismo bit a bit (el
+       signo de un cero y los NaN incluidos) sin el índice ni la
+       interpolación. NaN no entra aquí (NaN <= 0 es falso). El retardo de
+       un DelayNode se calcula siempre muestra a muestra (`siempre`): se mira
+       el bloque entero, salvo sin eventos ni nada conectado, que es su valor. */
+    const cero0 = p.cte ? p.buf[0] <= 0 : !p.ev.length && !p.ent.length ? p.v <= 0 : todoCero(p.buf, n);
     for (let c = 0; c < nc; c++) {
       const a = this.anillos[c], x = b.nc ? b.c[c] : null, d = s[c];
       let w = this.w;
-      for (let i = 0; i < n; i++) { a[w] = x ? x[i] : 0; if (++w === L) w = 0; }
+      /* el anillo, de un golpe si no da la vuelta (lo mismo que muestra a muestra) */
+      if (w + n <= L) { if (x) a.set(x, w); else a.fill(0, w, w + n); w += n; if (w === L) w = 0; }
+      else for (let i = 0; i < n; i++) { a[w] = x ? x[i] : 0; if (++w === L) w = 0; }
+      if (cero0) {
+        const sig = a[w];           // la de después del bloque: la s2 de su última muestra
+        if (x) { const m = n - 1; for (let i = 0; i < m; i++) { const s1 = x[i]; d[i] = s1 + 0 * fr(x[i + 1] - s1); } const s1 = x[m]; d[m] = s1 + 0 * fr(sig - s1); }
+        else { d.fill(0, 0, n - 1); d[n - 1] = 0 + 0 * fr(sig); }   // 0 + (−0) = 0, como la fórmula
+        continue;
+      }
       w = this.w;
       for (let i = 0; i < n; i++) {
         let dt = p.cte ? p.buf[0] : p.buf[i]; if (dt < 0) dt = 0; if (dt > max) dt = max;
@@ -925,15 +1001,24 @@ class Shaper extends Nodo {
 /* Analizador: deja pasar y guarda las últimas `fftSize` muestras (a mono)
    para la página, que hace la FFT ella (ver ContextoNativo). */
 class Analyser extends Nodo {
-  constructor(g, id, o) { super(g, id, 1, 1, Object.assign({ channelCount: 2, channelCountMode: 'max' }, o)); this.fftSize = (o && o.fftSize) || 2048; this.anillo = new Float32Array(32768); this.w = 0; this.subs = 0; }
+  constructor(g, id, o) { super(g, id, 1, 1, Object.assign({ channelCount: 2, channelCountMode: 'max' }, o)); this.fftSize = (o && o.fftSize) || 2048; this.anillo = new Float32Array(32768); this.w = 0; this.subs = 0; this.propia = this.sal[0]; }
+  /* (19-dic-2026, proyecto grande: 390 medidores) La salida es la entrada
+     tal cual: el bus mismo, como en Gain a 1, en vez de ponerla a cero y
+     copiarla. El anillo mide 32768 (potencia de 2): la vuelta con una
+     máscara en vez del resto; los mismos valores. */
   procesar(f0, n) {
-    const b = this.bus[0], nc = b.nc || 1, s = this.ponerSalida(0, nc, n), a = this.anillo, M = a.length;
-    if (b.mudo) { for (let i = 0; i < n; i++) { a[this.w] = 0; this.w = (this.w + 1) % M; } this.callada(); return; }   // (6c) también sin nada conectado
-    for (let c = 0; c < nc; c++) s[c].set(b.c[c]);
-    for (let i = 0; i < n; i++) {
+    const b = this.bus[0], nc = b.nc || 1, a = this.anillo, M = a.length, K = M - 1;
+    this.sal[0] = this.propia;
+    if (b.mudo) { this.ponerSalida(0, nc, n); let w = this.w; if (w + n <= M) { a.fill(0, w, w + n); w = (w + n) & K; } else for (let i = 0; i < n; i++) { a[w] = 0; w = (w + 1) & K; } this.w = w; this.callada(); return; }   // (6c) también sin nada conectado
+    this.sal[0] = b.c; this.nsal[0] = nc;
+    let w = this.w;
+    if (nc === 1) { const x = b.c[0]; for (let i = 0; i < n; i++) { a[w] = 0 + x[i]; w = (w + 1) & K; } }
+    else if (nc === 2) { const x = b.c[0], y = b.c[1]; for (let i = 0; i < n; i++) { a[w] = (0 + x[i] + y[i]) / 2; w = (w + 1) & K; } }
+    else for (let i = 0; i < n; i++) {
       let v = 0; for (let c = 0; c < nc; c++) v += b.c[c][i];
-      a[this.w] = nc === 1 ? v : v / nc; this.w = (this.w + 1) % M;
+      a[w] = v / nc; w = (w + 1) & K;
     }
+    this.w = w;
   }
   foto() {
     const N = Math.min(this.fftSize, this.anillo.length), r = new Float32Array(N), M = this.anillo.length;

@@ -141,6 +141,13 @@ input.marcaNombre{position:fixed;z-index:60;width:150px;box-sizing:border-box;pa
   width:106px;flex:none;border-right:1px solid var(--bisel);background:var(--panel);
   display:flex;flex-direction:column;min-height:0;
 }
+/* (19-dic-2026) Las tiras que no se ven no se maquetan ni se dibujan: con 200
+   pistas, enseñar el mezclador eran ~200 ms maquetando tiras fuera de la
+   pantalla, con el sonido parado. El ancho es fijo y el alto lo da la fila, así
+   que el hueco que guardan mientras tanto es el suyo. OJO: la tira recorta lo
+   que se le salga y es la referencia de lo `position:fixed` de dentro; nada
+   suyo se sale (los menús y los avisos van al body). */
+.strip{content-visibility:auto}
 .strip.ret{background:var(--n2)}
 .strip.mst{background:var(--n3);border-left:2px solid var(--amber-lo)}
 .strip.mst .nm2{color:var(--amber);letter-spacing:.08em}

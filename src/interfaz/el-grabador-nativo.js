@@ -452,7 +452,7 @@ async function toggleRec(lz) {
   }
   /* Fuera de casa el mezclador sigue siendo el mezclador: si no se repinta,
      añadir un efecto o renombrar una pista no se vería en la otra ventana. */
-  if (V.view === 'mix' || mezcladorFuera()) renderMixer();
+  if (V.view === 'mix' || mezcladorFuera()) renderMixer(); else invalidar('mixer');
   REC.audio.forEach(e => { if (!e.interno && !e.nativo) { e.node.port.postMessage({ on: true, avisa: true }); e.t0rec = ctx.currentTime; } });
   const chs = REC.audio.map(e => e.daux ? `${e.t.name}←${dauxNombreFuente(e.t)}` : e.grupo ? `${e.t.name}←${T('lo que le llega')}` : `${e.t.name}←${e.nch === 2 ? 'canales ' + ((e.t.input.ch | 0) + 1) + '/' + ((e.t.input.ch | 0) + 2) : 'canal ' + ((e.t.input.ch | 0) + 1)}`);
   if (chs.length) toast(T('Grabando: ') + chs.join(' · '), 4000);

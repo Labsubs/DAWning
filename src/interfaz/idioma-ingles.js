@@ -2534,6 +2534,66 @@ RAIDS_MODELS.forEach(m => { if (EN[m] === undefined) EN[m] = m; });
   Object.keys(nuevas).forEach(k => { if (EN[k] === undefined) EN[k] = nuevas[k]; });
 })();
 
+/* AAF: importar y exportar una sesión (19-dic-2026). */
+(() => {
+  const nuevas = {
+    'Audios de más de dos canales: van los dos primeros': 'Audio with more than two channels: the first two go',
+    'Automatización de otros mandos: no viaja': 'Automation of other controls: does not travel',
+    'Clips con warp, transposición o motor de sampler: van renderizados': 'Clips with warp, transposition or the sampler engine: go rendered',
+    'Clips de más de dos canales: entran los dos primeros': 'Clips with more than two channels: the first two come in',
+    'Clips estéreo con canales distintos: entra el primero': 'Stereo clips with mismatched channels: the first comes in',
+    'Clips estéreo con un canal que no se pudo juntar: entra el primero': 'Stereo clips with a channel that could not be joined: the first comes in',
+    'Clips silenciados: no van': 'Muted clips: do not go',
+    'Clips sin el archivo de su audio': 'Clips without their audio file',
+    'Curvas de ganancia de clip: se quedan en un valor fijo': 'Clip gain curves: kept at a fixed value',
+    'Elige el archivo .aaf (y, si van aparte, sus audios con él)': 'Choose the .aaf file (and, if they are separate, its audio files with it)',
+    'Exportar AAF': 'Export AAF',
+    'Exportar AAF…': 'Export AAF…',
+    'Importar AAF…': 'Import AAF…',
+    'Fundidos con curva: van rectos': 'Curved fades: go straight',
+    'Fundidos cruzados': 'Crossfades',
+    'Grupos: sus pistas van sueltas': 'Groups: their tracks go loose',
+    'Guardar también las notas en MIDI…': 'Also save the notes as MIDI…',
+    'Importado de AAF': 'Imported from AAF',
+    'La cadena del máster: no viaja': 'The master chain: does not travel',
+    'No hay pistas de audio que exportar': 'There are no audio tracks to export',
+    'No se pudo abrir: ': 'Could not open: ',
+    'Paneo de clip': 'Clip pan',
+    'Pistas MIDI sin instrumento: no viajan': 'MIDI tracks without an instrument: do not travel',
+    'Pistas de audio con efectos: el audio va sin ellos': 'Audio tracks with effects: the audio goes without them',
+    'Pistas de audio con sus efectos renderizados': 'Audio tracks with their effects rendered',
+    'Pistas de instrumento: van renderizadas, con sus efectos': 'Instrument tracks: go rendered, with their effects',
+    'Pistas de instrumento sin sonido en el render: no van': 'Instrument tracks silent in the render: do not go',
+    'Pistas sin sonido en el render: no van': 'Tracks silent in the render: do not go',
+    'Pistas que no son de audio': 'Tracks that are not audio',
+    'Pistas silenciadas: van sin silenciar': 'Muted tracks: go unmuted',
+    'Preparando los audios…': 'Preparing the audio…',
+    'Renderizados en el audio de la pista': 'Rendered into the track’s audio',
+    'Renderizando los clips con warp o transposición': 'Rendering the clips with warp or transposition',
+    'Retornos y envíos: no viajan': 'Returns and sends: do not travel',
+    'Sesión AAF y sus audios': 'AAF session and its audio',
+    'Sin ellos: el audio original, para mezclar allí': 'Without them: the original audio, to mix over there',
+    'Suéltalos en el arreglo con el .aaf, o búscalos con Archivo ▸ Revincular audios que faltan…': 'Drop them onto the arrangement with the .aaf, or find them with File ▸ Relink missing audio…',
+    'Transiciones que no son un fundido de audio': 'Transitions that are not an audio fade',
+    'Viajan las pistas de audio con sus clips, fundidos y ganancia, su volumen y su paneo con la automatización, y los marcadores. El audio va dentro del archivo, en 24 bits.': 'The audio tracks travel with their clips, fades and gain, their volume and pan with the automation, and the markers. The audio goes inside the file, at 24 bits.',
+    'escrito por': 'written by',
+    'pista de instrumento va renderizada.': 'instrument track goes rendered.',
+    'pistas de instrumento van renderizadas.': 'instrument tracks go rendered.',
+    'Efectos que no viajan': 'Effects that do not travel',
+    'Efectos de las pistas de audio': 'Audio tracks’ effects',
+    'Los efectos de DAWning no existen en el otro programa': 'DAWning’s effects do not exist in the other program',
+    'el AAF no lleva contenido': 'the AAF has no content',
+    'el AAF no lleva ninguna composición': 'the AAF has no composition',
+    'el AAF no lleva pistas de audio': 'the AAF has no audio tracks',
+    'no es un archivo AAF (falta la firma de archivo compuesto)': 'not an AAF file (the compound file signature is missing)',
+    'archivo compuesto sin raíz': 'compound file without a root',
+    'cadena de sectores rota': 'broken sector chain',
+    'el archivo compuesto no lleva un Header de AAF': 'the compound file has no AAF Header',
+    'propiedades en big-endian: no se saben leer': 'big-endian properties: cannot be read'
+  };
+  Object.keys(nuevas).forEach(k => { if (EN[k] === undefined) EN[k] = nuevas[k]; });
+})();
+
 /* El diccionario va ARRIBA de `T()` a propósito: `const` tiene zona muerta
    temporal, así que un `typeof EN` escrito antes de la declaración no devuelve
    'undefined' —lanza—. Aquí no hay forma de equivocarse. */

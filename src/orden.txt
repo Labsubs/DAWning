@@ -437,6 +437,11 @@ src/interfaz/abrir-recientes.js
 src/interfaz/midi-estandar.js
 src/interfaz/dawproject.js
 src/interfaz/racks-las-cadenas-en-dawproject.js
+# AAF (19-dic-2026): el modelo, generado por _parches/aaf/modelo.py (no se edita a mano), el formato, importar y exportar
+datos/generado/aaf-modelo.js
+src/interfaz/aaf-formato.js
+src/interfaz/aaf-importar.js
+src/interfaz/aaf-exportar.js
 src/interfaz/ableton-para-mac.js
 src/interfaz/ableton-link.js
 src/interfaz/exportacion.js

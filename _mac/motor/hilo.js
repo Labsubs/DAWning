@@ -35,6 +35,17 @@ const port = D.puerto, B = D.B, SR = D.sr, NIN = D.nin | 0, NOUT = Math.max(2, D
 const log = s => parentPort.postMessage({ log: s });
 
 let SRC = null, g = null, suspendido = false, prueba = null, fTotal = 0;
+/* (19-dic-2026) LA SALIDA CALLADA, para EL PLAY DE CALENTAR de la página
+   (reloj-del-planificador.js). `{o:'mudo', on:true}` deja el aparato en
+   silencio mientras todo se sigue calculando igual; `{o:'mudo', on:false}`
+   lo suelta ya, y con `max` (ms), cuando lo que sale lleva un cuarto de
+   segundo por debajo de MUDO_SUELO (las colas de reverb y delay de lo
+   calentado ya no se oyen) o al pasar `max`. Al soltar, la salida sube en
+   20 ms (sin clic) y se avisa a la página (`{t:'mudo', on:false}`), que
+   deja de callar sus medidores. */
+const MUDO_SUELO = 1e-3, MUDO_QUIETO_B = Math.ceil(0.25 * SR / B), MUDO_SUBIR = Math.max(1, Math.round(0.02 * SR));
+let mudo = 0, mudoQuieto = 0, mudoHasta = 0, mudoSube = 0;
+function mudoSoltar() { if (mudo) mudoSube = MUDO_SUBIR; mudo = 0; enviar({ t: 'mudo', on: false }); }
 /* (18-dic-2026) LO QUE VA A LA PÁGINA, JUNTO Y FUERA DEL BLOQUE. Cada
    medidor (pico-proc, ~60 por segundo y pista), el reloj y los puertos
    salían con un postMessage en el acto, dentro del bloque: con 40 pistas a
@@ -176,7 +187,7 @@ function aplazar() {
 const APLAZAR = process.env.DAWNING_APLAZAR !== '0';   // =0, como antes (para medir)
 const montaPistas = l => APLAZAR && l.some(x => x && (x.o === 'reparto' || (x.o === 'nodo' && x.p != null)));
 
-const ESPECIAL = new Set(['src', 'hola', 'estado', 'pruebaEntrada', 'grande', 'midiRutas']);   // 'grande': ver aLuego()
+const ESPECIAL = new Set(['src', 'hola', 'estado', 'pruebaEntrada', 'grande', 'midiRutas', 'mudo']);   // 'grande': ver aLuego()
 let midi = null;       // (6y) el MIDI de entrada (midi-nativo.js), desde las primeras rutas
 function especial(m) {
   if (m.o === 'src') { SRC = m.src; for (let h = 1; h < N; h++) aObrero(h, m); vaciar(); return; }
@@ -199,6 +210,12 @@ function especial(m) {
     return true;
   }
   if (m.o === 'estado') { suspendido = m.e !== 'running'; return; }
+  if (m.o === 'mudo') {   // LA SALIDA CALLADA (arriba)
+    if (m.on) { mudo = 1; mudoSube = 0; }
+    else if (mudo && m.max > 0) { mudo = 2; mudoQuieto = 0; mudoHasta = fTotal + Math.ceil(m.max * SR / 1000); }
+    else mudoSoltar();
+    return;
+  }
   /* (6y) EL MIDI DE ENTRADA, EN EL MOTOR (midi-nativo.js): las rutas de la
      página, ya con su fuente de CoreMIDI (motor.js), y la primera vez el
      anillo donde las deja el addon. Las notas van como las de la página:
@@ -396,11 +413,27 @@ function bloque() {
   if (tg > 0.7 * PER && g.perf && g.perf.quien && vQuien.length < 300) { const q = g.perf.quien; vQuien += (q.nombreProc || q.constructor.name) + ' ' + g.perf.max.toFixed(2) + ' ms; '; }
   medir(t1 - t0, tg, que);
   medirCarga(t1 - t0 + tg);
+  /* LA SALIDA CALLADA (arriba): calculado todo, al aparato nada; y esperando
+     a que se apague, lo más alto de lo que sale. */
+  if (mudo) {
+    if (mudo === 2) {
+      let pk = 0;
+      for (let c = 0; c < o.nc; c++) { const x = o.c[c]; for (let i = 0; i < B; i++) { const a = x[i] < 0 ? -x[i] : x[i]; if (a > pk) pk = a; } }
+      mudoQuieto = pk < MUDO_SUELO ? mudoQuieto + 1 : 0;
+      if (mudoQuieto >= MUDO_QUIETO_B || fTotal >= mudoHasta) mudoSoltar();
+    }
+    if (mudo) { sal.fill(0); return; }
+  }
   if (!o.nc) { sal.fill(0); return; }
   const k = Math.min(o.nc, NOUT);
   for (let c = 0; c < k; c++) vSal[c].set(o.c[c]);
   if (o.nc === 1) vSal[1].set(o.c[0]);
   for (let c = Math.max(k, o.nc === 1 ? 2 : 0); c < NOUT; c++) vSal[c].fill(0);
+  if (mudoSube) {   // al soltarla, sube en MUDO_SUBIR muestras
+    const n0 = mudoSube;
+    for (let c = 0; c < NOUT; c++) { const v = vSal[c]; for (let i = 0; i < B; i++) { const f = 1 - (n0 - i) / MUDO_SUBIR; if (f < 1) v[i] *= f > 0 ? f : 0; } }
+    mudoSube = n0 > B ? n0 - B : 0;
+  }
 }
 
 /* Hasta el saludo, las órdenes llegan por el bucle de eventos. */

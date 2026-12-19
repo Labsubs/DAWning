@@ -58,7 +58,7 @@ function arecEscribe(canal, k) {
    entonces no se apila otra igual. */
 function arecPasada() {
   if (AREC.pasada && AREC.pasada.P === P) return AREC.pasada;
-  if (H.u[H.u.length - 1] !== H.snapshot()) H.push();
+  if (!H.igual(H.u[H.u.length - 1], H.foto())) H.push();
   AREC.pasada = { P, carriles: new Map(), pos: E.position(), snap0: H.u[H.u.length - 1] };
   return AREC.pasada;
 }

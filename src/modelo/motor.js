@@ -2002,6 +2002,8 @@ class Engine {
 
   /* ---- transporte ---- */
   play(fromBeat, t0) {
+    /* EL PLAY DE CALENTAR (reloj-del-planificador.js): uno de verdad lo corta y la salida vuelve ya. */
+    if ((this.calentando || (this.ctx && this.ctx.callado)) && typeof calentarFin === 'function') calentarFin('play');
     if (this.playing) this.stop();
     this.limpiarAutomatizacion();
     this.startBeat = fromBeat != null ? fromBeat : (this.P.loop.on ? this.P.loop.a : 0);
@@ -2039,6 +2041,7 @@ class Engine {
     this.playing = true;
   }
   stop() {
+    if (this.calentando && typeof calentarFin === 'function') calentarFin('para');   // EL PLAY DE CALENTAR, también (la salida vuelve cuando se apague)
     const uP = this.playing ? this.lzU() : null;   // dónde estaba, para el tempo del Lanzador
     this.playing = false;
     /* LATENCIA QUE SE QUEDA: parado, los fantasmas se van y la compensación
@@ -2573,7 +2576,7 @@ class Engine {
      la vuelta con el bucle— y con la marca de `ctxTimeOf`, la misma que las
      notas. `_clkUltimo` evita repetir un tick cuando dos segmentos se tocan. */
   midiClockSegmento(lbA, lbB) {
-    if (this.offline || typeof MIDI_CLK === 'undefined' || MIDI_CLK.modo !== 'master') return;
+    if (this.offline || this.calentando || typeof MIDI_CLK === 'undefined' || MIDI_CLK.modo !== 'master') return;   // ni con EL PLAY DE CALENTAR
     const bA = this.startBeat + lbA, bB = this.startBeat + lbB;
     /* El desfase contexto→performance se toma UNA vez por segmento y todos los
        ticks del segmento salen de él. Tomándolo por tick, cada llamada a

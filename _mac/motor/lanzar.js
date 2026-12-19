@@ -25,12 +25,27 @@ const MAXU = 4096;
 /* (fase 6f) El adelanto de las pistas, en bloques: `o.adelantoMs` (la
    página, Audio ▸ Ajustes ▸ Adelanto) o, para medir, DAWNING_ADELANTO_MS,
    que manda sobre lo de la página; sólo en tiempo real y con hilos de
-   trabajo (`claude/procesado-anticipado.md`). */
+   trabajo (`claude/procesado-anticipado.md`).
+   (19-dic-2026) EL MÍNIMO: CUATRO BLOQUES GRANDES. Un hilo calcula sus
+   pistas en bloques grandes (obrero.js, KG: 512 muestras), cada hilo a su
+   fase, y los retornos y grupos, también de KG en KG, esperan a tener los
+   KG de todas; el máster, a ellos. Esa cadena tarda hasta dos bloques
+   grandes y lo que cuesta calcularlos, así que con un adelanto de sólo dos
+   (20 ms a 48 kHz con 128: 8 bloques y KG 4) no llega. El proyecto de 200
+   pistas, en su Mac: 1 de cada 5 bloques lentos, glitches todo el rato, con
+   los hilos al 35–63 %; con 40 ms (15 bloques), ni uno. Así que el adelanto
+   no baja de 4·KG − 1 bloques: 2.048 muestras menos un bloque (a 48k/128,
+   15, lo que él probó; a 96k/64, 31 en vez de 30). Sin bloques grandes (KG
+   1: búferes de 512 o más), nada cambia. DAWNING_ADELANTO_MS, tal cual (sin
+   el mínimo, para medir); DAWNING_ADELANTO_MIN=0, sin el mínimo. */
 function bloquesAdelanto(o, N) {
-  const env = process.env.DAWNING_ADELANTO_MS;
-  const ms = env != null && env !== '' ? +env : +(o.adelantoMs || 0);
+  const env = process.env.DAWNING_ADELANTO_MS, fijo = env != null && env !== '';
+  const ms = fijo ? +env : +(o.adelantoMs || 0);
   if (o.offline || N < 2 || !(ms > 0)) return 0;
-  return Math.max(1, Math.ceil(ms * (o.sr || 48000) / 1000 / o.B));
+  const L = Math.max(1, Math.ceil(ms * (o.sr || 48000) / 1000 / o.B));
+  if (fijo || process.env.DAWNING_ADELANTO_MIN === '0') return L;
+  const kgE = process.env.DAWNING_BLOQUE_GRANDE, kg = Math.floor((kgE != null && kgE !== '' ? Math.max(0, +kgE || 0) : 512) / o.B);
+  return kg > 1 ? Math.max(L, 4 * kg - 1) : L;
 }
 function lanzarHilos(o) {
   const N = Math.max(1, o.N | 0), B = o.B, nin = o.nin | 0, adelanto = bloquesAdelanto(o, N);
@@ -110,4 +125,4 @@ function aCompartida(v, n) {
 const GRANDE = 32, AVISO = { o: 'grande' };
 const grande = m => !!m && m.o === 'lote' && m.l.length >= GRANDE;
 function mandar(puerto, m, N) { if (N > 1 && grande(m)) puerto.postMessage(AVISO); puerto.postMessage(m); }
-module.exports = { lanzarHilos, compartir, MAXU, mandar };
+module.exports = { lanzarHilos, compartir, MAXU, mandar, bloquesAdelanto };

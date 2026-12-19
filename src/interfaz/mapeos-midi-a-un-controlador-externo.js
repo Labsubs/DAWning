@@ -737,19 +737,102 @@ function autoPodar(canal) {
   return fuera;
 }
 /* ---------- historial ---------- */
+/* FOTOS POR PISTA (19-dic-2026, la prueba del proyecto de una hora). Cada paso
+   de deshacer era el proyecto entero en un texto: con 200 pistas, 33 MB por
+   paso, cien pasos llevaban la página a 3,5 GB y la Bitácora volvía a leer dos
+   fotos enteras en cada cambio. Ahora una foto es el proyecto SIN sus pistas
+   (`a` y `z`, lo de antes y lo de después de "tracks") y cada pista en su propio
+   texto (`p`), y lo que no ha cambiado desde la foto anterior es EL MISMO
+   texto: un paso sólo ocupa las pistas que tocó, y comparar dos fotos es mirar
+   qué pistas no son el mismo texto. `String(foto)` es, carácter a carácter, lo
+   que daba `H.snapshot()`, que sigue igual para quien quiera el texto entero.
+   `p === null`: una foto entera en `a` (un proyecto sin lista de pistas). */
+class FotoP {
+  constructor(a, z, p, ids, conIds) { this.a = a; this.z = z; this.p = p; this.ids = ids; this.conIds = conIds; Object.freeze(this); }
+  toString() { return this.p ? this.a + '[' + this.p.join(',') + ']' + this.z : this.a; }
+  toJSON() { return String(this); }
+}
+const H_SIN_ = function (k, v) { return k.startsWith('_') ? undefined : v; };
 const H = {
-  u: [], r: [], max: 100,
+  u: [], r: [], max: 100, _ult: null,
   snapshot() { return JSON.stringify(P, (k, v) => k.startsWith('_') ? undefined : v); },
+  /* La foto de ahora. Reaprovecha los textos de la última foto (y de la de
+     arriba del deshacer) para las pistas que no han cambiado y, si no ha
+     cambiado nada, devuelve esa misma foto. */
+  foto() {
+    const ts = P && P.tracks;
+    if (!Array.isArray(ts)) { const f = new FotoP(this.snapshot(), '', null, null, false); this._ult = f; return f; }
+    const marca = '\u0002pistas' + Math.random().toString(36).slice(2) + '\u0002';
+    const cab = JSON.stringify(P, function (k, v) { return this === P && k === 'tracks' ? marca : H_SIN_(k, v); });
+    const q = JSON.stringify(marca), i = cab.indexOf(q);
+    if (i < 0 || cab.indexOf(q, i + 1) >= 0) { const f = new FotoP(this.snapshot(), '', null, null, false); this._ult = f; return f; }
+    const a = cab.slice(0, i), z = cab.slice(i + q.length);
+    const previas = [this._ult, this.u[this.u.length - 1]].filter(f => f && f.p);
+    const viejo = new Map();
+    previas.forEach(f => f.ids.forEach((id, j) => { const k = typeof id === 'string' ? id : '#' + j; if (!viejo.has(k)) viejo.set(k, []); viejo.get(k).push(f.p[j]); }));
+    const ids = new Array(ts.length), p = new Array(ts.length), vistos = new Set();
+    let conIds = ts.length > 0;
+    for (let j = 0; j < ts.length; j++) {
+      const t = ts[j];
+      let s = JSON.stringify(t, H_SIN_); if (s === undefined) s = 'null';
+      const id = t && typeof t === 'object' ? t.id : undefined;
+      ids[j] = id;
+      if (!(t && typeof t === 'object' && !Array.isArray(t) && typeof id === 'string') || vistos.has(id)) conIds = false;
+      vistos.add(id);
+      const cand = viejo.get(typeof id === 'string' ? id : '#' + j);
+      if (cand) { const v = cand.find(x => x === s); if (v !== undefined) s = v; }
+      p[j] = s;
+    }
+    for (const f of previas) {
+      if (f.a === a && f.z === z && f.p.length === p.length && f.p.every((x, j) => x === p[j])) { this._ult = f; return f; }
+    }
+    const f = new FotoP(previas[0] && previas[0].a === a ? previas[0].a : a, previas[0] && previas[0].z === z ? previas[0].z : z, p, ids, conIds);
+    this._ult = f;
+    return f;
+  },
+  esFoto: x => x instanceof FotoP,
+  /* Una foto partida en pistas (las que se pueden comparar pista a pista). */
+  esPartida: x => x instanceof FotoP && !!x.p,
+  texto: x => typeof x === 'string' ? x : String(x),
+  /* El proyecto de una foto (o de un texto), como objeto nuevo. */
+  objeto(x) {
+    if (!(x instanceof FotoP)) return JSON.parse(x);
+    if (!x.p) return JSON.parse(x.a);
+    const o = JSON.parse(x.a + '[]' + x.z);
+    o.tracks = x.p.map(s => JSON.parse(s));
+    return o;
+  },
+  /* ¿Las dos fotos son el mismo proyecto? Como comparar los textos enteros. */
+  igual(x, y) {
+    if (x === y) return true;
+    if (x == null || y == null) return false;
+    if (x instanceof FotoP && y instanceof FotoP && x.p && y.p)
+      return x.a === y.a && x.z === y.z && x.p.length === y.p.length && x.p.every((s, j) => s === y.p[j]);
+    return String(x) === String(y);
+  },
+  /* Las etiquetas de los pasos que ya no están en ningún sitio se sueltan:
+     antes se quedaban hasta abrir el panel del Historial, cada una con su foto. */
+  podarEtq() {
+    const m = this.etq;
+    if (!m || m.size <= 8) return;
+    const vivas = new Set(this.u.concat(this.r)); vivas.add(this._ult);
+    const B = typeof BIT !== 'undefined' ? BIT : null;
+    if (B) { vivas.add(B.ult); vivas.add(B.antUlt); (B.cola || []).forEach(x => vivas.add(x.s)); }
+    [...m.keys()].forEach(k => { if (!vivas.has(k)) m.delete(k); });
+  },
   push(etiqueta) {
-    const antes = this.snapshot();
+    const antes = this.foto();
     if (typeof bitApuntar === 'function') bitApuntar(antes, 'u');   // BITÁCORA
     this.u.push(antes);
     if (etiqueta && this.etq) this.etq.set(antes, { txt: etiqueta });
     if (this.u.length > this.max) this.u.shift();
-    this.r.length = 0; this.badge();
+    this.r.length = 0; this.podarEtq(); this.badge();
     // H.push() precede a todo cambio deshacible: es el único sitio donde hace
     // falta engancharse para saber que hay trabajo sin guardar
     if (typeof marcarModificado === 'function') marcarModificado();
+    // y el mezclador oculto, que ya no se pinta sin verse, sabe que hay algo
+    // nuevo (ver «LO QUE NO SE VE, CUANDO SE VEA»)
+    if (typeof invalidarOculto === 'function') invalidarOculto();
   },
   /* Suelta las N últimas entradas de deshacer.
      Un doble clic sobre un control que ya reacciona al clic —un conmutador—
@@ -777,7 +860,7 @@ const H = {
       (o.returns || []).map(canal).join('§') + '¶' + cad(o.master && o.master.chain) + '¶' + (o.vcas || []).map(v => v.id).join(',');
   },
   apply(str) {
-    const nuevo = JSON.parse(str);
+    const nuevo = this.objeto(str);
     /* Antes esto llamaba a stop() y a E.rebuild() pasara lo que pasara: deshacer
        un empujón de nota paraba el transporte y reconstruía todos los
        AudioWorkletNode, con su chasquido. Ahora sólo se reconstruye cuando la
@@ -818,15 +901,16 @@ const H = {
       [...V.pistasSel].forEach(id => { if (!vivos.has(id)) V.pistasSel.delete(id); });
     }
     syncTop(); renderAll(); this.badge();
+    if (str instanceof FotoP) this._ult = str;      // lo de ahora es esa foto: la siguiente la reaprovecha
   },
   undo() {
     if (!this.u.length) { toast('Nada que deshacer'); return; }
-    this.r.push(this.snapshot()); this.apply(this.u.pop()); toast('Deshecho');
+    this.r.push(this.foto()); this.apply(this.u.pop()); toast('Deshecho');
     if (typeof marcarModificado === 'function') marcarModificado();
   },
   redo() {
     if (!this.r.length) { toast('Nada que rehacer'); return; }
-    this.u.push(this.snapshot()); this.apply(this.r.pop()); toast('Rehecho');
+    this.u.push(this.foto()); this.apply(this.r.pop()); toast('Rehecho');
     if (typeof marcarModificado === 'function') marcarModificado();
   },
   badge() {
@@ -837,7 +921,7 @@ const H = {
   },
   /* Al abrir un proyecto nuevo el historial debe irse con el viejo: si no, un
      ⌘Z resucita el proyecto anterior encima del recién creado. */
-  reset() { this.u.length = 0; this.r.length = 0; this.badge(); }
+  reset() { this.u.length = 0; this.r.length = 0; this._ult = null; if (this.etq) this.etq.clear(); this.badge(); }
 };
 
 })(); // ── fin de los nombres propios

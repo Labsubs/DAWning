@@ -688,9 +688,9 @@ async function nativoAbrir(x) {
 (() => {
   const t = {
     'Adelanto de las pistas': ['Track look-ahead', 'Avançament de les pistes'],
-    'Con varios hilos, lo que no tocas se calcula por delante y aguanta buffers más cortos. Las pistas armadas, las que escuchan su entrada y la seleccionada van al momento; en las demás, un mando se oye con este retraso':
-      ['With several threads, what you are not playing is computed ahead and copes with shorter buffers. Armed tracks, tracks listening to their input and the selected one play right away; on the others, a control is heard with this delay',
-       'Amb diversos fils, el que no toques es calcula per endavant i aguanta buffers més curts. Les pistes armades, les que escolten la seva entrada i la seleccionada van al moment; a les altres, un control se sent amb aquest retard']
+    'Con varios hilos, lo que no tocas se calcula por delante y aguanta buffers más cortos. Las pistas armadas, las que escuchan su entrada y la seleccionada van al momento; en las demás, un mando se oye con este retraso. Con buffers de 256 o menos, el motor no baja de unas 2.000 muestras (43 ms a 48 kHz)':
+      ['With several threads, what you are not playing is computed ahead and copes with shorter buffers. Armed tracks, tracks listening to their input and the selected one play right away; on the others, a control is heard with this delay. With buffers of 256 or less, the engine never goes below about 2,000 samples (43 ms at 48 kHz)',
+       'Amb diversos fils, el que no toques es calcula per endavant i aguanta buffers més curts. Les pistes armades, les que escolten la seva entrada i la seleccionada van al moment; a les altres, un control se sent amb aquest retard. Amb buffers de 256 o menys, el motor no baixa mai d\'unes 2.000 mostres (43 ms a 48 kHz)']
   };
   for (const k in t) { if (!(k in EN)) EN[k] = t[k][0]; if (typeof CATALA !== 'undefined' && !(k in CATALA)) CATALA[k] = t[k][1]; }
 })();

@@ -11,7 +11,7 @@
    necesite el DOM al instante llama a repintarYa().
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { invalidar, repintarYa, plegarDetalle, plegarNavegador, showDetail, wire });
+Object.assign(globalThis, { invalidar, invalidarOculto, aLaVista, repintarYa, plegarDetalle, plegarNavegador, showDetail, wire });
 Object.defineProperties(globalThis, { renderAll: { get: () => renderAll, set: v => { renderAll = v; }, enumerable: true, configurable: true }, repintar: { get: () => repintar, set: v => { repintar = v; }, enumerable: true, configurable: true } });
 const SUCIO = { heads: false, lanes: false, mixer: false, browser: false, detail: false, playhead: false, lanz: false };
 let pendienteRepintar = false;
@@ -23,16 +23,42 @@ function invalidar(...partes) {
 }
 function renderAll() { invalidar('heads', 'lanes', 'mixer', 'browser', 'detail', 'playhead', 'lanz'); }
 
-function repintar() {
-  if (!pendienteRepintar) return;
+/* LO QUE NO SE VE, CUANDO SE VEA (19-dic-2026, Labsubs con el proyecto de 200
+   pistas sonando: «también ocurrían [los parones] al cambiar de vista»).
+   repintar() pintaba todo lo marcado, se viera o no: en el arreglo, cada
+   renderAll() reconstruía también las 200 tiras del mezclador oculto, y
+   cambiar de vista lo repintaba todo —ir al mezclador, el mezclador entero en
+   el acto; volver al arreglo, también el mezclador oculto, el navegador y el
+   panel—. Eran 300–460 ms con el hilo de la página ocupado, más que la ventana
+   del planificador, y el sonido se paraba. Ahora lo que no está a la vista se
+   queda marcado y se pinta cuando se ve (`aLaVista`):
+     · el mezclador, si no es la vista ni está en su propia ventana;
+     · cabeceras y carriles, si la vista es el mezclador o el Lanzador (al
+       volver al arreglo se pintan siempre: ocultos no tienen medidas, ver irA);
+     · el Lanzador, como ya era.
+   repintarYa() lo pinta todo menos el Lanzador oculto, como antes: quien lo
+   llama quiere el DOM ya. Y lo que cambia el proyecto sin pedir el mezclador
+   también le llega: H.push() precede a todo cambio deshacible y marca el
+   mezclador si está oculto (`invalidarOculto`). Antes de esto, era irA() quien
+   lo tapaba todo reconstruyendo el mezclador al ir a él. */
+function aLaVista(p) {
+  if (p === 'mixer') return V.view === 'mix' || mezcladorFuera();
+  if (p === 'lanz') return V.view === 'ses' || lanzadorFuera();
+  if (p === 'heads' || p === 'lanes') return V.view !== 'mix' && V.view !== 'ses';
+  return true;
+}
+function invalidarOculto() { if (!aLaVista('mixer')) SUCIO.mixer = true; }
+
+function repintar(ya) {
+  if (!pendienteRepintar && !ya) return;
   pendienteRepintar = false;
-  const s = Object.assign({}, SUCIO);
-  for (const k in SUCIO) SUCIO[k] = false;
+  const s = {};
+  for (const k in SUCIO) if (SUCIO[k] && (ya && k !== 'lanz' || aLaVista(k))) { s[k] = true; SUCIO[k] = false; }
   try {
     if (s.heads) renderHeads();
     if (s.lanes) renderLanes();
     if (s.mixer) renderMixer();
-    if (s.lanz && (V.view === 'ses' || lanzadorFuera())) renderLanzador();
+    if (s.lanz) renderLanzador();
     if (s.browser) renderBrowser();
     if (s.detail) {
       if (V.pane === 'pr') renderPR();
@@ -44,7 +70,7 @@ function repintar() {
 }
 /* Fuerza el repintado pendiente ahora mismo. Solo hace falta cuando el código
    que sigue va a leer del DOM lo que acaba de invalidar. */
-function repintarYa() { repintar(); }
+function repintarYa() { repintar(true); }
 /* Plegar y desplegar el panel de detalle. Sin argumento, conmuta.
    No lo llama showDetail(): seleccionar un clip cambia de pestaña por debajo,
    y si eso desplegara, plegar no serviria de nada —al siguiente clic el panel
@@ -289,7 +315,11 @@ function wire() {
        que no descartar nada. */
     /* …y también si un clip pintado por ventanas (`clipVentana`) deja ver
        algo sin pintar, que con un salto grande de scroll puede pasar antes. */
-    if (Math.abs(wrap.scrollLeft - scrollBase) > wrap.clientWidth * 0.5 || clipVentanaCorta()) {
+    /* (19-dic-2026) Desde donde pintó renderLanes() por última vez, que es lo que
+       cuenta: el zoom y la vuelta a la vista pintan sin pasar por aquí. */
+    const ln = $('#lanes'), sx = ln._sx;
+    if (Math.abs(wrap.scrollLeft - (sx ?? scrollBase)) > wrap.clientWidth * 0.5 || clipVentanaCorta()
+      || (ln._sy != null && Math.abs(wrap.scrollTop - ln._sy) > wrap.clientHeight * 0.5)) {
       scrollBase = wrap.scrollLeft; invalidar('lanes');
     }
   };
@@ -297,9 +327,8 @@ function wire() {
     if (e.ctrlKey || e.metaKey) {
       e.preventDefault();
       if (e.shiftKey) { zoomV(e.deltaY > 0 ? 1 / 1.12 : 1.12); return; }
-      const r = wrap.getBoundingClientRect(), bx = (e.clientX - r.left + wrap.scrollLeft) / V.ppb;
-      V.ppb = clamp(V.ppb * (e.deltaY > 0 ? 0.88 : 1.14), ppbMin(), 400);
-      renderLanes(); wrap.scrollLeft = bx * V.ppb - (e.clientX - r.left);
+      // pinta una vez por fotograma: ver «EL ZOOM, UNA VEZ POR FOTOGRAMA»
+      zoomHEn(e.clientX - wrap.getBoundingClientRect().left, e.deltaY > 0 ? 0.88 : 1.14);
     }
   }, { passive: false });
 
@@ -594,7 +623,15 @@ function wire() {
        Ableton Live… (11-oct-2026). */
     const als = archivos.find(f => /\.als$/i.test(f.name));
     if (als) { importarDeAbleton(als); return; }
+    /* Un .dawproject, o una sesión AAF —el .aaf solo, con sus audios al
+       lado, o la carpeta que lo lleva todo—, se abren como al importarlos
+       (19-dic-2026). */
+    const dwp = archivos.find(f => /\.dawproject$/i.test(f.name));
+    if (dwp) { importarDAWproject(dwp); return; }
+    const aaf = archivos.find(f => /\.aaf$/i.test(f.name));
+    if (aaf) { importarAAF(aaf, archivos); return; }
     if (soltados.some(x => x.tipo) && await abrirSoltado(soltados)) return;
+    if (soltados.some(x => x.tipo === 'carpeta') && await AAF.carpeta(soltados)) return;
     const r = $('#lanes').getBoundingClientRect();
     const beat = Math.max(0, (e.clientX - r.left) / V.ppb);
     let y = e.clientY - r.top, i = 0, acc = TP_H();

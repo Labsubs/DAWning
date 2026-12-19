@@ -41,7 +41,15 @@ function irA(vista) {
   $('#vMix').classList.toggle('on', esMix);
   $('#vSes').classList.toggle('on', esSes);
   $('#vArr').classList.toggle('on', !esMix && !esSes);
-  if (esMix) renderMixer(); else renderAll();
+  /* (19-dic-2026) Sólo lo que la vista nueva necesita, y en el próximo
+     fotograma: ver «LO QUE NO SE VE, CUANDO SE VEA». Era renderMixer() o
+     renderAll() en el acto, y con 200 pistas el sonido se paraba. El arreglo
+     se pinta siempre al volver —cabeceras y carriles se miden contra su vista,
+     que oculta mide cero— y el Lanzador también, como antes; el mezclador, sólo
+     si tiene algo pendiente. */
+  if (esMix) invalidar();
+  else if (esSes) invalidar('lanz');
+  else invalidar('heads', 'lanes', 'playhead');
 }
 /* EL MENÚ MIDI EN ACORDEÓN (25-oct-2026). El menú tiene siete secciones y
    con todas abiertas pasaba de la altura de una pantalla de portátil: se

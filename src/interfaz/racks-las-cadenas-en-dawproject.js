@@ -1604,9 +1604,10 @@ async function dawprojectAbrir(ab, nombre) {
   PROJDIR = null; PROJH = null; PROJPACK = null;
   return { faltan, informe: r.informe };
 }
-async function importarDAWproject() {
-  let file = null;
-  try {
+async function importarDAWproject(dado) {
+  /* Con un archivo —el .dawproject soltado en el arreglo— no se pregunta. */
+  let file = dado instanceof Blob ? dado : null;
+  if (!file) try {
     if (window.showOpenFilePicker) {
       const [h] = await window.showOpenFilePicker({ types: [{ description: 'DAWproject', accept: { 'application/zip': ['.dawproject'] } }] });
       file = await h.getFile();

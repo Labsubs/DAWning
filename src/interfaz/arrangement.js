@@ -455,6 +455,7 @@ function renderHeads() {
       + (V.selKind === 'trk' && pistaSeleccionada(t) ? ' sel' : '')
       + (V.selKind === 'trk' && i === V.selTrack ? ' foco' : '')
       + (mcuEnBanco(t) ? ' mcu' : '') + (pushEnBanco(t) ? ' push' : ''));
+    d._t = t; d._i = i;             // (19-dic-2026) para pintarSeleccion(): de qué pista es
     d.style.height = TH(t) + 'px';
     d.innerHTML = `<div class="cc" style="background:${colPista(t.color)}"></div>
       <div class="r1">

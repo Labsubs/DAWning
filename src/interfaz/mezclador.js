@@ -552,6 +552,7 @@ function mixStrip(t, kind) {
   const esGrupo = isTrk && t.type === 'group';
   const s = el('div', 'strip' + (kind === 'ret' ? ' ret' : isMst ? ' mst' : '') + (esGrupo ? ' grp' : '') + (sinAudio ? ' sinaudio' : '')
     + (selected ? ' sel' : '') + (conFoco ? ' foco' : '') + (isTrk && t.arm ? ' armed' : '') + (isTrk && t.arm && V.rec ? ' rec' : '') + (mcuEnBanco(t) ? ' mcu' : '') + (pushEnBanco(t) ? ' push' : ''));
+  s._sel = { t, kind, idx };        // (19-dic-2026) para pintarSeleccion(): de qué canal es
 
   /* TIRAS DEL COLOR DE LA PISTA: el color, ya traducido al tema, para el CSS. */
   if (!isMst && t.color) { s.classList.add('tinta'); s.style.setProperty('--pc', colPista(t.color)); }

@@ -16,13 +16,15 @@
    antes); mcpApilar marca los pasos del agente con un prefijo.
    Cada comparación se guarda (pares antes/después) y el cálculo se reparte en
    tandas de ~12 ms, para que abrir el panel con 100 pasos no congele nada.
+   Desde el 19-dic-2026 las fotos van por pista (`H.foto()`): para nombrar un
+   paso sólo se leen las pistas que no son el mismo texto.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { fmtPos, fmtHMS, fmtSMPTE, fmtReloj, relojMarca, prRejilla, prSnap, prCasilla, prTope, prDuplicar, resolverSolapes });
 Object.defineProperties(globalThis, { HIST: { get: () => HIST, enumerable: true, configurable: true }, FILES: { get: () => FILES, enumerable: true, configurable: true }, PEAKS: { get: () => PEAKS, enumerable: true, configurable: true }, PICOS_VER: { get: () => PICOS_VER, set: v => { PICOS_VER = v; }, enumerable: true, configurable: true }, DIRH: { get: () => DIRH, set: v => { DIRH = v; }, enumerable: true, configurable: true }, PROJH: { get: () => PROJH, set: v => { PROJH = v; }, enumerable: true, configurable: true }, toast: { get: () => toast, set: v => { toast = v; }, enumerable: true, configurable: true }, RELOJ: { get: () => RELOJ, set: v => { RELOJ = v; }, enumerable: true, configurable: true }, SNAP_OFF: { get: () => SNAP_OFF, set: v => { SNAP_OFF = v; }, enumerable: true, configurable: true }, snap: { get: () => snap, set: v => { snap = v; }, enumerable: true, configurable: true }, PR_MIN_LEN: { get: () => PR_MIN_LEN, enumerable: true, configurable: true } });
 H.etq = new Map();              // foto de ANTES → { txt } | { pre }
 H.saltar = function (j) {
-  const linea = this.u.concat([this.snapshot()], this.r.slice().reverse());
+  const linea = this.u.concat([this.foto()], this.r.slice().reverse());
   const pos = this.u.length;
   if (!(j >= 0 && j < linea.length) || j === pos) return false;
   const u = linea.slice(0, j), r = linea.slice(j + 1).reverse();
@@ -33,7 +35,7 @@ H.saltar = function (j) {
   return true;
 };
 H.linea = function () {
-  return { t: this.u.concat([this.snapshot()], this.r.slice().reverse()), pos: this.u.length };
+  return { t: this.u.concat([this.foto()], this.r.slice().reverse()), pos: this.u.length };
 };
 
 const HIST = {
@@ -42,6 +44,7 @@ const HIST = {
   abierto: false, el: null, lista: null, tanda: 0, pend: false,
   nombre: d => (DEVICES[d.type] || INSTS[d.type] || MIDIFX[d.type] || {}).n || d.type,
   parse(s) {
+    if (H.esFoto(s)) return H.objeto(s);      // una foto entera no se guarda leída: ocuparía lo que ya no ocupa
     let o = this.parseados.get(s);
     if (!o) { try { o = JSON.parse(s); } catch (e) { o = {}; } this.parseados.set(s, o); }
     return o;
@@ -117,19 +120,29 @@ const HIST = {
     if (!this.igual(t0.auto, t1.auto)) ds.push({ k: 'Automatización de {x}', x });
     if (!this.igual(t0.slots, t1.slots)) ds.push({ k: 'Lanzador: {x}', x });
   },
-  /* Descriptor de lo que cambió entre dos fotos. null = no hay diferencia. */
-  describir(sa, sb) {
-    const a = this.parse(sa), b = this.parse(sb), ds = [];
+  /* Descriptor de lo que cambió entre dos fotos. null = no hay diferencia.
+     Con dos fotos por pista, las pistas sólo se leen si no son el mismo texto
+     (`c`: lo ya leído, texto → objeto, lo comparte la Bitácora). */
+  describir(sa, sb, c) {
+    const lee = x => { if (!c) return JSON.parse(x); let o = c.get(x); if (o === undefined) { o = JSON.parse(x); c.set(x, o); } return o; };
+    const partidas = H.esPartida(sa) && H.esPartida(sb);
+    const a = partidas ? lee(sa.a + '[]' + sa.z) : this.parse(sa), b = partidas ? lee(sb.a + '[]' + sb.z) : this.parse(sb), ds = [];
+    /* Una lista de pistas: sus ids, cada pista leída cuando hace falta y, en
+       una foto partida, su texto para compararla sin leerla. */
+    const lista = (f, o, lado) => partidas && lado === 'tracks'
+      ? { ids: f.ids, n: f.p.length, obj: i => lee(f.p[i]), txt: i => f.p[i] }
+      : { ids: (o[lado] || []).map(t => t.id), n: (o[lado] || []).length, obj: i => o[lado][i], txt: null };
     ['tracks', 'returns'].forEach(lado => {
-      const la = a[lado] || [], lb = b[lado] || [];
-      const ia = la.map(t => t.id), ib = lb.map(t => t.id);
-      lb.filter(t => ia.indexOf(t.id) < 0).forEach(t => ds.push({ k: 'Pista añadida: {x}', x: t.name }));
-      la.filter(t => ib.indexOf(t.id) < 0).forEach(t => ds.push({ k: 'Pista borrada: {x}', x: t.name }));
+      const la = lista(sa, a, lado), lb = lista(sb, b, lado);
+      const ia = la.ids, ib = lb.ids;
+      ib.forEach((id, i) => { if (ia.indexOf(id) < 0) ds.push({ k: 'Pista añadida: {x}', x: lb.obj(i).name }); });
+      ia.forEach((id, i) => { if (ib.indexOf(id) < 0) ds.push({ k: 'Pista borrada: {x}', x: la.obj(i).name }); });
       if (ds.length) return;
       if (ia.join() !== ib.join()) { ds.push({ k: 'Pistas reordenadas' }); return; }
-      const tocadas = lb.filter((t, i) => !this.igual(la[i], t));
+      const tocadas = [];
+      for (let i = 0; i < lb.n; i++) if (la.txt ? la.txt(i) !== lb.txt(i) : !this.igual(la.obj(i), lb.obj(i))) tocadas.push(i);
       if (tocadas.length > 1) { ds.push({ k: 'Cambios en {v} pistas', v: tocadas.length }); return; }
-      tocadas.forEach(t => this.canal(la[ib.indexOf(t.id)], t, t.name, ds, false));
+      tocadas.forEach(i => { const t = lb.obj(i); this.canal(la.obj(ia.indexOf(ib[i])), t, t.name, ds, false); });
     });
     if (!ds.length && !this.igual(a.master, b.master)) this.canal(a.master || {}, b.master || {}, '\u0001M', ds, true);
     if (!ds.length) {
@@ -141,7 +154,7 @@ const HIST = {
       else if (dif('groove')) ds.push({ k: 'Groove del proyecto' });
       else if (dif('sigN') || dif('sigD') || dif('compases')) ds.push({ k: 'Compás del proyecto' });
       else if (dif('marcas')) ds.push({ k: 'Marcadores editados' });
-      else if (sa !== sb) ds.push({ k: 'Cambio en el proyecto' });
+      else if (!H.igual(sa, sb)) ds.push({ k: 'Cambio en el proyecto' });
     }
     if (!ds.length) return null;
     const d = Object.assign({}, ds[0]);

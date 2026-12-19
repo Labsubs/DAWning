@@ -170,16 +170,16 @@ async function diaOir(an, boton) {
   if (!buf) {
     if (boton) { boton.disabled = true; boton.textContent = '…'; }
     toast(T('Preparando cómo sonaba: tarda unos segundos…'), 4000);
-    const ahora = H.snapshot(), entonces = bitEstado(an.fin);
+    const ahora = H.foto(), entonces = bitEstado(an.fin), otro = !H.igual(entonces, ahora);
     try {
       if (E && E.playing) stop();
-      if (entonces !== ahora) { BIT.parado++; H.apply(entonces); }
+      if (otro) { BIT.parado++; H.apply(entonces); }
       buf = await renderRangoA(ctx.sampleRate, false, an.zona.a, an.zona.b, 0, null);
       DIA_OIDO.set(an.si + ':' + an.fin, buf);
       while (DIA_OIDO.size > 6) DIA_OIDO.delete(DIA_OIDO.keys().next().value);
     } catch (e) { toast(T('No se pudo preparar el trocito: ') + (e.message || e), 6000); }
     finally {
-      if (entonces !== ahora) { H.apply(ahora); BIT.parado--; }
+      if (otro) { H.apply(ahora); BIT.parado--; }
       if (boton) { boton.disabled = false; boton.textContent = '▶'; }
     }
   }
