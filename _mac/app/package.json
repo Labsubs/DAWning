@@ -1,7 +1,7 @@
 {
   "name": "dawning-mac",
   "productName": "DAWning",
-  "version": "0.9.3",
+  "version": "0.9.3.1",
   "description": "DAWning para Mac: la carcasa de Electron (fase 2 del motor nativo)",
   "main": "main.js",
   "license": "GPL-3.0-only",

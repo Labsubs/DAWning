@@ -22,7 +22,14 @@ InstallDirRegKey HKCU "Software\DAWning" "Carpeta"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 BrandingText "DAWning ${VERSION}"
-VIProductVersion "${VERSION}.0"
+; VIProductVersion pide cuatro números: a una versión de tres (0.9.3) se le
+; añade «.0»; una de cuatro (0.9.3.1, 19-dic-2026) va tal cual. Lo decide
+; _windows/hacer.sh y lo pasa en VIVERSION.
+!ifdef VIVERSION
+  VIProductVersion "${VIVERSION}"
+!else
+  VIProductVersion "${VERSION}.0"
+!endif
 VIAddVersionKey /LANG=0 "ProductName" "DAWning"
 VIAddVersionKey /LANG=0 "FileDescription" "DAWning"
 VIAddVersionKey /LANG=0 "FileVersion" "${VERSION}"

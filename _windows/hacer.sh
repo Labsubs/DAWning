@@ -82,6 +82,7 @@ echo "Listo: $DEST/DAWning.exe"
 
 if [ -n "${INSTALADOR:-}" ]; then
   echo "== 4 · el instalador (NSIS)"
-  makensis -V2 -DVERSION="$VERSION" -DORIGEN="$(cygpath -w "$DEST")" -DSALIDA="$(cygpath -w "$CARPETA/DAWning-Setup-x64.exe")" "$(cygpath -w "$W/instalador/dawning.nsi")"
+  case "$VERSION" in *.*.*.*) VIV="$VERSION" ;; *) VIV="$VERSION.0" ;; esac
+  makensis -V2 -DVERSION="$VERSION" -DVIVERSION="$VIV" -DORIGEN="$(cygpath -w "$DEST")" -DSALIDA="$(cygpath -w "$CARPETA/DAWning-Setup-x64.exe")" "$(cygpath -w "$W/instalador/dawning.nsi")"
   echo "y $CARPETA/DAWning-Setup-x64.exe"
 fi
