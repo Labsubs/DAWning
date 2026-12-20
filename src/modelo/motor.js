@@ -883,16 +883,7 @@ class Engine {
        no existen los nodos de los grupos que están más abajo en la lista. */
     /* Escucha previa: se toma PRE fader, para poder preparar una pista con el
        fader abajo, que es justo el uso del cue. */
-    if (this.outBus && this.cueBus && t.cue) {
-      h.cueTap = ctx.createGain();
-      /* Alineada con lo que sale por el máster, que lleva además la cadena del
-         máster: sin esto el cue iba por delante de la mezcla lo que tarda el
-         Limitor —5 ms—, y más con latencia en las pistas. */
-      if (this.pdc.activoS) {
-        const id = t.id;
-        preTap.connect(h.cueTap).connect(this.pdcNodo(p => { const c = p.canal.get(id); return c ? c.cue : 0; })).connect(this.cueBus);
-      } else preTap.connect(h.cueTap).connect(this.cueBus);
-    }
+    this.montarCue(t, h);
     if (!this.offline) {
       /* Un AnalyserNode mezcla su entrada a mono ANTES de analizarla: el medidor
          no medía el canal, medía la suma L+R. Una señal panoramizada a tope
@@ -911,6 +902,22 @@ class Engine {
       }
     }
     this.nodes.set(t.id, h);
+  }
+  /* La toma de la escucha previa, si la pista la lleva (UN CAMBIO, SU PISTA
+     la pone y la quita sin rehacer la pista). `h.cuePdc`: su retardo. */
+  montarCue(t, h) {
+    h.cueTap = null; h.cuePdc = null;
+    if (!(this.outBus && this.cueBus && t.cue) || !h.preTap) return;
+    const preTap = h.preTap;
+    h.cueTap = this.ctx.createGain();
+    /* Alineada con lo que sale por el máster, que lleva además la cadena del
+       máster: sin esto el cue iba por delante de la mezcla lo que tarda el
+       Limitor —5 ms—, y más con latencia en las pistas. */
+    if (this.pdc.activoS) {
+      const id = t.id, tap = preTap.connect(h.cueTap), n = this.pdcNodo(p => { const c = p.canal.get(id); return c ? c.cue : 0; });
+      h.cuePdc = this._pdcNodos[this._pdcNodos.length - 1];
+      tap.connect(n).connect(this.cueBus);
+    } else preTap.connect(h.cueTap).connect(this.cueBus);
   }
   /* El instrumento de una pista MIDI, sin enganchar. Sus worklets van con los
      de la pista y también aparte (`h._wkInst`), para poder soltar sólo el
@@ -966,7 +973,8 @@ class Engine {
      audio, así que un fundido del VCA cae a la vez en un canal con un Limitor
      delante y en otro sin nada. */
   vcaColgar(t, nodo, h) {
-    h.vcaG = [];
+    h.vcaG = []; h.vcaIds = [];         // `vcaIds`: los montados (UN CAMBIO, SU PISTA)
+    h.vcaCtl = [];                      // [fuente del VCA, lo que conecta, ganancia]: para soltarla sola
     const vs = vcasDe(this.P, t);
     if (!vs.length || !this.vcaNodos) return nodo;
     let post = nodo;
@@ -978,7 +986,7 @@ class Engine {
       if (this.pdc && this.pdc.activo) ctl = x.src.connect(this.pdcNodo(p => { const c = p.canal.get(id); return c ? c.out : 0; }));
       ctl.connect(g.gain);
       post.connect(g); post = g;
-      h.vcaG.push(g);
+      h.vcaG.push(g); h.vcaIds.push(v.id); h.vcaCtl.push([x.src, ctl, g]);
     });
     return post;
   }
@@ -1304,12 +1312,37 @@ class Engine {
     if (firmaResto(p || this.P) === this._firmaResto) return true;
     return !soloCadenas && !this.pistasPlan(p).no;
   }
+  /* UN CAMBIO, SU PISTA: ¿el asa `b` que seguiría para `d` se dispara desde
+     otra pista que la que pide el modelo? Mira también dentro de una Cadena
+     (por id de dispositivo). La fuente que vale es la de
+     conectarCadenasLaterales: una pista montada con su toma, que no sea la
+     propia. */
+  scOtra(d, b, canalId) {
+    if (!b) return false;
+    const quiere = sc => {
+      if (sc == null) return null;
+      const f = this.P.tracks.find(x => x.id === sc) || this.P.returns.find(x => x.id === sc);
+      const hf = f && this.nodes.get(f.id);
+      return (!hf || !hf.preTap || f.id === canalId) ? null : f.id;
+    };
+    const sc = new Map(); devsRecorrer({ chain: [d] }, x => { if (x && x.id != null) sc.set(x.id, x.sc); });
+    let otra = false;
+    asasRecorrer([b], y => {
+      if (otra || !y.scIn || !y._dev) return;
+      if (!sc.has(y._dev.id)) return;
+      if ((quiere(sc.get(y._dev.id)) || null) !== (y.scFuente || null)) otra = true;
+    });
+    return otra;
+  }
+
   /* Devuelve 'todo' si ha reconstruido. `soloSalen`: la llamada del reloj de
      lo que sale o cambia de sitio en rampa, que nunca reconstruye. */
   rehacerCadenas(soloSalen) {
     /* `_cadMotivo`: por qué ha reconstruido la última vez (para las pruebas). */
     const todo = m => { this._cadMotivo = m; if (soloSalen) return false; this.rebuild(); return 'todo'; };
-    if (!this.cadenasCaben(null, true)) {
+    /* UN CAMBIO, SU PISTA: lo que se pide montar otra vez (`rehacer`). */
+    const fz = soloSalen ? null : this._forzar, fzDev = fz && fz.devs;
+    if ((fz && (fz.pistas || fz.inst)) || !this.cadenasCaben(null, true)) {
       /* PISTAS EN CALIENTE: el instrumento de una pista, o pistas que llegan
          o se van, sin rehacer las demás. Luego, las cadenas, como siempre. */
       const m = !cadenaCaliente(this.ctx) ? 'apagado' : this.offline ? 'fuera de línea' : soloSalen ? 'cambia algo más que una cadena' : this.rehacerPistas();
@@ -1327,7 +1360,22 @@ class Engine {
       /* El retardo previo de la cadena lateral va delante de la cadena: si
          ahora hace falta y no está, todo. */
       const pre = !!(this._pdcDim && this._pdcDim.activo && devsDe({ chain: t.chain }, 'audio').some(d => DEVICES[d.type] && DEVICES[d.type].sc && d.sc != null));
-      if (pre && !h.cadPre) return todo('el retardo previo de la cadena lateral');   // el que sobra se queda, a cero
+      /* SÓLO LO QUE CAMBIA (20-dic-2026): la primera cadena lateral de una pista
+         pide un retardo delante de su cadena, y eso lo reconstruía todo (con
+         200 pistas, un segundo cortado). Ahora se rehace esa pista entera
+         (`rehacer({pistas})`, que la monta con su retardo); si ni así lo tiene,
+         todo, como antes. */
+      if (pre && !h.cadPre) {
+        const ya = fz && fz.pistas;
+        if (soloSalen || (ya && ya.has(t.id)) || this.offline) return todo('el retardo previo de la cadena lateral');   // el que sobra se queda, a cero
+        const o = this._forzar || {}, ps = new Set(o.pistas || []);
+        for (const x of this.P.tracks.concat(this.P.returns)) {
+          const hx = this.nodes.get(x.id);
+          if (hx && !hx.cong && !hx.cadPre && devsDe({ chain: x.chain }, 'audio').some(d => DEVICES[d.type] && DEVICES[d.type].sc && d.sc != null)) ps.add(x.id);
+        }
+        this._forzar = { pistas: ps, inst: o.inst || null, devs: o.devs || null };
+        try { return this.rehacerCadenas(); } finally { this._forzar = o.pistas || o.inst || o.devs ? o : null; }
+      }
       canales.push({ modelo: t.chain, lista: h.devs, ini: h.cadIni, fin: h.mute, wk: h._wk, pista: t.id });
     }
     if (!this.masterIn || !this.masterPan) return todo('el máster sin montar');
@@ -1344,14 +1392,16 @@ class Engine {
       if (CADENA_CALIENTE.rack) c.lista.forEach(b => { if (b && !b._sale && b._ramas && b._forma != null && !porForma.has(b._forma)) porForma.set(b._forma, b); });
       const orden = [], nuevos = [], siguen = [];
       for (const d of modelo) {
-        const f = firmaDev(d);
-        let b = porFirma.get(f);
+        /* Y la que dispara su cadena lateral desde otra pista (deshacer
+           «cambiar la cadena lateral»: la firma no lleva `sc`). */
+        const f = firmaDev(d), otra = !!(fzDev && fzDev.has(d.id)) || this.scOtra(d, porFirma.get(f), c.pista);
+        let b = otra ? null : porFirma.get(f);
         if (!b || usadas.has(b)) {
           /* Una Cadena que sólo cambia por dentro sigue con su asa, con lo
              que suena en sus ramas. Con los mismos retardos de compensación
              por rama: si antes no los llevaba y ahora hacen falta, se monta
              otra. */
-          b = esRack(d.type) ? porForma.get(firmaForma(d)) : null;
+          b = esRack(d.type) && !otra ? porForma.get(firmaForma(d)) : null;
           if (b && (usadas.has(b) || b._conRetardo !== (!!this.pdcNodo && latTopeDev(d, sr) > 0))) b = null;
         }
         if (b) {
@@ -1565,40 +1615,127 @@ class Engine {
      de la caja), al cambiar a o desde una Cadena de instrumentos, o si la
      compensación no cabe o se mueve de golpe (como en rehacerCadenas).
      ====================================================================== */
+  /* ======================================================================
+     UN CAMBIO, SU PISTA (19-dic-2026)
+     Con un proyecto grande, reconstruir el grafo entero es lo que corta: con
+     200 pistas son unos 7.000 nodos y 8.300 conexiones nuevas, más de medio
+     segundo de la página parada (el planificador también), y en el motor
+     todo nace en frío. Y lo reconstruían cosas de UNA pista: cambiar su
+     salida, meterla en un grupo nuevo, darle un VCA, la escucha previa,
+     congelarla, la muestra de su instrumento, el preset de un plugin, su
+     aparato MIDI… o enchufar un controlador MIDI. Ahora, con lo de PISTAS EN
+     CALIENTE, se rehace sólo lo que cambia, y lo demás ni se toca:
+       · ADÓNDE SALE (la salida física o el grupo): una salida al bus nueva,
+         con su retardo, al destino de ahora; entra en un fundido de 6 ms
+         mientras la de antes sale en el mismo fundido (`baja`/`sube`, desde
+         pasado el adelanto, como las cadenas) y se suelta cuando ha sonado;
+       · LA ESCUCHA PREVIA: su toma nace o se va, en el mismo fundido;
+       · LO DEMÁS de una pista (sus VCA, congelarla o descongelarla, o lo que
+         se pida con `rehacer({pistas})`): la pista se monta otra vez entera.
+         Lo de antes sigue sonando hasta el fundido y sale por sus salidas
+         (el bus, los envíos y la escucha) mientras lo nuevo entra por las
+         suyas, con lo mismo planificado desde el cabezal: el cambio de una
+         a otra suma 1. Lo que recibía de ella —las pistas de un grupo que se
+         rehace, la cadena lateral que se disparaba con ella— pasa a lo nuevo.
+         Con un plugin o un ExtInsert dentro, lo de antes se suelta en el
+         acto (dos asas de un plugin no pueden sonar a la vez);
+       · un VCA que llega o se va: su fuente nace o se para (cuando han
+         salido las pistas que lo seguían);
+       · el orden de las pistas ya no lo rehace todo (salvo con una Drum Aux,
+         que se queda el pad la primera).
+     Sigue rehaciéndolo todo: un retorno que cambia (salvo su cadena y su
+     PRE/POST), una Drum Aux o la caja de la que sale, grabar en una pista que
+     se rehace, y la compensación que no cabe o salta (como antes).
+     `E.rehacer(o)` es la puerta: rehace lo que haya cambiado y además lo que
+     se le pide (`o.pistas`, `o.inst`, `o.devs`: lo que cambia por dentro sin
+     que se vea en las firmas, como la muestra de un instrumento), y si no se
+     puede, rebuild(). `E.rehacerDev(dev)` busca dónde está un dispositivo.
+     ====================================================================== */
+  rehacer(o) {
+    const set = x => x == null ? null : new Set(x instanceof Set ? [...x] : [].concat(x));
+    this._forzar = o ? { pistas: set(o.pistas), inst: set(o.inst), devs: set(o.devs) } : null;
+    try { return this.rehacerCadenas(); } finally { this._forzar = null; }
+  }
+  /* Un dispositivo que hay que montar otra vez (su muestra, su preset): el
+     instrumento de su pista, o él en su cadena. En una cadena MIDI no hay
+     nada en el grafo: como antes. */
+  rehacerDev(dev) {
+    if (!dev || !this.P) return this.rebuild();
+    const P = this.P;
+    for (const c of P.tracks.concat(P.returns, [P.master])) {
+      let donde = null;
+      devsRecorrer({ midiChain: c.midiChain }, y => { if (y === dev) { donde = 'midi'; return true; } });
+      if (!donde && c.inst) devsRecorrer({ inst: c.inst }, y => { if (y === dev) { donde = 'inst'; return true; } });
+      if (!donde) devsRecorrer({ chain: c.chain }, y => { if (y === dev) { donde = 'cadena'; return true; } });
+      if (!donde) continue;
+      if (donde === 'inst' && c !== P.master) return this.rehacer({ inst: [c.id] });
+      if (donde === 'cadena') return this.rehacer({ devs: [dev.id] });
+      break;
+    }
+    return this.rebuild();
+  }
+  /* El nivel de la salida al bus de una pista: el corte del solo de retorno
+     (la misma cuenta que applyMix). */
+  nivelBus(t) {
+    const Pp = this.P, sol = x => soloEfectivo(x, Pp);
+    return t.soloDisparo ? 0 : (!Pp.returns.some(sol) || sol(t)) ? 1 : 0;
+  }
   /* Lo que ha cambiado desde lo montado, o `{no: motivo}`. Sin tocar nada. */
   pistasPlan(p) {
     p = p || this.P;
-    const ctx = this.ctx, F = this._firmaP;
-    if (!ctx || this.offline || !F || !cadenaCaliente(ctx)) return { no: 'apagado' };
-    if (firmaRV(p) !== F.rv) return { no: 'cambia un retorno o un VCA' };
+    const ctx = this.ctx, F = this._firmaP, fz = this._forzar || {};
+    if (!ctx || this.offline || !F || !F.pistas || !cadenaCaliente(ctx)) return { no: 'apagado' };
+    if (firmaRet(p) !== F.ret) return { no: 'cambia un retorno' };
+    const vN = (p.vcas || []).map(v => v.id), vA = F.vcas || [];
+    const vcasNuevos = vN.filter(id => !vA.includes(id)), vcasFuera = vA.filter(id => !vN.includes(id));
     const ids = (p.tracks || []).map(t => t.id), estan = new Set(ids);
-    const quedan = ids.filter(id => F.pistas.has(id)), antes = [...F.pistas.keys()].filter(id => estan.has(id));
-    if (quedan.some((id, i) => id !== antes[i])) return { no: 'cambia el orden de las pistas' };
-    const nuevas = p.tracks.filter(t => !F.pistas.has(t.id)), fuera = [...F.pistas.keys()].filter(id => !estan.has(id)), inst = [];
+    if ((p.tracks || []).some(t => t.daux) || [...F.pistas.values()].some(f => f[2])) {
+      const quedan = ids.filter(id => F.pistas.has(id)), antes = [...F.pistas.keys()].filter(id => estan.has(id));
+      if (quedan.some((id, i) => id !== antes[i])) return { no: 'cambia el orden de las pistas (con una Drum Aux)' };
+    }
+    const nuevas = p.tracks.filter(t => !F.pistas.has(t.id)), fuera = [...F.pistas.keys()].filter(id => !estan.has(id));
+    const inst = [], ruta = [], cue = [], rehechas = [];
+    const rack = d => !!(d && INSTS[d.type] && INSTS[d.type].esRack);
     for (const t of p.tracks) {
       const f = F.pistas.get(t.id);
-      if (!f || firmaCanal(t) === f[0]) continue;
-      if (firmaCanal(t, true) !== f[1]) return { no: 'cambia algo más que el instrumento de una pista' };
-      inst.push(t);
+      if (!f) continue;
+      const h = this.nodes.get(t.id);
+      if (!h) return { no: 'una pista sin montar' };
+      const a = f[3], b = firmaPartes(t);
+      const vcas = vcasDe(p, t).map(v => v.id).join(',');
+      if (!a || a.resto !== b.resto || (fz.pistas && fz.pistas.has(t.id)) || vcas !== (h.vcaIds || []).join(',')) { rehechas.push(t); continue; }
+      if (a.inst !== b.inst || (fz.inst && fz.inst.has(t.id))) {
+        /* Una Cadena de instrumentos (la de antes o la nueva): la pista entera. */
+        if (!h.cong && (rack(t.inst) || rack(h.inst && h.inst._dev))) { rehechas.push(t); continue; }
+        inst.push(t);
+      }
+      if (a.ruta !== b.ruta) ruta.push(t);
+      if (a.cue !== b.cue) cue.push(t);
     }
-    if (!nuevas.length && !fuera.length && !inst.length) return { no: 'cambia algo más que una cadena' };
-    /* Las Drum Aux: una nueva o una que se va, o la caja de una que cambia
-       de instrumento o se va. */
-    if (nuevas.some(t => t.daux) || fuera.some(id => F.pistas.get(id)[2])) return { no: 'una Drum Aux' };
+    /* Las Drum Aux: una nueva, una que se va o se rehace, o la caja de una que
+       cambia de instrumento, se rehace o se va. */
+    const rh = new Set(rehechas.map(t => t.id));
+    if (nuevas.some(t => t.daux) || rehechas.some(t => t.daux || F.pistas.get(t.id)[2]) || fuera.some(id => F.pistas.get(id)[2])) return { no: 'una Drum Aux' };
     for (const t of p.tracks) {
       if (!t.daux) continue;
       const f = typeof dauxFuente === 'function' ? dauxFuente(t, p) : null, h = this.nodes.get(t.id);
-      if ((f && inst.some(x => x.id === f.t.id)) || (!f && h && h.padOk)) return { no: 'una Drum Aux' };
+      if ((f && (inst.some(x => x.id === f.t.id) || rh.has(f.t.id))) || (!f && h && h.padOk)) return { no: 'una Drum Aux' };
     }
-    const rack = d => !!(d && INSTS[d.type] && INSTS[d.type].esRack);
-    for (const t of inst) {
-      const h = this.nodes.get(t.id);
-      if (!h) return { no: 'una pista sin montar' };
-      if (!h.cong && (rack(t.inst) || rack(h.inst && h.inst._dev))) return { no: 'una Cadena de instrumentos' };
+    /* Grabando en una pista que se rehace (su toma cuelga de lo de antes). */
+    if (rh.size && typeof REC !== 'undefined' && REC && REC.audio && REC.audio.some(e => e && e.t && rh.has(e.t.id))) return { no: 'grabando en una pista que se rehace' };
+    /* Lo que salía a una pista que se va o se rehace: a otro sitio (su salida
+       cambia), o al grupo nuevo (`reengancha`). */
+    const sale = new Set(fuera), enRuta = new Set(ruta.map(t => t.id)), reengancha = [];
+    for (const [id, h] of this.nodes) {
+      if (sale.has(id) || rh.has(id) || enRuta.has(id) || h.destino == null) continue;
+      if (rh.has(h.destino)) { reengancha.push(id); continue; }
+      if (sale.has(h.destino)) {
+        const t = p.tracks.find(x => x.id === id);
+        if (!t) return { no: 'una pista sale a otra que se va' };
+        ruta.push(t); enRuta.add(id);
+      }
     }
-    const sale = new Set(fuera);
-    for (const [id, h] of this.nodes) if (!sale.has(id) && h.destino != null && sale.has(h.destino)) return { no: 'una pista sale a otra que se va' };
-    return { nuevas, fuera, inst };
+    return { nuevas, fuera, inst, ruta, cue, rehechas, reengancha, vcasNuevos, vcasFuera };
   }
   /* Rehace lo que dice pistasPlan. '' si lo ha hecho; si no, por qué no (y
      no ha tocado nada). */
@@ -1608,24 +1745,42 @@ class Engine {
     const ctx = this.ctx, sr = ctx.sampleRate, TAU = 0.006, ahora = performance.now();
     /* LA COMPENSACIÓN con las pistas de ahora, como en rehacerCadenas. Lo de
        las que se van no cuenta: ni sus retardos ni los de la cadena lateral
-       que sale de ellas. */
+       que sale de ellas. Tampoco lo de antes de las que se rehacen, ni el
+       retardo del bus de una salida que se deja o el de una escucha previa
+       que se quita (UN CAMBIO, SU PISTA). */
     const pN = this.pdcCuenta(), dim = this._pdcDim;
     if (!this.pdcCaben(pN)) return 'la compensación no cabe';
-    const sale = new Set(pl.fuera), ignora = new Set();
+    const sale = new Set(pl.fuera.concat(pl.rehechas.map(t => t.id))), ignora = new Set();
     for (const [id, h] of this.nodes) {
       if (sale.has(id)) (h._pdcN || []).forEach(x => ignora.add(x));
       asasRecorrer(asasCanal(h), b => { if (b._scCon && b._scCon[2] && (sale.has(id) || sale.has(b.scFuente))) ignora.add(b._scCon[2]); });
     }
     asasRecorrer(this.masterDevs || [], b => { if (b._scCon && b._scCon[2] && sale.has(b.scFuente)) ignora.add(b._scCon[2]); });
+    const pdcDe = (h, n) => (n && (h._pdcN || []).find(x => x.n === n)) || null;
+    for (const t of pl.ruta) { const h = this.nodes.get(t.id), x = h && h.out !== h.busOut ? pdcDe(h, h.out) : null; if (x) ignora.add(x); }
+    for (const t of pl.cue) { const h = this.nodes.get(t.id); if (h && h.cuePdc) ignora.add(h.cuePdc); }
     const salto = this.pdcSalto(pN, ignora);
     if (salto > this.pdcSuave()) return 'la compensación se mueve ' + Math.round(salto) + ' muestras de golpe';
     if (dim && pN.tope > dim.topeBase) dim.topeBase = pN.tope;
     this.pdc = pN;
     /* Lo que sale en rampa se suelta cuando ha sonado: el adelanto, 40 ms de
-       margen y la rampa (como en rehacerCadenas). */
+       margen y la rampa (como en rehacerCadenas). Los fundidos empiezan
+       pasado el adelanto (`T0`): lo de antes suena entero hasta entonces. */
     const hasta = ahora + ((ctx.__nativo ? (ctx.adelSeg || 0) + 0.04 : 0.01) + 5 * TAU + 0.05) * 1000;
+    const T0 = ctx.currentTime + (ctx.__nativo ? (ctx.adelSeg || 0) + 0.04 : 0.005);
     const sal = this._pistasSalen || (this._pistasSalen = []), now = ctx.currentTime, pistaAntes = ctx._pista;
     const rampa = g => { if (g && g.gain) { try { g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(0, now, TAU); } catch (e) { globalThis.calla?.(e) } } };
+    const baja = g => { if (g && g.gain) { try { g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(0, T0, TAU); } catch (e) { globalThis.calla?.(e) } } };
+    const sube = (g, v) => { if (g && g.gain) { try { g.gain.cancelScheduledValues(0); g.gain.value = 0; g.gain.setTargetAtTime(v, T0, TAU); } catch (e) { globalThis.calla?.(e) } } };
+    const entra = [];
+    const esPlug = d => !!d && (d.type === 'plugin' || d.type === 'plugininst' || d.type === 'extinsert');
+    const conPlug = h => { let s = esPlug(h.inst && h.inst._dev); if (!s) asasRecorrer(asasCanal(h), b => { if (esPlug(b._dev)) { s = true; return true; } }); return s; };
+    /* 0 · LOS VCA QUE LLEGAN, antes que las pistas que los siguen (vcaMontar) */
+    for (const id of pl.vcasNuevos) {
+      const v = (this.P.vcas || []).find(x => x.id === id); if (!v) continue;
+      const src = ctx.createConstantSource(); src.offset.value = dbToGain(v.vol || 0); src.start();
+      (this.vcaNodos || (this.vcaNodos = new Map())).set(id, { src, v });
+    }
     /* 1 · LAS QUE SE VAN */
     for (const id of pl.fuera) {
       const h = this.nodes.get(id); if (!h) continue;
@@ -1633,6 +1788,16 @@ class Engine {
       [h.busOut, h.cueTap].concat(h.sends || []).forEach(rampa);
       if (h.inst && h.inst.panic) { try { h.inst.panic(); } catch (e) { globalThis.calla?.(e) } }
       sal.push({ h, id, hasta });
+    }
+    /* 1b · LAS QUE SE REHACEN: lo de antes, fuera de la lista, sigue sonando
+       hasta el fundido (el aparato MIDI de una pista sin instrumento, no: el
+       nuevo le toca lo mismo). */
+    const viejas = new Map();
+    for (const t of pl.rehechas) {
+      const h = this.nodes.get(t.id); if (!h) continue;
+      this.nodes.delete(t.id); viejas.set(t.id, h);
+      [h.busOut, h.cueTap].concat((h.envSel || []).map(s => s.sel)).forEach(baja);
+      if (h.inst && h.inst._midiOut && h.inst.panic) { try { h.inst.panic(); } catch (e) { globalThis.calla?.(e) } }
     }
     /* Sus retardos (y los de la cadena lateral que sale de ellas) se quedan
        como están mientras salen: ya no se deslizan con los demás. */
@@ -1657,34 +1822,118 @@ class Engine {
         h._sosIni = true;
       } finally { WK_DUENO = wkFuera; if (ctx.__nativo) ctx._pista = pistaAntes; }
     }
-    /* 3 · LAS NUEVAS, como en rebuild: todas montadas antes de conectar
-       salidas (una puede salir a un grupo nuevo). Sus retardos nacen ya en
-       su valor: no hay nada sonando por ahí todavía. */
-    const nuevasIds = new Set(pl.nuevas.map(t => t.id)), asas = new Set(), pdcN = [];
-    pl.nuevas.forEach(t => this.wireTrack(t, null, false));
-    if (pl.nuevas.length) this.conectarSalidas(pl.nuevas);
-    for (const t of pl.nuevas) {
+    /* 3 · LAS NUEVAS Y LAS QUE SE REHACEN, como en rebuild: todas montadas
+       antes de conectar salidas (una puede salir a un grupo nuevo). Sus
+       retardos nacen ya en su valor: no hay nada sonando por ahí todavía. */
+    const montar = pl.nuevas.concat(pl.rehechas);
+    const nuevasIds = new Set(montar.map(t => t.id)), asas = new Set(), pdcN = [];
+    /* La cadena lateral que se disparaba con lo de antes de una que se
+       rehace se suelta aquí y se conecta abajo a lo nuevo, con la de las
+       nuevas. */
+    const preViejos = new Set([...viejas.values()].map(h => h.preTap).filter(Boolean));
+    if (preViejos.size) {
+      const suelta = b => {
+        if (!b._scCon || !preViejos.has(b._scCon[0])) return;
+        const [f, a, x] = b._scCon; b._scCon = null; b.scFuente = null;
+        try { f.disconnect(a); } catch (e) { globalThis.calla?.(e) }
+        scFilSoltar(b);
+        if (x) { try { x.n.disconnect(); } catch (e) { globalThis.calla?.(e) } }
+      };
+      for (const [, h] of this.nodes) asasRecorrer(asasCanal(h), suelta);
+      asasRecorrer(this.masterDevs || [], suelta);
+    }
+    montar.forEach(t => this.wireTrack(t, null, false));
+    if (montar.length) this.conectarSalidas(montar);
+    for (const t of montar) {
       const h = this.nodes.get(t.id); if (!h) continue;
       (h._pdcN || []).forEach(x => pdcN.push(x));
       asasRecorrer(asasCanal(h), b => { asas.add(b); });
     }
     /* La cadena lateral: la de las nuevas, y la de las demás que se dispara
-       con una nueva (deshacer «eliminar pista»). */
+       con una nueva (deshacer «eliminar pista») o con una que se rehace. */
     const mira = b => { if (b.scIn && b._dev && nuevasIds.has(b._dev.sc) && !b._scCon) asas.add(b); };
     for (const [id, h] of this.nodes) if (!nuevasIds.has(id)) asasRecorrer(asasCanal(h), mira);
     asasRecorrer(this.masterDevs || [], mira);
+    /* 3b · LAS PISTAS DE UN GRUPO QUE SE REHACE: también al grupo nuevo, sin
+       fundido suyo (el del grupo hace el cambio); del de antes se sueltan
+       cuando ha salido. */
+    for (const id of pl.reengancha) {
+      const h = this.nodes.get(id), hv = h && viejas.get(h.destino), hn = h && this.nodes.get(h.destino);
+      if (!h || !hv || !hn || !hn.in || !h.out) continue;
+      h.out.connect(hn.in);
+      sal.push({ desengancha: [h.out, hv.in], hasta });
+    }
+    /* 3c · ADÓNDE SALE: una salida al bus nueva, con su retardo, al destino
+       de ahora; la de antes sale en el fundido. */
+    const nP0 = this._pdcNodos.length;
+    for (const t of pl.ruta) {
+      const h = this.nodes.get(t.id); if (!h || !h.post || !h.busOut) continue;
+      const v = { busOut: h.busOut, out: h.out, spOut: h.spOut, pdc: h.out !== h.busOut ? pdcDe(h, h.out) : null };
+      baja(v.busOut);
+      if (v.pdc) h._pdcN = h._pdcN.filter(x => x !== v.pdc);
+      /* La salida al bus, de la pista (como en wireTrack); su retardo y lo
+         demás de conectarSalidas, de nadie (como en rebuild). */
+      if (ctx.__nativo) ctx._pista = t.id;
+      let bo;
+      try { bo = ctx.createGain(); bo.gain.value = 0; h.post.connect(bo); }
+      finally { if (ctx.__nativo) ctx._pista = pistaAntes; }
+      h.busOut = h.out = bo; h.spOut = null; delete h.destino;
+      this.conectarSalidas([t]);
+      entra.push([bo, this.nivelBus(t), h]);
+      sal.push({ h, ruta: v, hasta });
+    }
+    /* 3d · LA ESCUCHA PREVIA que llega o se va */
+    for (const t of pl.cue) {
+      const h = this.nodes.get(t.id); if (!h) continue;
+      if (h.cueTap) {
+        baja(h.cueTap);
+        if (h.cuePdc) h._pdcN = h._pdcN.filter(x => x !== h.cuePdc);
+        sal.push({ h, cue: { tap: h.cueTap, pdc: h.cuePdc, pre: h.preTap }, hasta });
+        h.cueTap = null; h.cuePdc = null;
+      }
+      if (!t.cue) continue;
+      const pf = this._pdcDueno; this._pdcDueno = h._pdcN;
+      if (ctx.__nativo) ctx._pista = t.id;
+      try { this.montarCue(t, h); } finally { this._pdcDueno = pf; if (ctx.__nativo) ctx._pista = pistaAntes; }
+      if (h.cueTap) entra.push([h.cueTap, 1]);
+    }
+    for (let k = nP0; k < this._pdcNodos.length; k++) pdcN.push(this._pdcNodos[k]);
     if (asas.size) {
       const pf = this._pdcDueno; this._pdcDueno = pdcN;
       try { this.conectarCadenasLaterales(asas); } finally { this._pdcDueno = pf; }
     }
     pdcN.forEach(x => { try { x.n.delayTime.value = Math.min(Math.max(0, +x.valor(pN) || 0) / sr, x.n.delayTime.maxValue); } catch (e) { globalThis.calla?.(e) } });
     this.pdcAplicar(true);
-    /* 4 · LO DE ALREDEDOR */
-    if (pl.nuevas.length) this.applyMix();
+    /* 4 · LO DE ALREDEDOR. La mezcla de lo nuevo, y después los fundidos de
+       entrada (applyMix pone la salida al bus en el acto). */
+    if (montar.length) this.applyMix(new Set(montar.map(t => t.id)));   // SÓLO LO QUE CAMBIA
+    for (const t of pl.rehechas) {
+      const h = this.nodes.get(t.id); if (!h) continue;
+      entra.push([h.busOut, this.nivelBus(t), h]);
+      if (h.cueTap) entra.push([h.cueTap, 1]);
+      (h.envSel || []).forEach(s => { entra.push([s.sel, 1]); Object.assign(s, { ini: T0, fin: T0 + 5 * TAU, de: 0, a: 1 }); });
+    }
+    /* Lo de antes de las que se rehacen: con un plugin o un ExtInsert, fuera
+       ya (en el mismo lote que lo nuevo); si no, cuando ha sonado el fundido.
+       Y los VCA que se van, cuando han salido las pistas que los seguían. */
+    let plug = false;
+    for (const [id, h] of viejas) {
+      if (conPlug(h)) { plug = true; this.soltarPista(h, id); }
+      else sal.push({ h, id, hasta });
+    }
+    for (const id of pl.vcasFuera) {
+      const x = this.vcaNodos && this.vcaNodos.get(id); if (!x) continue;
+      this.vcaNodos.delete(id); sal.push({ vca: x, hasta });
+    }
     if (this.modOlvidar) this.modOlvidar();
     this.autoOlvidarVias();
-    if (this.playing) { this.pushTransporte(); pl.inst.concat(pl.nuevas).forEach(t => this.planificarPista(t)); }
+    if (this.playing) { this.pushTransporte(); pl.inst.concat(montar).forEach(t => this.planificarPista(t)); }
     if (this.onRebuild) this.onRebuild();
+    /* Los fundidos de entrada, lo último: applyMix (también el de
+       modOlvidar) pone la salida al bus desde ahora. `_fundeBus`: desde
+       dónde la sigue poniendo applyMix mientras entra. */
+    entra.forEach(([g, v, h]) => { sube(g, v); if (h) h._fundeBus = T0; });
+    if (plug) this.plVivosRevisar();
     this._firmaResto = firmaResto(this.P); this._firmaP = firmaPistas(this.P);
     this.pistasProgramar();
     return '';
@@ -1694,15 +1943,39 @@ class Engine {
      automatización, que va por vías). */
   planificarPista(t) {
     if (!this.playing) return;
-    const L = this.P.loop, fin = this.schedLB;
-    let lb = this.linearBeat(), guard = 0;
+    /* UN CAMBIO, SU PISTA: una pista que se monta otra vez estrena lector, y
+       vacío: lo de sus clips de audio (que el planificador apunta por clip y
+       pase, y por vuelta en el Lanzador) se le manda otra vez. */
+    const h = this.nodes.get(t.id);
+    if (h && h.warp) {
+      const pre = (t.clips || []).concat(congClips(t)).map(c => c.id + '#' + this.pass);
+      [...this.scheduled].forEach(k => { if (pre.some(x => k.startsWith(x))) this.scheduled.delete(k); });
+      this.lzOlvidar(null, new Set([t]));
+    }
+    const L = this.P.loop, fin = this.schedLB, lb0 = this.linearBeat();
+    /* Los tramos de ahora a lo ya planificado, partidos en la vuelta del
+       bucle como en schedule(). Si schedule() ya ha dado la vuelta (el
+       pase ya es el siguiente), lo de antes de ella es del pase anterior:
+       con el pase de ahora, lo de después de la vuelta salía repetido y no
+       se mandaba (la pista rehecha justo antes de la vuelta se quedaba muda
+       hasta la siguiente). */
+    const tramos = [];
+    let lb = lb0, guard = 0;
     while (lb < fin - 1e-9 && guard++ < 64) {
       const pb = this.mapBeat(lb);
-      let seg = fin - lb;
-      if (L.on && L.b > L.a && pb < L.b) seg = Math.min(seg, L.b - pb);
-      if (seg > 1e-9) this.scheduleSegment(pb, pb + seg, lb, { pista: t });
+      let seg = fin - lb, vuelta = false;
+      if (L.on && L.b > L.a && pb < L.b && L.b - pb <= seg) { seg = L.b - pb; vuelta = true; }
+      tramos.push([pb, seg, lb, vuelta]);
       lb += Math.max(seg, 1e-9);
     }
+    const pase = this.pass;
+    this.pass = pase - tramos.filter(x => x[3]).length;
+    try {
+      for (const [pb, seg, l, vuelta] of tramos) {
+        if (seg > 1e-9) this.scheduleSegment(pb, pb + seg, l, { pista: t });
+        if (vuelta) this.pass++;
+      }
+    } finally { this.pass = pase; }
   }
   pistasProgramar() {
     if (this._pistasTimer) { clearTimeout(this._pistasTimer); this._pistasTimer = 0; }
@@ -1718,6 +1991,25 @@ class Engine {
     for (const x of l) {
       if (!todo && x.hasta > ahora) { quedan.push(x); continue; }
       solto = true;
+      /* UN CAMBIO, SU PISTA: un VCA que se va, lo que salía al grupo de antes,
+         la salida al bus que se deja y la escucha previa que se quita. */
+      if (x.vca) { try { x.vca.src.stop(); } catch (e) { globalThis.calla?.(e) } try { x.vca.src.disconnect(); } catch (e) { globalThis.calla?.(e) } continue; }
+      if (x.desengancha) { try { x.desengancha[0].disconnect(x.desengancha[1]); } catch (e) { globalThis.calla?.(e) } continue; }
+      if (x.ruta) {
+        const v = x.ruta;
+        try { x.h.post.disconnect(v.busOut); } catch (e) { globalThis.calla?.(e) }
+        try { v.busOut.disconnect(); } catch (e) { globalThis.calla?.(e) }
+        if (v.out && v.out !== v.busOut) { try { v.out.disconnect(); } catch (e) { globalThis.calla?.(e) } }
+        if (v.spOut) this.soltarPar(v.spOut);
+        continue;
+      }
+      if (x.cue) {
+        const c = x.cue;
+        try { c.pre.disconnect(c.tap); } catch (e) { globalThis.calla?.(e) }
+        try { c.tap.disconnect(); } catch (e) { globalThis.calla?.(e) }
+        if (c.pdc) { try { c.pdc.n.disconnect(); } catch (e) { globalThis.calla?.(e) } }
+        continue;
+      }
       if (x.inst) {
         try { x.inst.out.disconnect(); } catch (e) { globalThis.calla?.(e) }
         try { x.g.disconnect(); } catch (e) { globalThis.calla?.(e) }
@@ -1739,17 +2031,22 @@ class Engine {
       if (h.busOut) { try { h.busOut.disconnect(); } catch (e) { globalThis.calla?.(e) } }
       if (h.gain && h.gain !== h.out) { try { h.gain.disconnect(); } catch (e) { globalThis.calla?.(e) } }
       (h.vcaG || []).forEach(g => { try { g.disconnect(); } catch (e) { globalThis.calla?.(e) } });
+      /* La fuente del VCA sigue (es de todas sus pistas): se suelta lo que
+         sale de ella hacia esta, o seguiría alimentando lo de la pista vieja. */
+      (h.vcaCtl || []).forEach(([s, c, g]) => { try { if (c !== s) s.disconnect(c); else s.disconnect(g.gain); } catch (e) { globalThis.calla?.(e) } });
       (h.sends || []).forEach(g => { try { g.disconnect(); } catch (e) { globalThis.calla?.(e) } });
       if (h.warp) { h.warp.port.postMessage({ t: 'clear' }); h.warp.disconnect(); }
       if (h.inst) { if (h.inst.panic) h.inst.panic(); h.inst.out.disconnect(); }
       if (h.spOut) this.soltarPar(h.spOut);
       if (h.cueTap) { try { h.cueTap.disconnect(); } catch (e) { globalThis.calla?.(e) } }
       if (h.preTap) { try { h.preTap.disconnect(); } catch (e) { globalThis.calla?.(e) } }
-      (h.devs || []).forEach(b => this.soltarAsa(b, null));
+      asasCanal(h).forEach(b => this.soltarAsa(b, null));     // con las de dentro de una Cadena de instrumentos
     } catch (e) { globalThis.calla?.(e) }
     const quita = new Set(h._pdcN || []);
+    /* Por su toma y no por el id: una pista que se rehace (UN CAMBIO, SU
+       PISTA) tiene el mismo id, y lo que ya se dispara con lo nuevo se queda. */
     const mira = b => {
-      if (!b._scCon || b.scFuente !== id) return;
+      if (!b._scCon || !h.preTap || b._scCon[0] !== h.preTap) return;
       const [f, a, x] = b._scCon; b._scCon = null; b.scFuente = null;
       try { f.disconnect(a); } catch (e) { globalThis.calla?.(e) }
       scFilSoltar(b);
@@ -1833,7 +2130,7 @@ class Engine {
     b._suelta = true;
   }
 
-  applyMix() {
+  applyMix(solo) {
     const t0 = this.ctx.currentTime, TAU = 0.006;
     // rampa corta en vez de asignación directa: el salto a cero en una muestra
     // era un clic garantizado sobre material sostenido
@@ -1854,6 +2151,15 @@ class Engine {
     const Pp = this.P, sol = t => soloEfectivo(t, Pp), mud = t => muteEfectivo(t, Pp);
     const soloTrk = this.P.tracks.some(sol);
     const soloRet = this.P.returns.some(sol);
+    /* SÓLO LO QUE CAMBIA (20-dic-2026): `solo`, los ids de los canales a los
+       que mandar la mezcla. Con 200 pistas, la mezcla entera son 1.800
+       órdenes al motor, y cambiar la salida de una pista o deshacer las
+       mandaba todas (el hilo 0 del motor las aplica dentro de su bloque: el
+       parón). Con algún solo, ahora o la vez anterior, todos: un solo cambia
+       lo que suena en las demás. Sin `solo`, como siempre. */
+    const haySolo = soloTrk || soloRet;
+    if (solo && (haySolo || this._haySolo)) solo = null;
+    this._haySolo = haySolo;
     /* Un grupo suena si está en solo O si lo está alguna de las pistas que
        pasan por él. Sin esto, poner en solo la caja la dejaba muda: su grupo
        no estaba en solo y cortaba justo por donde tenía que pasar. */
@@ -1884,6 +2190,7 @@ class Engine {
       }
     });
     this.P.tracks.forEach(t => {
+      if (solo && !solo.has(t.id)) return;
       const h = this.nodes.get(t.id); if (!h) return;
       const audible = !mud(t) && (!soloTrk || sol(t) || conSolo.has(t.id) || bajoSolo.has(t.id));
       // el activador va en su propio nodo, antes del tap de envíos: así el solo
@@ -1893,7 +2200,13 @@ class Engine {
       // al bus pero sus envíos siguen llegando al retorno que está en solo
       /* `soloDisparo`: la fuente de una cadena lateral en un render CRUDO
          (congelar): tiene que sonar para disparar, pero no sale. */
-      if (h.busOut) set(h.busOut.gain, t.soloDisparo ? 0 : (!soloRet || sol(t)) ? 1 : 0);
+      /* UN CAMBIO, SU PISTA: una salida al bus que está entrando en su
+         fundido (rehacerPistas) va a su nivel desde donde empieza el fundido. */
+      if (h.busOut) {
+        const vB = t.soloDisparo ? 0 : (!soloRet || sol(t)) ? 1 : 0;
+        if (!this.offline && h._fundeBus > t0) { try { h.busOut.gain.setTargetAtTime(vB, h._fundeBus, TAU); } catch (e) { set(h.busOut.gain, vB); } }
+        else set(h.busOut.gain, vB);
+      }
       // los parámetros con carril los lleva la automatización; pisarlos aquí
       // borraría las rampas ya programadas
       /* CONSOLE 1 UNIDO: el nivel y el paneo los pone su plugin; los de aquí,
@@ -1910,6 +2223,7 @@ class Engine {
       });
     });
     this.P.returns.forEach(r => {
+      if (solo && !solo.has(r.id)) return;
       const h = this.nodes.get(r.id); if (!h) return;
       // un solo de PISTA no calla los retornos: lo que la pista en solo mande
       // a la reverberación tiene que oírse. Sólo los calla otro retorno en solo
@@ -1924,6 +2238,7 @@ class Engine {
         if (h.panLey) set(h.panLey.gain, this.panLey(r.pan));
       }
     });
+    if (solo && !solo.has('master')) return;
     const c1m = c1pAplicar(this, this.P.master, this.masterGain.gain, this.masterPan && this.masterPan.pan, this.masterPanLey && this.masterPanLey.gain, set);   // CONSOLE 1 UNIDO
     if (!c1m && !this.autoActivo(this.P.master, 'vol')) set(this.masterGain.gain, dbToGain(this.P.master.vol));
     /* Los VCA, por su id en el proyecto de AHORA: deshacer trae objetos nuevos. */
@@ -1948,6 +2263,16 @@ class Engine {
     if (typeof rmpEsSuya === 'function' && rmpEsSuya(id)) return;
     /* Un audio del disco viaja sin canales (CLIPS DEL DISCO). */
     if (buf && buf.disco) { clipDiscoAlNodo(this.ctx, node, id, buf); (node._bufs || (node._bufs = new Set())).add(id); return; }
+    /* AUDIO COMPARTIDO (19-dic-2026, proyecto grande): con el motor nativo
+       (o el de Chrome en hilos) que lo sabe hacer, el audio va al motor una
+       vez y el lector recibe su número: antes, una copia por pista (82 pistas
+       con los mismos 8 audios, 252 MB). Ver bufDeRef en grafo.js. */
+    const c = this.ctx;
+    if (c && c.__nativo && c.motorInfo && c.motorInfo.bufRef && typeof c._bufRef === 'function' && buf && buf.getChannelData) {
+      node.port.postMessage({ t: 'buf', id, ref: c._bufRef(buf), len: buf.length, sr: buf.sampleRate });
+      (node._bufs || (node._bufs = new Set())).add(id);
+      return;
+    }
     const ch = [];
     for (let c = 0; c < Math.min(2, buf.numberOfChannels); c++) ch.push(new Float32Array(buf.getChannelData(c)));
     node.port.postMessage({ t: 'buf', id, ch: ch.map(x => x.buffer), len: buf.length, sr: buf.sampleRate }, ch.map(x => x.buffer));
@@ -2144,7 +2469,7 @@ class Engine {
      Los nodos guardan su propio estado —los worklets, dentro de otro hilo—, así
      que reponer P no basta: hay que decírselo. Es lo que permite que deshacer
      sea un cambio de datos y no una reconstrucción. */
-  refrescarParams() {
+  refrescarParams(cambian) {
     /* DESHACER TRAE OBJETOS NUEVOS: el modelo sale de un JSON, y cada asa
        seguía apuntando (`_dev`) al dispositivo de ANTES de deshacer. Volcaba
        sus mandos —los de después del cambio: deshacer no se oía— y
@@ -2154,25 +2479,33 @@ class Engine {
        asa se re-apunta a su dispositivo, por id, antes de volcar. */
     const porId = new Map();
     devCanales(this.P).forEach(c => devsRecorrer(c, d => { if (d.id) porId.set(d.id, d); }));
-    const vuelca = (b) => {
+    /* SÓLO LO QUE CAMBIA (20-dic-2026): con `cambian` (los ids de las pistas
+       que deshacer cambia, H.apply), los mandos sólo se mandan a ésas: con 200
+       pistas, volcarlos todos eran 21.000 mensajes al motor por deshacer una
+       salida. Re-apuntar las asas, a todas (no manda nada). */
+    const vuelca = (b, manda) => {
       if (!b || !b._dev) return;
       if (porId.has(b._dev.id)) b._dev = porId.get(b._dev.id);
+      if (!manda) return;
       if (b.mezcla) b.mezcla();            // una Cadena: volumen, paneo, M y S de sus ramas
       if (!b.set) return;
       const pr = b._dev.params || {};
       Object.keys(pr).forEach(k => { try { b.set(k, pr[k]); } catch (e) { globalThis.calla?.(e) } });
     };
-    asasRecorrer(this.masterDevs, vuelca);
+    asasRecorrer(this.masterDevs, b => vuelca(b, !cambian));
+    const porCanal = new Map();
+    this.P.tracks.concat(this.P.returns).forEach(c => porCanal.set(c.id, c));
     this.nodes.forEach((h, id) => {
-      asasRecorrer(asasCanal(h), vuelca);
-      const canal = this.P.tracks.find(t => t.id === id) || this.P.returns.find(r => r.id === id);
+      const manda = !cambian || cambian.has(id);
+      asasRecorrer(asasCanal(h), b => vuelca(b, manda));
+      const canal = porCanal.get(id);
       if (h.inst && h.inst._dev && canal && canal.inst && h.inst._dev.id === canal.inst.id) h.inst._dev = canal.inst;
-      if (h.inst && canal && canal.inst && h.inst.set) {
+      if (manda && h.inst && canal && canal.inst && h.inst.set) {
         const pr = canal.inst.params || {};
         Object.keys(pr).forEach(k => { try { h.inst.set(k, pr[k]); } catch (e) { globalThis.calla?.(e) } });
       }
     });
-    this.applyMix();
+    this.applyMix(cambian || undefined);
   }
 
   /* Retardo de la salida del navegador, en segundos: lo que tarda una muestra
@@ -2834,7 +3167,11 @@ class Engine {
         if (dur <= 1e-6) continue;
         if (dst.lin) {
           // conversión lineal (paneo): basta con los puntos de ruptura reales
-          for (let i = 0; i < pts.length; i++) {
+          /* (19-dic-2026) desde el primero que pasa de pbA, buscado a saltos
+             (están ordenados: autoValorEn también lo da por hecho). */
+          let i0 = 0;
+          { let hi = pts.length; while (i0 < hi) { const m = (i0 + hi) >> 1; if (pts[m].b <= pbA) i0 = m + 1; else hi = m; } }
+          for (let i = i0; i < pts.length && pts[i].b < pbB; i++) {
             const b = pts[i].b;
             if (b > pbA && b < pbB) emitir(b, this.ctxTimeOf(lbA + (b - pbA)), false);
           }
@@ -3000,7 +3337,11 @@ class Engine {
   modOlvidar() {
     const vias = this._modVias;
     this._modVias = null; this._modMando = null;
-    if (!vias) return;
+    /* SÓLO LO QUE CAMBIA (20-dic-2026): sin vías no hay nada que devolver, y la
+       mezcla, sólo la de los canales que tenían alguna (rehacerPistas llama
+       aquí en cada cambio: con 200 pistas eran 1.800 órdenes por nada). */
+    if (!vias || !vias.length) return;
+    const canales = new Set(vias.map(v => (v.canal && v.canal !== this.P.master && v.canal.id) || 'master'));
     vias.forEach(v => v.rutas.forEach(r => {
       const x = this.modBase(v.canal, r.lane);
       try {
@@ -3008,7 +3349,7 @@ class Engine {
         else if (r.dst.p) r.dst.p.setTargetAtTime((r.dst.f || (q => q))(x), this.ctx.currentTime, 0.004);
       } catch (e) { globalThis.calla?.(e) }
     }));
-    this.applyMix();
+    this.applyMix(canales);
   }
   /* `pulso`: el del paso, cuando se planifica fuera de línea (CONGELAR,
      APLANAR, EXPORTAR). Sin él, el de ahora: en un render, `position()` es el
@@ -3403,16 +3744,25 @@ class Engine {
       bucPases(cl).forEach((pz, vuelta) => {
         const base = cA + pz.b0, anc = pz.b1 - pz.b0;
         if (base >= cB) return;
+        /* SÓLO LO DE ESTE TRAMO (19-dic-2026): un pase que acaba antes de la
+           ventana (con su margen del groove) o empieza después no tiene nada
+           que dar: sus notas, y los golpes de sus notas, caen dentro de él.
+           Un clip de un compás en bucle a lo largo de cien recorría las cien
+           vueltas, nota a nota, en cada llamada. */
+        if (cA + pz.b1 < aw - 1e-6 || base >= b) return;
         (cl.notes || []).forEach(nt => {
           /* La nota entra en este pase si cae dentro de SU ventana de
              contenido: en el primero, la entrada más la primera vuelta; en
              los demás, sólo la vuelta. */
           if (nt.s < pz.c0 - 1e-9 || nt.s >= pz.c0 + anc - 1e-9) return;
-          if (!notaSuena(cl, nt, vuelta)) return;      // probabilidad y condición
           const recta = base + (nt.s - pz.c0);
+          /* La ventana antes que la condición (que no cambia nada: mira la
+             nota y la vuelta), que con «pre» ordena las notas del clip. */
+          const rat = notaRat(nt) > 1;
+          if (recta >= b || (!rat && recta < aw - 1e-9)) return;
+          if (!notaSuena(cl, nt, vuelta)) return;      // probabilidad y condición
           /* Con golpes (`nt.r`), cada uno con su ventana (`notaGolpes`). */
-          if (notaRat(nt) > 1) {
-            if (recta >= b) return;
+          if (rat) {
             out.push(...notaGolpes(this.P, nt.vd ? Object.assign({}, nt, { v: notaVel(cl, nt, vuelta) }) : nt, recta, Math.min(nt.l, cB - recta, base + anc - recta), a, b, aw, nt.x));
             return;
           }
@@ -3819,10 +4169,15 @@ class Engine {
     if (!(o && o.soloLz)) {
       /* ESCUCHAR UNA TOMA (CARRIL DE TOMAS): sólo el motor en vivo. */
       const cls = this.offline || typeof V === 'undefined' || !V.tomaEscucha ? t.clips : t.clips.map(x => tomaEscuchada(t, x));
-      if (!st) cls.forEach(cl => out.push({ cl }));
+      /* SÓLO LO DE ESTE TRAMO (19-dic-2026, proyecto grande): lo que no
+         cae en [pbA, pbB) lo descarta scheduleSegment con la misma cuenta;
+         aquí se descarta antes de crear nada. Con 200 pistas y una hora,
+         12.400 objetos por llamada, 40 llamadas por segundo. */
+      const fuera = cl => cl.start + cl.len <= pbA || cl.start >= pbB;
+      if (!st) { for (const cl of cls) if (!fuera(cl)) out.push({ cl }); }
       else {
         const libres = lzLibres(st, uA, uA + (pbB - pbA));
-        cls.forEach(cl => libres.forEach(w => out.push({
+        cls.forEach(cl => !fuera(cl) && libres.forEach(w => out.push({
           cl, lo: w.lo === -Infinity ? -Infinity : w.lo + D, hi: w.hi === Infinity ? Infinity : w.hi + D,
           key: w.lo === -Infinity ? null : cl.id + '#' + this.pass + '@' + w.lo.toFixed(6)
         })));

@@ -77,7 +77,8 @@ Con --simulado no abre diálogos ni el Finder: los diálogos contestan lo que
 digan --prueba-als y --prueba-carpeta (o se dan por cancelados). DawVert sí
 corre de verdad: es lo que prueban las pruebas de DAWning.
 """
-import argparse, asyncio, datetime, json, os, re, shutil, subprocess, sys, time, uuid
+import argparse, asyncio, datetime, io, json, math, os, re, shutil, subprocess, sys, time, uuid, zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 try:
     import aalink               # Ableton Link: sin él, todo lo demás sigue igual
@@ -88,7 +89,20 @@ except Exception:
 #   (los arreglos de DawVert: `IsTempoEnabled`/`Tempo` ⇄ una envolvente del tempo en la escena).
 # 1.5 (8-dic-2026): los plugins VST3 y AU, de ida y de vuelta (`als_plugins.py`), y los
 #   grupos de DAWning, que DawVert no leía (`role="submix"`).
-VERSION = '1.7'
+# 1.8 (20-dic-2026): DawVert ya no se cae con un set que guarda con decimales lo que
+#   leía como entero («invalid literal for int() … '64.84375'», el TransientEnvelope de un
+#   clip de audio; también TrackDelay): `entero()` en `_ableton/func.py`.
+# 1.9 (20-dic-2026): importar con barra (el programa dice por dónde va), el audio aparte
+#   (DawVert deja su ruta y DAWning lo pide por trozos: `audio`) y los dispositivos de Live con
+#   su equivalente de DAWning (`als_plugins.py meter`). Un set de 40 minutos con 6 GB de audio
+#   no llegaba: DawVert lo metía todo en un ZIP en memoria.
+# 1.10 (20-dic-2026): los instrumentos de muestras: Drum Rack → Drammar, Simpler y Sampler →
+#   Trashpler, con sus muestras servidas como los audios (y las de los packs de Live, buscadas
+#   en la librería de este ordenador: `l12a11.py`).
+# 1.11 (20-dic-2026): los sintes de Live, aproximados: Operator → Surgeon; Analog, Drift y
+#   Wavetable → Raids (osciladores, afinación, filtro, envolventes y volumen).
+# 1.12 (20-dic-2026): Collision → Elemental (excitador y resonador).
+VERSION = '1.12'
 PROTOCOLO = 1
 AQUI = Path(__file__).resolve().parent
 PUERTO = 9913
@@ -179,6 +193,7 @@ class Servidor:
         self.ocupado = None
         self.cancelados = set()
         self.proc = {}               # id → proceso en marcha (osascript o DawVert)
+        self.audios = []             # (1.9) los audios de la última importación, que `audio` sirve
         self.creados = set()         # lo que se puede enseñar en el Finder
         self.revelados = []          # en simulado, lo que se habría enseñado
         self.link = None             # la sesión de Ableton Link, una para todas las conexiones
@@ -230,15 +245,31 @@ class Servidor:
                 'link': aalink is not None, 'sistema': SISTEMA}
 
     # ------------------------------------------------------------ procesos
-    async def correr(self, id_, args, cwd=None, plazo=120):
+    async def correr(self, id_, args, cwd=None, plazo=120, linea=None, entorno=None):
         """Un proceso que se puede cancelar desde DAWning: devuelve su código y
-        su salida. Cancelar lo mata y levanta Cancelado."""
+        su salida. Cancelar lo mata y levanta Cancelado. Con `linea`, cada
+        línea de su salida según sale (la barra de importar, 1.9)."""
+        env = dict(os.environ, **entorno) if entorno else None
         p = await asyncio.create_subprocess_exec(*[str(x) for x in args], cwd=str(cwd) if cwd else None,
-                                                 stdin=asyncio.subprocess.DEVNULL,
+                                                 stdin=asyncio.subprocess.DEVNULL, env=env,
                                                  stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, **SIN_VENTANA)
         self.proc[id_] = p
+
+        async def leer():
+            trozos = []
+            while True:
+                ln = await p.stdout.readline()
+                if not ln:
+                    break
+                trozos.append(ln)
+                try:
+                    await linea(ln.decode('utf-8', 'replace'))
+                except Exception:
+                    pass
+            await p.wait()
+            return b''.join(trozos), None
         try:
-            out, _ = await asyncio.wait_for(p.communicate(), plazo)
+            out, _ = await asyncio.wait_for(leer() if linea else p.communicate(), plazo)
         except asyncio.TimeoutError:
             p.kill()
             await p.wait()
@@ -452,7 +483,13 @@ end run'''
             return Path(await self.osascript(id_, sencillo, titulo))
 
     # ------------------------------------------------------------ Live → DAWning
-    async def als_a_dawproject(self, id_, als, tmp):
+    async def als_a_dawproject(self, id_, als, tmp, avance=None, fuera_audio=False):
+        """El set, a un .dawproject. `avance(p, que)` va diciendo por dónde va,
+        de 0 a 1 (la barra de importar, 1.9). Con `fuera_audio` el audio no
+        entra en el .dawproject: va su ruta, y DAWning lo pide después, uno a
+        uno (`audio`)."""
+        av = avance or (lambda p, que: asyncio.sleep(0))
+        await av(0.02, 'leer')
         ficha = self.ficha()
         l11 = tmp / (ficha + '.als')
         code, out = await self.correr(id_, [self.py, AQUI / 'l12a11.py', als, l11])
@@ -463,25 +500,120 @@ end run'''
             raise Fallo('als', ultima_linea(out) or 'No es un set de Live')
         m = re.search(r'audio encontrado (\d+) sin encontrar (\d+)', out)
         hallados, faltan = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+        mp = re.search(r'pistas (\d+) xml (\d+)', out)
+        npistas, xml = (int(mp.group(1)), int(mp.group(2))) if mp else (0, 0)
+        await av(0.08, 'dawvert')
         salida = tmp / (ficha + '.dawproject')
+        # DawVert lee el set sin decir nada (unos 10 MB de XML por segundo), dice
+        # cada pista que monta y escribe el .dawproject sin decir nada: lo
+        # callado avanza solo, hacia un tope, y las pistas, por la cuenta.
+        estado = {'fase': 0, 'vistas': 0, 't': time.time()}
+        tramo = [(0.08, 0.40, max(1.0, xml / 10e6)), (0.40, 0.62, None), (0.62, 0.88, max(1.0, xml / 6e6))]
+
+        async def linea(ln):
+            if estado['fase'] == 0 and re.search(r'\|\s*project\s*\|', ln):
+                estado.update(fase=1, t=time.time())
+            if estado['fase'] == 1:
+                if re.search(r'(Track w/Pl|Track) - |Group - ', ln):
+                    estado['vistas'] += 1
+                if 'Changing Timings' in ln or 'Changing timings' in ln:
+                    estado.update(fase=2, t=time.time())
+
+        async def reloj():
+            while True:
+                a, b, tau = tramo[estado['fase']]
+                if tau:
+                    f = 1 - math.exp(-(time.time() - estado['t']) / tau)
+                else:
+                    f = min(1.0, estado['vistas'] / max(1, npistas))
+                await av(a + (b - a) * f * (0.95 if tau else 1), 'dawvert')
+                await asyncio.sleep(0.4)
+        tic = asyncio.ensure_future(reloj())
         try:
-            code, out = await self.correr(id_, [self.py, 'dawvert_cmd.py', '-it', 'ableton', '-i', l11,
-                                                '-ot', 'dawproject', '-o', salida, '-y'], cwd=self.dawvert, plazo=PLAZO_DAWVERT)
+            try:
+                code, out = await self.correr(id_, [self.py, '-u', 'dawvert_cmd.py', '-it', 'ableton', '-i', l11,
+                                                    '-ot', 'dawproject', '-o', salida, '-y'], cwd=self.dawvert, plazo=PLAZO_DAWVERT,
+                                              linea=linea, entorno={'DAWNING_AUDIO_FUERA': '1'} if fuera_audio else None)
+            finally:
+                tic.cancel()
             if not salida.is_file():
                 raise Fallo('dawvert', ultima_linea(out))
-            # PLUGINS: los del set, con su estado, al .dawproject. Si algo va
-            # mal, el proyecto entra igual, sin ellos, como antes de la 1.5.
-            plugins, fuera = 0, 0
+            await av(0.9, 'dispositivos')
+            # PLUGINS: los del set, con su estado, al .dawproject; desde la 1.9
+            # también los dispositivos de Live, con su equivalente de DAWning. Si
+            # algo va mal, el proyecto entra igual, sin ellos, como antes de la 1.5.
+            info = {'plugins': 0, 'fuera': 0, 'nativos': 0, 'sin': 0, 'racks': 0, 'avisos': []}
             con = tmp / (ficha + '-plugins.dawproject')
-            code, out = await self.correr(id_, [self.py, AQUI / 'als_plugins.py', 'meter', als, salida, con])
-            mp = re.search(r'plugins (\d+) fuera (\d+)', out)
+            # (1.10) del set con las rutas ya resueltas: las muestras de los instrumentos también
+            code, out = await self.correr(id_, [self.py, AQUI / 'als_plugins.py', 'meter', l11, salida, con])
+            mp = re.search(r'plugins (\d+) fuera (\d+)(?: nativos (\d+) sin (\d+) racks (\d+))?', out)
             if code == 0 and mp and con.is_file():
-                salida, plugins, fuera = con, int(mp.group(1)), int(mp.group(2))
+                salida = con
+                info.update(plugins=int(mp.group(1)), fuera=int(mp.group(2)), nativos=int(mp.group(3) or 0),
+                            sin=int(mp.group(4) or 0), racks=int(mp.group(5) or 0),
+                            avisos=re.findall(r'^aviso (.*)$', out, re.M))
             else:
                 log('plugins sin meter: ' + ultima_linea(out))
-            return salida.read_bytes(), hallados, faltan, plugins, fuera
+            await av(1.0, 'enviar')
+            return salida.read_bytes(), hallados, faltan, info
         finally:
             self.limpiar(None, ficha)
+
+    @staticmethod
+    def audios_fuera(b):
+        """Las rutas de los audios que DawVert dejó fuera del .dawproject, con
+        su tamaño: los únicos que `audio` sirve después."""
+        try:
+            with zipfile.ZipFile(io.BytesIO(b)) as z:
+                raiz = ET.fromstring(z.read('project.xml'))
+        except Exception:
+            return []
+        rutas = [f.get('path') or '' for f in raiz.iter('File') if f.get('external') == 'true']
+        # (1.10) las muestras de los instrumentos de Live (Drum Rack, Simpler…)
+        try:
+            with zipfile.ZipFile(io.BytesIO(b)) as z:
+                for n in z.namelist():
+                    if n.startswith('dawning/') and n.endswith('.json'):
+                        rutas += [r for r in json.loads(z.read(n)).get('rutas', []) if isinstance(r, str)]
+        except Exception:
+            pass
+        vistas, lista = set(), []
+        for r in rutas:
+            if not r or r in vistas:
+                continue
+            vistas.add(r)
+            try:
+                lista.append({'ruta': r, 'bytes': os.path.getsize(r)})
+            except OSError:
+                pass
+        return lista
+
+    async def audio(self, ws, m):
+        """(1.9) Un audio de la última importación, por trozos de 4 MB:
+        «trozo» + el binario, y «hecho» al final. Sólo los de esa lista."""
+        id_ = m.get('id')
+        try:
+            ruta = self.audios[int(m.get('n'))]['ruta']
+        except (TypeError, ValueError, IndexError, KeyError):
+            await ws.send(json.dumps({'t': 'error', 'id': id_, 'codigo': 'audio', 'msg': 'Ese audio no es del set'}))
+            return
+        try:
+            total, hecho = os.path.getsize(ruta), 0
+            with open(ruta, 'rb') as f:
+                while True:
+                    if id_ in self.cancelados:
+                        self.cancelados.discard(id_)
+                        await ws.send(json.dumps({'t': 'error', 'id': id_, 'codigo': 'cancelado'}))
+                        return
+                    b = await asyncio.get_running_loop().run_in_executor(None, f.read, 4 << 20)
+                    if not b:
+                        break
+                    hecho += len(b)
+                    await ws.send(json.dumps({'t': 'trozo', 'id': id_, 'hecho': hecho, 'total': total}))
+                    await ws.send(b)
+            await ws.send(json.dumps({'t': 'hecho', 'id': id_, 'bytes': hecho}))
+        except OSError as e:
+            await ws.send(json.dumps({'t': 'error', 'id': id_, 'codigo': 'audio', 'msg': str(e)[:200]}))
 
     async def importar(self, ws, m, datos=None):
         id_ = m.get('id')
@@ -500,13 +632,28 @@ end run'''
                 als = tmp / 'soltado.als'
                 als.write_bytes(datos)
             t0 = time.time()
-            b, hallados, faltan, plugins, fuera = await self.als_a_dawproject(id_, als, tmp)
+            # (1.9) Con una página que lo pide (`fuera`), el audio no viaja dentro:
+            # la página lo pide después, audio a audio, y ve cuánto lleva.
+            fuera_audio = bool(m.get('fuera'))
+            self.audios = []
+
+            async def avance(p, que):
+                await ws.send(json.dumps({'t': 'fase', 'id': id_, 'f': 'convirtiendo', 'nombre': nombre,
+                                          'p': round(p, 4), 'que': que}))
+            b, hallados, faltan, info = await self.als_a_dawproject(id_, als, tmp, avance, fuera_audio)
+            if fuera_audio:
+                self.audios = self.audios_fuera(b)
             await ws.send(json.dumps({'t': 'proyecto', 'id': id_, 'nombre': nombre, 'n': len(b),
                                       'hallados': hallados, 'faltan': faltan,
-                                      'plugins': plugins, 'pluginsFuera': fuera,
+                                      'plugins': info['plugins'], 'pluginsFuera': info['fuera'],
+                                      'nativos': info['nativos'], 'sinEquivalente': info['sin'], 'racks': info['racks'],
+                                      'avisos': info['avisos'],
+                                      'audios': [{'n': i, 'ruta': a['ruta'], 'bytes': a['bytes']} for i, a in enumerate(self.audios)] if fuera_audio else None,
                                       'ruta': str(als) if datos is None else None}))
             await ws.send(b)
-            log(f'importado «{nombre}» ({len(b) / 1e6:.1f} MB, {hallados} audios, {faltan} sin encontrar) en {time.time() - t0:.1f} s')
+            log(f'importado «{nombre}» ({len(b) / 1e6:.1f} MB, {hallados} audios'
+                + (f' fuera, {sum(a["bytes"] for a in self.audios) / 1e6:.0f} MB' if fuera_audio else '')
+                + f', {faltan} sin encontrar, {info["nativos"]} dispositivos de Live) en {time.time() - t0:.1f} s')
         finally:
             if tmp:
                 shutil.rmtree(tmp, ignore_errors=True)
@@ -783,6 +930,10 @@ end run'''
                             p.kill()
                         except ProcessLookupError:
                             pass
+                elif t == 'audio':
+                    # (1.9) a la vez que lo demás: no es una conversión
+                    mios.add(m.get('id'))
+                    asyncio.ensure_future(self.audio(ws, m))
                 elif t == 'importar':
                     mios.add(m.get('id'))
                     asyncio.ensure_future(self.trabajo_(ws, m, self.importar))

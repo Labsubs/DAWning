@@ -513,7 +513,7 @@ async function audioSettings() {
     <div class="frow chromeFila"><label>Dispositivo de salida</label><select class="num" id="sOut" style="width:190px"${blocked || !ENV.canSink ? ' disabled' : ''}><option value="">${T('Predeterminada del sistema')}</option>${opt(outs, AUD.outputId)}</select></div>
     ${window.dawningNativo && window.dawningNativo.abrirMotor ? `<div class="frow natFila"><label>Buffer del aparato<div class="hint">Es también el bloque de proceso · ida y vuelta ahora: <b id="natIda"></b></div></label>
       <select class="num" id="sMotorBuf" style="width:130px">
-        ${[16, 32, 64, 128, 256, 512, 1024, 2048].map(v => `<option value="${v}"${(AUD.motorBuffer || 128) === v ? ' selected' : ''}>${v} ${T('muestras')}</option>`).join('')}
+        ${[16, 32, 64, 128, 256, 512, 1024, 2048, 4096].map(v => `<option value="${v}"${(AUD.motorBuffer || 128) === v ? ' selected' : ''}>${v} ${T('muestras')}</option>`).join('')}
       </select></div>
     <div class="frow natFila"><label>Hilos de proceso<div class="hint">Las pistas se reparten entre los núcleos · ahora: <b id="natHilos"></b></div></label>
       <select class="num" id="sMotorHilos" style="width:130px">
@@ -648,6 +648,26 @@ async function audioSettings() {
       if (!sal.length) { sel.innerHTML = `<option value="">${T('Salida del sistema')}</option>`; return; }
       sel.innerHTML = `<option value="">${T('Salida del sistema')}</option>` + sal.map(a =>
         `<option value="${escHtml(a.uid)}"${a.uid === AUD.motorAparato ? ' selected' : ''}>${escHtml(a.nombre)} · ${a.entradas}/${a.salidas}${a.frecuencias && a.frecuencias.length ? ' · ' + a.frecuencias.map(f => f / 1000).join('/') + ' kHz' : ''}</option>`).join('');
+      /* (20-dic-2026, Labsubs: «añádelo» el búfer de 4096) EL BÚFER, HASTA
+         DONDE LLEGA EL APARATO: cada uno dice su máximo (Core Audio, ASIO,
+         JACK; el de Zoom, 768); lo que pasa de ahí no se puede elegir. Con
+         «Salida del sistema», el del aparato por omisión. Si lo elegido no
+         cabe, el más grande que sí. */
+      const sb = m.querySelector('#sMotorBuf');
+      if (sb && !sel._tope) {
+        sel._tope = () => {
+          const a = sal.find(x => x.uid === sel.value) || sal.find(x => x.defecto) || null;
+          const mx = a && a.bufferMax > 0 ? a.bufferMax : 4096;
+          let mejor = null;
+          for (const o of sb.options) {
+            const v = +o.value, no = v > mx, t = v + ' ' + T('muestras') + (no ? ' · ' + T('este aparato no llega') : '');
+            o.disabled = no; if (o.textContent !== t) o.textContent = t; if (!no) mejor = o;
+          }
+          if (+sb.value > mx && mejor) sb.value = mejor.value;
+        };
+        sel.addEventListener('change', sel._tope);
+      }
+      if (sel._tope) sel._tope();
     });
   }
 }

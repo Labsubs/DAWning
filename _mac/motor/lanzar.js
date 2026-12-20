@@ -37,7 +37,18 @@ const MAXU = 4096;
    no baja de 4·KG − 1 bloques: 2.048 muestras menos un bloque (a 48k/128,
    15, lo que él probó; a 96k/64, 31 en vez de 30). Sin bloques grandes (KG
    1: búferes de 512 o más), nada cambia. DAWNING_ADELANTO_MS, tal cual (sin
-   el mínimo, para medir); DAWNING_ADELANTO_MIN=0, sin el mínimo. */
+   el mínimo, para medir); DAWNING_ADELANTO_MIN=0, sin el mínimo.
+   (20-dic-2026) Y CON BÚFERES GRANDES, CUATRO BLOQUES. Un plugin tiene de
+   plazo los bloques que su hilo va por delante menos uno (grafo.js,
+   PluginNodo: hasta 8 periodos); con 1.024 muestras y 20 ms pedidos salían 1
+   o 2 bloques, así que el plugin tenía entre el 60 % de un periodo y uno
+   entero para un bloque que le cuesta 8 veces más que uno de 128 (que tiene
+   8 periodos). En la prueba con Live (48 pistas, Model 77, TSAR-1 y
+   Console 1, 96 kHz con 1.024), «algunos enganches ocasionales, muy
+   sutiles» sin un solo bloque lento del motor. Ahora, de 512 muestras para
+   arriba, el adelanto no baja de 4 bloques (3 periodos de plazo), sin pasar
+   de unos 110 ms (con 2.048 a 48 kHz, 2). Lo que se toca «ya» (un fader)
+   llega hasta esos bloques más tarde: a 48 kHz con 1.024, 85 ms. */
 function bloquesAdelanto(o, N) {
   const env = process.env.DAWNING_ADELANTO_MS, fijo = env != null && env !== '';
   const ms = fijo ? +env : +(o.adelantoMs || 0);
@@ -45,7 +56,9 @@ function bloquesAdelanto(o, N) {
   const L = Math.max(1, Math.ceil(ms * (o.sr || 48000) / 1000 / o.B));
   if (fijo || process.env.DAWNING_ADELANTO_MIN === '0') return L;
   const kgE = process.env.DAWNING_BLOQUE_GRANDE, kg = Math.floor((kgE != null && kgE !== '' ? Math.max(0, +kgE || 0) : 512) / o.B);
-  return kg > 1 ? Math.max(L, 4 * kg - 1) : L;
+  if (kg > 1) return Math.max(L, 4 * kg - 1);
+  if (o.B >= 512) { const per = o.B / (o.sr || 48000) * 1000; return Math.max(L, Math.max(2, Math.min(4, Math.floor(110 / per)))); }
+  return L;
 }
 function lanzarHilos(o) {
   const N = Math.max(1, o.N | 0), B = o.B, nin = o.nin | 0, adelanto = bloquesAdelanto(o, N);
@@ -105,6 +118,38 @@ function compartir(m) {
   return m;
 }
 
+/* EL AUDIO GRANDE, POR TROZOS (20-dic-2026). Un búfer de más de 32 MB sale
+   de la página en trozos de un canal (`bufTrozo`: canal k, desde la muestra
+   de, sus muestras d, y n muestras por canal de nc canales; ver _vaciarAudio
+   en la página): un mensaje de 1–2 GB no se puede copiar de un proceso a
+   otro (congelar una pista de una hora). Aquí se juntan, en memoria
+   compartida, y al llegar el último sigue como el 'buf' de siempre. Lo hace
+   motor.js (y el motor de Chrome en varios hilos) al recibir, fuera del
+   hilo de audio; devuelve null si no queda nada que mandar. */
+const TROZOS = new Map();
+function juntar(m) {
+  if (!m || typeof m !== 'object') return m;
+  if (m.o === 'bufTrozo') return trozo(m);
+  if (m.o === 'lote' && m.l.some(x => x && x.o === 'bufTrozo')) {
+    const l = []; for (const x of m.l) { const y = x && x.o === 'bufTrozo' ? trozo(x) : x; if (y) l.push(y); }
+    if (!l.length) return null;
+    m.l = l; return m;
+  }
+  return m;
+}
+function trozo(m) {
+  let j = TROZOS.get(m.id);
+  if (!j) {
+    j = { c: [], falta: m.n * m.nc };
+    for (let k = 0; k < m.nc; k++) j.c.push(new Float32Array(typeof SharedArrayBuffer === 'function' ? new SharedArrayBuffer(m.n * 4) : m.n));
+    TROZOS.set(m.id, j);
+  }
+  j.c[m.k].set(m.d, m.de); j.falta -= m.d.length;
+  if (j.falta > 0) return null;
+  TROZOS.delete(m.id);
+  return { o: 'buf', id: m.id, c: j.c, sr: m.sr };
+}
+
 function aCompartida(v, n) {
   if (!v || typeof v !== 'object' || n > 5) return v;
   if (ArrayBuffer.isView(v)) {
@@ -125,4 +170,4 @@ function aCompartida(v, n) {
 const GRANDE = 32, AVISO = { o: 'grande' };
 const grande = m => !!m && m.o === 'lote' && m.l.length >= GRANDE;
 function mandar(puerto, m, N) { if (N > 1 && grande(m)) puerto.postMessage(AVISO); puerto.postMessage(m); }
-module.exports = { lanzarHilos, compartir, MAXU, mandar, bloquesAdelanto };
+module.exports = { lanzarHilos, compartir, juntar, MAXU, mandar, bloquesAdelanto };

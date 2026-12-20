@@ -105,6 +105,11 @@ function autoVerPasar(sonando) {
   const macVer = rackVerMacros();
   const canales = new Map();
   const canalDe = ref => { if (!canales.has(ref)) canales.set(ref, mapCanal(ref)); return canales.get(ref); };
+  /* (19-dic-2026, proyecto grande) Los carriles que tienen puntos en algún
+     clip del canal, una vez por canal y pasada: sin eso, `acFuente` recorría
+     los clips de la pista por cada control de la pista, en cada fotograma. */
+  const enClips = new Map();
+  const clipsCon = (canal, k) => { if (!enClips.has(canal)) enClips.set(canal, acClaves(canal)); const s = enClips.get(canal); return !!(s && s.has(k)); };
   /* En la mano va el PARÁMETRO, no sólo el control agarrado: el volumen está
      en la cabecera y en la tira, y el que no se agarra pintaría el carril en
      los dos. */
@@ -132,7 +137,7 @@ function autoVerPasar(sonando) {
        mano. El carril de debajo se está reescribiendo. */
     let v;
     /* Mientras manda un clip, lo del clip (AUTOMATIZACIÓN DENTRO DE LOS CLIPS). */
-    const fc = sonando && canal.clips && !arecEscribe(canal, d.lane) ? acFuente(E, canal, d.lane, b, E.lzU()) : null;
+    const fc = sonando && canal.clips && clipsCon(canal, d.lane) && !arecEscribe(canal, d.lane) ? acFuente(E, canal, d.lane, b, E.lzU()) : null;
     if (fc) {
       if (el._autoEsc === undefined) el._autoEsc = autoVerEscalon(canal, d.lane);
       v = autoValorLane(fc.pts, fc.x, el._autoEsc);

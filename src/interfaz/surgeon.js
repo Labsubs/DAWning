@@ -440,7 +440,7 @@ function compPanel(dev, apply) {
   selF.onchange = () => {
     H.push();
     dev.sc = selF.value || null;
-    E.rebuild(); renderChain();
+    E.rehacerDev(dev); renderChain();      // UN CAMBIO, SU PISTA: sólo él
     toast(dev.sc ? 'Disparo desde «' + ((P.tracks.concat(P.returns).find(x => x.id === dev.sc) || {}).name || '?') + '»'
       : 'Cadena lateral interna');
   };

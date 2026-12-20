@@ -66,11 +66,28 @@ function firmaCanal(t, sinInst) {
 function firmaRV(p) {
   return ((p && p.returns) || []).map(t => firmaCanal(t)).join('§') + '¶' + ((p && p.vcas) || []).map(v => v.id).join(',');
 }
-/* Lo montado pista a pista: id → [firma, firma sin el instrumento, Drum Aux]. */
+/* (UN CAMBIO, SU PISTA, 19-dic-2026) Los retornos solos: que llegue o se vaya
+   un VCA ya no lo rehace todo (ver Engine.pistasPlan). */
+function firmaRet(p) {
+  return ((p && p.returns) || []).map(t => firmaCanal(t)).join('§');
+}
+/* Las partes de la firma de una pista, para saber QUÉ ha cambiado: el
+   instrumento (sin él, el aparato MIDI al que toca), adónde sale, la escucha
+   previa y lo demás (el tipo, si está congelada, si es una Drum Aux). Los VCA
+   se miran contra lo montado (`h.vcaIds`), no aquí. */
+function firmaPartes(t) {
+  return {
+    inst: t.inst ? firmaDev(t.inst) : '-|' + ((t.midiOut && t.midiOut.port) || '-'),
+    ruta: (t.out == null ? '-' : t.out) + '|' + (t.dest == null ? '-' : t.dest),
+    cue: t.cue ? 1 : 0,
+    resto: [t.type, congActiva(t) ? 1 : 0, t.daux ? 1 : 0].join('|')
+  };
+}
+/* Lo montado pista a pista: id → [firma, firma sin el instrumento, Drum Aux, partes]. */
 function firmaPistas(p) {
   const m = new Map();
-  ((p && p.tracks) || []).forEach(t => m.set(t.id, [firmaCanal(t), firmaCanal(t, true), !!t.daux]));
-  return { pistas: m, rv: firmaRV(p) };
+  ((p && p.tracks) || []).forEach(t => m.set(t.id, [firmaCanal(t), firmaCanal(t, true), !!t.daux, firmaPartes(t)]));
+  return { pistas: m, rv: firmaRV(p), ret: firmaRet(p), vcas: ((p && p.vcas) || []).map(v => v.id) };
 }
 /* En el motor nativo, sí. En Chrome, de momento no: cambia cómo suena
    insertar un efecto y eso lo decide Lord Labsubs (para probarlo,

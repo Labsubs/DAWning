@@ -413,14 +413,14 @@ function ponerDestino(t, id) {
      `out` sobre `dest`, el botón seguía diciendo «SAL 3/4» y la pista seguía
      saliendo por ahí: elegir Máster no hacía absolutamente nada. */
   t.out = null;
-  E.rebuild(); renderAll();
+  E.rehacer(); renderAll();          // UN CAMBIO, SU PISTA: sin rehacer las demás
 }
 /* Una salida directa saca la pista del bus, igual que en cualquier consola.
    Es la simetría de ponerDestino(): allí el grupo suelta la salida física. */
 function ponerSalidaFisica(t, par) {
   H.push();
   t.out = par; t.dest = null;
-  E.rebuild(); renderAll();
+  E.rehacer(); renderAll();
 }
 
 /* Los items del menú de salida. Estaban escritos DOS veces —en el menú de la
@@ -448,7 +448,7 @@ function itemsSalida(t) {
      máster, que es cuando existe. */
   if (typeof E !== 'undefined' && E && E.cueActivo)
     items.push('-', [(t.cue ? '● ' : '   ') + T('Escucha previa, antes del fader'),
-      () => { H.push(); t.cue = !t.cue; E.rebuild(); renderAll(); }, null, null, 1]);
+      () => { H.push(); t.cue = !t.cue; E.rehacer(); renderAll(); }, null, null, 1]);
   items.push('-', ['Grupo nuevo con esta pista dentro', () => grupoNuevoCon([t])]);
   return items;
 }
@@ -471,7 +471,7 @@ function grupoNuevoCon(pistas) {
   g.dest = entran.every(x => x.dest === d0) ? d0 : null;
   P.tracks.splice(P.tracks.indexOf(orden[orden.length - 1]) + 1, 0, g);
   entran.forEach(x => { x.dest = g.id; x.out = null; });
-  E.rebuild(); renderAll();
+  E.rehacer(); renderAll();
   toast(entran.length === 1 ? T('«') + entran[0].name + '» → ' + g.name
     : entran.length + ' ' + T('pistas') + ' → ' + g.name);
   return g;

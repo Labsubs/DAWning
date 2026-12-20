@@ -123,7 +123,7 @@ function chmpCargar(dev, id, s) {
     if (id) pads[n] = { nom: BUFNAMES.get(id) || ('Ranura ' + s), src: { k: 'buf', id } };
     else delete pads[n];
   } else dev.sampleBufId = id || null;
-  E.rebuild(); renderAll();
+  E.rehacerDev(dev); renderAll();    // UN CAMBIO, SU PISTA: sólo su instrumento
   if (id) toast(BUFNAMES.get(id) + ' → Chompler' + (s ? ' · ' + T('Ranura') + ' ' + s : ''));
 }
 /* Lo que se suelta: un archivo, un audio del navegador o un clip del arreglo. */

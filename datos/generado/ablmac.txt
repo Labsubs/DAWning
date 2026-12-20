@@ -179,10 +179,343 @@ index c0af8474..f2cfc83b 100644
  		self.time_float = time_float
  		self.time_ppq = time_ppq
  		self.timemarkers.change_timings(time_ppq, time_float)
+diff --git a/objects/file_proj/_ableton/audioclip.py b/objects/file_proj/_ableton/audioclip.py
+index 0273b8e3..a8b495a8 100644
+--- a/objects/file_proj/_ableton/audioclip.py
++++ b/objects/file_proj/_ableton/audioclip.py
+@@ -14,10 +14,10 @@ class ableton_AudioClip:
+ 		self.Loop = ableton_Loop(xmltag)
+ 		self.Name = get_value(xmltag, 'Name', '')
+ 		self.Annotation = get_value(xmltag, 'Annotation', '')
+-		self.Color = int(get_value(xmltag, 'Color', 2))
++		self.Color = entero(get_value(xmltag, 'Color', 2))
+ 
+-		self.LaunchMode = int(get_value(xmltag, 'LaunchMode', 0))
+-		self.LaunchQuantisation = int(get_value(xmltag, 'LaunchQuantisation', 0))
++		self.LaunchMode = entero(get_value(xmltag, 'LaunchMode', 0))
++		self.LaunchQuantisation = entero(get_value(xmltag, 'LaunchQuantisation', 0))
+ 		from objects.file_proj._ableton.automation import ableton_RemoteableTimeSignature
+ 		if xmltag:
+ 			x_TimeSignature = xmltag.findall('TimeSignature')[0]
+@@ -35,25 +35,25 @@ class ableton_AudioClip:
+ 		self.Ram = get_bool(xmltag, 'Ram', False)
+ 		self.GrooveSettings = ableton_GrooveSettings(xmltag)
+ 		self.Disabled = get_bool(xmltag, 'Disabled', False)
+-		self.VelocityAmount = int(get_value(xmltag, 'VelocityAmount', 0))
++		self.VelocityAmount = entero(get_value(xmltag, 'VelocityAmount', 0))
+ 		self.FollowAction = ableton_FollowAction(xmltag)
+ 		self.Grid = ableton_Grid(xmltag, 'Grid')
+ 		self.FreezeStart = float(get_value(xmltag, 'FreezeStart', 0))
+ 		self.FreezeEnd = float(get_value(xmltag, 'FreezeEnd', 0))
+ 		self.IsWarped = get_bool(xmltag, 'IsWarped', True)
+-		self.TakeId = int(get_value(xmltag, 'TakeId', 1))
++		self.TakeId = entero(get_value(xmltag, 'TakeId', 1))
+ 		self.SampleRef = ableton_SampleRef(xmltag)
+ 		self.Onsets = ableton_Onsets(xmltag.findall('Onsets')[0] if xmltag else None)
+ 
+-		self.WarpMode = int(get_value(xmltag, 'WarpMode', 0))
++		self.WarpMode = entero(get_value(xmltag, 'WarpMode', 0))
+ 		self.GranularityTones = float(get_value(xmltag, 'GranularityTones', 30))
+ 		self.GranularityTexture = float(get_value(xmltag, 'GranularityTexture', 65))
+ 		self.FluctuationTexture = float(get_value(xmltag, 'FluctuationTexture', 25))
+-		self.TransientResolution = int(get_value(xmltag, 'TransientResolution', 6))
+-		self.TransientLoopMode = int(get_value(xmltag, 'TransientLoopMode', 2))
+-		self.TransientEnvelope = int(get_value(xmltag, 'TransientEnvelope', 100))
++		self.TransientResolution = entero(get_value(xmltag, 'TransientResolution', 6))
++		self.TransientLoopMode = entero(get_value(xmltag, 'TransientLoopMode', 2))
++		self.TransientEnvelope = entero(get_value(xmltag, 'TransientEnvelope', 100))
+ 		self.ComplexProFormants = float(get_value(xmltag, 'ComplexProFormants', 100))
+-		self.ComplexProEnvelope = int(get_value(xmltag, 'ComplexProEnvelope', 128))
++		self.ComplexProEnvelope = entero(get_value(xmltag, 'ComplexProEnvelope', 128))
+ 		self.Sync = get_bool(xmltag, 'Sync', True)
+ 		self.HiQ = get_bool(xmltag, 'HiQ', True)
+ 		self.Fade = get_bool(xmltag, 'Fade', True)
+@@ -62,7 +62,7 @@ class ableton_AudioClip:
+ 		self.PitchFine = float(get_value(xmltag, 'PitchFine', 0))
+ 		self.SampleVolume = float(get_value(xmltag, 'SampleVolume', 1))
+ 		self.MarkerDensity = float(get_value(xmltag, 'MarkerDensity', 2))
+-		self.AutoWarpTolerance = int(get_value(xmltag, 'AutoWarpTolerance', 4))
++		self.AutoWarpTolerance = entero(get_value(xmltag, 'AutoWarpTolerance', 4))
+ 		self.WarpMarkers = get_list(xmltag, 'WarpMarkers', 'WarpMarker', ableton_WarpMarker)
+ 		self.SavedWarpMarkersForStretched = get_list(xmltag, 'SavedWarpMarkersForStretched', 'WarpMarker', ableton_WarpMarker)
+ 		self.MarkersGenerated = get_bool(xmltag, 'MarkersGenerated', False)
+diff --git a/objects/file_proj/_ableton/automation.py b/objects/file_proj/_ableton/automation.py
+index b3506484..db222860 100644
+--- a/objects/file_proj/_ableton/automation.py
++++ b/objects/file_proj/_ableton/automation.py
+@@ -21,7 +21,7 @@ class ableton_ReceiveTarget:
+ 			xm_ReceiveTarget = xmltag.findall(self.name)
+ 			if xm_ReceiveTarget:
+ 				self.exists = True
+-				self.lock = int(get_value(xm_ReceiveTarget[0], 'LockEnvelope', 0))
++				self.lock = entero(get_value(xm_ReceiveTarget[0], 'LockEnvelope', 0))
+ 				self.id = xm_ReceiveTarget[0].get('Id')
+ 
+ 	def set_id(self, autoid):
+@@ -44,10 +44,10 @@ class ableton_ReceiveTarget:
+ class ableton_AutomationLane:
+ 	__slots__ = ['SelectedDevice','SelectedEnvelope','IsContentSelectedInDocument','LaneHeight']
+ 	def __init__(self, xmltag):
+-		self.SelectedDevice = int(get_value(xmltag, 'SelectedDevice', 0))
+-		self.SelectedEnvelope = int(get_value(xmltag, 'SelectedEnvelope', 0))
++		self.SelectedDevice = entero(get_value(xmltag, 'SelectedDevice', 0))
++		self.SelectedEnvelope = entero(get_value(xmltag, 'SelectedEnvelope', 0))
+ 		self.IsContentSelectedInDocument = get_bool_multi(xmltag, ['IsContentSelectedInDocument', 'IsContentSelected'], False)
+-		self.LaneHeight = int(get_value(xmltag, 'LaneHeight', 68))
++		self.LaneHeight = entero(get_value(xmltag, 'LaneHeight', 68))
+ 		# 11: IsContentSelectedInDocument
+ 		# 10: IsContentSelected
+ 
+@@ -104,7 +104,7 @@ class ableton_EnumEvent:
+ 	__slots__ = ['Time','Value']
+ 	def __init__(self, xmltag):
+ 		self.Time = float(xmltag.get('Time')) if xmltag != None else 0
+-		self.Value = int(xmltag.get('Value')) if xmltag != None else 0
++		self.Value = entero(xmltag.get('Value')) if xmltag != None else 0
+ 
+ 	def write(self, xmltag):
+ 		xmltag.set('Time', str(self.Time))
+@@ -129,7 +129,7 @@ class ableton_Automation:
+ 			x_ArrangerAutomation = xmltag.findall(self.name)[0]
+ 			x_Events = x_ArrangerAutomation.findall('Events')[0]
+ 			for x_Event in x_Events:
+-				event_id = int(x_Event.get('Id'))
++				event_id = entero(x_Event.get('Id'))
+ 				if x_Event.tag == 'AudioClip': self.Events.append([event_id, 'AudioClip', ableton_AudioClip(x_Event)])
+ 				if x_Event.tag == 'MidiClip': self.Events.append([event_id, 'MidiClip', ableton_MidiClip(x_Event)])
+ 				if x_Event.tag == 'FloatEvent': self.Events.append([event_id, 'FloatEvent', ableton_FloatEvent(x_Event)])
+@@ -156,7 +156,7 @@ class ableton_AutomationEnvelope:
+ 	def __init__(self, xmltag):
+ 		if xmltag:
+ 			x_EnvelopeTarget = xmltag.findall('EnvelopeTarget')[0]
+-			self.PointeeId = int(get_value(x_EnvelopeTarget, 'PointeeId', 0))
++			self.PointeeId = entero(get_value(x_EnvelopeTarget, 'PointeeId', 0))
+ 			self.Automation = ableton_Automation(xmltag, 'Automation')
+ 		else:
+ 			self.PointeeId = 0
+diff --git a/objects/file_proj/_ableton/clip.py b/objects/file_proj/_ableton/clip.py
+index 1105a9a2..c54ea10d 100644
+--- a/objects/file_proj/_ableton/clip.py
++++ b/objects/file_proj/_ableton/clip.py
+@@ -23,8 +23,8 @@ class ableton_ScrollerTimePreserver:
+ class ableton_RemoteableTimeSignature:
+ 	__slots__ = ['Numerator','Denominator','Time']
+ 	def __init__(self, xmltag):
+-		self.Numerator = int(get_value(xmltag, 'Numerator', 4))
+-		self.Denominator = int(get_value(xmltag, 'Denominator', 4))
++		self.Numerator = entero(get_value(xmltag, 'Numerator', 4))
++		self.Denominator = entero(get_value(xmltag, 'Denominator', 4))
+ 		self.Time = float(get_value(xmltag, 'Time', 0))
+ 
+ 	def write(self, xmltag):
+@@ -77,10 +77,10 @@ class ableton_Grid:
+ 			x_Grid = xmltag.findall(name)
+ 			if x_Grid:
+ 				x_Grid = x_Grid[0]
+-				self.FixedNumerator = int(get_value(x_Grid, 'FixedNumerator', 1))
+-				self.FixedDenominator = int(get_value(x_Grid, 'FixedDenominator', 16))
+-				self.GridIntervalPixel = int(get_value(x_Grid, 'GridIntervalPixel', 20))
+-				self.Ntoles = int(get_value(x_Grid, 'Ntoles', 2))
++				self.FixedNumerator = entero(get_value(x_Grid, 'FixedNumerator', 1))
++				self.FixedDenominator = entero(get_value(x_Grid, 'FixedDenominator', 16))
++				self.GridIntervalPixel = entero(get_value(x_Grid, 'GridIntervalPixel', 20))
++				self.Ntoles = entero(get_value(x_Grid, 'Ntoles', 2))
+ 				self.SnapToGrid = get_bool(x_Grid, 'SnapToGrid', True)
+ 				self.Fixed = get_bool(x_Grid, 'Fixed', True)
+ 
+@@ -111,15 +111,15 @@ class ableton_FollowAction:
+ 			x_FollowAction = xmltag.findall('FollowAction')
+ 			if x_FollowAction:
+ 				x_FollowAction = x_FollowAction[0]
+-				self.FollowTime = int(get_value(x_FollowAction, 'FollowTime', 4))
++				self.FollowTime = entero(get_value(x_FollowAction, 'FollowTime', 4))
+ 				self.IsLinked = get_bool(x_FollowAction, 'IsLinked', True)
+-				self.LoopIterations = int(get_value(x_FollowAction, 'LoopIterations', 1))
+-				self.FollowActionA = int(get_value(x_FollowAction, 'FollowActionA', 4))
+-				self.FollowActionB = int(get_value(x_FollowAction, 'FollowActionB', 0))
+-				self.FollowChanceA = int(get_value(x_FollowAction, 'FollowChanceA', 100))
+-				self.FollowChanceB = int(get_value(x_FollowAction, 'FollowChanceB', 0))
+-				self.JumpIndexA = int(get_value(x_FollowAction, 'JumpIndexA', 1))
+-				self.JumpIndexB = int(get_value(x_FollowAction, 'JumpIndexB', 1))
++				self.LoopIterations = entero(get_value(x_FollowAction, 'LoopIterations', 1))
++				self.FollowActionA = entero(get_value(x_FollowAction, 'FollowActionA', 4))
++				self.FollowActionB = entero(get_value(x_FollowAction, 'FollowActionB', 0))
++				self.FollowChanceA = entero(get_value(x_FollowAction, 'FollowChanceA', 100))
++				self.FollowChanceB = entero(get_value(x_FollowAction, 'FollowChanceB', 0))
++				self.JumpIndexA = entero(get_value(x_FollowAction, 'JumpIndexA', 1))
++				self.JumpIndexB = entero(get_value(x_FollowAction, 'JumpIndexB', 1))
+ 				self.FollowActionEnabled = get_bool(x_FollowAction, 'FollowActionEnabled', False)
+ 
+ 	def write(self, xmltag):
+diff --git a/objects/file_proj/_ableton/device.py b/objects/file_proj/_ableton/device.py
+index 79dea6e2..ed73f5aa 100644
+--- a/objects/file_proj/_ableton/device.py
++++ b/objects/file_proj/_ableton/device.py
+@@ -10,13 +10,13 @@ class ableton_Device:
+ 		self.params = ableton_paramset()
+ 		self.LomId = ableton_LomId(xmltag)
+ 		self.name = xmltag.tag if xmltag else 'noname'
+-		self.id = int(xmltag.get('Id')) if xmltag else 0
++		self.id = entero(xmltag.get('Id')) if xmltag else 0
+ 		self.IsExpanded = get_bool(xmltag, 'IsExpanded', True)
+ 		self.On = ableton_Param(xmltag, 'On', 'bool')
+-		self.ModulationSourceCount = int(get_value(xmltag, 'ModulationSourceCount', 0))
++		self.ModulationSourceCount = entero(get_value(xmltag, 'ModulationSourceCount', 0))
+ 		self.Pointee = get_pointee(xmltag, proj_ableton.counter_unused_id)
+-		self.LastSelectedTimeableIndex = int(get_value(xmltag, 'LastSelectedTimeableIndex', 0))
+-		self.LastSelectedClipEnvelopeIndex = int(get_value(xmltag, 'LastSelectedClipEnvelopeIndex', 0))
++		self.LastSelectedTimeableIndex = entero(get_value(xmltag, 'LastSelectedTimeableIndex', 0))
++		self.LastSelectedClipEnvelopeIndex = entero(get_value(xmltag, 'LastSelectedClipEnvelopeIndex', 0))
+ 		self.IsFolded = get_bool(xmltag, 'IsFolded', False)
+ 		self.ShouldShowPresetName = get_bool(xmltag, 'ShouldShowPresetName', False)
+ 		self.UserName = get_value(xmltag, 'UserName', '')
+diff --git a/objects/file_proj/_ableton/fileref.py b/objects/file_proj/_ableton/fileref.py
+index 0b616c4e..99e4ff8a 100644
+--- a/objects/file_proj/_ableton/fileref.py
++++ b/objects/file_proj/_ableton/fileref.py
+@@ -18,11 +18,11 @@ class ableton_SampleRef:
+ 		if xmltag:
+ 			x_SampleRef = xmltag.findall('SampleRef')[0]
+ 			self.FileRef = ableton_FileRef(x_SampleRef.findall('FileRef')[0])
+-			self.LastModDate = int(get_value(x_SampleRef, 'LastModDate', 0))
++			self.LastModDate = entero(get_value(x_SampleRef, 'LastModDate', 0))
+ 			self.SourceContext = get_list(x_SampleRef, 'SourceContext', 'SourceContext', ableton_SourceContext)
+-			self.SampleUsageHint = int(get_value(x_SampleRef, 'SampleUsageHint', 0))
+-			self.DefaultDuration = int(get_value(x_SampleRef, 'DefaultDuration', 0))
+-			self.DefaultSampleRate = int(get_value(x_SampleRef, 'DefaultSampleRate', 0))
++			self.SampleUsageHint = entero(get_value(x_SampleRef, 'SampleUsageHint', 0))
++			self.DefaultDuration = entero(get_value(x_SampleRef, 'DefaultDuration', 0))
++			self.DefaultSampleRate = entero(get_value(x_SampleRef, 'DefaultSampleRate', 0))
+ 		else:
+ 			self.FileRef = ableton_FileRef(None)
+ 			self.LastModDate = 0
+@@ -44,14 +44,14 @@ class ableton_SampleRef:
+ class ableton_FileRef:
+ 	__slots__ = ['RelativePathType','RelativePath','Path','Type','LivePackName','LivePackId','OriginalFileSize','OriginalCrc']
+ 	def __init__(self, xmltag):
+-		self.RelativePathType = int(get_value(xmltag, 'RelativePathType', 5))
++		self.RelativePathType = entero(get_value(xmltag, 'RelativePathType', 5))
+ 		self.RelativePath = get_value(xmltag, 'RelativePath', '')
+ 		self.Path = get_value(xmltag, 'Path', '')
+-		self.Type = int(get_value(xmltag, 'Type', 0))
++		self.Type = entero(get_value(xmltag, 'Type', 0))
+ 		self.LivePackName = get_value(xmltag, 'LivePackName', '')
+ 		self.LivePackId = get_value(xmltag, 'LivePackId', '')
+-		self.OriginalFileSize = int(get_value(xmltag, 'OriginalFileSize', 0))
+-		self.OriginalCrc = int(get_value(xmltag, 'OriginalCrc', 0))
++		self.OriginalFileSize = entero(get_value(xmltag, 'OriginalFileSize', 0))
++		self.OriginalCrc = entero(get_value(xmltag, 'OriginalCrc', 0))
+ 
+ 	def write(self, xmltag):
+ 		add_value(xmltag, 'RelativePathType', self.RelativePathType)
+diff --git a/objects/file_proj/_ableton/func.py b/objects/file_proj/_ableton/func.py
+index 6fcc0bd6..5a23c885 100644
+--- a/objects/file_proj/_ableton/func.py
++++ b/objects/file_proj/_ableton/func.py
+@@ -3,12 +3,22 @@
+ 
+ import xml.etree.ElementTree as ET
+ 
++def entero(v):
++	if v is None: return 0
++	# DAWning: Live guarda con decimales valores que aquí se leen como enteros
++	# (TransientEnvelope de un clip, TrackDelay, parámetros…): «64.84375» no
++	# rompe la lectura, se redondea (20-dic-2026)
++	try: return int(v)
++	except (TypeError, ValueError):
++		if v in ('true', 'false'): return int(v == 'true')
++		return int(round(float(v)))
++
+ def get_pointee(xmltag, counter_obj):
+ 	if xmltag:
+ 		Pointee = xmltag.findall('Pointee')
+ 		if Pointee:
+-			return int(Pointee[0].get('Id'))
+-	return int(counter_obj.get() if counter_obj else 0)
++			return entero(Pointee[0].get('Id'))
++	return entero(counter_obj.get() if counter_obj else 0)
+ 
+ def add_value(xmltag, name, value):
+ 	if isinstance(value, float): value = "%g"%value
+@@ -92,7 +102,7 @@ def get_list(xmltag, name, inname, inobject):
+ 		mainobj = xmltag.findall(name)
+ 		if mainobj:
+ 			for subobj in mainobj[0].findall(inname): 
+-				outdict[int(subobj.get('Id'))] = inobject(subobj)
++				outdict[entero(subobj.get('Id'))] = inobject(subobj)
+ 		else: return None
+ 	return outdict
+ 
+@@ -107,8 +117,8 @@ class ableton_LomId:
+ 	__slots__ = ['LomId','LomIdView']
+ 	def __init__(self, xmltag):
+ 		if xmltag:
+-			self.LomId = int(get_value(xmltag, 'LomId', 0))
+-			self.LomIdView = int(get_value(xmltag, 'LomIdView', 0))
++			self.LomId = entero(get_value(xmltag, 'LomId', 0))
++			self.LomIdView = entero(get_value(xmltag, 'LomIdView', 0))
+ 		else:
+ 			self.LomId = 0
+ 			self.LomIdView = 0
 diff --git a/objects/file_proj/_ableton/midiclip.py b/objects/file_proj/_ableton/midiclip.py
-index 1f38b02e..2bbf489c 100644
+index 1f38b02e..ab07e09b 100644
 --- a/objects/file_proj/_ableton/midiclip.py
 +++ b/objects/file_proj/_ableton/midiclip.py
+@@ -13,10 +13,10 @@ class ableton_MidiClip:
+ 		self.Loop = ableton_Loop(xmltag)
+ 		self.Name = get_value(xmltag, 'Name', '')
+ 		self.Annotation = get_value(xmltag, 'Annotation', '')
+-		self.Color = int(get_value(xmltag, 'Color', 0))
++		self.Color = entero(get_value(xmltag, 'Color', 0))
+ 
+-		self.LaunchMode = int(get_value(xmltag, 'LaunchMode', 0))
+-		self.LaunchQuantisation = int(get_value(xmltag, 'LaunchQuantisation', 0))
++		self.LaunchMode = entero(get_value(xmltag, 'LaunchMode', 0))
++		self.LaunchQuantisation = entero(get_value(xmltag, 'LaunchQuantisation', 0))
+ 		from objects.file_proj._ableton.automation import ableton_RemoteableTimeSignature
+ 		if xmltag:
+ 			x_TimeSignature = xmltag.findall('TimeSignature')[0]
+@@ -34,28 +34,28 @@ class ableton_MidiClip:
+ 		self.Ram = get_bool(xmltag, 'Ram', False)
+ 		self.GrooveSettings = ableton_GrooveSettings(xmltag)
+ 		self.Disabled = get_bool(xmltag, 'Disabled', False)
+-		self.VelocityAmount = int(get_value(xmltag, 'VelocityAmount', 0))
++		self.VelocityAmount = entero(get_value(xmltag, 'VelocityAmount', 0))
+ 		self.FollowAction = ableton_FollowAction(xmltag)
+ 		self.Grid = ableton_Grid(xmltag, 'Grid')
+ 		self.FreezeStart = float(get_value(xmltag, 'FreezeStart', 0))
+ 		self.FreezeEnd = float(get_value(xmltag, 'FreezeEnd', 0))
+ 		self.IsWarped = get_bool(xmltag, 'IsWarped', True)
+-		self.TakeId = int(get_value(xmltag, 'TakeId', 1))
++		self.TakeId = entero(get_value(xmltag, 'TakeId', 1))
+ 		self.Notes = ableton_Notes(xmltag)
+ 
+-		self.BankSelectCoarse = int(get_value(xmltag, 'BankSelectCoarse', -1))
+-		self.BankSelectFine = int(get_value(xmltag, 'BankSelectFine', -1))
+-		self.ProgramChange = int(get_value(xmltag, 'ProgramChange', -1))
+-		self.NoteEditorFoldInZoom = int(get_value(xmltag, 'NoteEditorFoldInZoom', -1))
+-		self.NoteEditorFoldInScroll = int(get_value(xmltag, 'NoteEditorFoldInScroll', 0))
+-		self.NoteEditorFoldOutZoom = int(get_value(xmltag, 'NoteEditorFoldOutZoom', 847))
+-		self.NoteEditorFoldOutScroll = int(get_value(xmltag, 'NoteEditorFoldOutScroll', -364))
+-		self.NoteEditorFoldScaleZoom = int(get_value(xmltag, 'NoteEditorFoldScaleZoom', -1))
+-		self.NoteEditorFoldScaleScroll = int(get_value(xmltag, 'NoteEditorFoldScaleScroll', 0))
++		self.BankSelectCoarse = entero(get_value(xmltag, 'BankSelectCoarse', -1))
++		self.BankSelectFine = entero(get_value(xmltag, 'BankSelectFine', -1))
++		self.ProgramChange = entero(get_value(xmltag, 'ProgramChange', -1))
++		self.NoteEditorFoldInZoom = entero(get_value(xmltag, 'NoteEditorFoldInZoom', -1))
++		self.NoteEditorFoldInScroll = entero(get_value(xmltag, 'NoteEditorFoldInScroll', 0))
++		self.NoteEditorFoldOutZoom = entero(get_value(xmltag, 'NoteEditorFoldOutZoom', 847))
++		self.NoteEditorFoldOutScroll = entero(get_value(xmltag, 'NoteEditorFoldOutScroll', -364))
++		self.NoteEditorFoldScaleZoom = entero(get_value(xmltag, 'NoteEditorFoldScaleZoom', -1))
++		self.NoteEditorFoldScaleScroll = entero(get_value(xmltag, 'NoteEditorFoldScaleScroll', 0))
+ 
+ 		self.ScaleInformation = ableton_ScaleInformation(xmltag)
+ 		self.IsInKey = get_bool(xmltag, 'IsInKey', False)
+-		self.NoteSpellingPreference = int(get_value(xmltag, 'NoteSpellingPreference', 3))
++		self.NoteSpellingPreference = entero(get_value(xmltag, 'NoteSpellingPreference', 3))
+ 		self.PreferFlatRootNote = get_bool(xmltag, 'PreferFlatRootNote', False)
+ 		self.ExpressionGrid = ableton_Grid(xmltag, 'ExpressionGrid')
+ 
 @@ -145,9 +145,9 @@ class ableton_x_MidiNoteEvent:
  			self.Velocity = float(xmltag.get('Velocity'))
  			if VelocityDeviation != None: self.VelocityDeviation = float(VelocityDeviation)
@@ -192,34 +525,124 @@ index 1f38b02e..2bbf489c 100644
 -			self.NoteId = int(xmltag.get('NoteId'))
 +			self.OffVelocity = int(float(xmltag.get('OffVelocity', 64)))
 +			self.IsEnabled = xmltag.get('IsEnabled', 'true') != 'false'
-+			self.NoteId = int(xmltag.get('NoteId', 0))
++			self.NoteId = entero(xmltag.get('NoteId', 0))
  
  	def write(self, xmltag):
  		x_MidiNoteEvent = ET.SubElement(xmltag, "MidiNoteEvent")
-@@ -208,7 +208,7 @@ class ableton_PerNoteEventList:
+@@ -165,7 +165,7 @@ class ableton_KeyTrack:
+ 	def __init__(self, xmltag):
+ 		self.NoteEvents = []
+ 		if xmltag:
+-			self.MidiKey = int(get_value(xmltag, 'MidiKey', 60))
++			self.MidiKey = entero(get_value(xmltag, 'MidiKey', 60))
+ 			x_Notes = xmltag.findall('Notes')[0]
+ 			self.NoteEvents = [ableton_x_MidiNoteEvent(x) for x in x_Notes.findall('MidiNoteEvent')]
+ 		else:
+@@ -208,8 +208,8 @@ class ableton_PerNoteEventList:
  	__slots__ = ['NoteId','CC','Events']
  	def __init__(self, xmltag):
  		if xmltag:
 -			self.NoteId = int(xmltag.get('NoteId'))
-+			self.NoteId = int(xmltag.get('NoteId', 0))
- 			self.CC = int(xmltag.get('CC'))
+-			self.CC = int(xmltag.get('CC'))
++			self.NoteId = entero(xmltag.get('NoteId', 0))
++			self.CC = entero(xmltag.get('CC'))
  			x_Events = xmltag.findall('Events')[0]
  			self.Events = [ableton_x_PerNoteEvent(x) for x in x_Events.findall('PerNoteEvent')]
+ 		else:
+diff --git a/objects/file_proj/_ableton/param.py b/objects/file_proj/_ableton/param.py
+index 43baf3c3..40971f78 100644
+--- a/objects/file_proj/_ableton/param.py
++++ b/objects/file_proj/_ableton/param.py
+@@ -34,7 +34,7 @@ class ableton_Param:
+ 				self.exists = True
+ 				x_Param = x_Params[0]
+ 				if self.type == 'bool': self.Manual = get_bool(x_Param, 'Manual', False)
+-				if self.type == 'int': self.Manual = int(get_value(x_Param, 'Manual', 0))
++				if self.type == 'int': self.Manual = entero(get_value(x_Param, 'Manual', 0))
+ 				if self.type == 'float': self.Manual = float(get_value(x_Param, 'Manual', 0))
+ 				xm_MidiCCOnOffThresholds = x_Param.findall('MidiCCOnOffThresholds')
+ 				xm_MidiControllerRange = x_Param.findall('MidiControllerRange')
+@@ -48,14 +48,14 @@ class ableton_Param:
+ 					self.MidiControllerRange[1] = float(get_value(xm_MidiControllerRange[0], 'Max', 127))
+ 
+ 				if xm_MidiCCOnOffThresholds:
+-					self.MidiCCOnOffThresholds[0] = int(get_value(xm_MidiCCOnOffThresholds[0], 'Min', 64))
+-					self.MidiCCOnOffThresholds[1] = int(get_value(xm_MidiCCOnOffThresholds[0], 'Max', 127))
++					self.MidiCCOnOffThresholds[0] = entero(get_value(xm_MidiCCOnOffThresholds[0], 'Min', 64))
++					self.MidiCCOnOffThresholds[1] = entero(get_value(xm_MidiCCOnOffThresholds[0], 'Max', 127))
+ 
+ 	def __float__(self):
+ 		return float(self.Manual)
+ 
+ 	def __int__(self):
+-		return int(self.Manual)
++		return entero(self.Manual)
+ 		
+ 	def __bool__(self):
+ 		return bool(float(self.Manual))
+@@ -68,7 +68,7 @@ class ableton_Param:
+ 		if self.exists:
+ 			x_Param = ET.SubElement(xmltag, self.name)
+ 			add_value(x_Param, 'LomId', 0)
+-			add_value(x_Param, 'Manual', ['false','true'][int(self.Manual)] if self.type == 'bool' else str(self.Manual))
++			add_value(x_Param, 'Manual', ['false','true'][entero(self.Manual)] if self.type == 'bool' else str(self.Manual))
+ 			if self.MidiControllerRange:
+ 				x_MidiControllerRange = ET.SubElement(x_Param, "MidiControllerRange")
+ 				add_value(x_MidiControllerRange, 'Min', self.MidiControllerRange[0])
+@@ -103,7 +103,7 @@ class ableton_parampart:
+ 		return float(self.getval())
+ 
+ 	def __int__(self):
+-		return int(self.getval())
++		return entero(self.getval())
+ 		
+ 	def __bool__(self):
+ 		return bool(float(self.getval()))
+@@ -223,7 +223,7 @@ class ableton_parampart:
+ 
+ 				if not issamplepart:
+ 					for xmlpart in xmlin: 
+-						Id = int(xmlpart.get('Id'))
++						Id = entero(xmlpart.get('Id'))
+ 						attribdata = xmlpart.attrib.copy()
+ 						del attribdata['Id']
+ 						numdata = ableton_paramset()
+@@ -237,7 +237,7 @@ class ableton_parampart:
+ 				else:
+ 					sampleparts = {}
+ 					for xmlpart in xmlin: 
+-						Id = int(xmlpart.get('Id'))
++						Id = entero(xmlpart.get('Id'))
+ 						sampleparts[Id] = ableton_MultiSamplePart(xmlpart)
+ 					self.type = 'sampleparts'
+ 					self.value = sampleparts
 diff --git a/objects/file_proj/_ableton/samplepart.py b/objects/file_proj/_ableton/samplepart.py
-index 1b4286b4..8fc42392 100644
+index 1b4286b4..1282cd55 100644
 --- a/objects/file_proj/_ableton/samplepart.py
 +++ b/objects/file_proj/_ableton/samplepart.py
-@@ -77,7 +77,7 @@ class ableton_SampleWarpProperties:
+@@ -71,15 +71,15 @@ class ableton_SampleLoop:
+ class ableton_SampleWarpProperties:
+ 	def __init__(self, xmltag):
+ 		self.WarpMarkers = get_list(xmltag, 'WarpMarkers', 'WarpMarker', ableton_WarpMarker)
+-		self.WarpMode = int(get_value(xmltag, 'WarpMode', 0))
++		self.WarpMode = entero(get_value(xmltag, 'WarpMode', 0))
+ 		self.GranularityTones = float(get_value(xmltag, 'GranularityTones', 30))
+ 		self.GranularityTexture = float(get_value(xmltag, 'GranularityTexture', 65))
  		self.FluctuationTexture = float(get_value(xmltag, 'FluctuationTexture', 25))
- 		self.TransientResolution = int(get_value(xmltag, 'TransientResolution', 6))
- 		self.TransientLoopMode = int(get_value(xmltag, 'TransientLoopMode', 2))
+-		self.TransientResolution = int(get_value(xmltag, 'TransientResolution', 6))
+-		self.TransientLoopMode = int(get_value(xmltag, 'TransientLoopMode', 2))
 -		self.TransientEnvelope = int(get_value(xmltag, 'TransientEnvelope', 100))
-+		self.TransientEnvelope = int(float(get_value(xmltag, 'TransientEnvelope', 100)))  # DAWning: Live lo guarda con decimales (11-oct-2026)
++		self.TransientResolution = entero(get_value(xmltag, 'TransientResolution', 6))
++		self.TransientLoopMode = entero(get_value(xmltag, 'TransientLoopMode', 2))
++		self.TransientEnvelope = entero(get_value(xmltag, 'TransientEnvelope', 100))  # DAWning: Live lo guarda con decimales (11-oct-2026)
  		self.ComplexProFormants = float(get_value(xmltag, 'ComplexProFormants', 100))
- 		self.ComplexProEnvelope = int(get_value(xmltag, 'ComplexProEnvelope', 128))
+-		self.ComplexProEnvelope = int(get_value(xmltag, 'ComplexProEnvelope', 128))
++		self.ComplexProEnvelope = entero(get_value(xmltag, 'ComplexProEnvelope', 128))
  		self.IsWarped = get_bool(xmltag, 'IsWarped', False)
+ 		self.Onsets = ableton_Onsets(xmltag.findall('Onsets')[0] if xmltag else None)
+ 		if xmltag:
 diff --git a/objects/file_proj/_ableton/tracks.py b/objects/file_proj/_ableton/tracks.py
-index 349ed2df..5eb68e75 100644
+index 349ed2df..8cc8b885 100644
 --- a/objects/file_proj/_ableton/tracks.py
 +++ b/objects/file_proj/_ableton/tracks.py
 @@ -10,6 +10,9 @@ from objects.file_proj import proj_ableton
@@ -232,6 +655,68 @@ index 349ed2df..5eb68e75 100644
  class ableton_MainSequencer:
  	def __init__(self, xmltag, tracktype):
  		self.tracktype = tracktype
+@@ -18,11 +21,11 @@ class ableton_MainSequencer:
+ 		self.LomId = ableton_LomId(xmltag)
+ 		self.IsExpanded = get_bool(xmltag, 'IsExpanded', True)
+ 		self.On = ableton_Param(xmltag, 'On', 'bool')
+-		self.ModulationSourceCount = int(get_value(xmltag, 'ModulationSourceCount', 0))
++		self.ModulationSourceCount = entero(get_value(xmltag, 'ModulationSourceCount', 0))
+ 		self.Pointee = get_pointee(xmltag, proj_ableton.counter_unused_id)
+ 
+-		self.LastSelectedTimeableIndex = int(get_value(xmltag, 'LastSelectedTimeableIndex', 0))
+-		self.LastSelectedClipEnvelopeIndex = int(get_value(xmltag, 'LastSelectedClipEnvelopeIndex', 0))
++		self.LastSelectedTimeableIndex = entero(get_value(xmltag, 'LastSelectedTimeableIndex', 0))
++		self.LastSelectedClipEnvelopeIndex = entero(get_value(xmltag, 'LastSelectedClipEnvelopeIndex', 0))
+ 		self.IsFolded = get_bool(xmltag, 'IsFolded', False)
+ 		self.ShouldShowPresetName = get_bool(xmltag, 'ShouldShowPresetName', False)
+ 		self.UserName = get_value(xmltag, 'UserName', '')
+@@ -31,7 +34,7 @@ class ableton_MainSequencer:
+ 			if tracktype != 'return':
+ 				for n in range(8): self.ClipSlotList[n] = ableton_ClipSlot(None)
+ 		else: self.ClipSlotList = get_list(xmltag, 'ClipSlotList', 'ClipSlot', ableton_ClipSlot)
+-		self.MonitoringEnum = int(get_value(xmltag, 'MonitoringEnum', 1))
++		self.MonitoringEnum = entero(get_value(xmltag, 'MonitoringEnum', 1))
+ 
+ 		if self.tracktype == 'midi': 
+ 			x_ClipTimeable = xmltag.findall('ClipTimeable')[0] if xmltag else None
+@@ -104,15 +107,15 @@ class ableton_FreezeSequencer:
+ 		self.LomId = ableton_LomId(xmltag)
+ 		self.IsExpanded = get_bool_opt(xmltag, 'IsExpanded', True)
+ 		self.On = ableton_Param(xmltag, 'On', 'bool')
+-		self.ModulationSourceCount = int(get_value(xmltag, 'ModulationSourceCount', 0))
++		self.ModulationSourceCount = entero(get_value(xmltag, 'ModulationSourceCount', 0))
+ 		if xmltag: 
+ 			pointee = xmltag.findall('Pointee')
+-			if pointee: self.Pointee = int(pointee[0].get('Id') if xmltag else 0)
++			if pointee: self.Pointee = entero(pointee[0].get('Id') if xmltag else 0)
+ 			else: self.Pointee = None
+ 		else:
+ 			self.Pointee = proj_ableton.counter_unused_id.get()
+-		self.LastSelectedTimeableIndex = int(get_value(xmltag, 'LastSelectedTimeableIndex', 0))
+-		self.LastSelectedClipEnvelopeIndex = int(get_value(xmltag, 'LastSelectedClipEnvelopeIndex', 0))
++		self.LastSelectedTimeableIndex = entero(get_value(xmltag, 'LastSelectedTimeableIndex', 0))
++		self.LastSelectedClipEnvelopeIndex = entero(get_value(xmltag, 'LastSelectedClipEnvelopeIndex', 0))
+ 		self.IsFolded = get_bool(xmltag, 'IsFolded', False)
+ 		self.ShouldShowPresetName = get_bool(xmltag, 'ShouldShowPresetName', False)
+ 		self.UserName = get_value(xmltag, 'UserName', '')
+@@ -120,7 +123,7 @@ class ableton_FreezeSequencer:
+ 		if not xmltag:
+ 			for n in range(8): self.ClipSlotList[n] = ableton_ClipSlot(None)
+ 		else: self.ClipSlotList = get_list(xmltag, 'ClipSlotList', 'ClipSlot', ableton_ClipSlot)
+-		self.MonitoringEnum = int(get_value(xmltag, 'MonitoringEnum', 1))
++		self.MonitoringEnum = entero(get_value(xmltag, 'MonitoringEnum', 1))
+ 		x_Sample = xmltag.findall('Sample')[0] if xmltag else None
+ 		self.ClipTimeable = ableton_Automation(x_Sample, 'ArrangerAutomation')
+ 		self.VolumeModulationTarget = ableton_ReceiveTarget(xmltag, 'VolumeModulationTarget')
+@@ -179,7 +182,7 @@ class ableton_Recorder:
+ 			if x_Recorder:
+ 				self.exists = True
+ 				self.IsArmed = get_bool(x_Recorder[0], 'IsArmed', False)
+-				self.TakeCounter = int(get_value(x_Recorder[0], 'TakeCounter', 0))
++				self.TakeCounter = entero(get_value(x_Recorder[0], 'TakeCounter', 0))
+ 
+ 	def write(self, xmltag):
+ 		x_Recorder = ET.SubElement(xmltag, "Recorder")
 @@ -187,15 +190,29 @@ class ableton_Recorder:
  		add_value(x_Recorder, 'TakeCounter', self.TakeCounter)
  
@@ -264,6 +749,138 @@ index 349ed2df..5eb68e75 100644
  		add_bool(xmltag, 'HasStop', self.HasStop)
  		add_bool(xmltag, 'NeedRefreeze', self.NeedRefreeze)
  
+@@ -215,10 +232,10 @@ class ableton_Mixer:
+ 		self.LomId = ableton_LomId(xmltag)
+ 		self.IsExpanded = get_bool(xmltag, 'IsExpanded', True)
+ 		self.On = ableton_Param(xmltag, 'On', 'bool')
+-		self.ModulationSourceCount = int(get_value(xmltag, 'ModulationSourceCount', 0))
++		self.ModulationSourceCount = entero(get_value(xmltag, 'ModulationSourceCount', 0))
+ 		self.Pointee = get_pointee(xmltag, None)
+-		self.LastSelectedTimeableIndex = int(get_value(xmltag, 'LastSelectedTimeableIndex', 0))
+-		self.LastSelectedClipEnvelopeIndex = int(get_value(xmltag, 'LastSelectedClipEnvelopeIndex', 0))
++		self.LastSelectedTimeableIndex = entero(get_value(xmltag, 'LastSelectedTimeableIndex', 0))
++		self.LastSelectedClipEnvelopeIndex = entero(get_value(xmltag, 'LastSelectedClipEnvelopeIndex', 0))
+ 		self.IsFolded = get_bool(xmltag, 'IsFolded', False)
+ 		self.ShouldShowPresetName = get_bool(xmltag, 'ShouldShowPresetName', False)
+ 		self.UserName = get_value(xmltag, 'UserName', '')
+@@ -387,7 +404,7 @@ class ableton_TrackDelay:
+ 	def __init__(self, xmltag):
+ 		if xmltag:
+ 			x_TrackDelay = xmltag.findall('TrackDelay')[0]
+-			self.Value = int(get_value(x_TrackDelay, 'Value', 0))
++			self.Value = float(get_value(x_TrackDelay, 'Value', 0))  # DAWning: en ms o muestras, con decimales
+ 			self.IsValueSampleBased = get_bool(x_TrackDelay, 'IsValueSampleBased', 0)
+ 		else:
+ 			self.Value = 0
+@@ -438,7 +455,7 @@ class ableton_TakeLanes:
+ 
+ class ableton_TakeLane:
+ 	def __init__(self, xmltag):
+-		self.Height = int(get_value(xmltag, 'Height', 51))
++		self.Height = entero(get_value(xmltag, 'Height', 51))
+ 		self.IsContentSelectedInDocument = get_bool(xmltag, 'IsContentSelectedInDocument', False)
+ 		self.ClipTimeable = ableton_Automation(xmltag, 'ClipAutomation')
+ 		self.Name = get_value(xmltag, 'Name', '')
+@@ -455,26 +472,26 @@ class ableton_TakeLane:
+ 
+ class ableton_MidiTrack:
+ 	def __init__(self, xmltag):
+-		if xmltag: self.Id = int(xmltag.get('Id'))
++		if xmltag: self.Id = entero(xmltag.get('Id'))
+ 		self.LomId = ableton_LomId(xmltag)
+ 		self.IsContentSelectedInDocument = get_bool(xmltag, 'IsContentSelectedInDocument', False)
+-		self.PreferredContentViewMode = int(get_value(xmltag, 'PreferredContentViewMode', 0))
++		self.PreferredContentViewMode = entero(get_value(xmltag, 'PreferredContentViewMode', 0))
+ 		self.TrackDelay = ableton_TrackDelay(xmltag)
+ 		self.Name = ableton_Name(xmltag)
+-		self.Color = int(get_value_multi(xmltag, ['Color', 'ColorIndex'], 0))
++		self.Color = entero(get_value_multi(xmltag, ['Color', 'ColorIndex'], 0))
+ 		self.AutomationEnvelopes = ableton_AutomationEnvelopes(xmltag)
+ 
+-		self.TrackGroupId = int(get_value(xmltag, 'TrackGroupId', -1))
++		self.TrackGroupId = entero(get_value(xmltag, 'TrackGroupId', -1))
+ 		self.TrackUnfolded = get_bool(xmltag, 'TrackUnfolded', True)
+ 		self.TakeLanes = ableton_TakeLanes(xmltag)
+ 
+-		self.LinkedTrackGroupId = int(get_value(xmltag, 'LinkedTrackGroupId', -1))
+-		self.SavedPlayingSlot = int(get_value(xmltag, 'SavedPlayingSlot', -1))
+-		self.SavedPlayingOffset = int(get_value(xmltag, 'SavedPlayingOffset', 0))
++		self.LinkedTrackGroupId = entero(get_value(xmltag, 'LinkedTrackGroupId', -1))
++		self.SavedPlayingSlot = entero(get_value(xmltag, 'SavedPlayingSlot', -1))
++		self.SavedPlayingOffset = entero(get_value(xmltag, 'SavedPlayingOffset', 0))
+ 		self.Freeze = get_bool(xmltag, 'Freeze', False)
+-		self.VelocityDetail = int(get_value(xmltag, 'VelocityDetail', 0))
++		self.VelocityDetail = entero(get_value(xmltag, 'VelocityDetail', 0))
+ 		self.NeedArrangerRefreeze = get_bool(xmltag, 'NeedArrangerRefreeze', True)
+-		self.PostProcessFreezeClips = int(get_value(xmltag, 'PostProcessFreezeClips', 0))
++		self.PostProcessFreezeClips = entero(get_value(xmltag, 'PostProcessFreezeClips', 0))
+ 		self.DeviceChain = ableton_TrackDeviceChain(xmltag, 'midi')
+ 		self.ReWireSlaveMidiTargetId = get_value_opt(xmltag, 'ReWireSlaveMidiTargetId', 0)
+ 		self.PitchbendRange = get_value_opt(xmltag, 'PitchbendRange', 0)
+@@ -516,27 +533,27 @@ class ableton_MidiTrack:
+ 
+ class ableton_AudioTrack:
+ 	def __init__(self, xmltag):
+-		if xmltag: self.Id = int(xmltag.get('Id'))
++		if xmltag: self.Id = entero(xmltag.get('Id'))
+ 		self.LomId = ableton_LomId(xmltag)
+ 		self.IsContentSelectedInDocument = get_bool(xmltag, 'IsContentSelectedInDocument', True)
+-		self.PreferredContentViewMode = int(get_value(xmltag, 'PreferredContentViewMode', 0))
++		self.PreferredContentViewMode = entero(get_value(xmltag, 'PreferredContentViewMode', 0))
+ 		self.TrackDelay = ableton_TrackDelay(xmltag)
+ 		self.Name = ableton_Name(xmltag)
+-		self.Color = int(get_value_multi(xmltag, ['Color', 'ColorIndex'], 0))
++		self.Color = entero(get_value_multi(xmltag, ['Color', 'ColorIndex'], 0))
+ 		self.AutomationEnvelopes = ableton_AutomationEnvelopes(xmltag)
+ 
+-		self.TrackGroupId = int(get_value(xmltag, 'TrackGroupId', -1))
++		self.TrackGroupId = entero(get_value(xmltag, 'TrackGroupId', -1))
+ 		self.TrackUnfolded = get_bool(xmltag, 'TrackUnfolded', True)
+ 
+ 		self.TakeLanes = ableton_TakeLanes(xmltag)
+ 
+-		self.LinkedTrackGroupId = int(get_value(xmltag, 'LinkedTrackGroupId', -1))
+-		self.SavedPlayingSlot = int(get_value(xmltag, 'SavedPlayingSlot', -1))
+-		self.SavedPlayingOffset = int(get_value(xmltag, 'SavedPlayingOffset', 0))
++		self.LinkedTrackGroupId = entero(get_value(xmltag, 'LinkedTrackGroupId', -1))
++		self.SavedPlayingSlot = entero(get_value(xmltag, 'SavedPlayingSlot', -1))
++		self.SavedPlayingOffset = entero(get_value(xmltag, 'SavedPlayingOffset', 0))
+ 		self.Freeze = get_bool(xmltag, 'Freeze', False)
+-		self.VelocityDetail = int(get_value(xmltag, 'VelocityDetail', 0))
++		self.VelocityDetail = entero(get_value(xmltag, 'VelocityDetail', 0))
+ 		self.NeedArrangerRefreeze = get_bool(xmltag, 'NeedArrangerRefreeze', True)
+-		self.PostProcessFreezeClips = int(get_value(xmltag, 'PostProcessFreezeClips', 0))
++		self.PostProcessFreezeClips = entero(get_value(xmltag, 'PostProcessFreezeClips', 0))
+ 		self.DeviceChain = ableton_TrackDeviceChain(xmltag, 'audio')
+ 
+ 	def add_audioclip(self, clipid):
+@@ -574,21 +591,21 @@ class ableton_AudioTrack:
+ 
+ class ableton_GroupTrack:
+ 	def __init__(self, xmltag):
+-		if xmltag: self.Id = int(xmltag.get('Id'))
++		if xmltag: self.Id = entero(xmltag.get('Id'))
+ 		self.LomId = ableton_LomId(xmltag)
+ 		self.IsContentSelectedInDocument = get_bool(xmltag, 'IsContentSelectedInDocument', True)
+-		self.PreferredContentViewMode = int(get_value(xmltag, 'PreferredContentViewMode', 0))
++		self.PreferredContentViewMode = entero(get_value(xmltag, 'PreferredContentViewMode', 0))
+ 		self.TrackDelay = ableton_TrackDelay(xmltag)
+ 		self.Name = ableton_Name(xmltag)
+-		self.Color = int(get_value_multi(xmltag, ['Color', 'ColorIndex'], 0))
++		self.Color = entero(get_value_multi(xmltag, ['Color', 'ColorIndex'], 0))
+ 		self.AutomationEnvelopes = ableton_AutomationEnvelopes(xmltag)
+ 
+-		self.TrackGroupId = int(get_value(xmltag, 'TrackGroupId', -1))
++		self.TrackGroupId = entero(get_value(xmltag, 'TrackGroupId', -1))
+ 		self.TrackUnfolded = get_bool(xmltag, 'TrackUnfolded', False)
+ 
+ 		self.TakeLanes = ableton_TakeLanes(xmltag)
+ 
+-		self.LinkedTrackGroupId = int(get_value(xmltag, 'LinkedTrackGroupId', -1))
++		self.LinkedTrackGroupId = entero(get_value(xmltag, 'LinkedTrackGroupId', -1))
+ 		self.DeviceChain = ableton_TrackDeviceChain(xmltag, 'audio')
+ 
+ 	def write(self, xmltag):
 @@ -612,7 +629,7 @@ class ableton_GroupTrack:
  		add_value(x_AudioTrack, 'LinkedTrackGroupId', self.LinkedTrackGroupId)
  
@@ -273,20 +890,97 @@ index 349ed2df..5eb68e75 100644
  			x_GroupTrackSlot = ET.SubElement(x_Slots, "GroupTrackSlot")
  			x_GroupTrackSlot.set('Id', str(n))
  			add_value(x_GroupTrackSlot, 'LomId', 0)
+@@ -622,21 +639,21 @@ class ableton_GroupTrack:
+ 
+ class ableton_ReturnTrack:
+ 	def __init__(self, xmltag):
+-		if xmltag: self.Id = int(xmltag.get('Id'))
++		if xmltag: self.Id = entero(xmltag.get('Id'))
+ 		self.LomId = ableton_LomId(xmltag)
+ 		self.IsContentSelectedInDocument = get_bool(xmltag, 'IsContentSelectedInDocument', True)
+-		self.PreferredContentViewMode = int(get_value(xmltag, 'PreferredContentViewMode', 0))
++		self.PreferredContentViewMode = entero(get_value(xmltag, 'PreferredContentViewMode', 0))
+ 		self.TrackDelay = ableton_TrackDelay(xmltag)
+ 		self.Name = ableton_Name(xmltag)
+-		self.Color = int(get_value_multi(xmltag, ['Color', 'ColorIndex'], 0))
++		self.Color = entero(get_value_multi(xmltag, ['Color', 'ColorIndex'], 0))
+ 		self.AutomationEnvelopes = ableton_AutomationEnvelopes(xmltag)
+ 
+-		self.TrackGroupId = int(get_value(xmltag, 'TrackGroupId', -1))
++		self.TrackGroupId = entero(get_value(xmltag, 'TrackGroupId', -1))
+ 		self.TrackUnfolded = get_bool(xmltag, 'TrackUnfolded', False)
+ 
+ 		self.TakeLanes = ableton_TakeLanes(xmltag)
+ 
+-		self.LinkedTrackGroupId = int(get_value(xmltag, 'LinkedTrackGroupId', -1))
++		self.LinkedTrackGroupId = entero(get_value(xmltag, 'LinkedTrackGroupId', -1))
+ 		self.DeviceChain = ableton_TrackDeviceChain(xmltag, 'audio')
+ 
+ 	def write(self, xmltag):
+@@ -664,17 +681,17 @@ class ableton_MasterTrack:
+ 	def __init__(self, xmltag):
+ 		self.LomId = ableton_LomId(xmltag)
+ 		self.IsContentSelectedInDocument = get_bool(xmltag, 'IsContentSelectedInDocument', False)
+-		self.PreferredContentViewMode = int(get_value(xmltag, 'PreferredContentViewMode', 0))
++		self.PreferredContentViewMode = entero(get_value(xmltag, 'PreferredContentViewMode', 0))
+ 		self.TrackDelay = ableton_TrackDelay(xmltag)
+ 		self.Name = ableton_Name(xmltag)
+-		self.Color = int(get_value_multi(xmltag, ['Color', 'ColorIndex'], 13))
++		self.Color = entero(get_value_multi(xmltag, ['Color', 'ColorIndex'], 13))
+ 		self.AutomationEnvelopes = ableton_AutomationEnvelopes(xmltag)
+-		self.TrackGroupId = int(get_value(xmltag, 'TrackGroupId', -1))
++		self.TrackGroupId = entero(get_value(xmltag, 'TrackGroupId', -1))
+ 		self.TrackUnfolded = get_bool(xmltag, 'TrackUnfolded', False)
+ 
+ 		self.TakeLanes = ableton_TakeLanes(xmltag)
+ 
+-		self.LinkedTrackGroupId = int(get_value(xmltag, 'LinkedTrackGroupId', -1))
++		self.LinkedTrackGroupId = entero(get_value(xmltag, 'LinkedTrackGroupId', -1))
+ 		self.DeviceChain = ableton_TrackDeviceChain(xmltag, 'master')
+ 
+ 		if not xmltag:
+@@ -704,16 +721,16 @@ class ableton_PreHearTrack:
+ 	def __init__(self, xmltag):
+ 		self.LomId = ableton_LomId(xmltag)
+ 		self.IsContentSelectedInDocument = get_bool(xmltag, 'IsContentSelectedInDocument', False)
+-		self.PreferredContentViewMode = int(get_value(xmltag, 'PreferredContentViewMode', 0))
++		self.PreferredContentViewMode = entero(get_value(xmltag, 'PreferredContentViewMode', 0))
+ 		self.TrackDelay = ableton_TrackDelay(xmltag)
+ 		self.Name = ableton_Name(xmltag)
+-		self.Color = int(get_value_multi(xmltag, ['Color', 'ColorIndex'], -1))
+-		self.TrackGroupId = int(get_value(xmltag, 'TrackGroupId', -1))
++		self.Color = entero(get_value_multi(xmltag, ['Color', 'ColorIndex'], -1))
++		self.TrackGroupId = entero(get_value(xmltag, 'TrackGroupId', -1))
+ 		self.TrackUnfolded = get_bool(xmltag, 'TrackUnfolded', False)
+ 
+ 		self.TakeLanes = ableton_TakeLanes(xmltag)
+ 
+-		self.LinkedTrackGroupId = int(get_value(xmltag, 'LinkedTrackGroupId', -1))
++		self.LinkedTrackGroupId = entero(get_value(xmltag, 'LinkedTrackGroupId', -1))
+ 		self.DeviceChain = ableton_TrackDeviceChain(xmltag, 'prehear')
+ 
+ 		if not xmltag:
 diff --git a/objects/file_proj/proj_ableton.py b/objects/file_proj/proj_ableton.py
-index 8a7e1259..9c2280a4 100644
+index 8a7e1259..721eb517 100644
 --- a/objects/file_proj/proj_ableton.py
 +++ b/objects/file_proj/proj_ableton.py
-@@ -27,7 +27,7 @@ class ableton_Scene:
+@@ -26,19 +26,19 @@ class ableton_Scene:
+ 		self.FollowAction = ableton_FollowAction(xmltag)
  		self.Name = get_value(xmltag, 'Name', '')
  		self.Annotation = get_value(xmltag, 'Annotation', '')
- 		self.Color = int(get_value(xmltag, 'Color', -1))
+-		self.Color = int(get_value(xmltag, 'Color', -1))
 -		self.Tempo = int(get_value(xmltag, 'Tempo', 120))
++		self.Color = entero(get_value(xmltag, 'Color', -1))
 +		self.Tempo = float(get_value(xmltag, 'Tempo', 120))  # con decimales (parche DAWning)
  		self.IsTempoEnabled = get_bool(xmltag, 'IsTempoEnabled', False)
- 		self.TimeSignatureId = int(get_value(xmltag, 'TimeSignatureId', 201))
+-		self.TimeSignatureId = int(get_value(xmltag, 'TimeSignatureId', 201))
++		self.TimeSignatureId = entero(get_value(xmltag, 'TimeSignatureId', 201))
  		self.IsTimeSignatureEnabled = get_bool(xmltag, 'IsTimeSignatureEnabled', False)
-@@ -38,7 +38,7 @@ class ableton_Scene:
+-		self.LomId = int(get_value(xmltag, 'LomId', 0))
++		self.LomId = entero(get_value(xmltag, 'LomId', 0))
+ 
+ 	def write(self, xmltag):
+ 		self.FollowAction.write(xmltag)
  		add_value(xmltag, 'Name', self.Name)
  		add_value(xmltag, 'Annotation', self.Annotation)
  		add_value(xmltag, 'Color', self.Color)
@@ -295,6 +989,140 @@ index 8a7e1259..9c2280a4 100644
  		add_bool(xmltag, 'IsTempoEnabled', self.IsTempoEnabled)
  		add_value(xmltag, 'TimeSignatureId', self.TimeSignatureId)
  		add_bool(xmltag, 'IsTimeSignatureEnabled', self.IsTimeSignatureEnabled)
+@@ -54,8 +54,8 @@ class ableton_xy_value:
+ 		if xmltag != None:
+ 			x_xy = xmltag.findall(name)
+ 			if x_xy:
+-				self.X = int(x_xy[0].get('X'))
+-				self.Y = int(x_xy[0].get('Y'))
++				self.X = entero(x_xy[0].get('X'))
++				self.Y = entero(x_xy[0].get('Y'))
+ 
+ 	def write(self, xmltag):
+ 		x_xy = ET.SubElement(xmltag, self.name)
+@@ -73,10 +73,10 @@ class ableton_tlbr_value:
+ 		if xmltag != None:
+ 			x_xy = xmltag.findall(name)
+ 			if x_xy:
+-				self.Top = int(x_xy[0].get('Top'))
+-				self.Left = int(x_xy[0].get('Left'))
+-				self.Bottom = int(x_xy[0].get('Bottom'))
+-				self.Right = int(x_xy[0].get('Right'))
++				self.Top = entero(x_xy[0].get('Top'))
++				self.Left = entero(x_xy[0].get('Left'))
++				self.Bottom = entero(x_xy[0].get('Bottom'))
++				self.Right = entero(x_xy[0].get('Right'))
+ 
+ 	def write(self, xmltag):
+ 		x_xy = ET.SubElement(xmltag, self.name)
+@@ -97,7 +97,7 @@ class ableton_SongMasterValues:
+ class ableton_Transport:
+ 	__slots__ = ['PhaseNudgeTempo','LoopOn','LoopStart','LoopLength','LoopIsSongStart','CurrentTime','PunchIn','PunchOut','MetronomeTickDuration','DrawMode']
+ 	def __init__(self, xmltag):
+-		self.PhaseNudgeTempo = int(get_value(xmltag, 'PhaseNudgeTempo', 10))
++		self.PhaseNudgeTempo = entero(get_value(xmltag, 'PhaseNudgeTempo', 10))
+ 		self.LoopOn = get_bool(xmltag, 'LoopOn', False)
+ 		self.LoopStart = float(get_value(xmltag, 'LoopStart', 8))
+ 		self.LoopLength = float(get_value(xmltag, 'LoopLength', 16))
+@@ -214,7 +214,7 @@ class ableton_ViewStates:
+ 
+ class ableton_Locator:
+ 	def __init__(self, xmltag):
+-		self.LomId = int(get_value(xmltag, 'LomId', 0))
++		self.LomId = entero(get_value(xmltag, 'LomId', 0))
+ 		self.Time = float(get_value(xmltag, 'Time', 0))
+ 		self.Name = get_value(xmltag, 'Name', '')
+ 		self.Annotation = get_value(xmltag, 'Annotation', '')
+@@ -258,8 +258,8 @@ class ableton_liveset:
+ 		#	raise ProjectFileParserException('ableton: Version '+abletonversion+' is not supported.')
+ 
+ 		x_LiveSet = root.findall('LiveSet')[0]
+-		self.NextPointeeId = int(get_value(x_LiveSet, 'NextPointeeId', 0))
+-		self.OverwriteProtectionNumber = int(get_value(x_LiveSet, 'OverwriteProtectionNumber', 2816))
++		self.NextPointeeId = entero(get_value(x_LiveSet, 'NextPointeeId', 0))
++		self.OverwriteProtectionNumber = entero(get_value(x_LiveSet, 'OverwriteProtectionNumber', 2816))
+ 		self.LomId = ableton_LomId(x_LiveSet)
+ 		x_Tracks = x_LiveSet.findall('Tracks')[0]
+ 		for x_Track in x_Tracks:
+@@ -274,17 +274,17 @@ class ableton_liveset:
+ 		x_SendsPre = x_LiveSet.findall('SendsPre')[0]
+ 		for x in x_SendsPre:
+ 			if x.tag == 'SendPreBool': 
+-				self.SendsPre[int(x.get('Id'))] = bool(['false','true'].index(x.get('Value')))
++				self.SendsPre[entero(x.get('Id'))] = bool(['false','true'].index(x.get('Value')))
+ 
+ 		self.Scenes = get_list(x_LiveSet, 'Scenes', 'Scene', ableton_Scene)
+ 		self.Transport = ableton_Transport(x_LiveSet.findall('Transport')[0])
+ 		self.SongMasterValues = ableton_SongMasterValues(x_LiveSet.findall('SongMasterValues')[0])
+-		self.GlobalQuantisation = int(get_value(x_LiveSet, 'GlobalQuantisation', 4))
+-		self.AutoQuantisation = int(get_value(x_LiveSet, 'AutoQuantisation', 0))
++		self.GlobalQuantisation = entero(get_value(x_LiveSet, 'GlobalQuantisation', 4))
++		self.AutoQuantisation = entero(get_value(x_LiveSet, 'AutoQuantisation', 0))
+ 		self.Grid = ableton_Grid(x_LiveSet, 'Grid')
+ 		self.ScaleInformation = ableton_ScaleInformation(x_LiveSet)
+ 		self.InKey = get_bool(x_LiveSet, 'InKey', False)
+-		self.SmpteFormat = int(get_value(x_LiveSet, 'SmpteFormat', 0))
++		self.SmpteFormat = entero(get_value(x_LiveSet, 'SmpteFormat', 0))
+ 		self.TimeSelection = ableton_TimeSelection(x_LiveSet)
+ 		self.SequencerNavigator = ableton_SequencerNavigator(x_LiveSet.findall('SequencerNavigator')[0])
+ 		self.ViewStateExtendedClipProperties = get_bool(x_LiveSet, 'ViewStateExtendedClipProperties', False)
+@@ -292,36 +292,36 @@ class ableton_liveset:
+ 		self.IsExpressionSplitterOpen = get_bool(x_LiveSet, 'IsExpressionSplitterOpen', True)
+ 		self.ExpressionLanes = get_list(x_LiveSet, 'ExpressionLanes', 'ExpressionLane', ableton_ExpressionLane)
+ 		self.ContentLanes = get_list(x_LiveSet, 'ContentLanes', 'ExpressionLane', ableton_ExpressionLane)
+-		self.ViewStateFxSlotCount = int(get_value(x_LiveSet, 'ViewStateFxSlotCount', 4))
+-		self.ViewStateSessionMixerHeight = int(get_value(x_LiveSet, 'ViewStateSessionMixerHeight', 120))
++		self.ViewStateFxSlotCount = entero(get_value(x_LiveSet, 'ViewStateFxSlotCount', 4))
++		self.ViewStateSessionMixerHeight = entero(get_value(x_LiveSet, 'ViewStateSessionMixerHeight', 120))
+ 		x_Locators = x_LiveSet.findall('Locators')[0]
+ 		self.Locators = get_list(x_Locators, 'Locators', 'Locator', ableton_Locator)
+ 
+ 
+-		self.ChooserBar = int(get_value(x_LiveSet, 'ChooserBar', 0))
++		self.ChooserBar = entero(get_value(x_LiveSet, 'ChooserBar', 0))
+ 		self.Annotation = get_value(x_LiveSet, 'Annotation', '')
+ 		self.SoloOrPflSavedValue = get_bool(x_LiveSet, 'SoloOrPflSavedValue', True)
+ 		self.SoloInPlace = get_bool(x_LiveSet, 'SoloInPlace', True)
+-		self.CrossfadeCurve = int(get_value(x_LiveSet, 'CrossfadeCurve', 2))
+-		self.LatencyCompensation = int(get_value(x_LiveSet, 'LatencyCompensation', 2))
+-		self.HighlightedTrackIndex = int(get_value(x_LiveSet, 'HighlightedTrackIndex', 1))
++		self.CrossfadeCurve = entero(get_value(x_LiveSet, 'CrossfadeCurve', 2))
++		self.LatencyCompensation = entero(get_value(x_LiveSet, 'LatencyCompensation', 2))
++		self.HighlightedTrackIndex = entero(get_value(x_LiveSet, 'HighlightedTrackIndex', 1))
+ 		x_GroovePool = x_LiveSet.findall('GroovePool')[0]
+ 		self.Grooves = get_list(x_GroovePool, 'Grooves', 'Groove', ableton_Groove)
+ 		self.AutomationMode = get_bool(x_LiveSet, 'AutomationMode', False)
+ 		self.SnapAutomationToGrid = get_bool(x_LiveSet, 'SnapAutomationToGrid', True)
+ 		self.ArrangementOverdub = get_bool(x_LiveSet, 'ArrangementOverdub', False)
+-		self.ColorSequenceIndex = int(get_value(x_LiveSet, 'ColorSequenceIndex', 0))
++		self.ColorSequenceIndex = entero(get_value(x_LiveSet, 'ColorSequenceIndex', 0))
+ 		self.MidiFoldIn = get_bool(x_LiveSet, 'MidiFoldIn', False)
+-		self.MidiFoldMode = int(get_value(x_LiveSet, 'MidiFoldMode', 0))
++		self.MidiFoldMode = entero(get_value(x_LiveSet, 'MidiFoldMode', 0))
+ 		self.MultiClipFocusMode = get_bool(x_LiveSet, 'MultiClipFocusMode', False)
+-		self.MultiClipLoopBarHeight = int(get_value(x_LiveSet, 'MultiClipLoopBarHeight', 0))
++		self.MultiClipLoopBarHeight = entero(get_value(x_LiveSet, 'MultiClipLoopBarHeight', 0))
+ 		self.MidiPrelisten = get_bool(x_LiveSet, 'MidiPrelisten', False)
+-		self.AccidentalSpellingPreference = int(get_value(x_LiveSet, 'AccidentalSpellingPreference', 3))
++		self.AccidentalSpellingPreference = entero(get_value(x_LiveSet, 'AccidentalSpellingPreference', 3))
+ 		self.PreferFlatRootNote = get_bool(x_LiveSet, 'PreferFlatRootNote', False)
+ 		self.UseWarperLegacyHiQMode = get_bool(x_LiveSet, 'UseWarperLegacyHiQMode', False)
+ 		self.VideoWindowRect = ableton_tlbr_value(x_LiveSet, 'VideoWindowRect')
+ 		self.ShowVideoWindow = get_bool(x_LiveSet, 'ShowVideoWindow', True)
+-		self.TrackHeaderWidth = int(get_value(x_LiveSet, 'TrackHeaderWidth', 93))
++		self.TrackHeaderWidth = entero(get_value(x_LiveSet, 'TrackHeaderWidth', 93))
+ 		self.ViewStateArrangerHasDetail = get_bool(x_LiveSet, 'ViewStateArrangerHasDetail', True)
+ 		self.ViewStateSessionHasDetail = get_bool(x_LiveSet, 'ViewStateSessionHasDetail', True)
+ 		self.ViewStateDetailIsSample = get_bool(x_LiveSet, 'ViewStateDetailIsSample', False)
+@@ -341,7 +341,7 @@ class ableton_liveset:
+ 		self.Grid = ableton_Grid(None, 'Grid')
+ 		self.ScaleInformation = ableton_ScaleInformation(None)
+ 		self.InKey = False
+-		self.SmpteFormat = int(get_value(None, 'SmpteFormat', 0))
++		self.SmpteFormat = entero(get_value(None, 'SmpteFormat', 0))
+ 		self.TimeSelection = ableton_TimeSelection(None)
+ 		self.SequencerNavigator = ableton_SequencerNavigator(None)
+ 		self.ViewStateExtendedClipProperties = False
 diff --git a/objects/file_proj/proj_dawproject.py b/objects/file_proj/proj_dawproject.py
 index f5000be8..cdc6ced8 100644
 --- a/objects/file_proj/proj_dawproject.py
@@ -408,7 +1236,7 @@ index f5000be8..cdc6ced8 100644
  		xmlstr = minidom.parseString(ET.tostring(x_root)).toprettyxml(indent="\t")
  		return xmlstr.encode("UTF-8")
 diff --git a/plugins/input/r_ableton.py b/plugins/input/r_ableton.py
-index b09211c2..3835b321 100644
+index b09211c2..7b45f2f3 100644
 --- a/plugins/input/r_ableton.py
 +++ b/plugins/input/r_ableton.py
 @@ -16,13 +16,20 @@ DEBUG_DISABLE_SAMPLER = False
@@ -433,7 +1261,17 @@ index b09211c2..3835b321 100644
  def doparam(alsparam, varname, vartype, i_fallback, i_loc, i_addmul): 
  	global autoid_assoc
  	out_value = alsparam.Manual if alsparam.exists else i_fallback
-@@ -481,8 +488,8 @@ class input_ableton(plugins.base):
+@@ -402,7 +409,8 @@ class input_ableton(plugins.base):
+ 		for _, loc in project_obj.Locators.items():
+ 			timemarker_obj = convproj_obj.timemarker__add()
+ 			timemarker_obj.visual.name = loc.Name
+-			timemarker_obj.position = loc.Time
++			# DAWning: en pulsos ×4, como los clips (sin esto los marcadores caían a un cuarto)
++			timemarker_obj.position = loc.Time*4
+ 
+ 		do_automation(convproj_obj, project_obj.MasterTrack.AutomationEnvelopes)
+ 
+@@ -481,8 +489,8 @@ class input_ableton(plugins.base):
  
  				if not DEBUG_DISABLE_PLACEMENTS:
  					
@@ -444,7 +1282,7 @@ index b09211c2..3835b321 100644
  						placement_obj.time.set_startend(clipobj.CurrentStart*4, clipobj.CurrentEnd*4)
  						placement_obj.visual.name = clipobj.Name
  						placement_obj.visual.color.from_colorset_num(colordata, clipobj.Color)
-@@ -642,8 +649,8 @@ class input_ableton(plugins.base):
+@@ -642,8 +650,8 @@ class input_ableton(plugins.base):
  
  				if not DEBUG_DISABLE_PLACEMENTS:
  					
@@ -455,7 +1293,7 @@ index b09211c2..3835b321 100644
  						placement_obj.time.set_startend(clipobj.CurrentStart*4, clipobj.CurrentEnd*4)
  						placement_obj.visual.name = clipobj.Name
  						placement_obj.visual.color.from_colorset_num(colordata, clipobj.Color)
-@@ -653,6 +660,9 @@ class input_ableton(plugins.base):
+@@ -653,6 +661,9 @@ class input_ableton(plugins.base):
  							placement_obj.timesig_auto.add_point(t.Time, [t.Numerator, t.Denominator])
  
  						for _, e in clipobj.Envelopes.items():
@@ -465,7 +1303,7 @@ index b09211c2..3835b321 100644
  							if int(e.PointeeId) in midictrls: 
  								ccnum = midictrls[int(e.PointeeId)]
  
-@@ -710,4 +720,18 @@ class input_ableton(plugins.base):
+@@ -710,4 +721,18 @@ class input_ableton(plugins.base):
  												autopoint_obj.value = autopoints[1]/autodiv
  
  
@@ -486,7 +1324,7 @@ index b09211c2..3835b321 100644
  		autoid_assoc.output(convproj_obj)
 \ No newline at end of file
 diff --git a/plugins/input/r_dawproject.py b/plugins/input/r_dawproject.py
-index 687ec370..2ee7d251 100644
+index 687ec370..e6dfdd10 100644
 --- a/plugins/input/r_dawproject.py
 +++ b/plugins/input/r_dawproject.py
 @@ -55,9 +55,16 @@ def do_masterparams(convproj_obj, dp_channel, paramset):
@@ -570,7 +1408,7 @@ index 687ec370..2ee7d251 100644
  class input_dawproject(plugins.base):
  	def __init__(self): pass
  	def is_dawvert_plugin(self): return 'input'
-@@ -368,15 +399,16 @@ class input_dawproject(plugins.base):
+@@ -368,15 +399,18 @@ class input_dawproject(plugins.base):
  		convproj_obj.timesig[1] = int(dp_timesig.denominator)
  
  		do_param(convproj_obj, convproj_obj.params, project_obj.transport.Tempo, 'bpm', None, 'float', ['main', 'bpm'])
@@ -586,11 +1424,13 @@ index 687ec370..2ee7d251 100644
 -					for clip in lane.clips.clips:
 -						if clip.notes: do_notes(track_obj, clip, clip.notes)
 -						if clip.clips: do_clips(convproj_obj, track_obj, clip, clip.clips)
-+					for clip in lane.clips.clips: do_clip(convproj_obj, track_obj, clip)
++					# DAWning: una pista con automatización y sin clips trae Lanes sin Clips
++					if lane.clips is not None:
++						for clip in lane.clips.clips: do_clip(convproj_obj, track_obj, clip)
  				for points in lane.points:
  					target_obj = points.target
  					if target_obj.parameter:
-@@ -386,6 +418,24 @@ class input_dawproject(plugins.base):
+@@ -386,6 +420,24 @@ class input_dawproject(plugins.base):
  						for point in points.points_bool: 
  							convproj_obj.automation.add_autopoint(autoloc, 'bool', point.time, point.value, 'instant')
  
@@ -615,6 +1455,16 @@ index 687ec370..2ee7d251 100644
  		timesigauto = project_obj.arrangement.timesignatureautomation
  		if timesigauto:
  			for point in timesigauto.points:
+@@ -405,7 +457,8 @@ class input_dawproject(plugins.base):
+ 				timemarker_obj = convproj_obj.timemarker__add()
+ 				if marker.name: timemarker_obj.visual.name = marker.name
+ 				if marker.color: timemarker_obj.visual.color.set_hex(marker.color)
+-				timemarker_obj.position = marker.time
++				# DAWning: un marcador en el 0 llega sin «time»
++				timemarker_obj.position = marker.time if marker.time is not None else 0
+ 
+ 		autoid_assoc.output(convproj_obj)
+ 
 diff --git a/plugins/output/ableton.py b/plugins/output/ableton.py
 index e9a044af..34bb37f0 100644
 --- a/plugins/output/ableton.py
@@ -713,10 +1563,10 @@ index e9a044af..34bb37f0 100644
  		project_obj.Transport.LoopStart = convproj_obj.loop_start
  		project_obj.Transport.LoopLength = convproj_obj.loop_end-convproj_obj.loop_start
 diff --git a/plugins/output/dawproject.py b/plugins/output/dawproject.py
-index 33d791f9..492e1624 100644
+index 33d791f9..1c64695d 100644
 --- a/plugins/output/dawproject.py
 +++ b/plugins/output/dawproject.py
-@@ -175,6 +175,31 @@ def make_dp_audio(convproj_obj, samplepart_obj):
+@@ -175,6 +175,40 @@ def make_dp_audio(convproj_obj, samplepart_obj):
  				dp_warps.points.append(dp_warppoint)
  				maxlen = warppoint.beat
  
@@ -745,10 +1595,28 @@ index 33d791f9..492e1624 100644
 +			tam = stretch_obj.calc_tempo_size if stretch_obj.calc_tempo_size != 1 or stretch_obj.bpm != 120 else bpm / 120
 +			maxlen = sampleref_obj.dur_sec * 2 * tam
 +
++		if os.environ.get('DAWNING_AUDIO_FUERA') and filepath:
++			# DAWning (20-dic-2026): con DAWNING_AUDIO_FUERA el audio no entra en el
++			# .dawproject: va su ruta, `external="true"`, y DAWning lo lee de su
++			# sitio. Un set de 40 minutos metía 6 GB en un ZIP en memoria, tardaba
++			# diez minutos y no llegaba. Y dos audios con el mismo nombre en
++			# carpetas distintas ya no se pisan en `audio/`.
++			dp_audio.file.set(filepath)
++			dp_audio.file.external = 'true'
++			return dp_audio, dp_warps, None, filepath, maxlen
  		zip_filepath = 'audio/'+basename
  		dp_audio.file.set(zip_filepath)
  
-@@ -563,13 +588,16 @@ class output_dawproject(plugins.base):
+@@ -196,7 +230,7 @@ def make_audioclip(convproj_obj, cvpj_audioclip, dp_clips_obj, dotime):
+ 		dp_clip_obj.duration = maxlen
+ 		dp_clip_obj.playStart = 0
+ 
+-	if os.path.exists(real_filepath) and zip_filepath not in dawproject_zip.namelist(): 
++	if zip_filepath and real_filepath and os.path.exists(real_filepath) and zip_filepath not in dawproject_zip.namelist(): 
+ 		dawproject_zip.write(real_filepath, zip_filepath)
+ 
+ 	autodata = {}
+@@ -563,13 +597,16 @@ class output_dawproject(plugins.base):
  						send_obj = track_obj.sends.data[returnid]
  						dp_send = make_send(send_obj, returnid)
  						dp_track.channel.sends.append(dp_send)
@@ -766,7 +1634,7 @@ index 33d791f9..492e1624 100644
  					dp_track.channel.sends.append(dp_send)
  			project_obj.tracks.append(dp_track)
  
-@@ -603,6 +631,43 @@ class output_dawproject(plugins.base):
+@@ -603,6 +640,43 @@ class output_dawproject(plugins.base):
  				point_obj.denominator = value[1]
  				dp_timesig.points.append(point_obj)
  
@@ -923,7 +1791,8 @@ Con --simulado no abre diálogos ni el Finder: los diálogos contestan lo que
 digan --prueba-als y --prueba-carpeta (o se dan por cancelados). DawVert sí
 corre de verdad: es lo que prueban las pruebas de DAWning.
 """
-import argparse, asyncio, datetime, json, os, re, shutil, subprocess, sys, time, uuid
+import argparse, asyncio, datetime, io, json, math, os, re, shutil, subprocess, sys, time, uuid, zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 try:
     import aalink               # Ableton Link: sin él, todo lo demás sigue igual
@@ -934,7 +1803,20 @@ except Exception:
 #   (los arreglos de DawVert: `IsTempoEnabled`/`Tempo` ⇄ una envolvente del tempo en la escena).
 # 1.5 (8-dic-2026): los plugins VST3 y AU, de ida y de vuelta (`als_plugins.py`), y los
 #   grupos de DAWning, que DawVert no leía (`role="submix"`).
-VERSION = '1.7'
+# 1.8 (20-dic-2026): DawVert ya no se cae con un set que guarda con decimales lo que
+#   leía como entero («invalid literal for int() … '64.84375'», el TransientEnvelope de un
+#   clip de audio; también TrackDelay): `entero()` en `_ableton/func.py`.
+# 1.9 (20-dic-2026): importar con barra (el programa dice por dónde va), el audio aparte
+#   (DawVert deja su ruta y DAWning lo pide por trozos: `audio`) y los dispositivos de Live con
+#   su equivalente de DAWning (`als_plugins.py meter`). Un set de 40 minutos con 6 GB de audio
+#   no llegaba: DawVert lo metía todo en un ZIP en memoria.
+# 1.10 (20-dic-2026): los instrumentos de muestras: Drum Rack → Drammar, Simpler y Sampler →
+#   Trashpler, con sus muestras servidas como los audios (y las de los packs de Live, buscadas
+#   en la librería de este ordenador: `l12a11.py`).
+# 1.11 (20-dic-2026): los sintes de Live, aproximados: Operator → Surgeon; Analog, Drift y
+#   Wavetable → Raids (osciladores, afinación, filtro, envolventes y volumen).
+# 1.12 (20-dic-2026): Collision → Elemental (excitador y resonador).
+VERSION = '1.12'
 PROTOCOLO = 1
 AQUI = Path(__file__).resolve().parent
 PUERTO = 9913
@@ -1025,6 +1907,7 @@ class Servidor:
         self.ocupado = None
         self.cancelados = set()
         self.proc = {}               # id → proceso en marcha (osascript o DawVert)
+        self.audios = []             # (1.9) los audios de la última importación, que `audio` sirve
         self.creados = set()         # lo que se puede enseñar en el Finder
         self.revelados = []          # en simulado, lo que se habría enseñado
         self.link = None             # la sesión de Ableton Link, una para todas las conexiones
@@ -1076,15 +1959,31 @@ class Servidor:
                 'link': aalink is not None, 'sistema': SISTEMA}
 
     # ------------------------------------------------------------ procesos
-    async def correr(self, id_, args, cwd=None, plazo=120):
+    async def correr(self, id_, args, cwd=None, plazo=120, linea=None, entorno=None):
         """Un proceso que se puede cancelar desde DAWning: devuelve su código y
-        su salida. Cancelar lo mata y levanta Cancelado."""
+        su salida. Cancelar lo mata y levanta Cancelado. Con `linea`, cada
+        línea de su salida según sale (la barra de importar, 1.9)."""
+        env = dict(os.environ, **entorno) if entorno else None
         p = await asyncio.create_subprocess_exec(*[str(x) for x in args], cwd=str(cwd) if cwd else None,
-                                                 stdin=asyncio.subprocess.DEVNULL,
+                                                 stdin=asyncio.subprocess.DEVNULL, env=env,
                                                  stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, **SIN_VENTANA)
         self.proc[id_] = p
+
+        async def leer():
+            trozos = []
+            while True:
+                ln = await p.stdout.readline()
+                if not ln:
+                    break
+                trozos.append(ln)
+                try:
+                    await linea(ln.decode('utf-8', 'replace'))
+                except Exception:
+                    pass
+            await p.wait()
+            return b''.join(trozos), None
         try:
-            out, _ = await asyncio.wait_for(p.communicate(), plazo)
+            out, _ = await asyncio.wait_for(leer() if linea else p.communicate(), plazo)
         except asyncio.TimeoutError:
             p.kill()
             await p.wait()
@@ -1298,7 +2197,13 @@ end run'''
             return Path(await self.osascript(id_, sencillo, titulo))
 
     # ------------------------------------------------------------ Live → DAWning
-    async def als_a_dawproject(self, id_, als, tmp):
+    async def als_a_dawproject(self, id_, als, tmp, avance=None, fuera_audio=False):
+        """El set, a un .dawproject. `avance(p, que)` va diciendo por dónde va,
+        de 0 a 1 (la barra de importar, 1.9). Con `fuera_audio` el audio no
+        entra en el .dawproject: va su ruta, y DAWning lo pide después, uno a
+        uno (`audio`)."""
+        av = avance or (lambda p, que: asyncio.sleep(0))
+        await av(0.02, 'leer')
         ficha = self.ficha()
         l11 = tmp / (ficha + '.als')
         code, out = await self.correr(id_, [self.py, AQUI / 'l12a11.py', als, l11])
@@ -1309,25 +2214,120 @@ end run'''
             raise Fallo('als', ultima_linea(out) or 'No es un set de Live')
         m = re.search(r'audio encontrado (\d+) sin encontrar (\d+)', out)
         hallados, faltan = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+        mp = re.search(r'pistas (\d+) xml (\d+)', out)
+        npistas, xml = (int(mp.group(1)), int(mp.group(2))) if mp else (0, 0)
+        await av(0.08, 'dawvert')
         salida = tmp / (ficha + '.dawproject')
+        # DawVert lee el set sin decir nada (unos 10 MB de XML por segundo), dice
+        # cada pista que monta y escribe el .dawproject sin decir nada: lo
+        # callado avanza solo, hacia un tope, y las pistas, por la cuenta.
+        estado = {'fase': 0, 'vistas': 0, 't': time.time()}
+        tramo = [(0.08, 0.40, max(1.0, xml / 10e6)), (0.40, 0.62, None), (0.62, 0.88, max(1.0, xml / 6e6))]
+
+        async def linea(ln):
+            if estado['fase'] == 0 and re.search(r'\|\s*project\s*\|', ln):
+                estado.update(fase=1, t=time.time())
+            if estado['fase'] == 1:
+                if re.search(r'(Track w/Pl|Track) - |Group - ', ln):
+                    estado['vistas'] += 1
+                if 'Changing Timings' in ln or 'Changing timings' in ln:
+                    estado.update(fase=2, t=time.time())
+
+        async def reloj():
+            while True:
+                a, b, tau = tramo[estado['fase']]
+                if tau:
+                    f = 1 - math.exp(-(time.time() - estado['t']) / tau)
+                else:
+                    f = min(1.0, estado['vistas'] / max(1, npistas))
+                await av(a + (b - a) * f * (0.95 if tau else 1), 'dawvert')
+                await asyncio.sleep(0.4)
+        tic = asyncio.ensure_future(reloj())
         try:
-            code, out = await self.correr(id_, [self.py, 'dawvert_cmd.py', '-it', 'ableton', '-i', l11,
-                                                '-ot', 'dawproject', '-o', salida, '-y'], cwd=self.dawvert, plazo=PLAZO_DAWVERT)
+            try:
+                code, out = await self.correr(id_, [self.py, '-u', 'dawvert_cmd.py', '-it', 'ableton', '-i', l11,
+                                                    '-ot', 'dawproject', '-o', salida, '-y'], cwd=self.dawvert, plazo=PLAZO_DAWVERT,
+                                              linea=linea, entorno={'DAWNING_AUDIO_FUERA': '1'} if fuera_audio else None)
+            finally:
+                tic.cancel()
             if not salida.is_file():
                 raise Fallo('dawvert', ultima_linea(out))
-            # PLUGINS: los del set, con su estado, al .dawproject. Si algo va
-            # mal, el proyecto entra igual, sin ellos, como antes de la 1.5.
-            plugins, fuera = 0, 0
+            await av(0.9, 'dispositivos')
+            # PLUGINS: los del set, con su estado, al .dawproject; desde la 1.9
+            # también los dispositivos de Live, con su equivalente de DAWning. Si
+            # algo va mal, el proyecto entra igual, sin ellos, como antes de la 1.5.
+            info = {'plugins': 0, 'fuera': 0, 'nativos': 0, 'sin': 0, 'racks': 0, 'avisos': []}
             con = tmp / (ficha + '-plugins.dawproject')
-            code, out = await self.correr(id_, [self.py, AQUI / 'als_plugins.py', 'meter', als, salida, con])
-            mp = re.search(r'plugins (\d+) fuera (\d+)', out)
+            # (1.10) del set con las rutas ya resueltas: las muestras de los instrumentos también
+            code, out = await self.correr(id_, [self.py, AQUI / 'als_plugins.py', 'meter', l11, salida, con])
+            mp = re.search(r'plugins (\d+) fuera (\d+)(?: nativos (\d+) sin (\d+) racks (\d+))?', out)
             if code == 0 and mp and con.is_file():
-                salida, plugins, fuera = con, int(mp.group(1)), int(mp.group(2))
+                salida = con
+                info.update(plugins=int(mp.group(1)), fuera=int(mp.group(2)), nativos=int(mp.group(3) or 0),
+                            sin=int(mp.group(4) or 0), racks=int(mp.group(5) or 0),
+                            avisos=re.findall(r'^aviso (.*)$', out, re.M))
             else:
                 log('plugins sin meter: ' + ultima_linea(out))
-            return salida.read_bytes(), hallados, faltan, plugins, fuera
+            await av(1.0, 'enviar')
+            return salida.read_bytes(), hallados, faltan, info
         finally:
             self.limpiar(None, ficha)
+
+    @staticmethod
+    def audios_fuera(b):
+        """Las rutas de los audios que DawVert dejó fuera del .dawproject, con
+        su tamaño: los únicos que `audio` sirve después."""
+        try:
+            with zipfile.ZipFile(io.BytesIO(b)) as z:
+                raiz = ET.fromstring(z.read('project.xml'))
+        except Exception:
+            return []
+        rutas = [f.get('path') or '' for f in raiz.iter('File') if f.get('external') == 'true']
+        # (1.10) las muestras de los instrumentos de Live (Drum Rack, Simpler…)
+        try:
+            with zipfile.ZipFile(io.BytesIO(b)) as z:
+                for n in z.namelist():
+                    if n.startswith('dawning/') and n.endswith('.json'):
+                        rutas += [r for r in json.loads(z.read(n)).get('rutas', []) if isinstance(r, str)]
+        except Exception:
+            pass
+        vistas, lista = set(), []
+        for r in rutas:
+            if not r or r in vistas:
+                continue
+            vistas.add(r)
+            try:
+                lista.append({'ruta': r, 'bytes': os.path.getsize(r)})
+            except OSError:
+                pass
+        return lista
+
+    async def audio(self, ws, m):
+        """(1.9) Un audio de la última importación, por trozos de 4 MB:
+        «trozo» + el binario, y «hecho» al final. Sólo los de esa lista."""
+        id_ = m.get('id')
+        try:
+            ruta = self.audios[int(m.get('n'))]['ruta']
+        except (TypeError, ValueError, IndexError, KeyError):
+            await ws.send(json.dumps({'t': 'error', 'id': id_, 'codigo': 'audio', 'msg': 'Ese audio no es del set'}))
+            return
+        try:
+            total, hecho = os.path.getsize(ruta), 0
+            with open(ruta, 'rb') as f:
+                while True:
+                    if id_ in self.cancelados:
+                        self.cancelados.discard(id_)
+                        await ws.send(json.dumps({'t': 'error', 'id': id_, 'codigo': 'cancelado'}))
+                        return
+                    b = await asyncio.get_running_loop().run_in_executor(None, f.read, 4 << 20)
+                    if not b:
+                        break
+                    hecho += len(b)
+                    await ws.send(json.dumps({'t': 'trozo', 'id': id_, 'hecho': hecho, 'total': total}))
+                    await ws.send(b)
+            await ws.send(json.dumps({'t': 'hecho', 'id': id_, 'bytes': hecho}))
+        except OSError as e:
+            await ws.send(json.dumps({'t': 'error', 'id': id_, 'codigo': 'audio', 'msg': str(e)[:200]}))
 
     async def importar(self, ws, m, datos=None):
         id_ = m.get('id')
@@ -1346,13 +2346,28 @@ end run'''
                 als = tmp / 'soltado.als'
                 als.write_bytes(datos)
             t0 = time.time()
-            b, hallados, faltan, plugins, fuera = await self.als_a_dawproject(id_, als, tmp)
+            # (1.9) Con una página que lo pide (`fuera`), el audio no viaja dentro:
+            # la página lo pide después, audio a audio, y ve cuánto lleva.
+            fuera_audio = bool(m.get('fuera'))
+            self.audios = []
+
+            async def avance(p, que):
+                await ws.send(json.dumps({'t': 'fase', 'id': id_, 'f': 'convirtiendo', 'nombre': nombre,
+                                          'p': round(p, 4), 'que': que}))
+            b, hallados, faltan, info = await self.als_a_dawproject(id_, als, tmp, avance, fuera_audio)
+            if fuera_audio:
+                self.audios = self.audios_fuera(b)
             await ws.send(json.dumps({'t': 'proyecto', 'id': id_, 'nombre': nombre, 'n': len(b),
                                       'hallados': hallados, 'faltan': faltan,
-                                      'plugins': plugins, 'pluginsFuera': fuera,
+                                      'plugins': info['plugins'], 'pluginsFuera': info['fuera'],
+                                      'nativos': info['nativos'], 'sinEquivalente': info['sin'], 'racks': info['racks'],
+                                      'avisos': info['avisos'],
+                                      'audios': [{'n': i, 'ruta': a['ruta'], 'bytes': a['bytes']} for i, a in enumerate(self.audios)] if fuera_audio else None,
                                       'ruta': str(als) if datos is None else None}))
             await ws.send(b)
-            log(f'importado «{nombre}» ({len(b) / 1e6:.1f} MB, {hallados} audios, {faltan} sin encontrar) en {time.time() - t0:.1f} s')
+            log(f'importado «{nombre}» ({len(b) / 1e6:.1f} MB, {hallados} audios'
+                + (f' fuera, {sum(a["bytes"] for a in self.audios) / 1e6:.0f} MB' if fuera_audio else '')
+                + f', {faltan} sin encontrar, {info["nativos"]} dispositivos de Live) en {time.time() - t0:.1f} s')
         finally:
             if tmp:
                 shutil.rmtree(tmp, ignore_errors=True)
@@ -1629,6 +2644,10 @@ end run'''
                             p.kill()
                         except ProcessLookupError:
                             pass
+                elif t == 'audio':
+                    # (1.9) a la vez que lo demás: no es una conversión
+                    mios.add(m.get('id'))
+                    asyncio.ensure_future(self.audio(ws, m))
                 elif t == 'importar':
                     mios.add(m.get('id'))
                     asyncio.ensure_future(self.trabajo_(ws, m, self.importar))
@@ -1700,10 +2719,12 @@ de Live 11, que es la que lee DawVert, con las rutas de las muestras resueltas.
   · Una muestra cuya ruta absoluta ya no existe se busca por su ruta relativa
     desde cada carpeta por encima del set: un proyecto movido de sitio o de
     disco sigue encontrando su audio.
+  · (1.10) Una muestra de un pack de Live (un Drum Rack o un Simpler de la
+    librería) se busca dentro del pack, en la librería de este ordenador.
   · Un set de Live 9 o 10 DawVert no lo lee: sale con el código 3 y
     «VERSION 9», para que el programa lo diga claro.
 Los pares «ruta=ruta» cambian un principio de ruta por otro (pruebas).
-Escribe «audio encontrado N sin encontrar M», en archivos."""
+Escribe «audio encontrado N sin encontrar M», en archivos, y «pistas P xml B»."""
 import gzip, html, os, re, sys
 
 src, dst = sys.argv[1], sys.argv[2]
@@ -1737,6 +2758,29 @@ while True:
         break
     d = n
 hallados, faltan = set(), set()   # por archivo: un set nombra varias veces la misma muestra
+# (1.10) Las muestras de los packs de Live —las de un Drum Rack o un Simpler de
+# la librería— se guardan con la ruta de la máquina donde se hizo el pack: se
+# buscan por su ruta dentro del pack, en la librería de Live de este ordenador.
+CASA = os.path.expanduser('~')
+
+
+RAICES = {}
+
+
+def raices_pack(pack):
+    if pack in RAICES:
+        return RAICES[pack]
+    import glob
+    # ABLETON_PACKS: más carpetas donde buscar (las pruebas)
+    r = [x for x in os.environ.get('ABLETON_PACKS', '').split(os.pathsep) if x]
+    if pack == 'Core Library':
+        r += glob.glob('/Applications/Ableton Live*.app/Contents/App-Resources/Core Library')
+        r += glob.glob(os.path.join(os.environ.get('PROGRAMDATA', 'C:\\ProgramData'), 'Ableton', 'Live*', 'Resources', 'Core Library'))
+    for base in (os.path.join(CASA, 'Music', 'Ableton'), os.path.join(CASA, 'Documents', 'Ableton')):
+        r.append(os.path.join(base, 'Factory Packs', pack))
+        r.append(os.path.join(base, 'User Library'))
+    RAICES[pack] = [x for x in r if os.path.isdir(x)]
+    return RAICES[pack]
 AUDIO = ('.wav', '.aif', '.aiff', '.flac', '.mp3', '.ogg')
 
 
@@ -1763,6 +2807,13 @@ def fileref(m):
             if os.path.exists(c):
                 hallados.add(p)
                 return blk.replace(ap.group(0), '<Path Value="%s"' % html.escape(c, quote=True))
+        pk = re.search(r'<LivePackName Value="([^"]*)"', blk)
+        if pk and pk.group(1):
+            for d in raices_pack(html.unescape(pk.group(1))):
+                c = os.path.normpath(os.path.join(d, r))
+                if os.path.exists(c):
+                    hallados.add(p)
+                    return blk.replace(ap.group(0), '<Path Value="%s"' % html.escape(c, quote=True))
     faltan.add(p)
     return blk
 
@@ -1770,7 +2821,9 @@ def fileref(m):
 x = re.sub(r'<FileRef>.*?</FileRef>', fileref, x, flags=re.S)
 with gzip.open(dst, 'wb') as f:
     f.write(x.encode('utf-8'))
-print('ok', dst, 'audio encontrado', len(hallados), 'sin encontrar', len(faltan - hallados))
+# (20-dic-2026) cuántas pistas y cuánto XML: con eso el programa estima por dónde va DawVert
+pistas = len(re.findall(r'<(?:AudioTrack|MidiTrack|GroupTrack|ReturnTrack)\b', x))
+print('ok', dst, 'audio encontrado', len(hallados), 'sin encontrar', len(faltan - hallados), 'pistas', pistas, 'xml', len(x))
 ABLETON_L12A11_PY
 cat > "$DIR/als_muestras.py" <<'ABLETON_MUESTRAS_PY'
 #!/usr/bin/env python3
@@ -1886,7 +2939,10 @@ bytes del plugin.
       estado en plugins/ y en el orden de Live. La pista es la que DawVert
       llamó track__‹Id›, group__group_‹Id›, return__return_‹n› o mastertrack.
       Escribe «plugins N fuera M» (M: los de racks de más de una rama o de
-      baterías).
+      baterías). Desde la 1.9 (20-dic-2026) también los dispositivos de Live:
+      con equivalente en DAWning, como BuiltinDevice «dawning:<tipo>» con sus
+      mandos en dawning/…json; sin él, «ableton:<Tag>» con su nombre. Añade
+      «nativos N sin S racks R» y una línea «aviso …» por cada aproximación.
   apartar ENTRA.dawproject SALE.dawproject PLUGINS.json
       DAWning → Live, antes de DawVert: quita los plugins del .dawproject —y
       los carriles de sus parámetros— y los apunta con su pista y su sitio en
@@ -1899,7 +2955,7 @@ bytes del plugin.
       «plugins N fuera M» y, si hay, «fuera: nombre, nombre…».
 Las pistas de DAWning y las de Live se casan por orden (DawVert las deja en el
 mismo) y, si no cuadra la cuenta, por nombre."""
-import base64, gzip, json, re, shutil, struct, sys, zipfile
+import base64, gzip, json, math, re, shutil, struct, sys, zipfile
 import xml.etree.ElementTree as ET
 from urllib.parse import unquote
 from xml.sax.saxutils import quoteattr
@@ -2000,14 +3056,661 @@ def vstpreset_leer(d):
         return None
 
 
+# ---------------------------------------------------------------- nativos: los dispositivos de Live
+# (20-dic-2026, versión 1.9) Lord Labsubs: «que los plugins nativos de Ableton
+# Live, al importar en DAWning, se sustituyeran por equivalentes en DAWning.
+# Un EQ Eight por un EQ4, los compresores, limitadores, delays, reverbs… con
+# unos ajustes similares». DawVert los lee pero no los escribe en el
+# .dawproject; van por aquí, en su sitio de la cadena, como un BuiltinDevice
+# «dawning:<tipo>» con sus mandos de DAWning en un JSON (dawning/…json): la
+# página los crea tal cual. Los que no tienen equivalente van con su nombre de
+# Live («ableton:<Tag>»), para que el informe diga cuáles son.
+NOMBRES_LIVE = {
+    'DrumGroupDevice': 'Drum Rack',
+    'Eq8': 'EQ Eight', 'Compressor2': 'Compressor', 'GlueCompressor': 'Glue Compressor', 'Limiter': 'Limiter',
+    'Gate': 'Gate', 'StereoGain': 'Utility', 'Saturator': 'Saturator', 'AutoFilter': 'Auto Filter',
+    'AutoFilter2': 'Auto Filter', 'FilterDelay': 'Filter Delay', 'Reverb': 'Reverb', 'ChannelEq': 'Channel EQ',
+    'Delay': 'Delay', 'PingPongDelay': 'Ping Pong Delay', 'Echo': 'Echo', 'Chorus2': 'Chorus-Ensemble',
+    'Phaser': 'Phaser', 'PhaserNew': 'Phaser-Flanger', 'Flanger': 'Flanger', 'AutoPan': 'Auto Pan',
+    'MultibandDynamics': 'Multiband Dynamics', 'Redux2': 'Redux', 'Roar': 'Roar', 'DrumBuss': 'Drum Buss',
+    'Amp': 'Amp', 'Cabinet': 'Cabinet', 'Overdrive': 'Overdrive', 'Tuner': 'Tuner', 'Vocoder': 'Vocoder',
+    'Erosion': 'Erosion', 'Corpus': 'Corpus', 'Resonator': 'Resonators', 'BeatRepeat': 'Beat Repeat',
+    'GrainDelay': 'Grain Delay', 'Hybrid': 'Hybrid Reverb', 'Spectral': 'Spectral Time', 'Transmute': 'Spectral Resonator',
+    'Vinyl': 'Vinyl Distortion', 'Looper': 'Looper', 'FrequencyShifter': 'Shifter', 'Shifter': 'Shifter',
+    'Tube': 'Dynamic Tube', 'Pedal': 'Pedal', 'SpectrumAnalyzer': 'Spectrum', 'Compressor': 'Compressor',
+    'Operator': 'Operator', 'UltraAnalog': 'Analog', 'InstrumentVector': 'Wavetable', 'Drift': 'Drift',
+    'InstrumentMeld': 'Meld', 'Collision': 'Collision', 'LoungeLizard': 'Electric', 'StringStudio': 'Tension',
+    'OriginalSimpler': 'Simpler', 'MultiSampler': 'Sampler', 'InstrumentImpulse': 'Impulse', 'DrumSynth': 'Drum Synth',
+}
+INSTRUMENTOS_LIVE = {'Operator', 'UltraAnalog', 'InstrumentVector', 'Drift', 'InstrumentMeld', 'Collision', 'LoungeLizard',
+                     'StringStudio', 'OriginalSimpler', 'MultiSampler', 'InstrumentImpulse', 'DrumSynth'}
+NO_SUENAN = {'SpectrumAnalyzer', 'Tuner'}       # no tocan el sonido: no hace falta decir que no llegan
+
+
+def num(d, ruta, defecto=0.0):
+    v = valor(d, ruta + '/Manual', None)
+    if v is None:
+        v = valor(d, ruta, None)
+    if v in (None, ''):
+        return defecto
+    if v in ('true', 'false'):
+        return 1.0 if v == 'true' else 0.0
+    try:
+        return float(v)
+    except ValueError:
+        return defecto
+
+
+def si(d, ruta, defecto=False):
+    v = valor(d, ruta + '/Manual', None)
+    if v is None:
+        v = valor(d, ruta, None)
+    return defecto if v is None else v == 'true'
+
+
+def ajusta(v, a, b):
+    return max(a, min(b, v))
+
+
+def db(lin, suelo=-80.0):
+    return 20 * math.log10(lin) if lin > 1e-9 else suelo
+
+
+# EQ Eight: Mode de cada banda → el tipo de EQLin
+#   Live: 0 corte grave 48, 1 corte grave 12, 2 estante grave, 3 campana, 4 notch, 5 estante agudo, 6 corte agudo 12, 7 corte agudo 48
+#   EQLin: 0 BELL, 1 LOW SHELF, 2 HIGH SHELF, 3 HP 12, 4 HP 24, 5 HP 48, 6 LP 12, 7 LP 24, 8 LP 48, 9 NOTCH
+EQ8_A_EQLIN = {0: 5, 1: 3, 2: 1, 3: 0, 4: 9, 5: 2, 6: 6, 7: 8}
+
+
+def n_eq8(d, ctx):
+    escala = num(d, 'Scale', 1.0)
+    modo = int(num(d, 'Mode', 0))                    # 0 estéreo, 1 L/R, 2 M/S
+    bandas = []
+    for i in range(8):
+        for lado in ('A', 'B') if modo else ('A',):
+            b = d.find('Bands.%d/Parameter%s' % (i, lado))
+            if b is None:
+                continue
+            on = si(b, 'IsOn', True)
+            m = int(num(b, 'Mode', 3))
+            g = num(b, 'Gain', 0.0) * escala
+            # una banda apagada, o una campana o estante a 0 dB, no suena: sobra
+            pesa = on and (m in (0, 1, 4, 6, 7) or abs(g) > 0.05)
+            bandas.append({'on': on, 't': EQ8_A_EQLIN.get(m, 0), 'f': num(b, 'Freq', 1000.0), 'g': g,
+                           'q': num(b, 'Q', 0.71), 'c': 0 if not modo else (1 if lado == 'A' else 2), 'pesa': pesa, 'i': i})
+    if modo == 1:
+        ctx['avisos'].add('EQ Eight en modo izquierda/derecha: entra en estéreo')
+    # caben ocho: si hay más (M/S), las que suenan primero
+    if len(bandas) > 8:
+        suenan = [b for b in bandas if b['pesa']]
+        if len(suenan) > 8:
+            ctx['avisos'].add('Bandas de EQ Eight que no caben en EQLin')
+        bandas = (suenan + [b for b in bandas if not b['pesa']])[:8]
+        bandas.sort(key=lambda b: (b['i'], b['c']))
+    p = {'out': ajusta(num(d, 'GlobalGain', 0.0), -24, 12), 'banda': 0}
+    for k in range(8):
+        n = k + 1
+        if k < len(bandas):
+            b = bandas[k]
+            p.update({'on%d' % n: 1 if b['on'] else 0, 't%d' % n: b['t'], 'f%d' % n: ajusta(b['f'], 20, 20000),
+                      'g%d' % n: ajusta(b['g'], -18, 18), 'q%d' % n: ajusta(b['q'], 0.1, 18), 'c%d' % n: b['c']})
+        else:
+            p['on%d' % n] = 0
+    return 'eqlibrum', p
+
+
+def n_comp(d, ctx):
+    th = ajusta(db(num(d, 'Threshold', 1.0)), -60, 0)
+    ratio = ajusta(num(d, 'Ratio', 4.0), 1, 20)
+    mk = num(d, 'Gain', 0.0)
+    if si(d, 'GainCompensation'):
+        # la compensación de Live: más o menos la mitad de lo que baja con el umbral y la ratio
+        mk += -th * (1 - 1 / ratio) / 2
+    if int(num(d, 'Model', 0)) == 2:
+        ctx['avisos'].add('Compressor de Live en modo expansor: entra como compresor')
+    return 'comp', {'model': 0, 'th': th, 'ratio': ratio,
+                    'atk': ajusta(num(d, 'Attack', 10.0) / 1000, 0.0005, 0.5),
+                    'rel': ajusta(num(d, 'Release', 200.0) / 1000, 0.01, 2),
+                    'knee': ajusta(num(d, 'Knee', 6.0), 0, 40), 'mk': ajusta(mk, -12, 24),
+                    'mix': ajusta(num(d, 'DryWet', 1.0), 0, 1), 'det': 1 if int(num(d, 'Model', 0)) == 1 else 0}
+
+
+GLUE_RATIO = [2, 4, 10]
+GLUE_ATAQUE = [0.01, 0.1, 0.3, 1, 3, 10, 30]          # ms
+GLUE_RELEASE = [0.1, 0.2, 0.4, 0.6, 0.8, 1.2, 0.4]    # s; el último es Auto
+
+
+def n_glue(d, ctx):
+    lista = lambda L, k, defecto: L[int(num(d, k, defecto))] if 0 <= int(num(d, k, defecto)) < len(L) else L[defecto]
+    return 'comp', {'model': 0, 'th': ajusta(num(d, 'Threshold', 0.0), -60, 0), 'ratio': lista(GLUE_RATIO, 'Ratio', 0),
+                    'atk': ajusta(lista(GLUE_ATAQUE, 'Attack', 3) / 1000, 0.0005, 0.5),
+                    'rel': ajusta(lista(GLUE_RELEASE, 'Release', 3), 0.01, 2), 'knee': 6,
+                    'mk': ajusta(num(d, 'Makeup', 0.0), -12, 24), 'mix': ajusta(num(d, 'DryWet', 1.0), 0, 1), 'det': 1}
+
+
+LIMITER_LOOKAHEAD = [1.5, 3, 6]                      # ms
+
+
+def n_limiter(d, ctx):
+    la = int(num(d, 'Lookahead', 1))
+    return 'limiter', {'ceil': ajusta(num(d, 'Ceiling', -0.3), -12, 0), 'gain': ajusta(num(d, 'Gain', 0.0), 0, 24),
+                       'rel': ajusta(num(d, 'Release', 300.0), 5, 1000),
+                       'la': LIMITER_LOOKAHEAD[la] if 0 <= la < 3 else 3}
+
+
+def n_gate(d, ctx):
+    # La puerta de DAWning es la de Stripe: todo lo demás de Stripe, sin tocar el sonido
+    return 'strip', {'gate': ajusta(db(num(d, 'Threshold', 0.0)), -80, 0), 'compOn': 0, 'eqOn': 0, 'pre': 0,
+                     'gain': 0, 'drive': 0, 'out': 0, 'punch': 0, 'sustain': 0}
+
+
+def n_utility(d, ctx):
+    g = db(num(d, 'Gain', 1.0), -24) + num(d, 'LegacyGain', 0.0)
+    if si(d, 'Mute'):
+        g = -24
+        ctx['avisos'].add('Utility en silencio: entra a −24 dB')
+    anch = -1 if si(d, 'Mono') else ajusta(num(d, 'StereoWidth', 1.0) - 1, -1, 1)
+    if abs(num(d, 'Balance', 0.0)) > 0.01:
+        ctx['avisos'].add('Balance de Utility: no entra')
+    p = {'gain': ajusta(g, -24, 24), 'anch': anch}
+    if si(d, 'PhaseInvertL') and si(d, 'PhaseInvertR'):
+        p['inv'] = 'sí'
+    if si(d, 'BassMono'):
+        p['wf'] = ajusta(num(d, 'BassMonoFrequency', 120.0), 20, 20000)
+    return 'util', p
+
+
+SATURADOR = {0: 'tape', 1: 'soft', 2: 'soft', 3: 'hard', 4: 'fold', 5: 'hard', 6: 'soft', 7: 'tape'}
+
+
+def n_saturator(d, ctx):
+    return 'sat', {'kind': SATURADOR.get(int(num(d, 'Type', 0)), 'tape'), 'drive': ajusta(num(d, 'PreDrive', 0.0) / 36, 0, 1),
+                   'out': ajusta(num(d, 'PostDrive', 0.0), -24, 12), 'mix': ajusta(num(d, 'DryWet', 1.0), 0, 1)}
+
+
+def n_channeleq(d, ctx):
+    # Channel EQ: estante grave en 100 Hz, campana movible, estante agudo y paso alto en 80 Hz
+    medio = ajusta(num(d, 'MidFrequency', 1500.0), 60, 12000)
+    p = {'eqOn': 1, 'hp': 80 if si(d, 'HighpassOn') else 20, 'lowBell': 0, 'lowF': 100,
+         'lowG': ajusta(db(num(d, 'LowShelfGain', 1.0)), -15, 15), 'hiBell': 0, 'hiF': 8000,
+         'hiG': ajusta(db(num(d, 'HighShelfGain', 1.0)), -15, 15), 'out': ajusta(db(num(d, 'Gain', 1.0)), -24, 24)}
+    g = ajusta(db(num(d, 'MidGain', 1.0)), -15, 15)
+    if medio < 1000:
+        p.update({'lmF': ajusta(medio, 60, 2000), 'lmG': g, 'lmQ': 0.7})
+    else:
+        p.update({'hmF': ajusta(medio, 500, 12000), 'hmG': g, 'hmQ': 0.7})
+    return 'eq4', p
+
+
+def n_overdrive(d, ctx):
+    # Overdrive: Drive y Dry/Wet en %, sin la banda de su filtro
+    return 'sat', {'kind': 'soft', 'drive': ajusta(num(d, 'Drive', 50.0) / 100, 0, 1), 'out': -6 * num(d, 'Drive', 50.0) / 100,
+                   'mix': ajusta(num(d, 'DryWet', 100.0) / 100, 0, 1)}
+
+
+FILTRO_TIPO = {0: 'lowpass', 1: 'highpass', 2: 'bandpass', 3: 'notch'}
+
+
+def n_autofilter(d, ctx):
+    corte = num(d, 'Cutoff', 135.0)
+    # Live guarda el corte como una nota MIDI (20 … 135)
+    hz = 440 * 2 ** ((corte - 69) / 12) if corte <= 140 else corte
+    t = int(num(d, 'FilterType', 0))
+    if t not in FILTRO_TIPO:
+        ctx['avisos'].add('Auto Filter de tipo morph: entra como paso bajo')
+    if num(d, 'LfoAmount', 0.0) > 0.001 or abs(num(d, 'ModHub', 0.0)) > 0.001:
+        ctx['avisos'].add('LFO y envolvente de Auto Filter: no entran')
+    return 'filter', {'mod': 0, 'type': FILTRO_TIPO.get(t, 'lowpass'), 'freq': ajusta(hz, 20, 20000),
+                      'q': ajusta(0.7 + num(d, 'Resonance', 0.0) * 9, 0.1, 20),
+                      'drv': ajusta(num(d, 'Drive', 0.0) * 100 / 24, 0, 100)}
+
+
+FD_DIECISEISAVOS = [1, 2, 3, 4, 5, 6, 8, 16]
+DALAI_DIV = {1: '1/16', 2: '1/8', 3: '1/8.', 4: '1/4', 8: '1/2'}
+
+
+def n_filterdelay(d, ctx):
+    # Dalai tiene un cabezal (o dos en ping pong): el que más suena de los tres
+    taps = [i for i in (2, 1, 3) if si(d, 'On%d' % i)]
+    if not taps:
+        taps = [2]
+    i = max(taps, key=lambda k: num(d, 'Volume%d' % k, 1.0))
+    p = {'fb': ajusta(num(d, 'Feedback%d' % i, 0.0), 0, 0.95)}
+    if si(d, 'DelayTimeSwitch%d' % i):
+        p.update({'sync': 'off', 'ms': ajusta(num(d, 'DelayTime%d' % i, 300.0), 5, 2000)})
+    else:
+        e = int(num(d, 'BeatDelayEnum%d' % i, 3))
+        n = FD_DIECISEISAVOS[e] if 0 <= e < 8 else 4
+        if n in DALAI_DIV:
+            p.update({'sync': 'on', 'div': DALAI_DIV[n]})
+        else:
+            p.update({'sync': 'off', 'ms': ajusta(n * 15000 / ctx['bpm'], 5, 2000)})
+    if si(d, 'FilterOn%d' % i):
+        p['tone'] = ajusta(num(d, 'MidFreq%d' % i, 6000.0), 200, 18000)
+    else:
+        p['tone'] = 18000
+    hum, seco = num(d, 'Volume%d' % i, 1.0), num(d, 'DryVolume', 1.0)
+    p['mix'] = ajusta(hum / (hum + seco) if hum + seco > 1e-6 else 0.5, 0, 1)
+    if si(d, 'On1') and si(d, 'On3') and num(d, 'Pan1', 0.0) * num(d, 'Pan3', 0.0) < 0:
+        p['pp'] = 'on'
+    if len(taps) > 1:
+        ctx['avisos'].add('Filter Delay de varios cabezales: entra el que más suena')
+    return 'delay', p
+
+
+def n_delay(d, ctx):
+    # Delay de Live (10+): el canal izquierdo, o los dos si van enlazados
+    p = {'fb': ajusta(num(d, 'Feedback', 0.5), 0, 0.95), 'mix': ajusta(num(d, 'DryWet', 0.5), 0, 1)}
+    if si(d, 'DelayLine_SyncL', True):
+        e = int(num(d, 'DelayLine_SyncedSixteenthL', 2))
+        n = FD_DIECISEISAVOS[e] if 0 <= e < 8 else 4
+        if n in DALAI_DIV:
+            p.update({'sync': 'on', 'div': DALAI_DIV[n]})
+        else:
+            p.update({'sync': 'off', 'ms': ajusta(n * 15000 / ctx['bpm'], 5, 2000)})
+    else:
+        p.update({'sync': 'off', 'ms': ajusta(num(d, 'DelayLine_TimeL', 0.375) * 1000, 5, 2000)})
+    p['tone'] = ajusta(num(d, 'Filter_Frequency', 6000.0), 200, 18000) if si(d, 'Filter_On') else 18000
+    if si(d, 'DelayLine_PingPong'):
+        p['pp'] = 'on'
+    if not si(d, 'DelayLine_Link', True):
+        ctx['avisos'].add('Delay de Live con los dos canales sueltos: entra el izquierdo')
+    return 'delay', p
+
+
+def n_reverb(d, ctx):
+    t = num(d, 'DecayTime', 1200.0) / 1000
+    brillo = num(d, 'ShelfHiGain', 0.75) if si(d, 'ShelfHighOn') else 1.0
+    return 'reverb', {'size': ajusta(t * 1.5, 0.1, 8), 'decay': 2.5, 'pre': ajusta(num(d, 'PreDelay', 20.0) / 1000, 0, 0.2),
+                      'tone': ajusta(brillo * 0.5, 0.02, 1), 'mix': ajusta(num(d, 'MixDirect', 0.3), 0, 1)}
+
+
+# ---------------------------------------------------------------- instrumentos (1.10)
+# Él (20-dic-2026): «se han tenido en cuenta instrumentos? Drum Rack por
+# Drammar…». Los de muestras casi tal cual: Drum Rack → Drammar (un pad por
+# rama, con su muestra), Simpler y Sampler → Trashpler. La muestra va por su
+# ruta («muestras» del JSON): el programa la sirve como los audios de los clips.
+def ruta_de(e):
+    """La ruta de la muestra de un SampleRef (o de lo que lo lleve dentro)."""
+    if e is None:
+        return ''
+    f = e if e.tag == 'FileRef' else e.find('.//FileRef')
+    return valor(f, 'Path') if f is not None else ''
+
+
+def base_nombre(r):
+    n = re.split(r'[\\/]', r)[-1] if r else ''
+    return re.sub(r'\.[^.]+$', '', n)
+
+
+def parte_muestra(d, nota=60):
+    """La parte de Simpler/Sampler que suena en `nota` (o la primera)."""
+    partes = d.findall('Player/MultiSampleMap/SampleParts/MultiSamplePart')
+    for x in partes:
+        if int(num(x, 'KeyRange/Min', 0)) <= nota <= int(num(x, 'KeyRange/Max', 127)):
+            return x, len(partes)
+    return (partes[0] if partes else None), len(partes)
+
+
+def en_s(ms, a, b):
+    return ajusta(ms / 1000.0, a, b)
+
+
+def i_simpler(d, ctx):
+    """Simpler o Sampler → Trashpler. Sampler con varias muestras: la que
+    suena en el do central."""
+    x, n = parte_muestra(d)
+    ruta = ruta_de(x.find('SampleRef')) if x is not None else ''
+    p = {}
+    if x is not None:
+        largo = num(x, 'SampleRef/DefaultDuration', 0) or num(x, 'SampleEnd', 0) or 1
+        p['root'] = ajusta(round(num(x, 'RootKey', 60) - num(d, 'Pitch/TransposeKey', 0)), 0, 127)
+        p['fino'] = ajusta(num(d, 'Pitch/TransposeFine', 0) + num(x, 'Detune', 0), -100, 100)
+        ini, fin = num(x, 'SampleStart', 0) / largo, num(x, 'SampleEnd', largo) / largo
+        # el inicio y el largo que mueve el Simpler encima de la zona
+        lm = 'Player/LoopModulators/'
+        if d.find(lm + 'SampleStart') is not None:
+            ini2 = ini + (fin - ini) * num(d, lm + 'SampleStart', 0)
+            fin = ini2 + (fin - ini) * num(d, lm + 'SampleLength', 1)
+            ini = ini2
+        p['ini'], p['fin'] = ajusta(ini * 100, 0, 100), ajusta(fin * 100, 0, 100)
+        if si(d, lm + 'LoopOn') or int(num(x, 'SustainLoop/Mode', 0)) in (1, 2):
+            p['lazo'] = 2 if int(num(x, 'SustainLoop/Mode', 0)) == 2 else 1
+            p['lb'] = ajusta(num(d, lm + 'LoopLength', 0.5) * 100 if d.find(lm + 'LoopLength') is not None else 50, 1, 100)
+    if n > 1:
+        ctx['avisos'].add('Sampler de varias muestras: entra la del do central')
+    p['rev'] = 1 if si(d, 'Player/Reverse') else 0
+    modo = int(num(d, 'Globals/PlaybackMode', 0))
+    p['modo'] = 1 if modo == 2 else 0
+    e = 'VolumeAndPan/Envelope/'
+    p.update({'a': en_s(num(d, e + 'AttackTime', 0.1), 0.001, 4), 'd': en_s(num(d, e + 'DecayTime', 600), 0.005, 8),
+              's': ajusta(num(d, e + 'SustainLevel', 1) * 100, 0, 100), 'r': en_s(num(d, e + 'ReleaseTime', 50), 0.005, 8),
+              'vVol': ajusta(num(d, 'VolumeAndPan/VolumeVelScale', 0) * 100, 0, 100),
+              'vol': ajusta(num(d, 'VolumeAndPan/Volume', -6), -36, 6)})
+    if modo == 1:      # un disparo: suena entera, sin envolvente
+        p.update({'s': 100, 'r': ajusta(num(d, 'VolumeAndPan/OneShotEnvelope/FadeOutTime', 50) / 1000, 0.005, 8)})
+    f = d.find('Filter/Slot/Value/SimplerFilter')
+    if si(d, 'Filter/IsOn') and f is not None:
+        tipo = int(num(f, 'Type', 0))
+        if tipo in (0, 1, 2):
+            p.update({'ft': {0: 0, 1: 2, 2: 1}[tipo], 'cut': ajusta(num(f, 'Freq', 20000), 20, 20000),
+                      'res': ajusta(num(f, 'Res', 0) * 80, 0, 100)})
+        else:
+            ctx['avisos'].add('Filtro de Simpler de tipo notch o morph: no entra')
+    if int(num(d, 'Globals/NumVoices', 0)) == 1 or num(d, 'Globals/PortamentoMode', 0) > 0:
+        p['mono'] = 1
+    return 'sampler', p, {'sampleBufId': ruta} if ruta else {}
+
+
+def drum_nota(rama):
+    r = rama.find('.//ReceivingNote')
+    # Live guarda la nota del pad al revés: 128 − nota
+    try:
+        return 128 - int(r.get('Value')) if r is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def i_drumrack(d, ctx):
+    """Drum Rack → Drammar: un pad por rama, con su muestra, nota, nivel,
+    paneo, afinación, envolvente y grupo de corte."""
+    ramas = d.find('Branches')
+    if ramas is None:
+        ramas = d.find('BranchPresets')
+    pads, fuera_pad = {}, 0
+    for rama in (list(ramas) if ramas is not None else []):
+        nota = drum_nota(rama)
+        if nota is None or not 0 <= nota <= 127:
+            continue
+        cel = next((x for x in rama.iter() if x.tag in ('DrumCell', 'OriginalSimpler', 'MultiSampler')), None)
+        if cel is None:
+            fuera_pad += 1
+            continue
+        mx = next((x for x in rama.iter() if x.tag in ('MixerDevice', 'AudioBranchMixerDevice')), None)
+        g_mx = db(num(mx, 'Volume', 1.0), -60) if mx is not None else 0.0
+        pan_mx = num(mx, 'Panorama', 0.0) if mx is not None else 0.0
+        pd = {'nom': valor(rama, 'Name') or '', 'choke': ajusta(int(num(rama, './/ChokeGroup', 0)), 0, 8)}
+        if cel.tag == 'DrumCell':
+            ruta = ruta_de(cel.find('UserSample'))
+            pd.update({'pitch': ajusta(round(num(cel, 'Voice_Transpose', 0)), -24, 24),
+                       'fine': ajusta(num(cel, 'Voice_Detune', 0) * 100, -100, 100),
+                       'start': ajusta(num(cel, 'Voice_PlaybackStart', 0), 0, 0.95),
+                       'lvl': ajusta(num(cel, 'Volume', 0) + db(num(cel, 'Voice_Gain', 1), -60) + g_mx, -30, 12),
+                       'pan': ajusta(num(cel, 'Pan', 0) + pan_mx, -1, 1),
+                       'vsens': ajusta(num(cel, 'Voice_VelocityToVolume', 1), 0, 1),
+                       'atk': ajusta(num(cel, 'Voice_Envelope_Attack', 0.001), 0.0005, 0.5)})
+            dec = num(cel, 'Voice_Envelope_Hold', 0) + num(cel, 'Voice_Envelope_Decay', 0)
+            if 0 < dec < 4:
+                pd['dec'] = dec
+            corte = num(cel, 'Voice_Filter_Frequency', 22000)
+            if si(cel, 'Voice_Filter_On') and corte < 19000:
+                t = int(num(cel, 'Voice_Filter_Type', 1))
+                if t in (0, 1, 2):
+                    pd.update({'ftype': {0: 1, 1: 0, 2: 2}[t], 'cut': ajusta(corte, 20, 20000),
+                               'res': ajusta(0.7 + num(cel, 'Voice_Filter_Resonance', 0) / 0.9 * 8, 0.3, 14)})
+        else:
+            x, _ = parte_muestra(cel, nota)
+            ruta = ruta_de(x.find('SampleRef')) if x is not None else ''
+            largo = (num(x, 'SampleRef/DefaultDuration', 0) or 1) if x is not None else 1
+            e = 'VolumeAndPan/Envelope/'
+            pd.update({'pitch': ajusta(round(num(cel, 'Pitch/TransposeKey', 0)), -24, 24),
+                       'fine': ajusta(num(cel, 'Pitch/TransposeFine', 0), -100, 100),
+                       'start': ajusta((num(x, 'SampleStart', 0) / largo) if x is not None else 0, 0, 0.95),
+                       'lvl': ajusta(num(cel, 'VolumeAndPan/Volume', 0) + g_mx, -30, 12),
+                       'pan': ajusta(num(cel, 'VolumeAndPan/Panorama', 0) + pan_mx, -1, 1),
+                       'vsens': ajusta(num(cel, 'VolumeAndPan/VolumeVelScale', 1), 0, 1),
+                       'atk': ajusta(num(cel, e + 'AttackTime', 0.1) / 1000, 0.0005, 0.5),
+                       'rel': ajusta(num(cel, e + 'ReleaseTime', 50) / 1000, 0.005, 2)})
+        if not ruta:
+            fuera_pad += 1
+            continue
+        if not pd['nom']:
+            pd['nom'] = base_nombre(ruta)
+        pd['src'] = {'k': 'ruta', 'ruta': ruta}
+        pads[str(nota)] = pd
+    if fuera_pad:
+        ctx['avisos'].add('Pads de Drum Rack sin muestra (sintes o racks dentro): no entran')
+    return 'drammar', {'pads': pads}, {}
+
+
+# Los sintes (1.10): aproximados. Cada uno piensa el sonido a su manera; pasan
+# osciladores, afinación, filtro, envolventes y volumen, no la modulación.
+def lin_db(v, suelo=-60.0):
+    return db(v, suelo)
+
+
+def exp_norm(v, a, b):
+    """0..1 de un mando de Live a a..b, en escala exponencial."""
+    return a * (b / a) ** ajusta(v, 0, 1)
+
+
+def osc_oct_sem(semis):
+    o = int(math.floor((semis + 12) / 24)) if abs(semis) > 12 else 0
+    return ajusta(o, -3, 3), ajusta(round(semis - 12 * o), -12, 12)
+
+
+def i_operator(d, ctx):
+    """Operator → Surgeon (FM de cuatro operadores): A es la portadora."""
+    ops = [d.find('Operator.%d' % i) for i in range(4)]
+
+    def ratio(o):
+        c = num(o, 'Tune/Coarse', 1)
+        return ajusta((0.5 if c == 0 else c) * (1 + num(o, 'Tune/Fine', 0) / 1000), 0.25, 16)
+
+    def nivel(o):
+        return ajusta((lin_db(num(o, 'Volume', 0)) + 40) / 40, 0, 1) if si(o, 'IsOn', True) else 0.0
+
+    def env(o, pre):
+        e = 'Envelope/'
+        return {pre + 'Atk': ajusta(num(o, e + 'AttackTime', 0.1) / 1000, 0.001, 4),
+                pre + 'Dec': ajusta(num(o, e + 'DecayTime', 400) / 1000, 0.005, 8),
+                pre + 'End': ajusta(num(o, e + 'SustainLevel', 0), 0, 1)}
+    a, b, c, dd = ops
+    p = {'ratC': ratio(a), 'ratA': ratio(b), 'ratB1': ratio(c), 'ratB2': ratio(dd),
+         'aLev': nivel(b), 'bLev': max(nivel(c), nivel(dd)),
+         'fdbk': ajusta(max(num(o, 'Feedback', 0) for o in ops if o is not None) / 100, 0, 1)}
+    p['ratFijo'] = 1 if all(abs(num(o, 'Tune/Fine', 0)) < 1e-6 for o in ops if o is not None) else 0
+    p.update(env(b, 'a'))
+    p.update(env(c, 'b'))
+    e = 'Envelope/'
+    p.update({'ampA': ajusta(num(a, e + 'AttackTime', 0.1) / 1000, 0.001, 4), 'ampD': ajusta(num(a, e + 'DecayTime', 600) / 1000, 0.005, 8),
+              'ampS': ajusta(num(a, e + 'SustainLevel', 1), 0, 1), 'ampR': ajusta(num(a, e + 'ReleaseTime', 50) / 1000, 0.005, 8)})
+    f = d.find('Filter')
+    if f is not None and si(f, 'OnOff'):
+        t = int(num(f, 'Type', 0))
+        if t in (0, 1, 2):
+            p.update({'fType': t, 'fCut': ajusta(num(f, 'Frequency', 14000), 40, 20000),
+                      'fRes': ajusta(0.7 + num(f, 'Resonance', 0) * 8, 0.35, 12)})
+    p['vol'] = ajusta(lin_db(num(d, 'Globals/Volume', 0.25)), -40, 6)
+    if si(d, 'Globals/PortamentoOn'):
+        p['glide'] = ajusta(num(d, 'Globals/PortamentoTime', 50) / 1000, 0, 1)
+    alg = int(num(d, 'Globals/Algorithm', 0))
+    if alg == 10:           # los cuatro en paralelo, sin modulación: queda la portadora
+        p['aLev'] = p['bLev'] = 0
+    if alg != 0:
+        ctx['avisos'].add('Algoritmo de Operator: Surgeon usa el suyo')
+    ctx['avisos'].add('Sintes de Live (Operator, Analog, Drift, Wavetable, Collision): el sonido es aproximado')
+    return 'surgeon', p, {}
+
+
+RAIDS_FORMA = {'seno': 3, 'tri': 1, 'sierra': 0, 'cuadrada': 2, 'tabla': 24, 'ruido': 23}
+
+
+def raids_osc(p, L, forma, semis, cents, nivel_db, on=True, timbre=None):
+    o, sm = osc_oct_sem(semis)
+    p.update({'m' + L: RAIDS_FORMA[forma], 'oct' + L: o, 'sem' + L: sm, 'fin' + L: ajusta(cents, -100, 100),
+              'lvl' + L: ajusta(nivel_db, -60, 6) if on else -60})
+    if timbre is not None:
+        p['tim' + L] = ajusta(timbre, 0, 1)
+    elif forma in ('seno', 'tri', 'sierra'):
+        p['tim' + L] = 0
+    if forma == 'cuadrada':
+        p['col' + L] = 1
+
+
+def raids_filtro(p, tipo, corte, res):
+    if tipo is None:
+        p['fType'] = 3          # DIRECTO
+        return
+    p.update({'fType': tipo, 'fCut': ajusta(corte, 30, 18000), 'fRes': ajusta(res, 0.35, 14)})
+
+
+def raids_env(p, pre, a, d_, s_, r):
+    p.update({pre + 'A': ajusta(a, 0.001, 4), pre + 'D': ajusta(d_, 0.005, 8), pre + 'S': ajusta(s_, 0, 1), pre + 'R': ajusta(r, 0.005, 8)})
+
+
+ANALOG_FORMA = {0: 'seno', 1: 'sierra', 2: 'cuadrada', 3: 'ruido'}
+ANALOG_FILTRO = {0: 0, 1: 0, 2: 2, 3: 2, 5: 1, 6: 1}
+
+
+def i_analog(d, ctx):
+    """Analog → Raids: sus dos osciladores, el filtro 1 y sus dos envolventes."""
+    p, oct_g = {}, num(d, 'Octave', 0) * 12 + num(d, 'Transpose', 0)
+    for L, sc in (('A', 'SignalChain1'), ('B', 'SignalChain2')):
+        c = d.find(sc)
+        raids_osc(p, L, ANALOG_FORMA.get(int(num(c, 'OscillatorWaveShape', 1)), 'sierra'),
+                  oct_g + num(c, 'OscillatorOct', 0) * 12 + num(c, 'OscillatorSemi', 0),
+                  (num(c, 'OscillatorDetune', 0.5) - 0.5) * 100, lin_db(num(c, 'OscillatorLevel', 0.8)),
+                  si(c, 'OscillatorToggle', True))
+    c = d.find('SignalChain1')
+    if si(c, 'FilterToggle', True):
+        raids_filtro(p, ANALOG_FILTRO.get(int(num(c, 'FilterType', 1)), 0), exp_norm(num(c, 'FilterCutoffFrequency', 1), 30, 18000),
+                     0.35 + num(c, 'FilterQFactor', 0) * 10)
+        p['fEnv'] = ajusta(num(c, 'FilterEnvCutoffMod', 0), -1, 1)
+        p['fKey'] = ajusta(num(c, 'FilterKbdCutoffMod', 0), -1, 1)
+    else:
+        raids_filtro(p, None, 0, 0)
+    t = lambda v: exp_norm(v, 0.001, 20)
+    for pre, e in (('f', 'Envelope.0'), ('a', 'Envelope.1')):
+        x = c.find(e)
+        raids_env(p, pre, t(num(x, 'AttackTime', 0)), t(num(x, 'DecayTime', 0.6)), num(x, 'SustainLevel', 0.5), t(num(x, 'ReleaseTime', 0.5)))
+    if si(d, 'PortamentoToggle'):
+        p['glide'] = ajusta(exp_norm(num(d, 'PortamentoTime', 0.5), 0.001, 1), 0, 1)
+    p['vol'] = -12
+    ctx['avisos'].add('Sintes de Live (Operator, Analog, Drift, Wavetable, Collision): el sonido es aproximado')
+    return 'raids', p, {}
+
+
+DRIFT_FORMA1 = {0: 'seno', 1: 'tri', 2: 'sierra', 3: 'sierra', 4: 'sierra', 5: 'cuadrada', 6: 'cuadrada'}
+DRIFT_FORMA2 = {0: 'seno', 1: 'tri', 2: 'sierra', 3: 'sierra', 4: 'cuadrada'}
+
+
+def i_drift(d, ctx):
+    """Drift → Raids."""
+    p, tr = {}, num(d, 'Global_Transpose', 0)
+    raids_osc(p, 'A', DRIFT_FORMA1.get(int(num(d, 'Oscillator1_Type', 4)), 'sierra'), tr + 12 * num(d, 'Oscillator1_Transpose', 0), 0,
+              lin_db(num(d, 'Mixer_OscillatorGain1', 0.5)), si(d, 'Mixer_OscillatorOn1', True))
+    raids_osc(p, 'B', DRIFT_FORMA2.get(int(num(d, 'Oscillator2_Type', 0)), 'sierra'), tr + 12 * num(d, 'Oscillator2_Transpose', 0),
+              num(d, 'Oscillator2_Detune', 0) * 100, lin_db(num(d, 'Mixer_OscillatorGain2', 0.4)), si(d, 'Mixer_OscillatorOn2', True))
+    raids_filtro(p, 0, num(d, 'Filter_Frequency', 18000), 0.35 + num(d, 'Filter_Resonance', 0) * 12)
+    p['fKey'] = ajusta(num(d, 'Filter_Tracking', 0), -1, 1)
+    p['fEnv'] = ajusta(num(d, 'Filter_ModAmount1', 0), -1, 1)
+    for pre, e in (('a', 'Envelope1_'), ('f', 'Envelope2_')):
+        raids_env(p, pre, num(d, e + 'Attack', 0.001), num(d, e + 'Decay', 0.6), num(d, e + 'Sustain', 0.7), num(d, e + 'Release', 0.6))
+    if num(d, 'Global_Glide', 0) > 0:
+        p['glide'] = ajusta(num(d, 'Global_Glide', 0), 0, 1)
+    p['vol'] = ajusta(lin_db(num(d, 'Global_Volume', 0.5)) - 6, -40, 6)
+    ctx['avisos'].add('Sintes de Live (Operator, Analog, Drift, Wavetable, Collision): el sonido es aproximado')
+    return 'raids', p, {}
+
+
+def i_wavetable(d, ctx):
+    """Wavetable → Raids, con su modelo de tabla de ondas (no son las tablas de Live)."""
+    p, v = {}, 'Voice_'
+    for L, n in (('A', '1'), ('B', '2')):
+        o = v + 'Oscillator%s_' % n
+        raids_osc(p, L, 'tabla', num(d, o + 'Pitch_Transpose', 0), num(d, o + 'Pitch_Detune', 0) * 100,
+                  lin_db(num(d, o + 'Gain', 1)) - 6, si(d, o + 'On', n == '1'), num(d, o + 'Wavetables_WavePosition', 0))
+    f = v + 'Filter1_'
+    if si(d, f + 'On', True):
+        t = int(num(d, f + 'Type', 0))
+        raids_filtro(p, {0: 0, 1: 1, 2: 2}.get(t, 0), num(d, f + 'Frequency', 18000), 0.35 + num(d, f + 'Resonance', 0) * 10)
+    else:
+        raids_filtro(p, None, 0, 0)
+    e = v + 'Modulators_AmpEnvelope_'
+    raids_env(p, 'a', num(d, e + 'Times_Attack', 0.001), num(d, e + 'Times_Decay', 0.6), num(d, e + 'Sustain', 0.5), num(d, e + 'Times_Release', 0.6))
+    e = v + 'Modulators_Envelope2_'
+    raids_env(p, 'f', num(d, e + 'Times_Attack', 0.001), num(d, e + 'Times_Decay', 0.6), num(d, e + 'Values_Sustain', 0.5), num(d, e + 'Times_Release', 0.6))
+    p['fEnv'] = 0
+    p['vol'] = -12
+    ctx['avisos'].add('Sintes de Live (Operator, Analog, Drift, Wavetable, Collision): el sonido es aproximado')
+    return 'raids', p, {}
+
+
+# Collision → Elemental (él, 20-dic-2026: «Elemental podría un equivalente a
+# collision?»). Los dos son modelado físico: excitador (mazo y ruido → golpe y
+# soplo) y resonador (viga, marimba, cuerda, membrana, placa, tubería, tubo).
+COLLISION_GEO = {0: 15, 1: 30, 3: 55, 4: 75, 5: 8, 6: 8}
+
+
+def i_collision(d, ctx):
+    r1, r2 = d.find('Resonator1'), d.find('Resonator2')
+    r = r1 if si(r1, 'OnOff', True) or not si(r2, 'OnOff') else r2
+    tipo = int(num(r, 'Type', 0))
+    pc = lambda v: ajusta(v * 100, 0, 100)
+    p = {'mdl': 1 if tipo == 2 else 0,
+         'geo': pc(num(r, 'Inharmonics', 0)) if tipo == 2 else COLLISION_GEO.get(tipo, 20),
+         'bri': ajusta(90 - num(r, 'Damp', 0) * 80, 0, 100), 'amo': pc(num(r, 'Decay', 0.5)), 'pos': pc(num(r, 'HitX', 0.5))}
+    m, n = d.find('Mallet'), d.find('Noise')
+    p['goN'] = pc(num(m, 'Volume', 0.5) * 1.6) if si(m, 'OnOff', True) else 0
+    p.update({'goM': pc(num(m, 'Stiffness', 0.5)), 'goT': pc(num(m, 'NoiseColor', 0.5))})
+    if si(n, 'OnOff'):
+        p.update({'soN': pc(num(n, 'Volume', 0.5) * 1.6), 'soT': pc(num(n, 'Freq', 0.5)), 'soF': pc(1 - num(n, 'Decay', 0.2))})
+    if tipo in (5, 6) and not p.get('soN'):
+        p['soN'] = 60       # tubería y tubo suenan soplados
+    t = num(r, 'Transpose', 0)
+    p['oct'] = ajusta(round(t / 12), -3, 3)
+    p['fino'] = ajusta(num(r, 'FineTranspose', 0) + (t - 12 * p['oct']) * 100, -100, 100)
+    p['vol'] = -6
+    if si(r1, 'OnOff', True) and si(r2, 'OnOff'):
+        ctx['avisos'].add('Collision con dos resonadores: entra el primero')
+    ctx['avisos'].add('Sintes de Live (Operator, Analog, Drift, Wavetable, Collision): el sonido es aproximado')
+    return 'elemental', p, {}
+
+
+INSTR_NATIVOS = {'DrumGroupDevice': i_drumrack, 'OriginalSimpler': i_simpler, 'MultiSampler': i_simpler,
+                 'Operator': i_operator, 'UltraAnalog': i_analog, 'Drift': i_drift, 'InstrumentVector': i_wavetable,
+                 'Collision': i_collision}
+
+
+NATIVOS = {'Eq8': n_eq8, 'Compressor2': n_comp, 'GlueCompressor': n_glue, 'Limiter': n_limiter, 'Gate': n_gate,
+           'StereoGain': n_utility, 'Saturator': n_saturator, 'AutoFilter': n_autofilter, 'AutoFilter2': n_autofilter,
+           'FilterDelay': n_filterdelay, 'Delay': n_delay, 'Reverb': n_reverb, 'Overdrive': n_overdrive, 'ChannelEq': n_channeleq}
+
+
+def nativo_live(d, ctx):
+    """Un dispositivo de Live que no es un plugin: su equivalente de DAWning, o
+    sólo su nombre si no lo tiene."""
+    if d.tag in NO_SUENAN:
+        return None
+    on = valor(d, 'On/Manual', 'true') != 'false'
+    nombre = valor(d, 'UserName') or NOMBRES_LIVE.get(d.tag, d.tag)
+    fi = INSTR_NATIVOS.get(d.tag)
+    if fi is not None:
+        tipo, params, muestras = fi(d, ctx)
+        rutas = sorted(set([v for v in muestras.values() if v] +
+                           [pd['src']['ruta'] for pd in params.get('pads', {}).values()]))
+        js = json.dumps({'type': tipo, 'on': on, 'params': params, 'muestras': muestras, 'rutas': rutas, 'live': d.tag},
+                        ensure_ascii=False)
+        return {'tag': 'BuiltinDevice', 'id': 'dawning:' + tipo, 'nombre': nombre, 'vendor': 'DAWning',
+                'inst': True, 'on': on, 'est': js.encode('utf-8'), 'ext': 'json', 'nativo': True}
+    f = NATIVOS.get(d.tag)
+    if f is None:
+        return {'tag': 'BuiltinDevice', 'id': 'ableton:' + d.tag, 'nombre': nombre, 'vendor': 'Ableton',
+                'inst': d.tag in INSTRUMENTOS_LIVE, 'on': on, 'est': b'', 'ext': '', 'nativo': False}
+    tipo, params = f(d, ctx)
+    js = json.dumps({'type': tipo, 'on': on, 'params': params, 'live': d.tag}, ensure_ascii=False)
+    return {'tag': 'BuiltinDevice', 'id': 'dawning:' + tipo, 'nombre': nombre, 'vendor': 'DAWning',
+            'inst': False, 'on': on, 'est': js.encode('utf-8'), 'ext': 'json', 'nativo': True}
+
+
 # ---------------------------------------------------------------- meter: Live → DAWning
 def plugins_de(devices, fuera):
-    """Los plugins de una cadena de Live, en orden; dentro de un rack, sólo si
-    tiene una rama (los de más ramas, y los de una batería, se cuentan)."""
+    """Los dispositivos de una cadena de Live, en orden —plugins y, desde la
+    1.9, los de Live—; dentro de un rack, sólo si tiene una rama (los de más
+    ramas, y los de una batería, se cuentan)."""
     for d in devices:
-        if d.tag in DE_LIVE:
-            yield d
-        elif d.tag in RACKS:
+        if d.tag in RACKS:
             ramas = d.find('Branches')
             ramas = list(ramas) if ramas is not None else []
             if len(ramas) == 1:
@@ -2016,8 +3719,13 @@ def plugins_de(devices, fuera):
                     break
             else:
                 fuera[0] += sum(1 for x in d.iter() if x.tag in DE_LIVE)
-        else:
+                fuera[1] += 1
+        elif d.tag == 'DrumGroupDevice':
+            # (1.10) a Drammar; sus plugins y sus efectos por pad, no
             fuera[0] += sum(1 for x in d.iter() if x.tag in DE_LIVE)
+            yield d
+        else:
+            yield d
 
 
 def plugin_live(d):
@@ -2063,28 +3771,34 @@ def meter(als, entra, sale):
     m = pista_principal(ls)
     if m is not None:
         canales.append(('mastertrack', m))
+    bpm = num(m.find('DeviceChain/Mixer') if m is not None else None, 'Tempo', 120.0) or 120.0
+    ctx = {'bpm': bpm, 'avisos': set()}
     z = zipfile.ZipFile(entra)
     proj = ET.fromstring(z.read('project.xml'))
     pistas = {tr.get('id'): tr for tr in proj.iter('Track')}
-    nuevos, n, k, fuera = {}, 0, 0, [0]
+    nuevos, n, k, fuera, nat, sin = {}, 0, 0, [0, 0], 0, 0
     for did, t in canales:
         dv = t.find('DeviceChain/DeviceChain/Devices')
         if dv is None:
             continue
-        lista = [p for p in (plugin_live(d) for d in plugins_de(list(dv), fuera)) if p]
+        lista = []
+        for d in plugins_de(list(dv), fuera):
+            p = plugin_live(d) if d.tag in DE_LIVE else nativo_live(d, ctx)
+            if p:
+                lista.append(p)
         if not lista:
             continue
         tr = pistas.get(did)
         canal = tr.find('Channel') if tr is not None else None
         if canal is None:
-            fuera[0] += len(lista)
+            fuera[0] += sum(1 for p in lista if p['tag'] != 'BuiltinDevice')
             continue
         devs = canal.find('Devices')
         if devs is None:
             devs = ET.Element('Devices')
             canal.insert(0, devs)
         for x in list(devs):
-            if x.tag in PLUGINS:
+            if x.tag in PLUGINS or x.tag == 'BuiltinDevice':
                 devs.remove(x)
         for p in lista:
             k += 1
@@ -2095,12 +3809,19 @@ def meter(als, entra, sale):
                 e.set('deviceVendor', p['vendor'])
             ET.SubElement(e, 'Enabled', {'id': 'alsplugin%d_on' % k, 'name': 'On/Off', 'value': 'true' if p['on'] else 'false'})
             if p['est']:
-                ruta = 'plugins/%s %d.%s' % (limpio(nom), k, p['ext'])
+                ruta = '%s/%s %d.%s' % ('dawning' if p['ext'] == 'json' else 'plugins', limpio(nom), k, p['ext'])
                 nuevos[ruta] = p['est']
                 ET.SubElement(e, 'State', {'path': ruta, 'external': 'false'})
-            n += 1
+            if p['tag'] != 'BuiltinDevice':
+                n += 1
+            elif p['nativo']:
+                nat += 1
+            else:
+                sin += 1
     copiar_zip(z, sale, {'project.xml': xml_texto(proj).encode('utf-8')}, nuevos, set())
-    print('plugins', n, 'fuera', fuera[0])
+    print('plugins', n, 'fuera', fuera[0], 'nativos', nat, 'sin', sin, 'racks', fuera[1])
+    for a in sorted(ctx['avisos']):
+        print('aviso', a)
 
 
 def copiar_zip(z, sale, cambia, nuevos, quita):

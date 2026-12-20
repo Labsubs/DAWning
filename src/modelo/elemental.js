@@ -193,7 +193,7 @@ function grCargar(dev, id, s) {
     if (id) pads[q] = { nom: BUFNAMES.get(id) || ('Esfera ' + GR_LETRAS[q - 1]), src: { k: 'buf', id } };
     else delete pads[q];
   }
-  E.rebuild(); renderAll();
+  E.rehacerDev(dev); renderAll();    // UN CAMBIO, SU PISTA: sólo su instrumento
   if (id) toast(BUFNAMES.get(id) + ' → Granulizer · ' + (grTodas(dev) ? T('Las cuatro esferas') : T('Esfera ' + GR_LETRAS[s - 1])));
 }
 function grConstruir(ctx) {

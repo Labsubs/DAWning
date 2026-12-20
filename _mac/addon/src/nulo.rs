@@ -21,7 +21,7 @@ pub fn aparato() -> Option<Aparato> {
     if !ver { return None; }
     Some(Aparato {
         id: ID, uid: "dawning-nulo".into(), nombre: "Sin sonido (reloj del motor)".into(),
-        entradas: ENTRADAS, salidas: SALIDAS, frecuencia: 48000.0, buffer: 128, buffer_min: 16, buffer_max: 2048,
+        entradas: ENTRADAS, salidas: SALIDAS, frecuencia: 48000.0, buffer: 128, buffer_min: 16, buffer_max: 4096,
         defecto: false, transporte: "nulo".into(),
         frecuencias: vec![44100.0, 48000.0, 88200.0, 96000.0, 176400.0, 192000.0],
     })
@@ -30,7 +30,7 @@ pub fn aparato() -> Option<Aparato> {
 struct Nulo { p: usize, parar: Arc<AtomicBool>, hilo: Option<std::thread::JoinHandle<()>>, b: u32, sr: f64 }
 
 pub fn preparar(buffer: u32, frecuencia: f64) -> Result<Preparado> {
-    let b = if buffer == 0 { 128 } else { buffer.clamp(16, 2048) };
+    let b = if buffer == 0 { 128 } else { buffer.clamp(16, 4096) };   // (20-dic-2026) hasta 4096, como los aparatos de Core Audio
     let sr = if frecuencia > 0.0 { frecuencia } else { 48000.0 };
     Ok(Preparado {
         b, sr, nin: ENTRADAS, nout: SALIDAS, lat: [0; 6], wg: std::ptr::null_mut(),

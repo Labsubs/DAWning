@@ -333,6 +333,61 @@
 .mnm{display:inline-block;width:14px;height:14px;margin-right:7px;vertical-align:-3px}
 .mnm svg{display:block;width:100%;height:100%;overflow:visible}
 
+/* --- RELIEVE: más profundidad en mandos, faders y deslizadores ---
+   Pedido por Lord Labsubs el 20-dic-2026 («que los faders y potenciómetros
+   tuvieran más profundidad», en todos los diseños); eligió la propuesta B,
+   «Relieve», entre tres con renders. Es lo de siempre, no una opción.
+   La luz viene SIEMPRE de arriba y no gira con el mando: lo que se levanta del
+   panel (cuerpo, falda, tapa de color) echa sombra hacia abajo y tiene volumen
+   —claro arriba, oscuro abajo— y lo que se recorre (la ranura del Anillo y de
+   la Tapa, los puntos de la Corona, el riel de los faders) está HUNDIDO. Nada
+   cambia de tamaño: la caja de cada mando y cada capuchón miden lo mismo.
+   Las piezas son las de `mandoPiezas` (`.m-volumen`, `.m-sombra-tapa`,
+   `.m-volumen-tapa`, `.m-filo`) y los degradados y filtros los pone
+   `relieveDefs`. Lo de los faders está en ESTILO DE FADERS, al final de su
+   hoja; lo del deslizador, aquí debajo. Atari y Amiga se quedan planos: son
+   temas de paleta cerrada, y una sombra o un degradado translúcido son colores
+   que no tienen (lo vigila `probar_mandos`). */
+/* `--rl-op` (1 o 0) y las tres de color viajan a TouchDAWn con el tema
+   (`TD_TOKENS`): allí no se sabe qué tema es, así que Atari y Amiga se lo dicen
+   apagándolas. Aquí lo hacen los selectores. */
+:root{--rl-op:1;--rl-sombra:rgba(0,0,0,.55);--rl-luz:rgba(255,255,255,.16);--rl-luz-2:rgba(255,255,255,.30)}
+:root[data-tema="claro"]{--rl-sombra:rgba(60,45,30,.38);--rl-luz:rgba(255,255,255,.55);--rl-luz-2:rgba(255,255,255,.8)}
+:root:is([data-tema="atari"],[data-tema="workbench"]){--rl-op:0;--rl-sombra:transparent;--rl-luz:transparent;--rl-luz-2:transparent}
+.kb .dial svg{overflow:visible}
+:root:not([data-mando]) .kb .trk,
+:root[data-mando="tapa"] .kb .trk,
+:root[data-mando="corona"] .kb .m-pista{filter:url(#rl-ranura)}
+:root:not([data-mando]) .kb .arc,
+:root[data-mando="tapa"] .kb .arc,
+:root[data-mando="corona"] .kb .m-luz{filter:url(#rl-ranura-luz)}
+:root[data-mando] .kb .m-cuerpo{filter:url(#rl-sombra)}
+:root[data-mando] .kb .m-volumen{display:inline;fill:url(#rl-volumen)}
+:root[data-mando="tapa"] .kb .m-volumen{r:33px}
+:root[data-mando="corona"] .kb .m-volumen{r:25px}
+:root[data-mando="consola"] .kb .m-volumen{r:42px}
+:root[data-mando="estudio"] .kb .m-volumen{r:48.75px}
+:root:is([data-mando="consola"],[data-mando="estudio"]) .kb .m-sombra-tapa{display:inline;fill:var(--rl-sombra);filter:url(#rl-difumina)}
+:root[data-mando="consola"] .kb .m-sombra-tapa{r:24px}
+:root[data-mando="estudio"] .kb .m-sombra-tapa{r:29.5px}
+:root:is([data-mando="consola"],[data-mando="estudio"]) .kb .m-volumen-tapa{display:inline;fill:url(#rl-volumen-tapa)}
+:root[data-mando="estudio"] .kb .m-volumen-tapa{r:29px}
+:root[data-mando] .kb .m-filo{display:inline;fill:none;stroke:url(#rl-filo);stroke-width:1.2px;vector-effect:non-scaling-stroke}
+:root[data-mando="tapa"] .kb .m-filo{r:32.5px}
+:root[data-mando="corona"] .kb .m-filo{r:24.5px}
+:root[data-mando="consola"] .kb .m-filo{r:23px}
+:root[data-mando="estudio"] .kb .m-filo{r:48.2px}
+:root:is([data-tema="atari"],[data-tema="workbench"]) .kb :is(.trk,.arc,.m-pista,.m-luz,.m-cuerpo){filter:none}
+:root:is([data-tema="atari"],[data-tema="workbench"]) .kb :is(.m-volumen,.m-sombra-tapa,.m-volumen-tapa,.m-filo){display:none}
+/* El deslizador vertical (HarmOSC y los demás `desliz`): ranura hundida y
+   pomo con volumen; al pasar por encima, un peldaño más claro, como antes. */
+:root:not([data-tema="atari"],[data-tema="workbench"]) .kb.desl .pista{box-shadow:inset 0 1px 2px var(--rl-sombra),0 1px 0 var(--rl-luz)}
+:root:not([data-tema="atari"],[data-tema="workbench"]) .kb.desl .pom{
+  background:linear-gradient(180deg,var(--n7),var(--n5) 55%,var(--n4));border-color:var(--n0);
+  box-shadow:0 2px 3px var(--rl-sombra),inset 0 1px 0 var(--rl-luz-2),inset 0 -1px 0 rgba(0,0,0,.25);
+}
+:root:not([data-tema="atari"],[data-tema="workbench"]) .kb.desl .dial:is(:hover,.act) .pom{background:linear-gradient(180deg,var(--n8),var(--n6) 55%,var(--n5))}
+
 /* --- botones y campos: plano, filete y esquina de 4 ---
    El `:not(.on)` es imprescindible: la capa gana en especificidad a las reglas
    de estado, así que sin él un botón encendido perdería su relleno de acento y

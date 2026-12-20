@@ -161,9 +161,40 @@ function mandoGuardado() {
   try { const v = localStorage.getItem('dawning.mando'); if (v && MANDOS[v]) return v; } catch (e) { globalThis.calla?.(e) }
   return 'anillo';
 }
+/* RELIEVE (20-dic-2026). Los degradados y filtros SVG con los que los mandos
+   tienen volumen y sombra (ver RELIEVE en el CSS de los mandos). Un `url(#…)`
+   sólo encuentra lo que está en SU documento, así que van una vez en cada raíz
+   —la principal y el mezclador suelto—, y por eso se ponen desde aquí. Van
+   colgados de <html> y no de <body>: quien rehace el cuerpo no se los lleva.
+   `userSpaceOnUse` en los filtros: con la caja del objeto, el arco del paneo
+   en el centro mide cero y desaparecía. */
+const RELIEVE_DEFS = '<svg id="relieve-defs" aria-hidden="true" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none"><defs>'
+  + '<filter id="rl-sombra" filterUnits="userSpaceOnUse" x="-15" y="-15" width="130" height="135"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity=".55"/></filter>'
+  + '<filter id="rl-difumina" filterUnits="userSpaceOnUse" x="-15" y="-15" width="130" height="135"><feGaussianBlur stdDeviation="1.8"/></filter>'
+  + ['rl-ranura', 'rl-ranura-luz'].map(id => {
+    const luz = id === 'rl-ranura-luz';
+    return `<filter id="${id}" filterUnits="userSpaceOnUse" x="-15" y="-15" width="130" height="135">`
+      + '<feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>'
+      + `<feGaussianBlur in="inv" stdDeviation="${luz ? 1.4 : 1.3}" result="b"/><feOffset in="b" dy="${luz ? 1.8 : 2.6}" result="o"/>`
+      + `<feFlood flood-color="#000" flood-opacity="${luz ? .4 : .9}"/><feComposite in2="o" operator="in"/><feComposite in2="SourceAlpha" operator="in" result="s"/>`
+      + (luz ? '<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="s"/></feMerge>'
+        : '<feOffset in="b" dy="-1.6" result="o2"/><feFlood flood-color="#fff" flood-opacity=".10"/><feComposite in2="o2" operator="in"/><feComposite in2="SourceAlpha" operator="in" result="l"/>'
+          + '<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="s"/><feMergeNode in="l"/></feMerge>')
+      + '</filter>';
+  }).join('')
+  + '<linearGradient id="rl-volumen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".20"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>'
+  + '<linearGradient id="rl-volumen-tapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>'
+  + '<linearGradient id="rl-filo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>'
+  + '</defs></svg>';
+function relieveDefs(de) {
+  const d = de.ownerDocument;
+  if (!d || d.getElementById('relieve-defs')) return;
+  de.insertAdjacentHTML('beforeend', RELIEVE_DEFS);
+}
 /* El de fábrica QUITA el atributo, como el naranja y como Noche. */
 function ponerMandoEn(de) {
   if (!de) return;
+  relieveDefs(de);
   if (MANDO_ACTUAL === 'anillo') de.removeAttribute('data-mando');
   else de.setAttribute('data-mando', MANDO_ACTUAL);
 }

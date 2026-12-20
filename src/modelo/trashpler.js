@@ -169,7 +169,7 @@ function smpVisor(dev, apply) {
   nom.textContent = dev.sampleBufId && BUFNAMES.get(dev.sampleBufId) ? BUFNAMES.get(dev.sampleBufId) : T('suelta un audio aquí o pulsa el botón');
   barra.append(bCarga, nom);
   caja.append(cv, barra);
-  const cargar = id => { H.push(); dev.sampleBufId = id; E.rebuild(); renderAll(); toast(BUFNAMES.get(id) + ' → Trashpler'); };
+  const cargar = id => { H.push(); dev.sampleBufId = id; E.rehacerDev(dev); renderAll(); toast(BUFNAMES.get(id) + ' → Trashpler'); };
   bCarga.onclick = e => menuMuestra(e, cargar, dev.sampleBufId);
   /* Soltar: vale en toda la sección, no sólo en el visor. La sección aún no
      existe cuando se construye esto; en la siguiente vuelta, sí. */

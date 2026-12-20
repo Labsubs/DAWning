@@ -155,9 +155,13 @@ function perfilHilo() {
   g.perfil.clear(); PV.t = t; PV.oc = ocupado; PV.cpu = cpu; PV.vueltas = PV.espera02 = PV.giros = PV.dormidas = 0; PV.cR = 0;
 }
 function apuntar(t0, e0) {
-  const d = performance.now() - t0 - (g.espera - e0); ocupado += d; costes[costes.length - 1 - H] += d;
+  const ahora = performance.now(), d = ahora - t0 - (g.espera - e0); ocupado += d; costes[costes.length - 1 - H] += d;
   if (g.perfil) { if (PV.c0) { PV.cR += cpuHilo() - PV.c0; PV.c0 = 0; } perfilHilo(); }
-  if (H < 16) costes[costes.length - 17 - H] += g.espera - e0;    // (fase 6e) lo que espera a las ranuras de otros hilos (hilo.js lo escribe con DAWNING_MEDIR)
+  if (H < 16) {
+    costes[costes.length - 17 - H] += g.espera - e0;    // (fase 6e) lo que espera a las ranuras de otros hilos (hilo.js lo escribe con DAWNING_MEDIR)
+    costes[costes.length - 33 - H] = g.plTarde || 0;     // (20-dic-2026) los bloques de plugin perdidos, para el medidor (hilo.js, medirCarga)
+  }
+  const t = g.plPerdidos(ahora); if (t) log(t);         // (20-dic-2026) y al registro, sonando
 }
 /* (fase 6f) EL ADELANTO (`claude/procesado-anticipado.md`): con D.adelanto
    = L bloques, el hilo 0 no despierta a nadie. Este hilo calcula sus pistas

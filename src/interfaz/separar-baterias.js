@@ -630,7 +630,7 @@ function trackMenu(e, i) {
         P.tracks.splice(tras + 1, 0, ...copias);
         E.rehacerCadenas(); renderAll();
       }, null, null, 1],
-      [rot('Salida a MÁSTER'), () => { H.push(); sel.forEach(x => { x.dest = null; }); E.rebuild(); renderAll(); }, null, null, 1],
+      [rot('Salida a MÁSTER'), () => { H.push(); sel.forEach(x => { x.dest = null; }); E.rehacer(); renderAll(); }, null, null, 1],
       '-',
       ...congItems(sel),
       '-',

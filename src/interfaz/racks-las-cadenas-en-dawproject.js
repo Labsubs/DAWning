@@ -357,6 +357,67 @@ function dwpPluginDe(d, x) {
   return dev;
 }
 
+/* (Ableton para Mac 1.10, 20-dic-2026) Los instrumentos que pueden llegar de
+   Live con su equivalente: sólo éstos, para que un archivo no cree cualquiera. */
+const INSTS_LIVE = new Set(['drammar', 'sampler', 'surgeon', 'raids', 'elemental']);
+
+/* Lo que dice importar de Live desde la 1.9 (20-dic-2026): la barra y los dispositivos de Live. */
+(() => {
+  const en = {
+    'Dispositivos de Live con su equivalente de DAWning': 'Live devices with their DAWning equivalent',
+    'Leyendo el set…': 'Reading the set…',
+    'Pasando los plugins y los dispositivos de Live…': 'Bringing over the plugins and the Live devices…',
+    'Recibiendo el proyecto…': 'Receiving the project…',
+    'Leyendo los audios: {i} de {n} ({a} de {b} MB)': 'Reading the audio files: {i} of {n} ({a} of {b} MB)',
+    'No se pudo leer un audio del set: ': 'An audio file of the set could not be read: ',
+    'Racks de Live de varias ramas y baterías: sus dispositivos no entran': 'Live racks with several chains and drum racks: their devices do not come in',
+    'EQ Eight en modo izquierda/derecha: entra en estéreo': 'EQ Eight in left/right mode: it comes in as stereo',
+    'Bandas de EQ Eight que no caben en EQLin': 'EQ Eight bands that do not fit in EQLin',
+    'Compressor de Live en modo expansor: entra como compresor': 'Live\'s Compressor in expander mode: it comes in as a compressor',
+    'Utility en silencio: entra a −24 dB': 'Muted Utility: it comes in at −24 dB',
+    'Balance de Utility: no entra': 'Utility balance: it does not come in',
+    'Auto Filter de tipo morph: entra como paso bajo': 'Auto Filter in morph mode: it comes in as low-pass',
+    'LFO y envolvente de Auto Filter: no entran': 'Auto Filter LFO and envelope: they do not come in',
+    'Filter Delay de varios cabezales: entra el que más suena': 'Filter Delay with several taps: the loudest one comes in',
+    'Delay de Live con los dos canales sueltos: entra el izquierdo': 'Live Delay with unlinked channels: the left one comes in',
+    'Instrumentos de Live con su equivalente de DAWning': 'Live instruments with their DAWning equivalent',
+    'Instrumentos de Live fuera de una pista MIDI, o de más': 'Live instruments outside a MIDI track, or extra ones',
+    'Sampler de varias muestras: entra la del do central': 'Sampler with several samples: the one on middle C comes in',
+    'Filtro de Simpler de tipo notch o morph: no entra': 'Simpler notch or morph filter: it does not come in',
+    'Pads de Drum Rack sin muestra (sintes o racks dentro): no entran': 'Drum Rack pads without a sample (synths or racks inside): they do not come in',
+    'Sintes de Live (Operator, Analog, Drift, Wavetable, Collision): el sonido es aproximado': 'Live synths (Operator, Analog, Drift, Wavetable, Collision): the sound is approximate',
+    'Algoritmo de Operator: Surgeon usa el suyo': 'Operator algorithm: Surgeon uses its own',
+    'Collision con dos resonadores: entra el primero': 'Collision with two resonators: the first one comes in'
+  };
+  Object.keys(en).forEach(k => { if (EN[k] === undefined) EN[k] = en[k]; });
+  Object.assign(CATALA, {
+    'Dispositivos de Live con su equivalente de DAWning': 'Dispositius de Live amb el seu equivalent de DAWning',
+    'Leyendo el set…': 'Llegint el set…',
+    'Pasando los plugins y los dispositivos de Live…': 'Passant els plugins i els dispositius de Live…',
+    'Recibiendo el proyecto…': 'Rebent el projecte…',
+    'Leyendo los audios: {i} de {n} ({a} de {b} MB)': 'Llegint els àudios: {i} de {n} ({a} de {b} MB)',
+    'No se pudo leer un audio del set: ': 'No s\'ha pogut llegir un àudio del set: ',
+    'Racks de Live de varias ramas y baterías: sus dispositivos no entran': 'Racks de Live de diverses branques i bateries: els seus dispositius no hi entren',
+    'EQ Eight en modo izquierda/derecha: entra en estéreo': 'EQ Eight en mode esquerra/dreta: hi entra en estèreo',
+    'Bandas de EQ Eight que no caben en EQLin': 'Bandes d\'EQ Eight que no caben a EQLin',
+    'Compressor de Live en modo expansor: entra como compresor': 'Compressor de Live en mode expansor: hi entra com a compressor',
+    'Utility en silencio: entra a −24 dB': 'Utility en silenci: hi entra a −24 dB',
+    'Balance de Utility: no entra': 'Balanç d\'Utility: no hi entra',
+    'Auto Filter de tipo morph: entra como paso bajo': 'Auto Filter de tipus morph: hi entra com a pas baix',
+    'LFO y envolvente de Auto Filter: no entran': 'LFO i envolupant d\'Auto Filter: no hi entren',
+    'Filter Delay de varios cabezales: entra el que más suena': 'Filter Delay de diversos capçals: hi entra el que sona més',
+    'Delay de Live con los dos canales sueltos: entra el izquierdo': 'Delay de Live amb els dos canals deslligats: hi entra l\'esquerre',
+    'Instrumentos de Live con su equivalente de DAWning': 'Instruments de Live amb el seu equivalent de DAWning',
+    'Instrumentos de Live fuera de una pista MIDI, o de más': 'Instruments de Live fora d\'una pista MIDI, o de més',
+    'Sampler de varias muestras: entra la del do central': 'Sampler de diverses mostres: hi entra la del do central',
+    'Filtro de Simpler de tipo notch o morph: no entra': 'Filtre de Simpler de tipus notch o morph: no hi entra',
+    'Pads de Drum Rack sin muestra (sintes o racks dentro): no entran': 'Pads de Drum Rack sense mostra (sintes o racks a dins): no hi entren',
+    'Sintes de Live (Operator, Analog, Drift, Wavetable, Collision): el sonido es aproximado': 'Sintes de Live (Operator, Analog, Drift, Wavetable, Collision): el so és aproximat',
+    'Algoritmo de Operator: Surgeon usa el suyo': 'Algorisme d\'Operator: Surgeon fa servir el seu',
+    'Collision con dos resonadores: entra el primero': 'Collision amb dos ressonadors: hi entra el primer'
+  });
+})();
+
 /* Lo que cuentan los informes, en inglés y en catalán. */
 (() => {
   const en = {
@@ -969,6 +1030,9 @@ function dawprojectLeer(xml, archivos, nombre) {
   doc.querySelectorAll('[id]').forEach(e => porId.set(e.getAttribute('id'), e));
   const inf = new Map(), ajenos = new Set(), faltan = new Set();
   const apunta = (k, v) => inf.set(k, (inf.get(k) || 0) + (v == null ? 1 : v));
+  /* (1.10) las muestras de los instrumentos de Live, por su ruta: se les da su
+     audio al final, cuando ya existe la lista de los audios. */
+  const muestrasInst = [];
 
   /* ---- el tempo y el compás ---- */
   const trans = hijo(raiz, 'Transport'), arr = hijo(raiz, 'Arrangement');
@@ -1154,6 +1218,48 @@ function dawprojectLeer(xml, archivos, nombre) {
       if (ig && Math.abs(num(ig, 'value', 0)) > 1e-6) apunta('Ganancia de entrada de compresores');
       return dev;
     }
+    /* LOS DISPOSITIVOS DE LIVE (Ableton para Mac 1.9, 20-dic-2026): su
+       equivalente de DAWning, con sus mandos en un JSON dentro del archivo
+       (`als_plugins.py meter`). Sólo un tipo que existe, sólo sus mandos y
+       dentro de su rango. Los de Live sin equivalente llegan con su nombre
+       («ableton:…») y van al informe. */
+    if (d.tagName === 'BuiltinDevice' && /^dawning:/.test(d.getAttribute('deviceID') || '')) {
+      const tipo = d.getAttribute('deviceID').slice(8), def = DEVICES[tipo] || (INSTS_LIVE.has(tipo) ? INSTS[tipo] : null);
+      const st = hijo(d, 'State'), crudo = st && archivos && archivos.get(st.getAttribute('path') || '');
+      let j = null;
+      try { j = crudo ? JSON.parse(new TextDecoder().decode(crudo)) : null; } catch (e) { j = null; }
+      if (!def || !j || j.type !== tipo) { ajenos.add(nom); return null; }
+      const dev = newDevice(tipo); dev.on = on;
+      def.p.forEach(x => {
+        const v = j.params && j.params[x.k];
+        if (v == null) return;
+        if (x.k === 'pads') {
+          /* DRUM RACK → DRAMMAR: cada pad sobre el de fábrica de su nota, sólo
+             con lo que conoce y dentro de su rango; la muestra, por su ruta. */
+          const pads = {};
+          Object.keys(v || {}).forEach(n => {
+            const nota = Math.round(+n);
+            if (!(nota >= 0 && nota <= 127)) return;
+            const pd = drammarPad(nota), o = v[n] || {};
+            DR_PARAMS.forEach(q => { if (typeof o[q.k] === 'number' && Number.isFinite(o[q.k])) pd[q.k] = clamp(o[q.k], q.min, q.max); });
+            if (typeof o.nom === 'string' && o.nom) pd.nom = o.nom.slice(0, 64);
+            if (o.ftype === 0 || o.ftype === 1 || o.ftype === 2) pd.ftype = o.ftype;
+            if (o.src && typeof o.src.ruta === 'string') muestrasInst.push({ ruta: o.src.ruta, pon: id => { pd.src = { k: 'buf', id }; } });
+            pads[nota] = pd;
+          });
+          dev.params.pads = pads;
+          return;
+        }
+        if (x.opts) { if (x.opts.includes(v)) dev.params[x.k] = v; return; }
+        if (typeof v !== 'number' || !Number.isFinite(v)) return;
+        dev.params[x.k] = x.min != null && x.max != null ? clamp(v, x.min, x.max) : v;
+      });
+      /* Simpler y Sampler → Trashpler: la muestra, por su ruta */
+      const mu = j.muestras && typeof j.muestras.sampleBufId === 'string' ? j.muestras.sampleBufId : null;
+      if (mu) muestrasInst.push({ ruta: mu, pon: id => { dev.sampleBufId = id; } });
+      apunta(INSTS[tipo] ? 'Instrumentos de Live con su equivalente de DAWning' : 'Dispositivos de Live con su equivalente de DAWning');
+      return dev;
+    }
     if (d.tagName === 'Limiter') {
       const dev = newDevice('limiter'); dev.on = on;
       toma(param('Threshold'), dev, 'ceil', directo, -12, 0);
@@ -1182,6 +1288,8 @@ function dawprojectLeer(xml, archivos, nombre) {
       if (!dev) return;
       /* (PLUGINS EN DAWPROJECT) un instrumento de plugin, al hueco del instrumento de su pista MIDI */
       if (dev.type === 'plugininst') { if (c.type === 'midi' && !c.inst) c.inst = dev; else apunta('Instrumentos de plugin fuera de una pista MIDI, o de más'); return; }
+      /* (1.10) un instrumento de Live con su equivalente, igual */
+      if (INSTS[dev.type]) { if (c.type === 'midi' && !c.inst) c.inst = dev; else apunta('Instrumentos de Live fuera de una pista MIDI, o de más'); return; }
       c.chain.push(dev);
     });
   };
@@ -1582,6 +1690,14 @@ function dawprojectLeer(xml, archivos, nombre) {
     if (nLz) apunta('Clips del Lanzador, desde las escenas', nLz);
   }
 
+  /* (1.10) las muestras de los instrumentos, a la lista de los audios: las
+     sirve quien abre, como las de los clips (y si faltan, lo dice). */
+  muestrasInst.forEach(m => {
+    let a = audios.get(m.ruta);
+    if (!a) { a = { id: uid('b'), file: m.ruta, name: m.ruta.split(/[\/\\]/).pop() || 'audio' }; audios.set(m.ruta, a); assets.push(a); }
+    m.pon(a.id);
+  });
+
   /* Lo que llega sin sonido: una pista de notas sin instrumento de DAWning. */
   const mudas = Q.tracks.filter(t => t.type === 'midi' && !t.inst).length;   // (PLUGINS EN DAWPROJECT) con un instrumento de plugin, suena
   if (mudas) apunta('Pistas MIDI: llegan sin instrumento', mudas);
@@ -1595,12 +1711,17 @@ function dawprojectLeer(xml, archivos, nombre) {
    que revisa antes de tocar nada y deja deshacer— y soltar la carpeta y el
    archivo del proyecto anterior, para que ⌘S no escriba el importado
    encima de él. */
-async function dawprojectAbrir(ab, nombre) {
+/* `externos` (Ableton para Mac 1.9, 20-dic-2026): los audios que no van dentro
+   del archivo y quien abre ya tiene —{ bytes(ruta), blob(ruta) }—; los largos
+   se quedan en el disco, como un audio soltado. */
+async function dawprojectAbrir(ab, nombre, externos) {
   const archivos = await dwpZipLeer(ab);
   const px = archivos.get('project.xml');
   if (!px) throw new Error('el archivo no lleva project.xml');
   const r = dawprojectLeer(new TextDecoder().decode(px), archivos, nombre);
-  const faltan = await loadEnvelope({ dawning: DAWNING_FORMATO, project: r.proj, assets: r.assets }, async ruta => archivos.get(ruta) || null);
+  const faltan = await loadEnvelope({ dawning: DAWNING_FORMATO, project: r.proj, assets: r.assets },
+    async ruta => archivos.get(ruta) || (externos ? await externos.bytes(ruta) : null),
+    externos ? async ruta => archivos.has(ruta) ? null : externos.blob(ruta) : undefined);
   PROJDIR = null; PROJH = null; PROJPACK = null;
   return { faltan, informe: r.informe };
 }

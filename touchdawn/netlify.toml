@@ -25,4 +25,4 @@
     Referrer-Policy = "no-referrer"
     X-Frame-Options = "DENY"
     # La escribe csp.mjs (lo lanza «Publicar TouchDAWn.command»): no editarla a mano.
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-pUB8nfbppev5YWXfEiDTyDSelaXPvbailq26XUAky6k=' 'sha256-vTmT+YEEHnhcRfnMXPEHhYErVNL8+zbmC+F9lcYPhow='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-C2cu6FEXxphzwvL8u7W6DWdkOnuYJrDHYqSBIZSXE6k=' 'sha256-vTmT+YEEHnhcRfnMXPEHhYErVNL8+zbmC+F9lcYPhow='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"

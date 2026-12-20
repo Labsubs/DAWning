@@ -334,7 +334,7 @@ function aioPoner(dev) {
   if (!tm.id || !BUFFERS.has(tm.id)) { tm.nombre = aioNombre(r.p.desc, null); tm.id = addBuffer(tm.buf, tm.nombre); }
   aioPonerEn(d, d, tm.id, tm.nombre);
   r.puesta = r.el; r.v++;
-  E.rebuild(); renderAll();
+  E.rehacer({ inst: [d.t.id] }); renderAll();    // UN CAMBIO, SU PISTA: sólo su instrumento
   toast(tm.nombre + ' → ' + d.txt);
   return tm.id;
 }
@@ -369,7 +369,7 @@ async function aioKit(dev) {
     if (hechos.length) {
       H.push();
       hechos.forEach(({ k, x }) => { x.nombre = aioNombre(p.desc, T(k.nombre)); x.id = addBuffer(x.buf, x.nombre); aioPonerEn(d, k, x.id, x.nombre); });
-      E.rebuild(); renderAll();
+      E.rehacer({ inst: [d.t.id] }); renderAll();
     }
     const s = (performance.now() - t0) / 1000;
     AIO.kit.set(dev.id, { n: hechos.length, de: d.kit.length, mudos, s, donde: d.kitTxt });

@@ -138,16 +138,29 @@ function splitClip(t, c, at) {
   return b;
 }
 
+/* (19-dic-2026, proyecto grande) Los cabezales del editor de audio y del
+   piano roll lo piden en cada fotograma sonando: recorría todos los clips de
+   todas las pistas (12.400 en el de 200 pistas y una hora, el 5 % de la
+   página). Sin nada elegido, nada; y lo último que encontró, si sigue en su
+   sitio (la pista en el proyecto y el clip en la pista, con ese id). */
 function selClip() {
-  for (const t of P.tracks) for (const c of t.clips) if (c.id === V.selClipId) return { t, c };
-  /* Los del Lanzador también: el editor de audio y el piano roll los abren
-     igual. `slot` dice que es de ahí, y con eso los cabezales saben de qué
-     reloj leer. */
-  if (V.selClipId) for (const t of P.tracks) {
-    const s = (t.slots || []).findIndex(c => c && c.id === V.selClipId);
-    if (s >= 0) return { t, c: t.slots[s], slot: s };
-  }
-  return null;
+  if (!V.selClipId) return null;
+  const u = selClip.ult;
+  if (u && u.id === V.selClipId && u.r.c.id === u.id && P.tracks.includes(u.r.t)
+    && (u.r.slot == null ? u.r.t.clips.includes(u.r.c) : (u.r.t.slots || [])[u.r.slot] === u.r.c)) return u.r;
+  const r = (() => {
+    for (const t of P.tracks) for (const c of t.clips) if (c.id === V.selClipId) return { t, c };
+    /* Los del Lanzador también: el editor de audio y el piano roll los abren
+       igual. `slot` dice que es de ahí, y con eso los cabezales saben de qué
+       reloj leer. */
+    for (const t of P.tracks) {
+      const s = (t.slots || []).findIndex(c => c && c.id === V.selClipId);
+      if (s >= 0) return { t, c: t.slots[s], slot: s };
+    }
+    return null;
+  })();
+  selClip.ult = r ? { id: V.selClipId, r } : null;
+  return r;
 }
 /* longitud «natural» de un clip: el audio completo, o el clip MIDI original */
 function naturalLen(c, t) {

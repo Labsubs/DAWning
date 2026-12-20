@@ -851,7 +851,9 @@ const H = {
     /* Un Rack lleva su topología dentro: sus ramas, cada una con sus
        cadenas. Sin ramas la firma es la de siempre, carácter a carácter. */
     const ramas = d => { const rs = devRamas(d); return rs.length ? '[' + rs.map(r => r.id + '|' + (r.inst ? r.inst.type + ':' + r.inst.id + ramas(r.inst) : '-') + '|' + cad(r.chain) + '|' + cad(r.midiChain)).join(';') + ']' + (d.rep ? '~' + d.rep : '') : ''; };
-    const cad = l => (l || []).map(d => d.type + ':' + d.id + (d.on === false ? '·off' : '') + ramas(d)).join(',');
+    /* UN CAMBIO, SU PISTA: y de qué pista se dispara su cadena lateral (es
+       una conexión del grafo: deshacerla dejaba la fuente de después). */
+    const cad = l => (l || []).map(d => d.type + ':' + d.id + (d.on === false ? '·off' : '') + (d.sc != null ? '>' + d.sc : '') + ramas(d)).join(',');
     const canal = t => t.id + '|' + t.type + '|' + (t.inst ? t.inst.type + ':' + t.inst.id + ramas(t.inst) : '-') +
       '|' + cad(t.chain) + '|' + cad(t.midiChain) + '|' + (t.out == null ? '-' : t.out) + '|' + (t.cue ? 1 : 0)
       + '|' + (t.vcas || []).join(',');
@@ -859,15 +861,36 @@ const H = {
     return (o.tracks || []).map(canal).join('§') + '¶' +
       (o.returns || []).map(canal).join('§') + '¶' + cad(o.master && o.master.chain) + '¶' + (o.vcas || []).map(v => v.id).join(',');
   },
-  apply(str) {
+  /* SÓLO LO QUE CAMBIA (20-dic-2026): los ids de las pistas que no son el
+     mismo texto en las dos fotos (las que llegan, las que se van y las que
+     cambian), o null si no se sabe: fotos sin partir, o algo fuera de las
+     pistas (retornos, máster, VCA, tempo…) que cambia. */
+  cambian(x, y) {
+    if (!(x instanceof FotoP && y instanceof FotoP && x.p && y.p && x.conIds && y.conIds)) return null;
+    if (x.a !== y.a || x.z !== y.z) return null;
+    const m = new Map(); x.ids.forEach((id, j) => m.set(id, x.p[j]));
+    const c = new Set();
+    y.ids.forEach((id, j) => { if (m.get(id) !== y.p[j]) c.add(id); m.delete(id); });
+    m.forEach((_, id) => c.add(id));
+    return c;
+  },
+  /* `ahora`: la foto de lo de ahora, si se acaba de sacar (deshacer y
+     rehacer): con ella, sólo se vuelve a mandar al motor lo de las pistas que
+     cambian. */
+  apply(str, ahora) {
     const nuevo = this.objeto(str);
+    const cambian = E && ahora ? this.cambian(ahora, str) : null;
     /* Antes esto llamaba a stop() y a E.rebuild() pasara lo que pasara: deshacer
        un empujón de nota paraba el transporte y reconstruía todos los
        AudioWorkletNode, con su chasquido. Ahora sólo se reconstruye cuando la
        topología del grafo ha cambiado de verdad —una pista, un dispositivo, un
        instrumento—; para todo lo demás basta con reponer el modelo, volcar los
        parámetros a los nodos que ya existen y re-planificar. */
-    const mismaTopo = E && this.topologia(nuevo) === this.topologia(P);
+    /* UN CAMBIO, SU PISTA (19-dic-2026): `topologia` no ve el grupo al que
+       sale una pista, si está congelada, si es una Drum Aux ni a qué aparato
+       MIDI toca, y lo montado (`firmaResto`) sí: deshacer «meter en un grupo»
+       dejaba el grafo con la ruta de después. */
+    const mismaTopo = E && this.topologia(nuevo) === this.topologia(P) && (!E._firmaResto || firmaResto(nuevo) === E._firmaResto);
     const sonaba = E && E.playing;
     /* Si la topología cambió hay que reconstruir el grafo, y eso obliga a
        parar. Lo que no hay que hacer es dejar el cabezal donde caiga: se
@@ -884,14 +907,19 @@ const H = {
       if (sonaba) { E.startBeat = dondeIba; play(dondeIba); }
     } else {
       P = nuevo; E.P = P; tempoInvalidar();
-      E.refrescarParams();
+      E.refrescarParams(cambian);
       if (E.envioPreAlDia) E.envioPreAlDia();      // el PRE/POST de los retornos (no es topología)
       if (soloCadenas) E.rehacerCadenas();
       /* Lo que cuelga del grafo por fuera —la monitorización de las entradas
          y la ruta de los ExtInsert— depende de datos que deshacer acaba de
          cambiar: se vuelve a enganchar como tras reconstruir. */
       if (E.onRebuild) E.onRebuild();
-      if (sonaba) E.repicarClips(null, null);
+      /* Con lo que cambia, sólo esas pistas: repicar todas callaba las notas
+         de todas (panic) y volvía a mandar el audio de todas. */
+      if (sonaba) {
+        if (!cambian) E.repicarClips(null, null);
+        else { const ts = P.tracks.filter(t => cambian.has(t.id)); if (ts.length) E.repicarClips(null, ts); }
+      }
     }
     NSEL.clear();
     V.selTrack = clamp(V.selTrack, -1, P.tracks.length - 1);
@@ -905,12 +933,12 @@ const H = {
   },
   undo() {
     if (!this.u.length) { toast('Nada que deshacer'); return; }
-    this.r.push(this.foto()); this.apply(this.u.pop()); toast('Deshecho');
+    const ahora = this.foto(); this.r.push(ahora); this.apply(this.u.pop(), ahora); toast('Deshecho');
     if (typeof marcarModificado === 'function') marcarModificado();
   },
   redo() {
     if (!this.r.length) { toast('Nada que rehacer'); return; }
-    this.u.push(this.foto()); this.apply(this.r.pop()); toast('Rehecho');
+    const ahora = this.foto(); this.u.push(ahora); this.apply(this.r.pop(), ahora); toast('Rehecho');
     if (typeof marcarModificado === 'function') marcarModificado();
   },
   badge() {

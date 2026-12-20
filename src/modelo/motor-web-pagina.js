@@ -83,7 +83,7 @@ function mwHilosPorOmision() { const n = navigator.hardwareConcurrency || 4; ret
 async function abrirContextoWeb(opts = {}) {
   if (!globalThis.crossOriginIsolated) throw new Error(T('la página no está aislada (hacen falta las cabeceras COOP/COEP del servidor de DAWning)'));
   const f = mwFuentes(), env = {};
-  const urls = mwBundles(f, env), { lanzarHilos, compartir, mandar } = mwLanzar(f, urls, env);
+  const urls = mwBundles(f, env), { lanzarHilos, compartir, juntar: juntarTrozos, mandar } = mwLanzar(f, urls, env);
   const o = { latencyHint: 'interactive' };
   if (opts.sampleRate) o.sampleRate = opts.sampleRate;
   if (opts.sinkId) o.sinkId = opts.sinkId;
@@ -138,6 +138,7 @@ async function abrirContextoWeb(opts = {}) {
   const vaciar = () => { if (vaciado) return; clearTimeout(tVaciar); tVaciar = setTimeout(() => { vaciado = true; L.puerto.postMessage({ o: '__vaciar' }); }, 300); };
   function recibir(x) {
     if (!x || cerrado) return;
+    x = juntarTrozos(x); if (!x) return;    // EL AUDIO GRANDE, POR TROZOS (juntar en lanzar.js)
     switch (x.o) {
       case 'aparatos': aPagina({ t: 'aparatos', l: [], nucleos: navigator.hardwareConcurrency || 0 }); return;
       case 'cerrar': cerrar(); return;
@@ -166,7 +167,7 @@ async function abrirContextoWeb(opts = {}) {
   recibir({ o: 'src', src: WORKLET_SRC });     // como en el Mac: el código de los worklets, antes del saludo
   const c = new ContextoNativo({ sampleRate: sr, bloque: B, salidas: NOUT, latSalida: lat, tr });
   c.motorInfo = { aparato: 'Chrome · ' + N + ' hilos', web: 1, B, sr, salidas: NOUT, entradas: 0, latSalida: lat, latEntrada: 0, idaVueltaMs: lat * 1000,
-    hilos: N, nucleos: navigator.hardwareConcurrency || 0, adelanto: L.adelanto || 0, pedida: opts.sampleRate || 0, frecuencias: [], grabador: 0, aparatosEntrada: 0, midiNativo: 0, anillo: K };
+    hilos: N, nucleos: navigator.hardwareConcurrency || 0, adelanto: L.adelanto || 0, pedida: opts.sampleRate || 0, frecuencias: [], grabador: 0, aparatosEntrada: 0, midiNativo: 0, anillo: K, bufRef: 1 };   // bufRef: AUDIO COMPARTIDO (grafo.js, bufDeRef)
   c.motorWeb = { ictx, R, cortes: () => Atomics.load(R, 3) };
   c.createMediaStreamSource = stream => entradaDeStream(c, stream);
   NAT_NUCLEOS = navigator.hardwareConcurrency || NAT_NUCLEOS;

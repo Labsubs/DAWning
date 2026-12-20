@@ -459,8 +459,57 @@ class ContextoNativo {
   _vaciar() {
     this._vaciando = false;
     if (!this._cola.length) return;
-    const l = this._cola, t = this._colaTr; this._cola = []; this._colaTr = [];
-    this._tr.enviar(l.length === 1 ? l[0] : { o: 'lote', l }, t.length ? t : undefined);
+    const l = this._cola, t = this._colaTr, audio = this._audioCola || 0, grande = this._grandeCola; this._cola = []; this._colaTr = []; this._audioCola = 0; this._grandeCola = false;
+    if (grande || audio > ContextoNativo.LOTE) return this._vaciarAudio(l, t);
+    this._mandar(l, t);
+  }
+  /* UN ENVÍO QUE FALLA NO SE LLEVA LOS DEMÁS (20-dic-2026). Si el lote
+     entero no sale (un DataCloneError: la página sin memoria para copiarlo),
+     sale orden a orden, copiadas, y sólo se pierde la que no cabe. Antes se
+     perdía el lote entero y el motor se quedaba con medio cambio hecho. */
+  _mandar(l, t) {
+    try { this._tr.enviar(l.length === 1 ? l[0] : { o: 'lote', l }, t && t.length ? t : undefined); return; }
+    catch (e) { console.warn('motor nativo · un lote de ' + l.length + ' órdenes no ha salido; van una a una:', e); }
+    if (l.length < 2) return;
+    for (const x of l) {
+      try { this._tr.enviar(x); }
+      catch (e) { console.warn('motor nativo · una orden no ha llegado al motor (' + (x && x.o) + (x && x.id != null ? ' ' + x.id : '') + '):', e); }
+    }
+  }
+  /* EL AUDIO GRANDE, POR TROZOS (20-dic-2026). Un mensaje no se puede copiar
+     de un proceso a otro si pasa de 1–2 GB: al congelar una pista de una
+     hora (1,4 GB) la página se quedaba sin memoria al mandarlo y el lote
+     entero se perdía (Labsubs, con el proyecto de 200 pistas). Cuando lo
+     que va de audio en un lote pasa de LOTE, los `buf` salen delante, de
+     LOTE en LOTE, y uno de más de TROZO muestras sale en trozos de un canal
+     (`bufTrozo`) que el motor junta (juntar() en lanzar.js; grafo.js, si le
+     llegan a él). Adelantarlos no cambia nada: cada `buf` es un número
+     nuevo que nada nombra antes. */
+  _vaciarAudio(l, t) {
+    const resto = [], fuera = new Set();
+    let tramo = [], trT = [], bytes = 0;
+    const soltar = () => { if (tramo.length) this._mandar(tramo, trT); tramo = []; trT = []; bytes = 0; };
+    for (const m of l) {
+      if (!m || m.o !== 'buf') { resto.push(m); continue; }
+      if (m.__grande) { soltar(); this._trozos(m); continue; }
+      const sz = m.c.reduce((s, x) => s + x.byteLength, 0);
+      if (bytes && bytes + sz > ContextoNativo.LOTE) soltar();
+      tramo.push(m); bytes += sz;
+      for (const x of m.c) { trT.push(x.buffer); fuera.add(x.buffer); }
+    }
+    soltar();
+    if (resto.length) this._mandar(resto, t.filter(x => !fuera.has(x)));
+  }
+  _trozos(m) {
+    const b = m.__grande, nc = b.numberOfChannels, n = b.length, sr = b.sampleRate, T = ContextoNativo.TROZO;
+    for (let k = 0; k < nc; k++) {
+      const ch = b.getChannelData(k);
+      for (let de = 0; de < n; de += T) {
+        const d = ch.slice(de, Math.min(n, de + T));
+        try { this._tr.enviar({ o: 'bufTrozo', id: m.id, k, de, d, n, nc, sr }, [d.buffer]); }
+        catch (e) { console.warn('motor nativo · un trozo del audio ' + m.id + ' no ha llegado al motor:', e); return; }
+      }
+    }
   }
   /* Los WebAssembly.Module de un mensaje (hasta cuatro niveles), por su ficha;
      se copia sólo lo que cambia. */
@@ -517,16 +566,19 @@ class ContextoNativo {
       case 'costesPistas': {
         if (!P) break;
         const vivas = new Set(); for (const t of (P.tracks || [])) vivas.add(String(t.id)); for (const t of (P.returns || [])) vivas.add(String(t.id));
-        const o = {}, ant = P.costesMotor || {};
-        for (const k in ant) if (vivas.has(k)) o[k] = ant[k];
+        /* (20-dic-2026) `v`: cómo lo mide el motor (2, con lo que tardan los
+           plugins de la pista). Lo guardado de otra manera se tira. */
+        const o = {}, ant = P.costesMotor || {}, v = m.v | 0;
+        if ((ant.medida | 0) === v) for (const k in ant) if (vivas.has(k)) o[k] = ant[k];
         for (const [p, us] of (m.l || [])) if (vivas.has(String(p)) && us > 0) o[String(p)] = us;
+        if (v) o.medida = v;      // (no `_v`: lo que empieza por _ no se guarda con el proyecto)
         P.costesMotor = o; break;
       }
       /* (6y) lo que el motor toca del teclado (MIDI · LAS NOTAS EN EL MOTOR) */
       case 'midiNativo': if (typeof midiNatLlega === 'function') midiNatLlega(this, m); break;
       /* EL MEDIDOR DE CARGA (ver su banner): cada medio segundo; el pico y los
          bloques tarde se acumulan hasta que el medidor los lee. */
-      case 'carga': this.carga = m; this.cargaT = performance.now(); this.cargaPico = Math.max(this.cargaPico || 0, m.p); this.cargaTarde = (this.cargaTarde || 0) + (m.x | 0); break;
+      case 'carga': this.carga = m; this.cargaT = performance.now(); this.cargaPico = Math.max(this.cargaPico || 0, m.p); this.cargaTarde = (this.cargaTarde || 0) + (m.x | 0); this.cargaPl = (this.cargaPl || 0) + (m.pl | 0); break;   // (20-dic-2026) pl: bloques de plugin perdidos
       case 'plugins': case 'pluginsProgreso': if (typeof plRecibir === 'function') plRecibir(m); break;
       case 'aparatos': if (m.nucleos) NAT_NUCLEOS = m.nucleos; if (this._aparatos) { const f = this._aparatos; this._aparatos = null; f(m.l || []); } break;
       /* (6k) las entradas de otro aparato (ver natAbrirAparato) */
@@ -684,8 +736,27 @@ class ContextoNativo {
     let id = this._bufs.get(b);
     if (id) return id;
     id = ++this._nbuf; this._bufs.set(b, id);
-    const c = []; for (let k = 0; k < b.numberOfChannels; k++) c.push(b.getChannelData(k).slice());
+    const nc = b.numberOfChannels, n = b.length;
+    this._audioCola = (this._audioCola || 0) + n * nc * 4;
+    /* EL AUDIO GRANDE, POR TROZOS: se copia al salir, trozo a trozo (_trozos). */
+    if (n * nc > ContextoNativo.TROZO) { this._grandeCola = true; this._enviar({ o: 'buf', id, __grande: b }); return id; }
+    const c = []; for (let k = 0; k < nc; k++) c.push(b.getChannelData(k).slice());
     this._enviar({ o: 'buf', id, c, sr: b.sampleRate }, c.map(x => x.buffer));
+    return id;
+  }
+  /* AUDIO COMPARTIDO (19-dic-2026): el número de un AudioBuffer en el motor,
+     para que un lector de audio lo lea de ahí (grafo.js, bufDeRef) en vez de
+     recibir sus canales copiados. Cuando la página lo suelta del todo (ya no
+     está en BUFFERS ni en ningún nodo), el motor lo olvida (`bufFuera`); los
+     lectores que lo tienen siguen con sus vistas. Sólo para los que pasan por
+     aquí: un AudioBuffer de usar y tirar de un AudioBufferSourceNode no. */
+  _bufRef(b) {
+    const id = this._buf(b);
+    if (!this._bufsRef) {
+      this._bufsRef = new WeakSet();
+      this._bufsFin = typeof FinalizationRegistry === 'function' ? new FinalizationRegistry(x => { try { this._enviar({ o: 'bufFuera', id: x }); } catch (e) { globalThis.calla?.(e) } }) : null;
+    }
+    if (!this._bufsRef.has(b)) { this._bufsRef.add(b); if (this._bufsFin) this._bufsFin.register(b, id); }
     return id;
   }
   /* Los canales de entrada del aparato del motor (fase 3d): ver natAbrirEntrada. */
@@ -733,6 +804,10 @@ class ContextoNativo {
     return n;
   }
 }
+/* EL AUDIO GRANDE, POR TROZOS: muestras de un canal por trozo (32 MB) y lo
+   que puede llevar de audio un lote (64 MB). Las pruebas los bajan. */
+ContextoNativo.TROZO = 1 << 23;
+ContextoNativo.LOTE = 64 << 20;
 /* El motor de DAWning para Mac: la carcasa da un MessagePort que llega
    directo al proceso del motor (`window.dawningNativo.abrirMotor`, que lo
    manda a la página con un postMessage). Se abre el aparato —el bloque de

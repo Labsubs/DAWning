@@ -36,6 +36,7 @@
    ========================================================================== */
 'use strict';
 const PESO_WORKLET = 0.05, PESO_NODO = 0.002;   // ms por bloque, para estimar una pista que no se ha medido
+const PESO_PLUGIN_US = 1;                        // (20-dic-2026) un plugin, µs por muestra (0,13 ms a 128): lo que trabaja en su ayudante cuenta (grafo.js, recogerPlugins)
 /* Lo que cuesta empezar a usar un hilo más, en ms: 0,1 ms, salvo con
    bloques cortos, que es el 7,5 % del periodo (fase 6e). Con 0,1 ms y un
    buffer de 32, las pistas cuestan menos que el castigo y se amontonaban en
@@ -120,6 +121,11 @@ class Reparto {
        página) y, al abrir un proyecto, reparte con eso en vez de con la
        estimación por nodos. Lo medido en esta sesión manda sobre lo guardado. */
     this.guardados = new Map(); this.usGuardados = 0; this.dichoP = '';
+    /* (20-dic-2026) cómo se mide lo que cuesta una pista: 2, con lo que
+       tardan sus plugins (grafo.js, recogerPlugins); 0, sin. Lo guardado con
+       el proyecto lleva el suyo (`medida`; no `_v`: lo que empieza por _ no se guarda): si no casa, no vale (una pista con
+       un Model 77 medida sin él parecía ligera). */
+    this.vCostes = o.vCostes | 0;
     this.sigU = 1; this.sigRanura = 1; this.sigRemoto = -1;
     this.aristas = [];                                 // conexiones entre unidades
     this.ranuras = new Map();                          // 'de:sal' → { idx, sab, h, rem: Map(hilo → { id, usos }) }
@@ -307,13 +313,14 @@ class Reparto {
     /* (6y) lo guardado con el proyecto, antes que lo estimado de antes en esta sesión */
     const gu = this.guardados.get(String(p)); if (gu > 0) { this.usGuardados++; return gu * this.B / 1000; }
     if (this.costePista.has(p) && this.costePista.get(p) > 0) return this.costePista.get(p);
-    let c = 0; for (const m of ms) c += m.tipo === 'worklet' ? PESO_WORKLET : PESO_NODO;
+    let c = 0; for (const m of ms) c += m.tipo === 'worklet' ? PESO_WORKLET : m.tipo === 'plugin' ? PESO_PLUGIN_US * this.B / 1000 : PESO_NODO;
     return c;
   }
   /* (6y) Lo guardado: { pista: µs por muestra }. */
   ponerGuardados(o) {
     this.guardados.clear();
-    for (const k in o) { const v = +o[k]; if (v > 0 && v < 1e4) this.guardados.set(String(k), v); }
+    if ((o.medida | 0) !== this.vCostes) return;
+    for (const k in o) { if (k === 'medida') continue; const v = +o[k]; if (v > 0 && v < 1e4) this.guardados.set(String(k), v); }
   }
   /* (6y) Para la página (hilo.js, cada pocos segundos): lo más que ha costado
      cada pista hace poco, en µs por muestra (no depende del buffer), sólo si
@@ -334,7 +341,7 @@ class Reparto {
   nuevaUnidad(h, p) {
     let u = this.sigU;
     const M = this.costes ? this.costes.length : 1 << 30;
-    while (this.unidades.has(u) || u % M === 0 || u % M >= M - 32) u++;   // las 32 últimas: lo ocupado de cada hilo
+    while (this.unidades.has(u) || u % M === 0 || u % M >= M - 48) u++;   // las 48 últimas: lo ocupado de cada hilo, lo que espera y los bloques de plugin perdidos (obrero.js)
     this.sigU = u + 1;
     if (this.costes) this.costes[u % M] = 0;
     this.unidades.set(u, { h, p, n: 0 });
@@ -392,7 +399,7 @@ class Reparto {
       case 'msg': return m.amb ? this.ambito(m) : this.a(this.hiloDe(m.id), m);
       case 'p': case 'prop': case 'start': case 'stop': case 'ver':
         return this.a(this.hiloDe(m.id), m);
-      case 'buf': case 'bufFuera': case 'wasm': case 'pmsg': case 'pcerrar': case 'src': case 'hola':
+      case 'buf': case 'bufTrozo': case 'bufFuera': case 'wasm': case 'pmsg': case 'pcerrar': case 'src': case 'hola':
         return this.todos(m);
       default: return this.a(0, m);
     }

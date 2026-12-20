@@ -295,8 +295,10 @@ async function initMIDI() {
     const a = await navigator.requestMIDIAccess();
     MIDI_ACC = a;
     /* Que aparezca o se vaya un puerto se tiene que ver en la tira y en el
-       menú, y que se vaya el que una pista usa tiene que callarla: rebuild. */
-    a.onstatechange = () => { a.inputs.forEach(bind); if (typeof E !== 'undefined' && E) E.rebuild(); renderAll(); lpBuscar(); mcuBuscar(); pushBuscar(); c1fBuscar(); lcxBuscar(); ddcBuscar(); };
+       menú, y que se vaya el que una pista usa tiene que callarla: se montan
+       otra vez las pistas que tocan un aparato sin instrumento (UN CAMBIO, SU
+       PISTA; antes, enchufar un controlador reconstruía el grafo entero). */
+    a.onstatechange = () => { a.inputs.forEach(bind); if (typeof E !== 'undefined' && E) E.rehacer({ inst: P.tracks.filter(t => !t.inst && t.midiOut && t.midiOut.port).map(t => t.id) }); renderAll(); lpBuscar(); mcuBuscar(); pushBuscar(); c1fBuscar(); lcxBuscar(); ddcBuscar(); };
     const bind = i => i.onmidimessage = m => {
       const [st, d1, d2] = m.data, cmd = st & 0xf0;
       globalThis.despertarPintado?.(true);   // tocar un teclado es un gesto: fuera del reposo (ver EL REPOSO)

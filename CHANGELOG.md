@@ -2,6 +2,27 @@
 
 All notable changes to DAWning are listed here. Versions follow `MAJOR.MINOR` (with a `.PATCH` for smaller releases); before 1.0, a minor version can change anything.
 
+## [0.9.4.1] — 2026-12-20
+
+### Ableton Live import
+
+- **Live's devices come in as their DAWning equivalent**: EQ Eight, Compressor, Glue Compressor, Limiter, Gate, Utility, Saturator, Overdrive, Auto Filter, Filter Delay, Delay, Reverb and Channel EQ arrive with similar settings. A Drum Rack becomes Drammar (one pad per chain, with its sample, note, level, pan, tuning, envelope, filter and choke group), Simpler and Sampler become Trashpler. Live's synths are approximated: Operator as Surgeon, Analog, Drift and Wavetable as Raids, and Collision as Elemental (physical modelling, with its mallet, noise and resonator). Modulation and internal effects do not come across, and the import report says what did not match.
+- **Large sets**: the import shows its progress in %, and audio no longer travels inside the `.dawproject` (a 6 GB set took ten minutes and broke the file); each audio file is read from disk in 4 MB pieces. Samples from Live's packs are found inside the pack on this computer.
+- Markers land in their place (DawVert put them a quarter of the way in), a marker at 0 no longer breaks export to Live, decimal values in a set no longer stop the import, and a track with automation but no clips no longer breaks export to Live.
+
+### Engine and audio
+
+- **One change rebuilds its own track**: changing a track's output, grouping, VCAs, who drives a sidechain, moving tracks, and undo and redo no longer rebuild the whole graph. In a 200-track project a change sends 2 to 361 new nodes instead of about 7,000, and the first sidechain on a track no longer makes everything sound wrong.
+- The scheduler costs less while playing, and with the native engine each audio file is sent to the engine once instead of copied to every reader.
+- **Freezing a long track** (an hour of audio) no longer runs the page out of memory: large audio goes to the engine in pieces, and a batch that fails is sent order by order, so the engine never keeps half a change.
+- **Device buffers up to 4096 samples**, where the audio device allows it; sizes the device cannot reach are shown as such.
+- **Plugins that miss their deadline** are reported while playing (in mac.log, with the plugins that miss most) and turn the CPU meter red. With buffers of 512 or more a plugin gets three periods of headroom. The CPU meter on the Mac shows the delivering thread, the busiest worker thread and all of DAWning's CPU including plugins, and the split between threads now counts what each plugin costs.
+
+### Interface
+
+- **Relief**: knobs, faders and sliders have more depth in every design, with light from above (Atari and Amiga stay flat), also in TouchDAWn and on the Push display.
+- **Push mixer**: without the repeated mode label, so faders and meters are taller and the Pan and Sends knobs a little larger; the Master moves to the top row when there is room.
+
 ## [0.9.4] — 2026-12-19
 
 ### New

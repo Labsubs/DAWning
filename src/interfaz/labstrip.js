@@ -998,7 +998,7 @@ function stripPanel(dev, apply) {
   if (selF.value !== (dev.sc || '')) selF.value = '';     // la fuente ya no existe
   selF.title = T('Qué pista dispara el compresor de este canal');
   selF.onchange = () => {
-    H.push(); dev.sc = selF.value || null; E.rebuild(); renderChain();
+    H.push(); dev.sc = selF.value || null; E.rehacerDev(dev); renderChain();
     toast(dev.sc ? 'Disparo desde «' + ((P.tracks.concat(P.returns).find(x => x.id === dev.sc) || {}).name || '?') + '»'
       : 'Disparo interno');
   };

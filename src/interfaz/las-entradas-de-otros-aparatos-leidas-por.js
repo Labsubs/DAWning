@@ -631,17 +631,28 @@ async function medidorCarga() {
   const cpuMac = S && S.cpu != null && S.nucleos ? S.cpu / S.nucleos : null;
   const deMac = cpuMac == null ? '' : ' · ' + T('CPU de DAWning') + ': ' + mcNum(cpuMac, 0) + ' % ' + T('del Mac') + ' (' + mcNum(S.cpu, 0) + ' % ' + T('de un núcleo') + ')';
   if (c && c.__nativo && c.carga && ahora - c.cargaT < 2500) {
-    const q = c.carga, pico = Math.max(c.cargaPico || 0, q.p), tarde = c.cargaTarde || 0;
-    c.cargaPico = 0; c.cargaTarde = 0;
+    const q = c.carga, pico = Math.max(c.cargaPico || 0, q.p), tarde = c.cargaTarde || 0, pl = c.cargaPl || 0;
+    c.cargaPico = 0; c.cargaTarde = 0; c.cargaPl = 0;
     const hilos = q.h && q.h.length > 1 ? ' · ' + T('hilos') + ': ' + q.h.map(x => x + ' %').join(' · ') : '';
     /* (16-dic-2026) En Chrome con varios hilos el hilo que entrega los bloques
        va holgado (lo pesado se calcula por delante en los otros): el número es
-       el del hilo más ocupado, que es el que dice cuánto queda. */
-    const m = c.motorInfo && c.motorInfo.web && q.h && q.h.length > 1 ? Math.max(q.m, ...q.h) : q.m;
-    mcFila('Cpu', Math.round(m) + ' %', m / 100, Math.max(pico, m) / 100, mcNivel(m / 100, tarde > 0 || pico >= 100),
-      (m !== q.m ? T('El hilo del motor más ocupado') + ': ' + mcNum(m, 0) + ' % · ' : '')
+       el del hilo más ocupado, que es el que dice cuánto queda.
+       (20-dic-2026, prueba con Live: el medidor marcaba 3 % con cinco núcleos
+       ocupados, y Live 88 %) EN EL MAC TAMBIÉN, Y CON LOS PLUGINS. El hilo que
+       entrega los bloques va holgado también en el motor nativo, y los plugins
+       van en su propio proceso. El número es lo que más pesa de tres: ese
+       hilo, el hilo de trabajo más ocupado y la CPU de todo DAWning sobre la
+       del Mac (con los plugins; la lee main.js cada segundo). Un bloque de
+       plugin perdido (el plugin no acabó a tiempo y calló) lo pone en rojo,
+       como un bloque tarde. */
+    const hMax = q.h && q.h.length > 1 ? Math.max(...q.h) : 0, mac = cpuMac || 0;
+    const m = Math.max(q.m, hMax, mac);
+    const quien = m === q.m ? '' : m === hMax ? T('El hilo del motor más ocupado') + ': ' + mcNum(hMax, 0) + ' % · ' : T('CPU de DAWning') + ': ' + mcNum(mac, 0) + ' % ' + T('del Mac') + ' · ';
+    const dePl = S && S.cpuPlugins != null && S.nucleos && S.cpuPlugins > 0.5 ? ' · ' + T('plugins') + ': ' + mcNum(S.cpuPlugins / 100, 1) + ' ' + T('núcleos') : '';
+    mcFila('Cpu', Math.round(m) + ' %', m / 100, Math.max(pico, m) / 100, mcNivel(m / 100, tarde > 0 || pl > 0 || pico >= 100),
+      (pl ? pl + ' ' + T('bloques de plugin perdidos (el plugin no acabó a tiempo y calló): sube el búfer o quita plugins') + ' · ' : '') + quien
       + T('Carga del motor de audio: lo que tarda en calcularse cada bloque respecto de lo que dura') + ' · ' + T('media') + ' ' + mcNum(q.m, 0) + ' %, ' + T('pico') + ' ' + mcNum(pico, 0) + ' %'
-      + (tarde ? ' · ' + tarde + ' ' + T('bloques tarde') : '') + hilos + deMac);
+      + (tarde ? ' · ' + tarde + ' ' + T('bloques tarde') : '') + hilos + deMac + dePl);
   } else if (MC.rc && ahora - MC.rc.t < 3000) {
     const q = MC.rc;
     mcFila('Cpu', Math.round(q.m) + ' %', q.m / 100, q.p / 100, mcNivel(q.m / 100, q.u > 0 || q.p >= 100),

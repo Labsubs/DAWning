@@ -254,10 +254,69 @@
     linear-gradient(to right,transparent 2.75px,var(--knob-raya) 2.75px,var(--knob-raya) 4.25px,transparent 4.25px) 0 1px / 100% calc(100% - 2px) no-repeat,
     var(--knob-falda);
 }
+/* RELIEVE en los cinco (ver RELIEVE en la hoja de los mandos): el riel o la
+   capa, hundidos; el capuchón, con sombra debajo y volumen con la luz de
+   arriba. Cada estilo repite su fondo con la capa de volumen DELANTE, porque
+   un fondo de varias capas no se puede ampliar, sólo reescribir. Atari y
+   Amiga, planos. */
+:root:not([data-tema="atari"],[data-tema="workbench"]) .vfader::-webkit-slider-runnable-track{box-shadow:inset 0 1px 2px var(--rl-sombra),0 1px 0 var(--rl-luz)}
+:root:not([data-tema="atari"],[data-tema="workbench"]):not([data-fader]) .fader,
+:root:not([data-tema="atari"],[data-tema="workbench"]) :not(.fdcaja) > .fader{box-shadow:inset 0 1px 2px var(--rl-sombra),0 1px 0 var(--rl-luz)}
+:root:not([data-tema="atari"],[data-tema="workbench"]) .fdcaja > .fdluz{box-shadow:inset 0 1px 2px var(--rl-sombra),0 1px 0 var(--rl-luz)}
+:root:not([data-tema="atari"],[data-tema="workbench"])[data-fader="puntos"] .fdcaja > .fdluz{box-shadow:none;filter:drop-shadow(0 1px 0 var(--rl-luz))}
+/* LISO, y todos los faders que no son de una `.fdcaja` —los de los envíos y
+   los de los diálogos—, que no cambian con el estilo */
+:root:not([data-tema="atari"],[data-tema="workbench"]):not([data-fader]) .vfader::-webkit-slider-thumb,
+:root:not([data-tema="atari"],[data-tema="workbench"]):not([data-fader]) .fader::-webkit-slider-thumb,
+:root:not([data-tema="atari"],[data-tema="workbench"]) :not(.fdcaja) > :is(.vfader,.fader)::-webkit-slider-thumb{
+  background:linear-gradient(180deg,var(--rl-luz-2),transparent 45%,rgba(0,0,0,.22)),var(--panel);
+  box-shadow:0 2px 3px var(--rl-sombra),inset 0 1px 0 var(--rl-luz-2);
+}
+/* RELLENO: la barra de tinta, con sombra y algo de bulto */
+:root:not([data-tema="atari"],[data-tema="workbench"])[data-fader="relleno"] .fdcaja > input::-webkit-slider-thumb{filter:drop-shadow(0 1px 1.5px var(--rl-sombra))}
+:root:not([data-tema="atari"],[data-tema="workbench"])[data-fader="relleno"] .fdcaja > .vfader::-webkit-slider-thumb{
+  background:linear-gradient(to bottom,transparent 4px,var(--n9) 4px,color-mix(in srgb,var(--n9) 70%,var(--n5)) 9px,transparent 9px);
+}
+/* PUNTOS */
+:root:not([data-tema="atari"],[data-tema="workbench"])[data-fader="puntos"] .fdcaja > input::-webkit-slider-thumb{
+  background:linear-gradient(180deg,var(--rl-luz-2),transparent 50%,rgba(0,0,0,.2)),var(--panel);
+  box-shadow:0 2px 3px var(--rl-sombra),inset 0 1px 0 var(--rl-luz);
+}
+/* CONSOLA */
+:root:not([data-tema="atari"],[data-tema="workbench"])[data-fader="consola"] .fdcaja > .vfader::-webkit-slider-thumb{
+  background:
+    linear-gradient(to bottom,transparent 4.75px,var(--knob-raya) 4.75px,var(--knob-raya) 6.25px,transparent 6.25px) 1px 0 / calc(100% - 2px) 100% no-repeat,
+    linear-gradient(180deg,rgba(255,255,255,.22),transparent 3px,rgba(255,255,255,.05) 3px,transparent 7px,rgba(0,0,0,.35)),
+    linear-gradient(to bottom,color-mix(in srgb,var(--knob-moleteado) 55%,var(--knob-cuerpo)) 3px,var(--knob-cuerpo) 3px);
+  box-shadow:0 2px 3px var(--rl-sombra),inset 0 1px 0 rgba(255,255,255,.18);
+}
+:root:not([data-tema="atari"],[data-tema="workbench"])[data-fader="consola"] .fdcaja > .fader::-webkit-slider-thumb{
+  background:
+    linear-gradient(to right,transparent 2.75px,var(--knob-raya) 2.75px,var(--knob-raya) 4.25px,transparent 4.25px) 0 1px / 100% calc(100% - 2px) no-repeat,
+    linear-gradient(180deg,rgba(255,255,255,.2),transparent 45%,rgba(0,0,0,.35)),var(--knob-cuerpo);
+  box-shadow:0 2px 3px var(--rl-sombra);
+}
+/* ESTUDIO */
+:root:not([data-tema="atari"],[data-tema="workbench"])[data-fader="estudio"] .fdcaja > .vfader::-webkit-slider-thumb{
+  background:
+    linear-gradient(to bottom,transparent 4.75px,var(--knob-raya) 4.75px,var(--knob-raya) 6.25px,transparent 6.25px) 1px 0 / calc(100% - 2px) 100% no-repeat,
+    linear-gradient(to bottom,transparent 2px,var(--knob-moleteado) 2px,var(--knob-moleteado) 3px,transparent 3px,transparent 8px,var(--knob-moleteado) 8px,var(--knob-moleteado) 9px,transparent 9px) 1px 0 / calc(100% - 2px) 100% no-repeat,
+    linear-gradient(180deg,rgba(255,255,255,.28),transparent 45%,rgba(0,0,0,.3)),
+    var(--knob-falda);
+  box-shadow:0 2px 3px var(--rl-sombra),inset 0 1px 0 rgba(255,255,255,.3);
+}
+:root:not([data-tema="atari"],[data-tema="workbench"])[data-fader="estudio"] .fdcaja > .fader::-webkit-slider-thumb{
+  background:
+    linear-gradient(to right,transparent 2.75px,var(--knob-raya) 2.75px,var(--knob-raya) 4.25px,transparent 4.25px) 0 1px / 100% calc(100% - 2px) no-repeat,
+    linear-gradient(180deg,rgba(255,255,255,.28),transparent 45%,rgba(0,0,0,.3)),var(--knob-falda);
+  box-shadow:0 2px 3px var(--rl-sombra);
+}
 /* La marca de automatización, en todos: un aro ámbar alrededor del capuchón.
-   Las reglas de arriba le quitan la sombra a la de siempre, y ésta la devuelve. */
+   Las reglas de arriba le quitan la sombra a la de siempre, y ésta la devuelve
+   (con la del relieve detrás). */
 :root[data-fader] .fdcaja > .vfader.automatizado::-webkit-slider-thumb,
 :root[data-fader] .fdcaja > .fader.automatizado::-webkit-slider-thumb{box-shadow:0 0 0 1px var(--amber)}
+:root:not([data-tema="atari"],[data-tema="workbench"]) .fdcaja > input.automatizado::-webkit-slider-thumb{box-shadow:0 0 0 1px var(--amber),0 2px 3px var(--rl-sombra)}
 /* EL DISPOSITIVO ELEGIDO de la Cadena (ver `devElegir`): un marco de dos
    píxeles en el ACENTO de su familia (`--kc-hi`, el que dibuja: en Amiga el
    `--kc` es la versión que escribe) y la cabecera con su tinte dos veces. Va

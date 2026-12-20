@@ -95,7 +95,7 @@ await pg.waitForTimeout(2600);
 /* el instalador relleno (con el puerto de siempre: la prueba lo cambia después) */
 {
   const r = await pg.evaluate(() => { const t = ablInstalador(); return { t, resto: (t.match(/__[A-Z0-9_]+__/g) || []).filter(x => x !== '__init__' && x !== '__main__' && x !== '__file__' && x !== '__name__') }; });
-  ok(!r.resto.length && /^PUERTO=9913$/m.test(r.t) && /^COMMIT=c6c8be9e0660d9e75a3acecce43a13b0dbe0029c$/m.test(r.t) && /^VERSION=1\.7$/m.test(r.t),
+  ok(!r.resto.length && /^PUERTO=9913$/m.test(r.t) && /^COMMIT=c6c8be9e0660d9e75a3acecce43a13b0dbe0029c$/m.test(r.t) && /^VERSION=1\.12$/m.test(r.t),
     'el instalador sale relleno: puerto, commit de DawVert y versión', r.resto);
   fs.writeFileSync(path.join(DIR, 'instalar.command'), r.t);
   let bien = true; try { execFileSync('bash', ['-n', path.join(DIR, 'instalar.command')]); } catch (e) { bien = false; }
@@ -106,7 +106,7 @@ await pg.evaluate(PM => { ABL.PUERTO = PM; try { localStorage.removeItem(ABL_VIS
 /* ---- 1 · conecta ---- */
 {
   const r = await pg.evaluate(async () => { const c = await ablConectar(2000); return { c, est: ABL.est, visto: ablConocido() }; });
-  ok(r.c && r.est.simulado && r.est.version === '1.7' && r.est.dawvert === 'c6c8be9e0660d9e75a3acecce43a13b0dbe0029c' && r.visto,
+  ok(r.c && r.est.simulado && r.est.version === '1.12' && r.est.dawvert === 'c6c8be9e0660d9e75a3acecce43a13b0dbe0029c' && r.visto,
     'conecta y dice qué tiene: simulado, versión, el commit de DawVert; y queda apuntado que está', r.est);
   const e = await (await fetch('http://127.0.0.1:' + PM + '/estado')).json();
   ok(e.t === 'hola' && e.v === 1, '/estado contesta por HTTP', e);
@@ -330,8 +330,8 @@ const exportar = async (audio, nombre) => {
   ok(vz && vz.ty === 'audio' && vz.dest === v.pistas[0].n && v.pistas[0].ty === 'group' && vz.fx.length === 1 && vz.fx[0].comp === PROC && bj && bj.inst && bj.inst.est === AUBUF && bj.fx.length === 1 && !bj.fx[0].on && v.master.length === 1,
     'y de vuelta en DAWning, iguales: el grupo, el VST3 con su estado, el AU de instrumento, el apagado y el máster', { vz: vz && [vz.dest, vz.fx.length], bj: bj && [!!bj.inst, bj.fx.map(x => x.on)], m: v.master.length, tit: rv.tit, txt: rv.txt.slice(0, 300), pistas: v.pistas.map(p => [p.n, p.ty, p.dest]) });
   /* a un programa anterior a la 1.5 no se le mandan */
-  const vs = await pg.evaluate(() => { const v0 = ABL.est.version, o = {}; for (const v of ['1.4', '1.5', '1.10', '2.0']) { ABL.est.version = v; o[v] = ablConPlugins(); } ABL.est.version = v0; return o; });
-  ok(!vs['1.4'] && vs['1.5'] && vs['1.10'] && vs['2.0'], 'con el programa de antes de la 1.5, los plugins no se mandan', vs);
+  const vs = await pg.evaluate(() => { const v0 = ABL.est.version, o = {}; for (const v of ['1.4', '1.5', '1.12', '2.0']) { ABL.est.version = v; o[v] = ablConPlugins(); } ABL.est.version = v0; return o; });
+  ok(!vs['1.4'] && vs['1.5'] && vs['1.12'] && vs['2.0'], 'con el programa de antes de la 1.5, los plugins no se mandan', vs);
   await pg.evaluate(() => closeModal());
 }
 

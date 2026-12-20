@@ -805,6 +805,16 @@ pub fn plugin_leer(p: External<Arc<Plugin>>) -> Vec<String> {
 #[napi]
 pub fn plugin_tarde(p: External<Arc<Plugin>>) -> f64 { p.tarde.load(Ordering::Acquire) as f64 }
 
+/// (20-dic-2026) Lo que tardó el ayudante en el último bloque, en ns (lo
+/// apunta él en `proc_ns`). El motor lo suma a lo que cuesta la pista del
+/// plugin, para repartir las pistas entre hilos por lo que pesan sus plugins
+/// (grafo.js, recogerPlugins). 0 si todavía no hay memoria.
+#[napi]
+pub fn plugin_ns(p: External<Arc<Plugin>>) -> f64 {
+    if p.c.is_null() { return 0.0; }
+    p.c().proc_ns.load(Ordering::Acquire) as f64
+}
+
 /// El nodo `gen` ya no lo usa (la página lo ha soltado): si sigue mandando
 /// él, el ayudante se cierra dentro de 4 s, salvo que otro se enganche.
 #[napi]

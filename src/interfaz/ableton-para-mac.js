@@ -20,7 +20,7 @@
 Object.assign(globalThis, { ablConocido, ablConectar, ablMensaje, ablTextoFallo, ablPedir, ablListo, ablConPlugins, exportarAAbletonDialogo, exportarAAbleton, ablFinder, ablInstalador, ablPintar, ablDialogo });
 Object.defineProperties(globalThis, { ABL: { get: () => ABL, enumerable: true, configurable: true }, ABL_VISTO: { get: () => ABL_VISTO, enumerable: true, configurable: true }, ablVivo: { get: () => ablVivo, enumerable: true, configurable: true }, importarDeAbleton: { get: () => importarDeAbleton, set: v => { importarDeAbleton = v; }, enumerable: true, configurable: true } });
 const ABL = {
-  PUERTO: 9913, VERSION: '1.7', COMMIT: 'c6c8be9e0660d9e75a3acecce43a13b0dbe0029c',
+  PUERTO: 9913, VERSION: '1.12', COMMIT: 'c6c8be9e0660d9e75a3acecce43a13b0dbe0029c',
   ws: null, est: null, conectando: null, esperas: new Map(), n: 0, binario: null, mirado: 0, sec: 'instalar'
 };
 const ABL_VISTO = 'dawning.abletonMac';
@@ -75,6 +75,8 @@ function ablMensaje(ev) {
     const a = ABL.binario; ABL.binario = null;
     const e = a && ABL.esperas.get(a.id);
     if (!e) return;
+    /* (1.9) un trozo de un audio: la petición sigue abierta hasta su «hecho» */
+    if (a.t === 'trozo') { if (e.trozo) e.trozo(a, ev.data); return; }
     ABL.esperas.delete(a.id);
     e.ok(Object.assign({}, a, { datos: ev.data }));
     return;
@@ -85,7 +87,7 @@ function ablMensaje(ev) {
   if (m.t === 'lr' || m.t === 'link') { linkMensaje(m); return; }
   const e = ABL.esperas.get(m.id); if (!e) return;
   if (m.t === 'fase') { if (e.aviso) e.aviso(m); return; }
-  if (m.t === 'proyecto') { ABL.binario = m; return; }
+  if (m.t === 'proyecto' || m.t === 'trozo') { ABL.binario = m; return; }
   if (m.t === 'exportado' || m.t === 'hecho') { ABL.esperas.delete(m.id); e.ok(m); return; }
   if (m.t === 'error') {
     ABL.esperas.delete(m.id);
@@ -112,12 +114,12 @@ function ablTextoFallo(m) {
 /* Una petición con su id y, si lleva, su binario detrás. `cancelado()` se
    mira cada 150 ms y lo que pide se lo dice al programa, que cierra su
    diálogo o para DawVert. */
-function ablPedir(m, binario, aviso, cancelado) {
+function ablPedir(m, binario, aviso, cancelado, trozo) {
   const id = 'a' + (++ABL.n);
   return new Promise((ok, ko) => {
     let vigia = null;
     const fin = f => v => { clearInterval(vigia); f(v); };
-    ABL.esperas.set(id, { ok: fin(ok), ko: fin(ko), aviso });
+    ABL.esperas.set(id, { ok: fin(ok), ko: fin(ko), aviso, trozo });
     if (cancelado) vigia = setInterval(() => { if (cancelado() && ablVivo()) { ABL.ws.send(JSON.stringify({ t: 'cancelar', id })); clearInterval(vigia); } }, 150);
     ABL.ws.send(JSON.stringify(Object.assign({ id }, m)));
     if (binario) ABL.ws.send(binario);
@@ -134,9 +136,30 @@ const ablLimpio = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 /* (PLUGINS A LIVE, 8-dic-2026) Desde la 1.5 el programa pasa los plugins VST3
    y AU con su estado (`als_plugins.py`). A uno anterior no se le mandan
    —DawVert se cae con ellos—: se cuentan y su instrumento se renderiza. */
-function ablConPlugins() {
+function ablDesde(may, men) {
   const v = String((ABL.est && ABL.est.version) || '0').split('.').map(n => parseInt(n, 10) || 0);
-  return v[0] > 1 || (v[0] === 1 && (v[1] || 0) >= 5);
+  return v[0] > may || (v[0] === may && (v[1] || 0) >= men);
+}
+function ablConPlugins() { return ablDesde(1, 5); }
+/* (1.9, 20-dic-2026) EL AUDIO, APARTE. Lord Labsubs importó un set de 40
+   minutos: DawVert metía sus 245 audios (6 GB) en el .dawproject, en un ZIP
+   en memoria, tardaba diez minutos y el programa se quedaba mandándolo. Desde
+   la 1.9 el .dawproject llega sin audio y cada uno se pide aquí, por trozos
+   de 4 MB: la barra cuenta los bytes de verdad, cancelar no toca el proyecto
+   (se piden todos ANTES de abrirlo) y lo largo se queda en el disco
+   (`blobAsset`, como un audio soltado). `alTrozo(hecho, total)` dice cuánto
+   lleva. Devuelve un File. */
+async function ablAudio(a, alTrozo, cancelado) {
+  const partes = [], bloque = [];
+  let enBloque = 0;
+  await ablPedir({ t: 'audio', n: a.n }, null, null, cancelado, (m, datos) => {
+    bloque.push(datos); enBloque += datos.byteLength;
+    // cada 64 MB a un Blob: Chrome los guarda en el disco si no caben
+    if (enBloque >= 64 << 20) { partes.push(new Blob(bloque.splice(0))); enBloque = 0; }
+    if (alTrozo) alTrozo(m.hecho, m.total);
+  });
+  if (bloque.length) partes.push(new Blob(bloque));
+  return new File(partes, String(a.ruta).split(/[\/\\]/).pop() || 'audio');
 }
 
 /* ---- DE LIVE A DAWNING ----
@@ -145,32 +168,95 @@ function ablConPlugins() {
    Mac, que sí la sabe. Lo que vuelve es un .dawproject que se abre como
    cualquier otro, por `dawprojectAbrir`: se puede deshacer. */
 let ABL_CANCELAR = false;
+/* LA BARRA (1.9, 20-dic-2026). Lord Labsubs: «estaría bien poner una barra
+   de progreso en % sobre cómo va la importación». Tramos: convertir —lo que
+   dice el programa, de 0 a 1— hasta el 35 %; los audios, por sus bytes,
+   hasta el 95 %; montar, el resto. Sin audio aparte (un programa anterior a
+   la 1.9), convertir llega hasta el 90 %. */
+const ABL_FASES = {
+  leer: 'Leyendo el set…', dawvert: 'Convirtiendo «{n}» con DawVert…',
+  dispositivos: 'Pasando los plugins y los dispositivos de Live…', enviar: 'Recibiendo el proyecto…'
+};
 async function importarDeAbleton(archivo) {
   if (!(await ablListo())) return;
   ABL_CANCELAR = false;
-  modal('Importar de Ableton Live', `<div class="note-box" id="ablEstado"></div>`,
+  const aparte = ablDesde(1, 9);
+  modal('Importar de Ableton Live', `<div class="note-box" id="ablEstado"></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:-6px">
+      <div style="flex:1;height:6px;background:var(--n1);border:1px solid var(--line);border-radius:2px;overflow:hidden">
+        <div id="ablBarra" style="height:100%;width:0;background:var(--amber);transition:width .12s linear"></div></div>
+      <span id="ablPct" class="num" style="min-width:3.2em;text-align:right" translate="no">0 %</span></div>`,
     [['Cancelar', () => { ABL_CANCELAR = true; ablEstado(T('Cancelando…')); }, false, 'ablCancelar']]);
   const ablEstado = t => { const e = $('#ablEstado'); if (e) e.textContent = t; };
+  let tope = 0;
+  const barra = f => {
+    tope = Math.max(tope, clamp(f, 0, 1));          // no vuelve atrás
+    const e = $('#ablBarra'); if (e) e.style.width = (tope * 100).toFixed(1) + '%';
+    const q = $('#ablPct'); if (q) q.textContent = Math.floor(tope * 100) + ' %';
+  };
   ablEstado(archivo ? T('Enviando «{n}» al Mac…').replace('{n}', archivo.name) : T('Elige el set en la ventana del Mac…'));
-  const aviso = m => ablEstado(T('Convirtiendo «{n}» con DawVert…').replace('{n}', m.nombre || ''));
+  const hastaConv = aparte ? 0.35 : 0.9;
+  const aviso = m => {
+    ablEstado(T(ABL_FASES[m.que] || ABL_FASES.dawvert).replace('{n}', m.nombre || ''));
+    if (m.p != null) barra(hastaConv * m.p);
+  };
   let r;
   try {
     r = archivo
-      ? await ablPedir({ t: 'importar_bytes', nombre: archivo.name }, await archivo.arrayBuffer(), aviso, () => ABL_CANCELAR)
-      : await ablPedir({ t: 'importar', titulo: T('Elige el set de Ableton Live que quieres abrir en DAWning') }, null, aviso, () => ABL_CANCELAR);
+      ? await ablPedir({ t: 'importar_bytes', nombre: archivo.name, fuera: aparte }, await archivo.arrayBuffer(), aviso, () => ABL_CANCELAR)
+      : await ablPedir({ t: 'importar', fuera: aparte, titulo: T('Elige el set de Ableton Live que quieres abrir en DAWning') }, null, aviso, () => ABL_CANCELAR);
   } catch (e) {
     if (e.cancelado) { if ($('#ablEstado')) closeModal(); return; }
     ablEstado(e.message);
     const b = $('#ablCancelar'); if (b) b.style.display = 'none';
     return;
   }
+  barra(hastaConv);
+  /* Los audios, todos antes de abrir: cancelar aquí deja el proyecto de antes. */
+  const externos = new Map();
+  if (r.audios && r.audios.length) {
+    const total = r.audios.reduce((s, a) => s + (a.bytes || 0), 0) || 1;
+    const mb = x => (x / 1048576).toFixed(0);
+    let antes = 0;
+    try {
+      for (let i = 0; i < r.audios.length; i++) {
+        if (ABL_CANCELAR) throw Object.assign(new Error(T('Cancelado')), { cancelado: true });
+        const a = r.audios[i];
+        const pinta = hecho => {
+          ablEstado(T('Leyendo los audios: {i} de {n} ({a} de {b} MB)').replace('{i}', i + 1).replace('{n}', r.audios.length)
+            .replace('{a}', mb(antes + hecho)).replace('{b}', mb(total)));
+          barra(hastaConv + (0.95 - hastaConv) * (antes + hecho) / total);
+        };
+        pinta(0);
+        externos.set(a.ruta, await ablAudio(a, h => pinta(h), () => ABL_CANCELAR));
+        antes += a.bytes || 0;
+      }
+    } catch (e) {
+      if (e.cancelado) { if ($('#ablEstado')) closeModal(); return; }
+      ablEstado(T('No se pudo leer un audio del set: ') + e.message);
+      const b = $('#ablCancelar'); if (b) b.style.display = 'none';
+      return;
+    }
+  }
+  barra(0.96);
   ablEstado(T('Abriendo «{n}»…').replace('{n}', r.nombre));
+  { const b = $('#ablCancelar'); if (b) b.style.display = 'none'; }
+  await new Promise(ok => setTimeout(ok, 30));        // que se vea antes de montar
   let res;
-  try { res = await dawprojectAbrir(r.datos, r.nombre + '.dawproject'); }
+  try {
+    res = await dawprojectAbrir(r.datos, r.nombre + '.dawproject', externos.size ? {
+      bytes: async ruta => { const f = externos.get(ruta); return f ? new Uint8Array(await f.arrayBuffer()) : null; },
+      blob: async ruta => { const f = externos.get(ruta); return f ? { f } : null; }
+    } : null);
+  }
   catch (e) { ablEstado(T('No se pudo abrir: ') + e.message); return; }
-  const lineas = res.informe.map(([k, v]) => `<li>${T(k)}: <span translate="no">${ablLimpio(v)}</span></li>`);
+  barra(1);
+  const lineas = res.informe.filter(([k]) => !(externos.size && k === 'Audios que no van dentro del archivo'))
+    .map(([k, v]) => `<li>${T(k)}: <span translate="no">${ablLimpio(v)}</span></li>`);
   if (r.faltan) lineas.push(`<li>${T('Audios del set que no están en este Mac')}: ${r.faltan}</li>`);
   if (r.pluginsFuera) lineas.push(`<li>${T('Plugins dentro de racks de Live de varias ramas o de baterías: no entran')}: ${r.pluginsFuera}</li>`);   // (PLUGINS A LIVE)
+  if (r.racks) lineas.push(`<li>${T('Racks de Live de varias ramas y baterías: sus dispositivos no entran')}: ${r.racks}</li>`);
+  (r.avisos || []).forEach(a => lineas.push(`<li>${ablLimpio(T(a))}</li>`));
   if (res.faltan.length) lineas.push(`<li>${T('Audios que faltan')}: <span translate="no">${ablLimpio(res.faltan.join(', '))}</span></li>`);
   (P._avisos || []).forEach(a => lineas.push('<li>' + a + '</li>')); P._avisos = null;
   if (lineas.length) modal('Importado de Ableton Live', `<div class="iomsg" style="margin:0">

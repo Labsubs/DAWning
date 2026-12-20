@@ -10,7 +10,7 @@
 //   4. el número de globales de la página no crece: TOPE baja a mano cuando se encierra algo más.
 // Uso: node probar_globales.mjs dawning.html
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { createRequire } from 'node:module';
-const TOPE = 3862;                 // globales de la página el 19-dic-2026 (+2 calentarArranque, calentarFin: EL PLAY DE CALENTAR; +4 invalidarOculto, aLaVista, zoomHEn, zoomAnclar; +1 pintarSeleccion; +3 de AAF: AAF, importarAAF, exportarAAFDialogo; +1 laiTL, LoopAI fuera del Mac; +1 VIGIA; +1 obreroDeTexto; +1 ACERCA; 5.639 antes de encerrar; 4.542 tras las 98 primeras partes; 3.866 tras otras 93)
+const TOPE = 3864;                 // globales de la página el 19-dic-2026 (+2 firmaRet, firmaPartes: UN CAMBIO, SU PISTA; +2 calentarArranque, calentarFin: EL PLAY DE CALENTAR; +4 invalidarOculto, aLaVista, zoomHEn, zoomAnclar; +1 pintarSeleccion; +3 de AAF: AAF, importarAAF, exportarAAFDialogo; +1 laiTL, LoopAI fuera del Mac; +1 VIGIA; +1 obreroDeTexto; +1 ACERCA; 5.639 antes de encerrar; 4.542 tras las 98 primeras partes; 3.866 tras otras 93)
 const SABIDOS = new Set(['stop']); // `stop()` del transporte tapa window.stop desde siempre
 const html = path.resolve(process.argv[2] || 'dawning.html');
 let n = 0; const fallos = [];

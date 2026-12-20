@@ -406,9 +406,10 @@ function arrastrarPistas(e, i, colapsarSiNoMueve) {
       P.tracks = nuevo;
       V.selTrack = clamp(P.tracks.findIndex(t => idsMovidos.has(t.id)), 0, P.tracks.length - 1);
       /* El grafo no cambia de forma —las mismas pistas, los mismos
-         dispositivos—, pero el orden decide en qué orden se conectan los
-         grupos, así que se reconstruye. */
-      E.rebuild(); renderAll();
+         dispositivos—: el orden sólo decide en qué orden se suman las pistas
+         en su grupo, y eso no se oye. Ya no se reconstruye (UN CAMBIO, SU
+         PISTA; con una Drum Aux, sí: el pad se lo queda la primera). */
+      E.rehacer(); renderAll();
       toast(mover.length === 1 ? `«${mover[0].name}» movida` : `${mover.length} pistas movidas`);
     }
   });

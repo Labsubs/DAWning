@@ -1274,8 +1274,13 @@ function pushPantallaModelo() {
   }
   const tabs = pushTabs(), tab = tabs[PUSH.tab] || tabs[0];
   tabs.slice(0, PUSH_N).forEach((x, i) => { m.arriba[i] = { t: T(x.n), sel: x === tab }; });
-  m.izq = T(tab.n);
+  /* Sin rótulo del modo (20-dic-2026, Lord Labsubs): la pestaña ya sale
+     resaltada arriba, así que la línea de lectura sobra y su sitio se lo
+     llevan el fader, los medidores y los mandos. El MÁSTER pasa al hueco de
+     la derecha de la fila de arriba; con ocho pestañas no hay hueco y se queda
+     en su línea. */
   m.der = T('MÁSTER') + ' ' + mcuTextoValor(pushEnc(8)); m.derToque = !!PUSH.toque[8];
+  m.derArriba = tabs.length < PUSH_N;
   for (let i = 0; i < PUSH_N; i++) {
     const o = pushEnc(i); if (!o || !o.l) continue;
     const extra = { bip: tab.k === 'pan' ? 0.5 : null };
@@ -1301,12 +1306,18 @@ function pushPantallaModelo() {
 /* El volumen de Mix, como fader: una ranura vertical con la tapa donde está el valor y la marca
    de 0 dB, y al lado los medidores L y R, anchos. Va debajo de la cifra; las ranuras de los
    medidores salen siempre, para que nada salte al arrancar el transporte. */
-function pushFaderDibujar(g, N, x, c, y1) {
-  const top = 74, bot = y1 - 12, h = bot - top, col = c.col || N.ambar, est = FADER_ACTUAL;
+function pushFaderDibujar(g, N, x, c, y1, top = 74) {
+  const bot = y1 - 12, h = bot - top, col = c.col || N.ambar, est = FADER_ACTUAL;
   const xf = x + 24, f = clamp(+c.f || 0, 0, 1), yc = bot - f * h, yr = Math.round(yc);
   const rr = (a, b, w, hh, r) => { g.beginPath(); if (g.roundRect) g.roundRect(a, b, w, hh, r); else g.rect(a, b, w, hh); };
+  /* RELIEVE (20-dic-2026, como en DAWning): la tapa echa sombra hacia abajo y
+     tiene volumen —claro arriba, oscuro abajo—; la luz viene de arriba. */
   const cap = (w, hh, r, rell, borde, bw) => {
-    rr(xf - w / 2, yr - hh / 2, w, hh, r); g.fillStyle = rell; g.fill();
+    g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 3; g.shadowOffsetY = 1.5;
+    rr(xf - w / 2, yr - hh / 2, w, hh, r); g.fillStyle = rell; g.fill(); g.restore();
+    const vg = g.createLinearGradient(0, yr - hh / 2, 0, yr + hh / 2);
+    vg.addColorStop(0, 'rgba(255,255,255,.24)'); vg.addColorStop(.45, 'rgba(255,255,255,0)'); vg.addColorStop(1, 'rgba(0,0,0,.3)');
+    rr(xf - w / 2, yr - hh / 2, w, hh, r); g.fillStyle = vg; g.fill();
     if (borde) { rr(xf - w / 2 + bw / 2, yr - hh / 2 + bw / 2, w - bw, hh - bw, Math.max(0, r - bw / 2)); g.strokeStyle = borde; g.lineWidth = bw; g.stroke(); }
   };
   if (c.cero != null) { const y0db = Math.round(bot - c.cero * h); g.fillStyle = N.tintaTenue; g.fillRect(xf - 14, y0db, 5, 1); g.fillRect(xf + 9, y0db, 5, 1); }
@@ -1348,8 +1359,8 @@ const cw0 = () => PUSH_PW / PUSH_N;
 /* El mando de cada columna, en el ESTILO que esté puesto en Apariencia ▸ Estilo de mandos
    (`MANDO_ACTUAL`). Las medidas son las del `viewBox` de 100 de `mandoPiezas`, a escala `k`:
    el anillo de fábrica sigue siendo de 22 de radio y 4 de grueso, y los cinco ocupan la misma caja. */
-function pushMandoDibujar(g, N, cx, cy, c) {
-  const est = MANDO_ACTUAL, k = 0.48, f = c.f, col = c.col || N.ambar, rad = d => (d - 90) * Math.PI / 180;
+function pushMandoDibujar(g, N, cx, cy, c, k = 0.48) {
+  const est = MANDO_ACTUAL, f = c.f, col = c.col || N.ambar, rad = d => (d - 90) * Math.PI / 180;
   const A0 = KNOB_A0, A1 = KNOB_A0 + KNOB_SWEEP, ang = A0 + f * KNOB_SWEEP;
   const aBip = c.bip != null ? A0 + c.bip * KNOB_SWEEP : null;
   const arco = (d0, d1, r, w, color) => {
@@ -1366,6 +1377,19 @@ function pushMandoDibujar(g, N, cx, cy, c) {
     if (rell) { g.fillStyle = rell; g.fill(); }
     if (filete) { g.lineWidth = 1; g.strokeStyle = filete; g.stroke(); }
   };
+  /* RELIEVE (20-dic-2026, como en DAWning): lo que se levanta del panel echa
+     sombra hacia abajo (`sombra`, antes de pintarlo) y tiene volumen con la luz
+     de arriba (`volumen`, encima). No gira con el mando. */
+  const sombra = (r, alfa) => {
+    g.save(); g.shadowColor = 'rgba(0,0,0,' + alfa + ')'; g.shadowBlur = 3; g.shadowOffsetY = 1.5;
+    g.beginPath(); g.arc(cx, cy, r * k - .5, 0, 6.2832); g.fillStyle = '#000'; g.fill(); g.restore();
+  };
+  const volumen = (r, luz) => {
+    const vg = g.createLinearGradient(0, cy - r * k, 0, cy + r * k);
+    vg.addColorStop(0, 'rgba(255,255,255,' + luz + ')'); vg.addColorStop(.45, 'rgba(255,255,255,0)');
+    vg.addColorStop(.6, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.32)');
+    g.beginPath(); g.arc(cx, cy, r * k, 0, 6.2832); g.fillStyle = vg; g.fill();
+  };
   const raya = (r1, r2, w, color) => {
     const a = rad(ang), co = Math.cos(a), si = Math.sin(a);
     g.lineWidth = w * k; g.lineCap = 'round'; g.strokeStyle = color;
@@ -1374,7 +1398,7 @@ function pushMandoDibujar(g, N, cx, cy, c) {
   };
   if (est === 'tapa') {
     lleno(46, 7);
-    disco(33, N.alto, N.borde);
+    sombra(33, .6); disco(33, N.alto, N.borde); volumen(33, .2);
     raya(9.2, 30.4, 6, N.tinta);
   } else if (est === 'corona') {
     const n = 14, R = 41;
@@ -1384,21 +1408,21 @@ function pushMandoDibujar(g, N, cx, cy, c) {
       g.fillStyle = enc ? col : N.pista;
       g.beginPath(); g.arc(cx + R * k * Math.cos(rad(d)), cy + R * k * Math.sin(rad(d)), 3.2, 0, 6.2832); g.fill();
     }
-    disco(25, null, N.borde);
+    disco(25, null, N.borde); volumen(25, .2);
     g.fillStyle = N.tinta; g.beginPath(); g.arc(cx + 17 * k * Math.cos(rad(ang)), cy + 17 * k * Math.sin(rad(ang)), 2.4, 0, 6.2832); g.fill();
   } else if (est === 'consola') {
     const fijos = [A0, A1].concat(aBip != null ? [0] : []);
     g.fillStyle = N.tintaDim;
     fijos.forEach(d => { g.beginPath(); g.arc(cx + 47.5 * k * Math.cos(rad(d)), cy + 47.5 * k * Math.sin(rad(d)), 1.4, 0, 6.2832); g.fill(); });
-    disco(42, N.cuerpo, null);
+    sombra(42, .6); disco(42, N.cuerpo, null); volumen(42, .2);
     const perim = 2 * Math.PI * 37.75 * k;      // el moleteado: veinte muescas
     g.save(); g.setLineDash([0.19 * perim / 20, 0.81 * perim / 20]); g.lineWidth = 5.5 * k; g.strokeStyle = N.moleteado;
     g.beginPath(); g.arc(cx, cy, 37.75 * k, 0, 6.2832); g.stroke(); g.restore();
-    disco(23.5, col, null);
+    sombra(24, .5); disco(23.5, col, null); volumen(23.5, .3);
     raya(5, 41, 5, N.raya);
   } else if (est === 'estudio') {
-    disco(48.75, N.falda, N.filete);
-    disco(29, col, null);
+    sombra(48.75, .6); disco(48.75, N.falda, N.filete); volumen(48.75, .2);
+    sombra(29.5, .5); disco(29, col, null); volumen(29, .3);
     g.globalAlpha = 0.28; disco(18, null, N.raya); g.globalAlpha = 1;
     raya(31, 45.25, 5.5, N.raya);
   } else {
@@ -1437,13 +1461,22 @@ function pushPantallaDibujar(g, m) {
      los clips ganan el sitio (11-nov-2026). */
   const ses = !!m.ses, yL = ses ? 9 : F + 9;
   g.fillStyle = N.borde; if (!ses) g.fillRect(0, F, W, 1); g.fillRect(0, H - F - 1, W, 1);
+  /* Sin nada que leer en la línea (el Mix, 20-dic-2026), la línea no se
+     dibuja y las columnas suben a ocupar su sitio. */
+  const justo = !ses && !m.izq && (!m.der || m.derArriba);
+  if (m.derArriba && m.der && !m.arriba[PUSH_N - 1]) {
+    g.font = '600 13px ' + N.sans; g.textAlign = 'center'; g.fillStyle = m.derToque ? N.tinta : N.tintaTenue;
+    g.fillText(pushRecortar(g, m.der, cw - 12), (PUSH_N - 1) * cw + cw / 2, F / 2);
+  }
   // la línea de lo que mandan los encoders
-  g.font = '11px ' + N.mono; g.textAlign = 'left'; g.fillStyle = N.tintaTenue;
-  g.fillText(pushRecortar(g, m.izq, W / 2 - 16), 8, yL);
-  g.textAlign = 'right'; g.fillStyle = m.derToque ? N.tinta : N.tintaTenue;
-  g.fillText(pushRecortar(g, m.der, W / 2 - 16), W - 8, yL);
+  if (!justo) {
+    g.font = '11px ' + N.mono; g.textAlign = 'left'; g.fillStyle = N.tintaTenue;
+    g.fillText(pushRecortar(g, m.izq, W / 2 - 16), 8, yL);
+    g.textAlign = 'right'; g.fillStyle = m.derToque ? N.tinta : N.tintaTenue;
+    if (!m.derArriba) g.fillText(pushRecortar(g, m.der, W / 2 - 16), W - 8, yL);
+  }
   // una columna por encoder
-  const y0 = F + 18, y1 = H - F - 2;
+  const y0 = justo ? F + 2 : F + 18, y1 = H - F - 2;
   for (let i = 0; i < PUSH_N; i++) {
     const c = m.cols[i], x = i * cw;
     if (i && !ses) { g.fillStyle = N.surco; g.fillRect(x, y0, 1, y1 - y0); }
@@ -1452,11 +1485,13 @@ function pushPantallaDibujar(g, m) {
     g.textAlign = 'center';
     if (c.n) { g.font = '12px ' + N.sans; g.fillStyle = N.tintaDim; g.fillText(pushRecortar(g, c.n, cw - 12), x + cw / 2, y0 + 9); }
     g.font = (c.toque ? '600 ' : '') + '15px ' + N.mono; g.fillStyle = N.tinta;
-    g.fillText(pushRecortar(g, c.v, cw - 12), x + cw / 2, y0 + (c.n ? 28 : 18));
+    const yV = y0 + (c.n ? 28 : justo ? 14 : 18);
+    g.fillText(pushRecortar(g, c.v, cw - 12), x + cw / 2, yV);
     if (m.onda || m.rollo) continue;      // con la onda o las notas del clip, sólo el nombre y el valor
     // el recorrido: tres cuartos de vuelta, en el estilo de mandos de la interfaz
-    if (c.fader) { pushFaderDibujar(g, N, x, c, y1); continue; }
-    pushMandoDibujar(g, N, x + cw / 2, y1 - 30, c);
+    if (c.fader) { pushFaderDibujar(g, N, x, c, y1, justo ? yV + 16 : 74); continue; }
+    if (justo) pushMandoDibujar(g, N, x + cw / 2, y1 - 33, c, 0.56);
+    else pushMandoDibujar(g, N, x + cw / 2, y1 - 30, c);
   }
   if (m.onda || m.rollo) pushOndaDibujar(g, m, N, PUSH_ONDA_X, y0 + 42, W - PUSH_ONDA_X, y1 - 2);
   if (m.listas) pushListasDibujar(g, m, N, cw, y0, y1);

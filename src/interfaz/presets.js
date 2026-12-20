@@ -232,7 +232,7 @@ function presetAplicar(dev, canal, pre, sinAviso) {
    plugin, o algo sin asa viva (congelado, recién creado), se monta de nuevo. */
 function presetVolcar(dev) {
   if (!E) return;
-  if (dwpEsPlugin(dev)) { E.rebuild(); return; }
+  if (dwpEsPlugin(dev)) { E.rehacerDev(dev); return; }      // UN CAMBIO, SU PISTA: sólo el plugin
   if (esRack(dev.type) && E.rehacerCadenas) E.rehacerCadenas();
   const h = manejadorDe(dev);
   if (!h || !h.set) { if (!esRack(dev.type)) E.rebuild(); return; }

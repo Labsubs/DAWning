@@ -507,7 +507,20 @@ ipcMain.on('motor-abrir', async (e, o) => {
   wc.postMessage('motor-puerto', { aparte }, [port1]);
   log('motor' + (aparte ? ' aparte' : '') + ': arrancado para', wc.getURL());
 });
-app.on('before-quit', () => { if (motor) try { motor.kill(); } catch (e) { globalThis.calla?.(e) } for (const m of APARTE) try { m.kill(); } catch (e) { globalThis.calla?.(e) } });
+/* (20-dic-2026) AL SALIR, EL MOTOR SE CIERRA COMO AL CAMBIAR DE APARATO, y
+   así deja en mac.log lo de cada hilo (lo ocupado, los bloques de plugin
+   perdidos) y «motor: cerrado · N bloques, N tarde». Antes se mataba en
+   before-quit y no quedaba nada. Se hace en will-quit, con las ventanas ya
+   cerradas (si el aviso de «sin guardar» cancela la salida, el motor sigue),
+   y con un plazo: cerrarMotor lo mata a los 2,5 s. Los de exportar, como
+   antes, se matan al empezar a salir. */
+let motorSaliendo = false;
+app.on('before-quit', () => { for (const m of APARTE) try { m.kill(); } catch (e) { globalThis.calla?.(e) } });
+app.on('will-quit', e => {
+  if (motorSaliendo || !motor) return;
+  motorSaliendo = true; e.preventDefault();
+  cerrarMotor().then(() => app.quit(), () => app.quit());
+});
 
 /* ---------------------------------- el medidor de la barra (6-dic-2026) ---- */
 /* Lo que la página no puede ver desde dentro: la CPU y la memoria de DAWning
@@ -599,15 +612,15 @@ ipcMain.handle('sistema', async (e, ruta) => {
     const pid = +c[0], ppid = +c[1];
     /* el ps y el ioreg de esta misma lectura no son DAWning */
     if (ppid === process.pid && /\/(ps|ioreg)$/.test(c.slice(4).join(' '))) continue;
-    fila.set(pid, { rss: +c[2] * 1024, cpu: segundosPs(c[3]) });
+    fila.set(pid, { rss: +c[2] * 1024, cpu: segundosPs(c[3]), pl: /dawning-plugin/.test(c.slice(4).join(' ')) });
     if (!hijos.has(ppid)) hijos.set(ppid, []);
     hijos.get(ppid).push(pid);
   }
-  let ram = 0, cpu = 0, procesos = 0;
+  let ram = 0, cpu = 0, cpuPl = 0, procesos = 0;      // (20-dic-2026) cpuPl: la de los ayudantes de plugins, aparte (el medidor la dice)
   const pila = [process.pid], vistos = new Set();
   while (pila.length) {
     const p = pila.pop(); if (vistos.has(p)) continue; vistos.add(p);
-    const f = fila.get(p); if (f) { ram += f.rss; cpu += f.cpu; procesos++; }
+    const f = fila.get(p); if (f) { ram += f.rss; cpu += f.cpu; procesos++; if (f.pl) cpuPl += f.cpu; }
     for (const h of hijos.get(p) || []) pila.push(h);
   }
   /* Cada disco físico: sus estadísticas (la línea "Statistics" del driver)
@@ -631,11 +644,12 @@ ipcMain.handle('sistema', async (e, ruta) => {
   if (SIS && t - SIS.t > 200) {
     const dt = (t - SIS.t) / 1000;
     r.cpu = Math.max(0, (cpu - SIS.cpu) / dt * 100);                 // % de UN núcleo: 2 núcleos llenos son 200
+    r.cpuPlugins = Math.max(0, (cpuPl - (SIS.cpuPl || 0)) / dt * 100); // lo mismo, sólo los plugins
     if (io) { r.disco = 0; r.discoOcupado = 0;                         // bytes/s y % del tiempo leyendo (con varias lecturas a la vez puede pasar de 100)
       for (const d of mios) { const a = SIS.discos[d], b = discos[d]; if (!a) continue;
         r.disco += Math.max(0, (b.b - a.b) / dt); r.discoOcupado = Math.max(r.discoOcupado, (b.t - a.t) / 1e9 / dt * 100); } }
   }
-  SIS = { t, cpu, discos };
+  SIS = { t, cpu, cpuPl, discos };
   return r;
 });
 

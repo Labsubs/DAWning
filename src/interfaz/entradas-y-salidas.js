@@ -183,7 +183,7 @@ function obCrearPistas(t, inp, todas) {
     n.arm = true;
     P.tracks.splice(at++, 0, n);
   });
-  E.rebuild(); applyMonitoring(); renderAll();
+  E.rehacer(); applyMonitoring(); renderAll();       // PISTAS EN CALIENTE: sólo las nuevas
   toast(T('{n} pistas de {x}, armadas').replace('{n}', gs.length).replace('{x}', m.nom), 4000);
 }
 Object.assign(EN, {

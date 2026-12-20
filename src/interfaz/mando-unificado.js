@@ -14,7 +14,13 @@ const KNOB_SWEEP = 270, KNOB_A0 = -135;
    puesto: así cambiar de estilo no repinta nada. Lo que GIRA va en `.m-gira`,
    que lee el ángulo de `--r`; lo que no gira —el cuerpo, la escala fija— va
    fuera. `n` es cuántos tramos tiene la Corona: 14 (quince puntos) desde 34 px
-   y 12 por debajo, donde quince se tocarían. */
+   y 12 por debajo, donde quince se tocarían.
+   RELIEVE (20-dic-2026, «más profundidad»): cuatro piezas más que no giran,
+   porque la luz viene siempre de arriba. `.m-volumen` va sobre el cuerpo y
+   debajo de lo que gira; `.m-sombra-tapa` es la sombra de la tapa de color de
+   Consola y Estudio, un círculo aparte porque un filtro puesto en algo que
+   gira giraría con él; `.m-volumen-tapa` y `.m-filo` van encima de todo. Los
+   degradados y filtros que usan los pone `relieveDefs` (Edición). */
 function coronaTramos(size) { return size >= 34 ? 14 : 12; }
 function mandoPiezas(size, bip, R) {
   const fijo = [KNOB_A0, KNOB_A0 + KNOB_SWEEP].concat(bip ? [0] : []).map(a => {
@@ -22,7 +28,9 @@ function mandoPiezas(size, bip, R) {
     return `<circle class="m m-fijo" cx="${(50 + 47.5 * Math.cos(r)).toFixed(2)}" cy="${(50 + 47.5 * Math.sin(r)).toFixed(2)}" r="2.8"></circle>`;
   }).join('');
   return { antes: fijo + '<circle class="m m-cuerpo" cx="50" cy="50" r="33"></circle>',
-    despues: `<path class="m m-corona m-pista" d="${knobArc(KNOB_A0, KNOB_A0 + KNOB_SWEEP, R)}" pathLength="${coronaTramos(size)}"></path>
+    despues: `<circle class="m m-volumen" cx="50" cy="50" r="33"></circle>
+        <circle class="m m-sombra-tapa" cx="50" cy="51.5" r="24"></circle>
+        <path class="m m-corona m-pista" d="${knobArc(KNOB_A0, KNOB_A0 + KNOB_SWEEP, R)}" pathLength="${coronaTramos(size)}"></path>
         <path class="m m-corona m-luz" d=""></path>
         <g class="m m-gira">
           <circle class="m m-moleteado" cx="50" cy="50" r="37.75" pathLength="20"></circle>
@@ -32,7 +40,9 @@ function mandoPiezas(size, bip, R) {
           <circle class="m m-punto" cx="50" cy="33" r="5"></circle>
           <line class="m m-raya-cons" x1="50" y1="45" x2="50" y2="9"></line>
           <line class="m m-raya-est" x1="50" y1="19" x2="50" y2="4.75"></line>
-        </g>` };
+        </g>
+        <circle class="m m-volumen-tapa" cx="50" cy="50" r="23.5"></circle>
+        <circle class="m m-filo" cx="50" cy="50" r="32"></circle>` };
 }
 function knobArc(a0, a1, r) {
   const pol = (deg) => { const a = (deg - 90) * Math.PI / 180; return [50 + r * Math.cos(a), 50 + r * Math.sin(a)]; };

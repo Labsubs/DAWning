@@ -51,7 +51,7 @@ if (process.env.DAWNING_TRAZA_V8 === '1') for (const f of ['--trace-opt', '--tra
    DAWNING_WASM_PEREZOSO=1 (también en motor-env.txt) lo deja como antes. */
 if (process.env.DAWNING_WASM_PEREZOSO !== '1') v8.setFlagsFromString('--no-wasm-lazy-compilation');
 const path = require('path');
-const { lanzarHilos, compartir, mandar } = require(path.join(__dirname, 'lanzar.js'));
+const { lanzarHilos, compartir, juntar, mandar } = require(path.join(__dirname, 'lanzar.js'));
 const { Grabador } = require(path.join(__dirname, 'grabador.js'));
 /* Los núcleos de rendimiento del Mac (en un Intel, que no los distingue, la
    mitad de los hilos lógicos: los núcleos físicos). Son lo más que se puede
@@ -214,7 +214,10 @@ async function abrir(o) {
      por el aparato (ni las salidas directas ni la escucha previa, que no
      pasan por el máster): el addon calcula igual y copia ceros. */
   const GAN = process.env.DAWNING_GANANCIA != null && process.env.DAWNING_GANANCIA !== '' ? +process.env.DAWNING_GANANCIA : 1;
-  try { info = A.abrir(dev.id, o.buffer || 128, o.sr || 0, 1, GAN); }
+  /* (20-dic-2026) el búfer pedido, no más de lo que dice el aparato (con 4096 guardado y otro aparato) */
+  const bPide = Math.max(1, Math.min(o.buffer || 128, dev.bufferMax > 0 ? dev.bufferMax : 1 << 30));
+  if (bPide !== (o.buffer || 128)) log('motor: ' + dev.nombre + ' llega a ' + dev.bufferMax + ' muestras: buffer ' + bPide + ' en vez de ' + o.buffer);
+  try { info = A.abrir(dev.id, bPide, o.sr || 0, 1, GAN); }
   catch (e) { aPagina({ t: 'fallo', e: dev.nombre + ': ' + (e.message || e) }); return; }
   DEV = dev; INFO = info;
   log('motor: ' + dev.nombre + ' · buffer ' + info.buffer + ' · ' + info.frecuencia + ' Hz · ida y vuelta ' + info.idaVueltaMs.toFixed(2) + ' ms · workgroup ' + info.workgroup + (GAN === 1 ? '' : ' · ganancia de salida ' + GAN));
@@ -243,7 +246,8 @@ async function abrir(o) {
     idaVueltaMs: info.idaVueltaMs, hilos: NH, nucleos: nucleosRendimiento(), adelanto: L.adelanto || 0, pedida: o.sr || 0, frecuencias: dev.frecuencias || [], bufferMin: dev.bufferMin, bufferMax: dev.bufferMax,
     grabador: 1,       // (6g) graba al disco (grabador.js): la página usa el nodo `grabador`
     aparatosEntrada: typeof A.abrirEntrada === 'function' ? 1 : 0,   // (6k) lee otros aparatos (abrirAparato)
-    midiNativo: typeof A.midiAbrir === 'function' ? 1 : 0 });         // (6y) toca él las notas del teclado (midiRutas)
+    midiNativo: typeof A.midiAbrir === 'function' ? 1 : 0,           // (6y) toca él las notas del teclado (midiRutas)
+    bufRef: 1 });      // (19-dic-2026) AUDIO COMPARTIDO: un lector de audio recibe el número de un `buf` (grafo.js, bufDeRef)
 }
 
 /* (6k, 5-dic-2026) LAS ENTRADAS DE OTROS APARATOS. Antes las leía el
@@ -341,7 +345,7 @@ function offline(o) {
     w.on('message', m => { if (m && m.log) log(m.log); else if (m && m.t === 'obrero') { } else aPagina(m); });
     w.on('error', e => { log('motor: un hilo de trabajo se ha caído:', String(e && e.stack || e)); aPagina({ t: 'fallo', e: 'un hilo de trabajo del motor se ha caído: ' + (e && e.message || e) }); });
   }
-  aPagina({ t: 'abierto', offline: true, B, sr, hilos: NH, nucleos: nucleosRendimiento() });
+  aPagina({ t: 'abierto', offline: true, B, sr, hilos: NH, nucleos: nucleosRendimiento(), bufRef: 1 });
 }
 
 async function cerrar() {
@@ -365,7 +369,7 @@ P.on('message', e => {
   if (m.puerto && e.ports && e.ports[0]) {
     pagina = e.ports[0];
     pagina.on('message', ev => {
-      const x = ev.data;
+      let x = ev.data;
       if (!x) return;
       if (x.o === 'abrir') return abrir(x);
       if (x.o === 'offline') return offline(x);
@@ -390,6 +394,8 @@ P.on('message', e => {
           .finally(() => { compilando--; });
         return;
       }
+      /* EL AUDIO GRANDE, POR TROZOS: se junta aquí, en memoria compartida (lanzar.js). */
+      x = juntar(x); if (!x) return;
       if (APARATOS.size) ponerAparato(x);                       // (6k)
       /* Con varios hilos, los búferes van en memoria compartida (lanzar.js). */
       const y = NH > 1 ? compartir(x) : x;

@@ -52,7 +52,8 @@ const midiSalidas = () => MIDI_ACC ? [...MIDI_ACC.outputs.values()] : [];
 function midiPuertoActivar(id, on) {
   if (on) MIDI_OUT_ON.add(id); else MIDI_OUT_ON.delete(id);
   try { localStorage.setItem('dawning.midiOut', JSON.stringify([...MIDI_OUT_ON])); } catch (e) { globalThis.calla?.(e) }
-  if (typeof E !== 'undefined' && E) E.rebuild();
+  /* UN CAMBIO, SU PISTA: sólo las pistas que tocan un aparato sin instrumento. */
+  if (typeof E !== 'undefined' && E) E.rehacer({ inst: P.tracks.filter(t => !t.inst && t.midiOut && t.midiOut.port).map(t => t.id) });
   renderAll();
 }
 /* El puerto de una pista, si existe y está activado; si no, null y la pista

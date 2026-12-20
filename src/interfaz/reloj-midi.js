@@ -154,7 +154,7 @@ function ponerSalidaMidi(t, port, ch, mpe) {
   const p = MIDI_ACC && MIDI_ACC.outputs.get(port);
   t.midiOut = { port, nom: p ? p.name : (t.midiOut && t.midiOut.nom) || '', ch: ch & 15 };
   if (mpe) t.midiOut.mpe = 1;   // la zona baja de MPE: ver la salida en MPE, en midiOutInst
-  E.rebuild(); renderAll();
+  E.rehacer({ inst: [t.id] }); renderAll();     // UN CAMBIO, SU PISTA
 }
 function itemsSalidaMidi(t) {
   const items = [];
@@ -175,7 +175,7 @@ function itemsSalidaMidi(t) {
         'Canal ' + (c + 1) + (esta && !t.midiOut.mpe && (Math.round(t.midiOut.ch || 0) & 15) === c ? '  ✓' : ''),
         () => ponerSalidaMidi(t, p.id, c)])], 1]);
   });
-  if (t.midiOut && t.midiOut.port) items.push('-', ['Sin salida MIDI', () => { H.push(); t.midiOut = null; E.rebuild(); renderAll(); }]);
+  if (t.midiOut && t.midiOut.port) items.push('-', ['Sin salida MIDI', () => { H.push(); t.midiOut = null; E.rehacer({ inst: [t.id] }); renderAll(); }]);
   return items;
 }
 function menuSalidaMidi(e, t) { menu(e, itemsSalidaMidi(t)); }

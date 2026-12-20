@@ -6,10 +6,12 @@ de Live 11, que es la que lee DawVert, con las rutas de las muestras resueltas.
   · Una muestra cuya ruta absoluta ya no existe se busca por su ruta relativa
     desde cada carpeta por encima del set: un proyecto movido de sitio o de
     disco sigue encontrando su audio.
+  · (1.10) Una muestra de un pack de Live (un Drum Rack o un Simpler de la
+    librería) se busca dentro del pack, en la librería de este ordenador.
   · Un set de Live 9 o 10 DawVert no lo lee: sale con el código 3 y
     «VERSION 9», para que el programa lo diga claro.
 Los pares «ruta=ruta» cambian un principio de ruta por otro (pruebas).
-Escribe «audio encontrado N sin encontrar M», en archivos."""
+Escribe «audio encontrado N sin encontrar M», en archivos, y «pistas P xml B»."""
 import gzip, html, os, re, sys
 
 src, dst = sys.argv[1], sys.argv[2]
@@ -43,6 +45,29 @@ while True:
         break
     d = n
 hallados, faltan = set(), set()   # por archivo: un set nombra varias veces la misma muestra
+# (1.10) Las muestras de los packs de Live —las de un Drum Rack o un Simpler de
+# la librería— se guardan con la ruta de la máquina donde se hizo el pack: se
+# buscan por su ruta dentro del pack, en la librería de Live de este ordenador.
+CASA = os.path.expanduser('~')
+
+
+RAICES = {}
+
+
+def raices_pack(pack):
+    if pack in RAICES:
+        return RAICES[pack]
+    import glob
+    # ABLETON_PACKS: más carpetas donde buscar (las pruebas)
+    r = [x for x in os.environ.get('ABLETON_PACKS', '').split(os.pathsep) if x]
+    if pack == 'Core Library':
+        r += glob.glob('/Applications/Ableton Live*.app/Contents/App-Resources/Core Library')
+        r += glob.glob(os.path.join(os.environ.get('PROGRAMDATA', 'C:\\ProgramData'), 'Ableton', 'Live*', 'Resources', 'Core Library'))
+    for base in (os.path.join(CASA, 'Music', 'Ableton'), os.path.join(CASA, 'Documents', 'Ableton')):
+        r.append(os.path.join(base, 'Factory Packs', pack))
+        r.append(os.path.join(base, 'User Library'))
+    RAICES[pack] = [x for x in r if os.path.isdir(x)]
+    return RAICES[pack]
 AUDIO = ('.wav', '.aif', '.aiff', '.flac', '.mp3', '.ogg')
 
 
@@ -69,6 +94,13 @@ def fileref(m):
             if os.path.exists(c):
                 hallados.add(p)
                 return blk.replace(ap.group(0), '<Path Value="%s"' % html.escape(c, quote=True))
+        pk = re.search(r'<LivePackName Value="([^"]*)"', blk)
+        if pk and pk.group(1):
+            for d in raices_pack(html.unescape(pk.group(1))):
+                c = os.path.normpath(os.path.join(d, r))
+                if os.path.exists(c):
+                    hallados.add(p)
+                    return blk.replace(ap.group(0), '<Path Value="%s"' % html.escape(c, quote=True))
     faltan.add(p)
     return blk
 
@@ -76,4 +108,6 @@ def fileref(m):
 x = re.sub(r'<FileRef>.*?</FileRef>', fileref, x, flags=re.S)
 with gzip.open(dst, 'wb') as f:
     f.write(x.encode('utf-8'))
-print('ok', dst, 'audio encontrado', len(hallados), 'sin encontrar', len(faltan - hallados))
+# (20-dic-2026) cuántas pistas y cuánto XML: con eso el programa estima por dónde va DawVert
+pistas = len(re.findall(r'<(?:AudioTrack|MidiTrack|GroupTrack|ReturnTrack)\b', x))
+print('ok', dst, 'audio encontrado', len(hallados), 'sin encontrar', len(faltan - hallados), 'pistas', pistas, 'xml', len(x))

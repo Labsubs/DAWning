@@ -355,7 +355,7 @@ async function rmpCargar(dev, origen) {
   H.push();
   dev.params.rmp = rmp;
   if (ins.pb > 0) dev.params.pb = Math.min(24, ins.pb);
-  E.rebuild(); renderAll();
+  E.rehacerDev(dev); renderAll();    // UN CAMBIO, SU PISTA: sólo su instrumento
   const nZ = zs.length, nM = new Set(zs.map(z => z.b)).size;
   let msg = ins.nom + ' → Romplakt · ' + nZ + ' ' + T('zonas') + ', ' + nM + ' ' + T('muestras');
   if (nDisco) msg += ' · ' + nDisco + ' ' + T('desde el disco');

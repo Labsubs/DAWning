@@ -63,7 +63,9 @@ const TD_TOKENS = ['--n0', '--n1', '--n2', '--n3', '--n4', '--n5', '--n6', '--n7
   '--red', '--red-hi', '--red-lo', '--verde', '--acid', '--fam-fx', '--fam-inst', '--fam-midi', '--sobre-acento', '--glow-amber', '--glow-red', '--sombra-2',
   /* los de los estilos de mandos y faders y los de las tiras del color de la pista */
   '--knob-trk', '--knob-cuerpo', '--knob-moleteado', '--knob-falda', '--knob-falda-filete', '--knob-raya',
-  '--fdc-canal', '--fdc-filete', '--fdc-apagado', '--tira-lavado', '--sobre-pista'];
+  '--fdc-canal', '--fdc-filete', '--fdc-apagado', '--tira-lavado', '--sobre-pista',
+  /* el RELIEVE de mandos y faders (20-dic-2026): Atari y Amiga los apagan */
+  '--rl-op', '--rl-sombra', '--rl-luz', '--rl-luz-2'];
 let TD_AJ = { on: false, sala: '', url: TD_URL_FAB, casa: '', aparatos: [] };
 try { Object.assign(TD_AJ, JSON.parse(localStorage.getItem('dawning.touchdawn') || '{}')); } catch (e) { globalThis.calla?.(e) }
 /* El código no se guarda (TOUCHDAWN · EMPAREJAR): el que hubiera de antes, fuera. */

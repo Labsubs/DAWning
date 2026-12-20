@@ -34,7 +34,7 @@ function nuevoVca(canales, nombre) {
   const v = newVca(nombre || 'VCA ' + (P.vcas.length + 1), P.vcas.length);
   P.vcas.push(v);
   canales.forEach(t => vcaUnir(t, v));
-  E.rebuild(); renderAll();
+  E.rehacer(); renderAll();          // UN CAMBIO, SU PISTA: sólo los canales que lo siguen
   toast(canales.length ? T('VCA creado con {n} canal(es)').replace('{n}', canales.length)
     : T('VCA creado · añade canales con el botón derecho en su cabecera o en la de cada pista'), 4000);
   return v;
@@ -50,7 +50,7 @@ function vcaConmutar(canales, v) {
   H.push();
   const todos = canales.every(t => (t.vcas || []).includes(v.id));
   canales.forEach(t => todos ? vcaSacar(t, v) : vcaUnir(t, v));
-  E.rebuild(); renderAll();
+  E.rehacer(); renderAll();
 }
 const vcaPunto = c => '<span class="cdot" style="background:' + colPista(c) + '"></span>';
 /* El submenú «VCA ▸» de un canal o de una selección. Los nombres de los VCA
@@ -97,7 +97,7 @@ function vcaEliminar(v) {
     const k = P.vcas.indexOf(v);
     if (k >= 0) P.vcas.splice(k, 1);
     if (V.selKind === 'vca') { V.selKind = 'trk'; V.selTrack = clamp(V.selTrack, 0, Math.max(0, P.tracks.length - 1)); }
-    E.rebuild(); renderAll();
+    E.rehacer(); renderAll();
   };
   if (!ms.length || (Math.abs(+v.vol || 0) < 1e-9 && !hayAuto)) { quitar('soltar'); return; }
   modal(T('Eliminar el VCA') + ' «<span translate="no">' + mcpEsc(v.name) + '</span>»',

@@ -319,7 +319,7 @@ function hPanel(dev, defs, apply, layout) {
          que no tiene ninguna de las tres. */
       sel.title = T(secDef.fuente) + (secDef.nota ? ' · ' + T(secDef.nota) : '');
       sel.onchange = () => {
-        H.push(); dev.sc = sel.value || null; E.rebuild(); renderChain();
+        H.push(); dev.sc = sel.value || null; E.rehacerDev(dev); renderChain();
         toast(dev.sc ? T(secDef.fuente) + ': «' + ((P.tracks.concat(P.returns).find(x => x.id === dev.sc) || {}).name || '?') + '»'
           : T(secDef.interna || 'INTERNA'));
       };

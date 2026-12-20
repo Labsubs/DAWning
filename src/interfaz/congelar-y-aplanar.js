@@ -92,9 +92,17 @@ async function congRenderizar(t, aviso) {
   for (let i = r.length - 1; i >= i0 && i1 < 0; i--) for (let c = 0; c < nc; c++) if (Math.abs(chs[c][i]) > CONG_UMBRAL) { i1 = i; break; }
   /* Unos milisegundos de margen a cada lado: el anticlic del lector cae en
      silencio y no en el primer golpe. */
-  const s0 = Math.max(0, i0 - Math.round(0.01 * sr)), s1 = Math.min(r.length, i1 + 1 + Math.round(0.05 * sr));
-  const buf = new AudioBuffer({ length: s1 - s0, sampleRate: sr, numberOfChannels: nc });
-  for (let c = 0; c < nc; c++) buf.copyToChannel(chs[c].subarray(s0, s1), c);
+  let s0 = Math.max(0, i0 - Math.round(0.01 * sr)), s1 = Math.min(r.length, i1 + 1 + Math.round(0.05 * sr));
+  /* (20-dic-2026) Un render grande (más de 8 M de muestras: minutos de
+     pista) que casi no se recorta se queda tal cual, sin copiarlo: congelar
+     una pista de una hora tenía en la página dos copias de 1,4 GB (Labsubs,
+     con el proyecto de 200 pistas). Lo de delante y detrás es silencio. */
+  let buf;
+  if (r.length * nc > (1 << 23) && (s0 + r.length - s1) * 10 < r.length) { buf = r; s0 = 0; s1 = r.length; }
+  else {
+    buf = new AudioBuffer({ length: s1 - s0, sampleRate: sr, numberOfChannels: nc });
+    for (let c = 0; c < nc; c++) buf.copyToChannel(chs[c].subarray(s0, s1), c);
+  }
   const seg0 = tempoB2S(0) + s0 / sr;
   const a = tempoS2B(seg0);
   const len = tempoS2B(seg0 + (s1 - s0) / sr) - a;
@@ -218,7 +226,7 @@ async function congHacer(lista, modo) {
     V.selTrack = P.tracks.indexOf(nueva); V.selKind = 'trk';
     V.pistasSel.clear(); V.pistasSel.add(nueva.id);
   }
-  E.rebuild(); renderAll();
+  E.rehacer(); renderAll();          // UN CAMBIO, SU PISTA: sólo las que se congelan
   const n = hechos.length;
   toast(modo === 'cong' ? T(n === 1 ? 'Pista congelada' : '{n} pistas congeladas').replace('{n}', n)
     : T(n === 1 ? 'Pista aplanada' : '{n} pistas aplanadas').replace('{n}', n), 4000);
@@ -228,7 +236,7 @@ function congDescongelar(lista) {
   if (!lista.length) return;
   H.push();
   lista.forEach(t => { delete t.cong; });
-  E.rebuild(); renderAll();
+  E.rehacer(); renderAll();
   toast(T(lista.length === 1 ? 'Pista descongelada' : '{n} pistas descongeladas').replace('{n}', lista.length));
 }
 /* Las entradas del menú de la pista. Con varias, el rótulo lleva cuántas y va

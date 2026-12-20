@@ -90,10 +90,343 @@ index c0af8474..f2cfc83b 100644
  		self.time_float = time_float
  		self.time_ppq = time_ppq
  		self.timemarkers.change_timings(time_ppq, time_float)
+diff --git a/objects/file_proj/_ableton/audioclip.py b/objects/file_proj/_ableton/audioclip.py
+index 0273b8e3..a8b495a8 100644
+--- a/objects/file_proj/_ableton/audioclip.py
++++ b/objects/file_proj/_ableton/audioclip.py
+@@ -14,10 +14,10 @@ class ableton_AudioClip:
+ 		self.Loop = ableton_Loop(xmltag)
+ 		self.Name = get_value(xmltag, 'Name', '')
+ 		self.Annotation = get_value(xmltag, 'Annotation', '')
+-		self.Color = int(get_value(xmltag, 'Color', 2))
++		self.Color = entero(get_value(xmltag, 'Color', 2))
+ 
+-		self.LaunchMode = int(get_value(xmltag, 'LaunchMode', 0))
+-		self.LaunchQuantisation = int(get_value(xmltag, 'LaunchQuantisation', 0))
++		self.LaunchMode = entero(get_value(xmltag, 'LaunchMode', 0))
++		self.LaunchQuantisation = entero(get_value(xmltag, 'LaunchQuantisation', 0))
+ 		from objects.file_proj._ableton.automation import ableton_RemoteableTimeSignature
+ 		if xmltag:
+ 			x_TimeSignature = xmltag.findall('TimeSignature')[0]
+@@ -35,25 +35,25 @@ class ableton_AudioClip:
+ 		self.Ram = get_bool(xmltag, 'Ram', False)
+ 		self.GrooveSettings = ableton_GrooveSettings(xmltag)
+ 		self.Disabled = get_bool(xmltag, 'Disabled', False)
+-		self.VelocityAmount = int(get_value(xmltag, 'VelocityAmount', 0))
++		self.VelocityAmount = entero(get_value(xmltag, 'VelocityAmount', 0))
+ 		self.FollowAction = ableton_FollowAction(xmltag)
+ 		self.Grid = ableton_Grid(xmltag, 'Grid')
+ 		self.FreezeStart = float(get_value(xmltag, 'FreezeStart', 0))
+ 		self.FreezeEnd = float(get_value(xmltag, 'FreezeEnd', 0))
+ 		self.IsWarped = get_bool(xmltag, 'IsWarped', True)
+-		self.TakeId = int(get_value(xmltag, 'TakeId', 1))
++		self.TakeId = entero(get_value(xmltag, 'TakeId', 1))
+ 		self.SampleRef = ableton_SampleRef(xmltag)
+ 		self.Onsets = ableton_Onsets(xmltag.findall('Onsets')[0] if xmltag else None)
+ 
+-		self.WarpMode = int(get_value(xmltag, 'WarpMode', 0))
++		self.WarpMode = entero(get_value(xmltag, 'WarpMode', 0))
+ 		self.GranularityTones = float(get_value(xmltag, 'GranularityTones', 30))
+ 		self.GranularityTexture = float(get_value(xmltag, 'GranularityTexture', 65))
+ 		self.FluctuationTexture = float(get_value(xmltag, 'FluctuationTexture', 25))
+-		self.TransientResolution = int(get_value(xmltag, 'TransientResolution', 6))
+-		self.TransientLoopMode = int(get_value(xmltag, 'TransientLoopMode', 2))
+-		self.TransientEnvelope = int(get_value(xmltag, 'TransientEnvelope', 100))
++		self.TransientResolution = entero(get_value(xmltag, 'TransientResolution', 6))
++		self.TransientLoopMode = entero(get_value(xmltag, 'TransientLoopMode', 2))
++		self.TransientEnvelope = entero(get_value(xmltag, 'TransientEnvelope', 100))
+ 		self.ComplexProFormants = float(get_value(xmltag, 'ComplexProFormants', 100))
+-		self.ComplexProEnvelope = int(get_value(xmltag, 'ComplexProEnvelope', 128))
++		self.ComplexProEnvelope = entero(get_value(xmltag, 'ComplexProEnvelope', 128))
+ 		self.Sync = get_bool(xmltag, 'Sync', True)
+ 		self.HiQ = get_bool(xmltag, 'HiQ', True)
+ 		self.Fade = get_bool(xmltag, 'Fade', True)
+@@ -62,7 +62,7 @@ class ableton_AudioClip:
+ 		self.PitchFine = float(get_value(xmltag, 'PitchFine', 0))
+ 		self.SampleVolume = float(get_value(xmltag, 'SampleVolume', 1))
+ 		self.MarkerDensity = float(get_value(xmltag, 'MarkerDensity', 2))
+-		self.AutoWarpTolerance = int(get_value(xmltag, 'AutoWarpTolerance', 4))
++		self.AutoWarpTolerance = entero(get_value(xmltag, 'AutoWarpTolerance', 4))
+ 		self.WarpMarkers = get_list(xmltag, 'WarpMarkers', 'WarpMarker', ableton_WarpMarker)
+ 		self.SavedWarpMarkersForStretched = get_list(xmltag, 'SavedWarpMarkersForStretched', 'WarpMarker', ableton_WarpMarker)
+ 		self.MarkersGenerated = get_bool(xmltag, 'MarkersGenerated', False)
+diff --git a/objects/file_proj/_ableton/automation.py b/objects/file_proj/_ableton/automation.py
+index b3506484..db222860 100644
+--- a/objects/file_proj/_ableton/automation.py
++++ b/objects/file_proj/_ableton/automation.py
+@@ -21,7 +21,7 @@ class ableton_ReceiveTarget:
+ 			xm_ReceiveTarget = xmltag.findall(self.name)
+ 			if xm_ReceiveTarget:
+ 				self.exists = True
+-				self.lock = int(get_value(xm_ReceiveTarget[0], 'LockEnvelope', 0))
++				self.lock = entero(get_value(xm_ReceiveTarget[0], 'LockEnvelope', 0))
+ 				self.id = xm_ReceiveTarget[0].get('Id')
+ 
+ 	def set_id(self, autoid):
+@@ -44,10 +44,10 @@ class ableton_ReceiveTarget:
+ class ableton_AutomationLane:
+ 	__slots__ = ['SelectedDevice','SelectedEnvelope','IsContentSelectedInDocument','LaneHeight']
+ 	def __init__(self, xmltag):
+-		self.SelectedDevice = int(get_value(xmltag, 'SelectedDevice', 0))
+-		self.SelectedEnvelope = int(get_value(xmltag, 'SelectedEnvelope', 0))
++		self.SelectedDevice = entero(get_value(xmltag, 'SelectedDevice', 0))
++		self.SelectedEnvelope = entero(get_value(xmltag, 'SelectedEnvelope', 0))
+ 		self.IsContentSelectedInDocument = get_bool_multi(xmltag, ['IsContentSelectedInDocument', 'IsContentSelected'], False)
+-		self.LaneHeight = int(get_value(xmltag, 'LaneHeight', 68))
++		self.LaneHeight = entero(get_value(xmltag, 'LaneHeight', 68))
+ 		# 11: IsContentSelectedInDocument
+ 		# 10: IsContentSelected
+ 
+@@ -104,7 +104,7 @@ class ableton_EnumEvent:
+ 	__slots__ = ['Time','Value']
+ 	def __init__(self, xmltag):
+ 		self.Time = float(xmltag.get('Time')) if xmltag != None else 0
+-		self.Value = int(xmltag.get('Value')) if xmltag != None else 0
++		self.Value = entero(xmltag.get('Value')) if xmltag != None else 0
+ 
+ 	def write(self, xmltag):
+ 		xmltag.set('Time', str(self.Time))
+@@ -129,7 +129,7 @@ class ableton_Automation:
+ 			x_ArrangerAutomation = xmltag.findall(self.name)[0]
+ 			x_Events = x_ArrangerAutomation.findall('Events')[0]
+ 			for x_Event in x_Events:
+-				event_id = int(x_Event.get('Id'))
++				event_id = entero(x_Event.get('Id'))
+ 				if x_Event.tag == 'AudioClip': self.Events.append([event_id, 'AudioClip', ableton_AudioClip(x_Event)])
+ 				if x_Event.tag == 'MidiClip': self.Events.append([event_id, 'MidiClip', ableton_MidiClip(x_Event)])
+ 				if x_Event.tag == 'FloatEvent': self.Events.append([event_id, 'FloatEvent', ableton_FloatEvent(x_Event)])
+@@ -156,7 +156,7 @@ class ableton_AutomationEnvelope:
+ 	def __init__(self, xmltag):
+ 		if xmltag:
+ 			x_EnvelopeTarget = xmltag.findall('EnvelopeTarget')[0]
+-			self.PointeeId = int(get_value(x_EnvelopeTarget, 'PointeeId', 0))
++			self.PointeeId = entero(get_value(x_EnvelopeTarget, 'PointeeId', 0))
+ 			self.Automation = ableton_Automation(xmltag, 'Automation')
+ 		else:
+ 			self.PointeeId = 0
+diff --git a/objects/file_proj/_ableton/clip.py b/objects/file_proj/_ableton/clip.py
+index 1105a9a2..c54ea10d 100644
+--- a/objects/file_proj/_ableton/clip.py
++++ b/objects/file_proj/_ableton/clip.py
+@@ -23,8 +23,8 @@ class ableton_ScrollerTimePreserver:
+ class ableton_RemoteableTimeSignature:
+ 	__slots__ = ['Numerator','Denominator','Time']
+ 	def __init__(self, xmltag):
+-		self.Numerator = int(get_value(xmltag, 'Numerator', 4))
+-		self.Denominator = int(get_value(xmltag, 'Denominator', 4))
++		self.Numerator = entero(get_value(xmltag, 'Numerator', 4))
++		self.Denominator = entero(get_value(xmltag, 'Denominator', 4))
+ 		self.Time = float(get_value(xmltag, 'Time', 0))
+ 
+ 	def write(self, xmltag):
+@@ -77,10 +77,10 @@ class ableton_Grid:
+ 			x_Grid = xmltag.findall(name)
+ 			if x_Grid:
+ 				x_Grid = x_Grid[0]
+-				self.FixedNumerator = int(get_value(x_Grid, 'FixedNumerator', 1))
+-				self.FixedDenominator = int(get_value(x_Grid, 'FixedDenominator', 16))
+-				self.GridIntervalPixel = int(get_value(x_Grid, 'GridIntervalPixel', 20))
+-				self.Ntoles = int(get_value(x_Grid, 'Ntoles', 2))
++				self.FixedNumerator = entero(get_value(x_Grid, 'FixedNumerator', 1))
++				self.FixedDenominator = entero(get_value(x_Grid, 'FixedDenominator', 16))
++				self.GridIntervalPixel = entero(get_value(x_Grid, 'GridIntervalPixel', 20))
++				self.Ntoles = entero(get_value(x_Grid, 'Ntoles', 2))
+ 				self.SnapToGrid = get_bool(x_Grid, 'SnapToGrid', True)
+ 				self.Fixed = get_bool(x_Grid, 'Fixed', True)
+ 
+@@ -111,15 +111,15 @@ class ableton_FollowAction:
+ 			x_FollowAction = xmltag.findall('FollowAction')
+ 			if x_FollowAction:
+ 				x_FollowAction = x_FollowAction[0]
+-				self.FollowTime = int(get_value(x_FollowAction, 'FollowTime', 4))
++				self.FollowTime = entero(get_value(x_FollowAction, 'FollowTime', 4))
+ 				self.IsLinked = get_bool(x_FollowAction, 'IsLinked', True)
+-				self.LoopIterations = int(get_value(x_FollowAction, 'LoopIterations', 1))
+-				self.FollowActionA = int(get_value(x_FollowAction, 'FollowActionA', 4))
+-				self.FollowActionB = int(get_value(x_FollowAction, 'FollowActionB', 0))
+-				self.FollowChanceA = int(get_value(x_FollowAction, 'FollowChanceA', 100))
+-				self.FollowChanceB = int(get_value(x_FollowAction, 'FollowChanceB', 0))
+-				self.JumpIndexA = int(get_value(x_FollowAction, 'JumpIndexA', 1))
+-				self.JumpIndexB = int(get_value(x_FollowAction, 'JumpIndexB', 1))
++				self.LoopIterations = entero(get_value(x_FollowAction, 'LoopIterations', 1))
++				self.FollowActionA = entero(get_value(x_FollowAction, 'FollowActionA', 4))
++				self.FollowActionB = entero(get_value(x_FollowAction, 'FollowActionB', 0))
++				self.FollowChanceA = entero(get_value(x_FollowAction, 'FollowChanceA', 100))
++				self.FollowChanceB = entero(get_value(x_FollowAction, 'FollowChanceB', 0))
++				self.JumpIndexA = entero(get_value(x_FollowAction, 'JumpIndexA', 1))
++				self.JumpIndexB = entero(get_value(x_FollowAction, 'JumpIndexB', 1))
+ 				self.FollowActionEnabled = get_bool(x_FollowAction, 'FollowActionEnabled', False)
+ 
+ 	def write(self, xmltag):
+diff --git a/objects/file_proj/_ableton/device.py b/objects/file_proj/_ableton/device.py
+index 79dea6e2..ed73f5aa 100644
+--- a/objects/file_proj/_ableton/device.py
++++ b/objects/file_proj/_ableton/device.py
+@@ -10,13 +10,13 @@ class ableton_Device:
+ 		self.params = ableton_paramset()
+ 		self.LomId = ableton_LomId(xmltag)
+ 		self.name = xmltag.tag if xmltag else 'noname'
+-		self.id = int(xmltag.get('Id')) if xmltag else 0
++		self.id = entero(xmltag.get('Id')) if xmltag else 0
+ 		self.IsExpanded = get_bool(xmltag, 'IsExpanded', True)
+ 		self.On = ableton_Param(xmltag, 'On', 'bool')
+-		self.ModulationSourceCount = int(get_value(xmltag, 'ModulationSourceCount', 0))
++		self.ModulationSourceCount = entero(get_value(xmltag, 'ModulationSourceCount', 0))
+ 		self.Pointee = get_pointee(xmltag, proj_ableton.counter_unused_id)
+-		self.LastSelectedTimeableIndex = int(get_value(xmltag, 'LastSelectedTimeableIndex', 0))
+-		self.LastSelectedClipEnvelopeIndex = int(get_value(xmltag, 'LastSelectedClipEnvelopeIndex', 0))
++		self.LastSelectedTimeableIndex = entero(get_value(xmltag, 'LastSelectedTimeableIndex', 0))
++		self.LastSelectedClipEnvelopeIndex = entero(get_value(xmltag, 'LastSelectedClipEnvelopeIndex', 0))
+ 		self.IsFolded = get_bool(xmltag, 'IsFolded', False)
+ 		self.ShouldShowPresetName = get_bool(xmltag, 'ShouldShowPresetName', False)
+ 		self.UserName = get_value(xmltag, 'UserName', '')
+diff --git a/objects/file_proj/_ableton/fileref.py b/objects/file_proj/_ableton/fileref.py
+index 0b616c4e..99e4ff8a 100644
+--- a/objects/file_proj/_ableton/fileref.py
++++ b/objects/file_proj/_ableton/fileref.py
+@@ -18,11 +18,11 @@ class ableton_SampleRef:
+ 		if xmltag:
+ 			x_SampleRef = xmltag.findall('SampleRef')[0]
+ 			self.FileRef = ableton_FileRef(x_SampleRef.findall('FileRef')[0])
+-			self.LastModDate = int(get_value(x_SampleRef, 'LastModDate', 0))
++			self.LastModDate = entero(get_value(x_SampleRef, 'LastModDate', 0))
+ 			self.SourceContext = get_list(x_SampleRef, 'SourceContext', 'SourceContext', ableton_SourceContext)
+-			self.SampleUsageHint = int(get_value(x_SampleRef, 'SampleUsageHint', 0))
+-			self.DefaultDuration = int(get_value(x_SampleRef, 'DefaultDuration', 0))
+-			self.DefaultSampleRate = int(get_value(x_SampleRef, 'DefaultSampleRate', 0))
++			self.SampleUsageHint = entero(get_value(x_SampleRef, 'SampleUsageHint', 0))
++			self.DefaultDuration = entero(get_value(x_SampleRef, 'DefaultDuration', 0))
++			self.DefaultSampleRate = entero(get_value(x_SampleRef, 'DefaultSampleRate', 0))
+ 		else:
+ 			self.FileRef = ableton_FileRef(None)
+ 			self.LastModDate = 0
+@@ -44,14 +44,14 @@ class ableton_SampleRef:
+ class ableton_FileRef:
+ 	__slots__ = ['RelativePathType','RelativePath','Path','Type','LivePackName','LivePackId','OriginalFileSize','OriginalCrc']
+ 	def __init__(self, xmltag):
+-		self.RelativePathType = int(get_value(xmltag, 'RelativePathType', 5))
++		self.RelativePathType = entero(get_value(xmltag, 'RelativePathType', 5))
+ 		self.RelativePath = get_value(xmltag, 'RelativePath', '')
+ 		self.Path = get_value(xmltag, 'Path', '')
+-		self.Type = int(get_value(xmltag, 'Type', 0))
++		self.Type = entero(get_value(xmltag, 'Type', 0))
+ 		self.LivePackName = get_value(xmltag, 'LivePackName', '')
+ 		self.LivePackId = get_value(xmltag, 'LivePackId', '')
+-		self.OriginalFileSize = int(get_value(xmltag, 'OriginalFileSize', 0))
+-		self.OriginalCrc = int(get_value(xmltag, 'OriginalCrc', 0))
++		self.OriginalFileSize = entero(get_value(xmltag, 'OriginalFileSize', 0))
++		self.OriginalCrc = entero(get_value(xmltag, 'OriginalCrc', 0))
+ 
+ 	def write(self, xmltag):
+ 		add_value(xmltag, 'RelativePathType', self.RelativePathType)
+diff --git a/objects/file_proj/_ableton/func.py b/objects/file_proj/_ableton/func.py
+index 6fcc0bd6..5a23c885 100644
+--- a/objects/file_proj/_ableton/func.py
++++ b/objects/file_proj/_ableton/func.py
+@@ -3,12 +3,22 @@
+ 
+ import xml.etree.ElementTree as ET
+ 
++def entero(v):
++	if v is None: return 0
++	# DAWning: Live guarda con decimales valores que aquí se leen como enteros
++	# (TransientEnvelope de un clip, TrackDelay, parámetros…): «64.84375» no
++	# rompe la lectura, se redondea (20-dic-2026)
++	try: return int(v)
++	except (TypeError, ValueError):
++		if v in ('true', 'false'): return int(v == 'true')
++		return int(round(float(v)))
++
+ def get_pointee(xmltag, counter_obj):
+ 	if xmltag:
+ 		Pointee = xmltag.findall('Pointee')
+ 		if Pointee:
+-			return int(Pointee[0].get('Id'))
+-	return int(counter_obj.get() if counter_obj else 0)
++			return entero(Pointee[0].get('Id'))
++	return entero(counter_obj.get() if counter_obj else 0)
+ 
+ def add_value(xmltag, name, value):
+ 	if isinstance(value, float): value = "%g"%value
+@@ -92,7 +102,7 @@ def get_list(xmltag, name, inname, inobject):
+ 		mainobj = xmltag.findall(name)
+ 		if mainobj:
+ 			for subobj in mainobj[0].findall(inname): 
+-				outdict[int(subobj.get('Id'))] = inobject(subobj)
++				outdict[entero(subobj.get('Id'))] = inobject(subobj)
+ 		else: return None
+ 	return outdict
+ 
+@@ -107,8 +117,8 @@ class ableton_LomId:
+ 	__slots__ = ['LomId','LomIdView']
+ 	def __init__(self, xmltag):
+ 		if xmltag:
+-			self.LomId = int(get_value(xmltag, 'LomId', 0))
+-			self.LomIdView = int(get_value(xmltag, 'LomIdView', 0))
++			self.LomId = entero(get_value(xmltag, 'LomId', 0))
++			self.LomIdView = entero(get_value(xmltag, 'LomIdView', 0))
+ 		else:
+ 			self.LomId = 0
+ 			self.LomIdView = 0
 diff --git a/objects/file_proj/_ableton/midiclip.py b/objects/file_proj/_ableton/midiclip.py
-index 1f38b02e..2bbf489c 100644
+index 1f38b02e..ab07e09b 100644
 --- a/objects/file_proj/_ableton/midiclip.py
 +++ b/objects/file_proj/_ableton/midiclip.py
+@@ -13,10 +13,10 @@ class ableton_MidiClip:
+ 		self.Loop = ableton_Loop(xmltag)
+ 		self.Name = get_value(xmltag, 'Name', '')
+ 		self.Annotation = get_value(xmltag, 'Annotation', '')
+-		self.Color = int(get_value(xmltag, 'Color', 0))
++		self.Color = entero(get_value(xmltag, 'Color', 0))
+ 
+-		self.LaunchMode = int(get_value(xmltag, 'LaunchMode', 0))
+-		self.LaunchQuantisation = int(get_value(xmltag, 'LaunchQuantisation', 0))
++		self.LaunchMode = entero(get_value(xmltag, 'LaunchMode', 0))
++		self.LaunchQuantisation = entero(get_value(xmltag, 'LaunchQuantisation', 0))
+ 		from objects.file_proj._ableton.automation import ableton_RemoteableTimeSignature
+ 		if xmltag:
+ 			x_TimeSignature = xmltag.findall('TimeSignature')[0]
+@@ -34,28 +34,28 @@ class ableton_MidiClip:
+ 		self.Ram = get_bool(xmltag, 'Ram', False)
+ 		self.GrooveSettings = ableton_GrooveSettings(xmltag)
+ 		self.Disabled = get_bool(xmltag, 'Disabled', False)
+-		self.VelocityAmount = int(get_value(xmltag, 'VelocityAmount', 0))
++		self.VelocityAmount = entero(get_value(xmltag, 'VelocityAmount', 0))
+ 		self.FollowAction = ableton_FollowAction(xmltag)
+ 		self.Grid = ableton_Grid(xmltag, 'Grid')
+ 		self.FreezeStart = float(get_value(xmltag, 'FreezeStart', 0))
+ 		self.FreezeEnd = float(get_value(xmltag, 'FreezeEnd', 0))
+ 		self.IsWarped = get_bool(xmltag, 'IsWarped', True)
+-		self.TakeId = int(get_value(xmltag, 'TakeId', 1))
++		self.TakeId = entero(get_value(xmltag, 'TakeId', 1))
+ 		self.Notes = ableton_Notes(xmltag)
+ 
+-		self.BankSelectCoarse = int(get_value(xmltag, 'BankSelectCoarse', -1))
+-		self.BankSelectFine = int(get_value(xmltag, 'BankSelectFine', -1))
+-		self.ProgramChange = int(get_value(xmltag, 'ProgramChange', -1))
+-		self.NoteEditorFoldInZoom = int(get_value(xmltag, 'NoteEditorFoldInZoom', -1))
+-		self.NoteEditorFoldInScroll = int(get_value(xmltag, 'NoteEditorFoldInScroll', 0))
+-		self.NoteEditorFoldOutZoom = int(get_value(xmltag, 'NoteEditorFoldOutZoom', 847))
+-		self.NoteEditorFoldOutScroll = int(get_value(xmltag, 'NoteEditorFoldOutScroll', -364))
+-		self.NoteEditorFoldScaleZoom = int(get_value(xmltag, 'NoteEditorFoldScaleZoom', -1))
+-		self.NoteEditorFoldScaleScroll = int(get_value(xmltag, 'NoteEditorFoldScaleScroll', 0))
++		self.BankSelectCoarse = entero(get_value(xmltag, 'BankSelectCoarse', -1))
++		self.BankSelectFine = entero(get_value(xmltag, 'BankSelectFine', -1))
++		self.ProgramChange = entero(get_value(xmltag, 'ProgramChange', -1))
++		self.NoteEditorFoldInZoom = entero(get_value(xmltag, 'NoteEditorFoldInZoom', -1))
++		self.NoteEditorFoldInScroll = entero(get_value(xmltag, 'NoteEditorFoldInScroll', 0))
++		self.NoteEditorFoldOutZoom = entero(get_value(xmltag, 'NoteEditorFoldOutZoom', 847))
++		self.NoteEditorFoldOutScroll = entero(get_value(xmltag, 'NoteEditorFoldOutScroll', -364))
++		self.NoteEditorFoldScaleZoom = entero(get_value(xmltag, 'NoteEditorFoldScaleZoom', -1))
++		self.NoteEditorFoldScaleScroll = entero(get_value(xmltag, 'NoteEditorFoldScaleScroll', 0))
+ 
+ 		self.ScaleInformation = ableton_ScaleInformation(xmltag)
+ 		self.IsInKey = get_bool(xmltag, 'IsInKey', False)
+-		self.NoteSpellingPreference = int(get_value(xmltag, 'NoteSpellingPreference', 3))
++		self.NoteSpellingPreference = entero(get_value(xmltag, 'NoteSpellingPreference', 3))
+ 		self.PreferFlatRootNote = get_bool(xmltag, 'PreferFlatRootNote', False)
+ 		self.ExpressionGrid = ableton_Grid(xmltag, 'ExpressionGrid')
+ 
 @@ -145,9 +145,9 @@ class ableton_x_MidiNoteEvent:
  			self.Velocity = float(xmltag.get('Velocity'))
  			if VelocityDeviation != None: self.VelocityDeviation = float(VelocityDeviation)
@@ -103,34 +436,124 @@ index 1f38b02e..2bbf489c 100644
 -			self.NoteId = int(xmltag.get('NoteId'))
 +			self.OffVelocity = int(float(xmltag.get('OffVelocity', 64)))
 +			self.IsEnabled = xmltag.get('IsEnabled', 'true') != 'false'
-+			self.NoteId = int(xmltag.get('NoteId', 0))
++			self.NoteId = entero(xmltag.get('NoteId', 0))
  
  	def write(self, xmltag):
  		x_MidiNoteEvent = ET.SubElement(xmltag, "MidiNoteEvent")
-@@ -208,7 +208,7 @@ class ableton_PerNoteEventList:
+@@ -165,7 +165,7 @@ class ableton_KeyTrack:
+ 	def __init__(self, xmltag):
+ 		self.NoteEvents = []
+ 		if xmltag:
+-			self.MidiKey = int(get_value(xmltag, 'MidiKey', 60))
++			self.MidiKey = entero(get_value(xmltag, 'MidiKey', 60))
+ 			x_Notes = xmltag.findall('Notes')[0]
+ 			self.NoteEvents = [ableton_x_MidiNoteEvent(x) for x in x_Notes.findall('MidiNoteEvent')]
+ 		else:
+@@ -208,8 +208,8 @@ class ableton_PerNoteEventList:
  	__slots__ = ['NoteId','CC','Events']
  	def __init__(self, xmltag):
  		if xmltag:
 -			self.NoteId = int(xmltag.get('NoteId'))
-+			self.NoteId = int(xmltag.get('NoteId', 0))
- 			self.CC = int(xmltag.get('CC'))
+-			self.CC = int(xmltag.get('CC'))
++			self.NoteId = entero(xmltag.get('NoteId', 0))
++			self.CC = entero(xmltag.get('CC'))
  			x_Events = xmltag.findall('Events')[0]
  			self.Events = [ableton_x_PerNoteEvent(x) for x in x_Events.findall('PerNoteEvent')]
+ 		else:
+diff --git a/objects/file_proj/_ableton/param.py b/objects/file_proj/_ableton/param.py
+index 43baf3c3..40971f78 100644
+--- a/objects/file_proj/_ableton/param.py
++++ b/objects/file_proj/_ableton/param.py
+@@ -34,7 +34,7 @@ class ableton_Param:
+ 				self.exists = True
+ 				x_Param = x_Params[0]
+ 				if self.type == 'bool': self.Manual = get_bool(x_Param, 'Manual', False)
+-				if self.type == 'int': self.Manual = int(get_value(x_Param, 'Manual', 0))
++				if self.type == 'int': self.Manual = entero(get_value(x_Param, 'Manual', 0))
+ 				if self.type == 'float': self.Manual = float(get_value(x_Param, 'Manual', 0))
+ 				xm_MidiCCOnOffThresholds = x_Param.findall('MidiCCOnOffThresholds')
+ 				xm_MidiControllerRange = x_Param.findall('MidiControllerRange')
+@@ -48,14 +48,14 @@ class ableton_Param:
+ 					self.MidiControllerRange[1] = float(get_value(xm_MidiControllerRange[0], 'Max', 127))
+ 
+ 				if xm_MidiCCOnOffThresholds:
+-					self.MidiCCOnOffThresholds[0] = int(get_value(xm_MidiCCOnOffThresholds[0], 'Min', 64))
+-					self.MidiCCOnOffThresholds[1] = int(get_value(xm_MidiCCOnOffThresholds[0], 'Max', 127))
++					self.MidiCCOnOffThresholds[0] = entero(get_value(xm_MidiCCOnOffThresholds[0], 'Min', 64))
++					self.MidiCCOnOffThresholds[1] = entero(get_value(xm_MidiCCOnOffThresholds[0], 'Max', 127))
+ 
+ 	def __float__(self):
+ 		return float(self.Manual)
+ 
+ 	def __int__(self):
+-		return int(self.Manual)
++		return entero(self.Manual)
+ 		
+ 	def __bool__(self):
+ 		return bool(float(self.Manual))
+@@ -68,7 +68,7 @@ class ableton_Param:
+ 		if self.exists:
+ 			x_Param = ET.SubElement(xmltag, self.name)
+ 			add_value(x_Param, 'LomId', 0)
+-			add_value(x_Param, 'Manual', ['false','true'][int(self.Manual)] if self.type == 'bool' else str(self.Manual))
++			add_value(x_Param, 'Manual', ['false','true'][entero(self.Manual)] if self.type == 'bool' else str(self.Manual))
+ 			if self.MidiControllerRange:
+ 				x_MidiControllerRange = ET.SubElement(x_Param, "MidiControllerRange")
+ 				add_value(x_MidiControllerRange, 'Min', self.MidiControllerRange[0])
+@@ -103,7 +103,7 @@ class ableton_parampart:
+ 		return float(self.getval())
+ 
+ 	def __int__(self):
+-		return int(self.getval())
++		return entero(self.getval())
+ 		
+ 	def __bool__(self):
+ 		return bool(float(self.getval()))
+@@ -223,7 +223,7 @@ class ableton_parampart:
+ 
+ 				if not issamplepart:
+ 					for xmlpart in xmlin: 
+-						Id = int(xmlpart.get('Id'))
++						Id = entero(xmlpart.get('Id'))
+ 						attribdata = xmlpart.attrib.copy()
+ 						del attribdata['Id']
+ 						numdata = ableton_paramset()
+@@ -237,7 +237,7 @@ class ableton_parampart:
+ 				else:
+ 					sampleparts = {}
+ 					for xmlpart in xmlin: 
+-						Id = int(xmlpart.get('Id'))
++						Id = entero(xmlpart.get('Id'))
+ 						sampleparts[Id] = ableton_MultiSamplePart(xmlpart)
+ 					self.type = 'sampleparts'
+ 					self.value = sampleparts
 diff --git a/objects/file_proj/_ableton/samplepart.py b/objects/file_proj/_ableton/samplepart.py
-index 1b4286b4..8fc42392 100644
+index 1b4286b4..1282cd55 100644
 --- a/objects/file_proj/_ableton/samplepart.py
 +++ b/objects/file_proj/_ableton/samplepart.py
-@@ -77,7 +77,7 @@ class ableton_SampleWarpProperties:
+@@ -71,15 +71,15 @@ class ableton_SampleLoop:
+ class ableton_SampleWarpProperties:
+ 	def __init__(self, xmltag):
+ 		self.WarpMarkers = get_list(xmltag, 'WarpMarkers', 'WarpMarker', ableton_WarpMarker)
+-		self.WarpMode = int(get_value(xmltag, 'WarpMode', 0))
++		self.WarpMode = entero(get_value(xmltag, 'WarpMode', 0))
+ 		self.GranularityTones = float(get_value(xmltag, 'GranularityTones', 30))
+ 		self.GranularityTexture = float(get_value(xmltag, 'GranularityTexture', 65))
  		self.FluctuationTexture = float(get_value(xmltag, 'FluctuationTexture', 25))
- 		self.TransientResolution = int(get_value(xmltag, 'TransientResolution', 6))
- 		self.TransientLoopMode = int(get_value(xmltag, 'TransientLoopMode', 2))
+-		self.TransientResolution = int(get_value(xmltag, 'TransientResolution', 6))
+-		self.TransientLoopMode = int(get_value(xmltag, 'TransientLoopMode', 2))
 -		self.TransientEnvelope = int(get_value(xmltag, 'TransientEnvelope', 100))
-+		self.TransientEnvelope = int(float(get_value(xmltag, 'TransientEnvelope', 100)))  # DAWning: Live lo guarda con decimales (11-oct-2026)
++		self.TransientResolution = entero(get_value(xmltag, 'TransientResolution', 6))
++		self.TransientLoopMode = entero(get_value(xmltag, 'TransientLoopMode', 2))
++		self.TransientEnvelope = entero(get_value(xmltag, 'TransientEnvelope', 100))  # DAWning: Live lo guarda con decimales (11-oct-2026)
  		self.ComplexProFormants = float(get_value(xmltag, 'ComplexProFormants', 100))
- 		self.ComplexProEnvelope = int(get_value(xmltag, 'ComplexProEnvelope', 128))
+-		self.ComplexProEnvelope = int(get_value(xmltag, 'ComplexProEnvelope', 128))
++		self.ComplexProEnvelope = entero(get_value(xmltag, 'ComplexProEnvelope', 128))
  		self.IsWarped = get_bool(xmltag, 'IsWarped', False)
+ 		self.Onsets = ableton_Onsets(xmltag.findall('Onsets')[0] if xmltag else None)
+ 		if xmltag:
 diff --git a/objects/file_proj/_ableton/tracks.py b/objects/file_proj/_ableton/tracks.py
-index 349ed2df..5eb68e75 100644
+index 349ed2df..8cc8b885 100644
 --- a/objects/file_proj/_ableton/tracks.py
 +++ b/objects/file_proj/_ableton/tracks.py
 @@ -10,6 +10,9 @@ from objects.file_proj import proj_ableton
@@ -143,6 +566,68 @@ index 349ed2df..5eb68e75 100644
  class ableton_MainSequencer:
  	def __init__(self, xmltag, tracktype):
  		self.tracktype = tracktype
+@@ -18,11 +21,11 @@ class ableton_MainSequencer:
+ 		self.LomId = ableton_LomId(xmltag)
+ 		self.IsExpanded = get_bool(xmltag, 'IsExpanded', True)
+ 		self.On = ableton_Param(xmltag, 'On', 'bool')
+-		self.ModulationSourceCount = int(get_value(xmltag, 'ModulationSourceCount', 0))
++		self.ModulationSourceCount = entero(get_value(xmltag, 'ModulationSourceCount', 0))
+ 		self.Pointee = get_pointee(xmltag, proj_ableton.counter_unused_id)
+ 
+-		self.LastSelectedTimeableIndex = int(get_value(xmltag, 'LastSelectedTimeableIndex', 0))
+-		self.LastSelectedClipEnvelopeIndex = int(get_value(xmltag, 'LastSelectedClipEnvelopeIndex', 0))
++		self.LastSelectedTimeableIndex = entero(get_value(xmltag, 'LastSelectedTimeableIndex', 0))
++		self.LastSelectedClipEnvelopeIndex = entero(get_value(xmltag, 'LastSelectedClipEnvelopeIndex', 0))
+ 		self.IsFolded = get_bool(xmltag, 'IsFolded', False)
+ 		self.ShouldShowPresetName = get_bool(xmltag, 'ShouldShowPresetName', False)
+ 		self.UserName = get_value(xmltag, 'UserName', '')
+@@ -31,7 +34,7 @@ class ableton_MainSequencer:
+ 			if tracktype != 'return':
+ 				for n in range(8): self.ClipSlotList[n] = ableton_ClipSlot(None)
+ 		else: self.ClipSlotList = get_list(xmltag, 'ClipSlotList', 'ClipSlot', ableton_ClipSlot)
+-		self.MonitoringEnum = int(get_value(xmltag, 'MonitoringEnum', 1))
++		self.MonitoringEnum = entero(get_value(xmltag, 'MonitoringEnum', 1))
+ 
+ 		if self.tracktype == 'midi': 
+ 			x_ClipTimeable = xmltag.findall('ClipTimeable')[0] if xmltag else None
+@@ -104,15 +107,15 @@ class ableton_FreezeSequencer:
+ 		self.LomId = ableton_LomId(xmltag)
+ 		self.IsExpanded = get_bool_opt(xmltag, 'IsExpanded', True)
+ 		self.On = ableton_Param(xmltag, 'On', 'bool')
+-		self.ModulationSourceCount = int(get_value(xmltag, 'ModulationSourceCount', 0))
++		self.ModulationSourceCount = entero(get_value(xmltag, 'ModulationSourceCount', 0))
+ 		if xmltag: 
+ 			pointee = xmltag.findall('Pointee')
+-			if pointee: self.Pointee = int(pointee[0].get('Id') if xmltag else 0)
++			if pointee: self.Pointee = entero(pointee[0].get('Id') if xmltag else 0)
+ 			else: self.Pointee = None
+ 		else:
+ 			self.Pointee = proj_ableton.counter_unused_id.get()
+-		self.LastSelectedTimeableIndex = int(get_value(xmltag, 'LastSelectedTimeableIndex', 0))
+-		self.LastSelectedClipEnvelopeIndex = int(get_value(xmltag, 'LastSelectedClipEnvelopeIndex', 0))
++		self.LastSelectedTimeableIndex = entero(get_value(xmltag, 'LastSelectedTimeableIndex', 0))
++		self.LastSelectedClipEnvelopeIndex = entero(get_value(xmltag, 'LastSelectedClipEnvelopeIndex', 0))
+ 		self.IsFolded = get_bool(xmltag, 'IsFolded', False)
+ 		self.ShouldShowPresetName = get_bool(xmltag, 'ShouldShowPresetName', False)
+ 		self.UserName = get_value(xmltag, 'UserName', '')
+@@ -120,7 +123,7 @@ class ableton_FreezeSequencer:
+ 		if not xmltag:
+ 			for n in range(8): self.ClipSlotList[n] = ableton_ClipSlot(None)
+ 		else: self.ClipSlotList = get_list(xmltag, 'ClipSlotList', 'ClipSlot', ableton_ClipSlot)
+-		self.MonitoringEnum = int(get_value(xmltag, 'MonitoringEnum', 1))
++		self.MonitoringEnum = entero(get_value(xmltag, 'MonitoringEnum', 1))
+ 		x_Sample = xmltag.findall('Sample')[0] if xmltag else None
+ 		self.ClipTimeable = ableton_Automation(x_Sample, 'ArrangerAutomation')
+ 		self.VolumeModulationTarget = ableton_ReceiveTarget(xmltag, 'VolumeModulationTarget')
+@@ -179,7 +182,7 @@ class ableton_Recorder:
+ 			if x_Recorder:
+ 				self.exists = True
+ 				self.IsArmed = get_bool(x_Recorder[0], 'IsArmed', False)
+-				self.TakeCounter = int(get_value(x_Recorder[0], 'TakeCounter', 0))
++				self.TakeCounter = entero(get_value(x_Recorder[0], 'TakeCounter', 0))
+ 
+ 	def write(self, xmltag):
+ 		x_Recorder = ET.SubElement(xmltag, "Recorder")
 @@ -187,15 +190,29 @@ class ableton_Recorder:
  		add_value(x_Recorder, 'TakeCounter', self.TakeCounter)
  
@@ -175,6 +660,138 @@ index 349ed2df..5eb68e75 100644
  		add_bool(xmltag, 'HasStop', self.HasStop)
  		add_bool(xmltag, 'NeedRefreeze', self.NeedRefreeze)
  
+@@ -215,10 +232,10 @@ class ableton_Mixer:
+ 		self.LomId = ableton_LomId(xmltag)
+ 		self.IsExpanded = get_bool(xmltag, 'IsExpanded', True)
+ 		self.On = ableton_Param(xmltag, 'On', 'bool')
+-		self.ModulationSourceCount = int(get_value(xmltag, 'ModulationSourceCount', 0))
++		self.ModulationSourceCount = entero(get_value(xmltag, 'ModulationSourceCount', 0))
+ 		self.Pointee = get_pointee(xmltag, None)
+-		self.LastSelectedTimeableIndex = int(get_value(xmltag, 'LastSelectedTimeableIndex', 0))
+-		self.LastSelectedClipEnvelopeIndex = int(get_value(xmltag, 'LastSelectedClipEnvelopeIndex', 0))
++		self.LastSelectedTimeableIndex = entero(get_value(xmltag, 'LastSelectedTimeableIndex', 0))
++		self.LastSelectedClipEnvelopeIndex = entero(get_value(xmltag, 'LastSelectedClipEnvelopeIndex', 0))
+ 		self.IsFolded = get_bool(xmltag, 'IsFolded', False)
+ 		self.ShouldShowPresetName = get_bool(xmltag, 'ShouldShowPresetName', False)
+ 		self.UserName = get_value(xmltag, 'UserName', '')
+@@ -387,7 +404,7 @@ class ableton_TrackDelay:
+ 	def __init__(self, xmltag):
+ 		if xmltag:
+ 			x_TrackDelay = xmltag.findall('TrackDelay')[0]
+-			self.Value = int(get_value(x_TrackDelay, 'Value', 0))
++			self.Value = float(get_value(x_TrackDelay, 'Value', 0))  # DAWning: en ms o muestras, con decimales
+ 			self.IsValueSampleBased = get_bool(x_TrackDelay, 'IsValueSampleBased', 0)
+ 		else:
+ 			self.Value = 0
+@@ -438,7 +455,7 @@ class ableton_TakeLanes:
+ 
+ class ableton_TakeLane:
+ 	def __init__(self, xmltag):
+-		self.Height = int(get_value(xmltag, 'Height', 51))
++		self.Height = entero(get_value(xmltag, 'Height', 51))
+ 		self.IsContentSelectedInDocument = get_bool(xmltag, 'IsContentSelectedInDocument', False)
+ 		self.ClipTimeable = ableton_Automation(xmltag, 'ClipAutomation')
+ 		self.Name = get_value(xmltag, 'Name', '')
+@@ -455,26 +472,26 @@ class ableton_TakeLane:
+ 
+ class ableton_MidiTrack:
+ 	def __init__(self, xmltag):
+-		if xmltag: self.Id = int(xmltag.get('Id'))
++		if xmltag: self.Id = entero(xmltag.get('Id'))
+ 		self.LomId = ableton_LomId(xmltag)
+ 		self.IsContentSelectedInDocument = get_bool(xmltag, 'IsContentSelectedInDocument', False)
+-		self.PreferredContentViewMode = int(get_value(xmltag, 'PreferredContentViewMode', 0))
++		self.PreferredContentViewMode = entero(get_value(xmltag, 'PreferredContentViewMode', 0))
+ 		self.TrackDelay = ableton_TrackDelay(xmltag)
+ 		self.Name = ableton_Name(xmltag)
+-		self.Color = int(get_value_multi(xmltag, ['Color', 'ColorIndex'], 0))
++		self.Color = entero(get_value_multi(xmltag, ['Color', 'ColorIndex'], 0))
+ 		self.AutomationEnvelopes = ableton_AutomationEnvelopes(xmltag)
+ 
+-		self.TrackGroupId = int(get_value(xmltag, 'TrackGroupId', -1))
++		self.TrackGroupId = entero(get_value(xmltag, 'TrackGroupId', -1))
+ 		self.TrackUnfolded = get_bool(xmltag, 'TrackUnfolded', True)
+ 		self.TakeLanes = ableton_TakeLanes(xmltag)
+ 
+-		self.LinkedTrackGroupId = int(get_value(xmltag, 'LinkedTrackGroupId', -1))
+-		self.SavedPlayingSlot = int(get_value(xmltag, 'SavedPlayingSlot', -1))
+-		self.SavedPlayingOffset = int(get_value(xmltag, 'SavedPlayingOffset', 0))
++		self.LinkedTrackGroupId = entero(get_value(xmltag, 'LinkedTrackGroupId', -1))
++		self.SavedPlayingSlot = entero(get_value(xmltag, 'SavedPlayingSlot', -1))
++		self.SavedPlayingOffset = entero(get_value(xmltag, 'SavedPlayingOffset', 0))
+ 		self.Freeze = get_bool(xmltag, 'Freeze', False)
+-		self.VelocityDetail = int(get_value(xmltag, 'VelocityDetail', 0))
++		self.VelocityDetail = entero(get_value(xmltag, 'VelocityDetail', 0))
+ 		self.NeedArrangerRefreeze = get_bool(xmltag, 'NeedArrangerRefreeze', True)
+-		self.PostProcessFreezeClips = int(get_value(xmltag, 'PostProcessFreezeClips', 0))
++		self.PostProcessFreezeClips = entero(get_value(xmltag, 'PostProcessFreezeClips', 0))
+ 		self.DeviceChain = ableton_TrackDeviceChain(xmltag, 'midi')
+ 		self.ReWireSlaveMidiTargetId = get_value_opt(xmltag, 'ReWireSlaveMidiTargetId', 0)
+ 		self.PitchbendRange = get_value_opt(xmltag, 'PitchbendRange', 0)
+@@ -516,27 +533,27 @@ class ableton_MidiTrack:
+ 
+ class ableton_AudioTrack:
+ 	def __init__(self, xmltag):
+-		if xmltag: self.Id = int(xmltag.get('Id'))
++		if xmltag: self.Id = entero(xmltag.get('Id'))
+ 		self.LomId = ableton_LomId(xmltag)
+ 		self.IsContentSelectedInDocument = get_bool(xmltag, 'IsContentSelectedInDocument', True)
+-		self.PreferredContentViewMode = int(get_value(xmltag, 'PreferredContentViewMode', 0))
++		self.PreferredContentViewMode = entero(get_value(xmltag, 'PreferredContentViewMode', 0))
+ 		self.TrackDelay = ableton_TrackDelay(xmltag)
+ 		self.Name = ableton_Name(xmltag)
+-		self.Color = int(get_value_multi(xmltag, ['Color', 'ColorIndex'], 0))
++		self.Color = entero(get_value_multi(xmltag, ['Color', 'ColorIndex'], 0))
+ 		self.AutomationEnvelopes = ableton_AutomationEnvelopes(xmltag)
+ 
+-		self.TrackGroupId = int(get_value(xmltag, 'TrackGroupId', -1))
++		self.TrackGroupId = entero(get_value(xmltag, 'TrackGroupId', -1))
+ 		self.TrackUnfolded = get_bool(xmltag, 'TrackUnfolded', True)
+ 
+ 		self.TakeLanes = ableton_TakeLanes(xmltag)
+ 
+-		self.LinkedTrackGroupId = int(get_value(xmltag, 'LinkedTrackGroupId', -1))
+-		self.SavedPlayingSlot = int(get_value(xmltag, 'SavedPlayingSlot', -1))
+-		self.SavedPlayingOffset = int(get_value(xmltag, 'SavedPlayingOffset', 0))
++		self.LinkedTrackGroupId = entero(get_value(xmltag, 'LinkedTrackGroupId', -1))
++		self.SavedPlayingSlot = entero(get_value(xmltag, 'SavedPlayingSlot', -1))
++		self.SavedPlayingOffset = entero(get_value(xmltag, 'SavedPlayingOffset', 0))
+ 		self.Freeze = get_bool(xmltag, 'Freeze', False)
+-		self.VelocityDetail = int(get_value(xmltag, 'VelocityDetail', 0))
++		self.VelocityDetail = entero(get_value(xmltag, 'VelocityDetail', 0))
+ 		self.NeedArrangerRefreeze = get_bool(xmltag, 'NeedArrangerRefreeze', True)
+-		self.PostProcessFreezeClips = int(get_value(xmltag, 'PostProcessFreezeClips', 0))
++		self.PostProcessFreezeClips = entero(get_value(xmltag, 'PostProcessFreezeClips', 0))
+ 		self.DeviceChain = ableton_TrackDeviceChain(xmltag, 'audio')
+ 
+ 	def add_audioclip(self, clipid):
+@@ -574,21 +591,21 @@ class ableton_AudioTrack:
+ 
+ class ableton_GroupTrack:
+ 	def __init__(self, xmltag):
+-		if xmltag: self.Id = int(xmltag.get('Id'))
++		if xmltag: self.Id = entero(xmltag.get('Id'))
+ 		self.LomId = ableton_LomId(xmltag)
+ 		self.IsContentSelectedInDocument = get_bool(xmltag, 'IsContentSelectedInDocument', True)
+-		self.PreferredContentViewMode = int(get_value(xmltag, 'PreferredContentViewMode', 0))
++		self.PreferredContentViewMode = entero(get_value(xmltag, 'PreferredContentViewMode', 0))
+ 		self.TrackDelay = ableton_TrackDelay(xmltag)
+ 		self.Name = ableton_Name(xmltag)
+-		self.Color = int(get_value_multi(xmltag, ['Color', 'ColorIndex'], 0))
++		self.Color = entero(get_value_multi(xmltag, ['Color', 'ColorIndex'], 0))
+ 		self.AutomationEnvelopes = ableton_AutomationEnvelopes(xmltag)
+ 
+-		self.TrackGroupId = int(get_value(xmltag, 'TrackGroupId', -1))
++		self.TrackGroupId = entero(get_value(xmltag, 'TrackGroupId', -1))
+ 		self.TrackUnfolded = get_bool(xmltag, 'TrackUnfolded', False)
+ 
+ 		self.TakeLanes = ableton_TakeLanes(xmltag)
+ 
+-		self.LinkedTrackGroupId = int(get_value(xmltag, 'LinkedTrackGroupId', -1))
++		self.LinkedTrackGroupId = entero(get_value(xmltag, 'LinkedTrackGroupId', -1))
+ 		self.DeviceChain = ableton_TrackDeviceChain(xmltag, 'audio')
+ 
+ 	def write(self, xmltag):
 @@ -612,7 +629,7 @@ class ableton_GroupTrack:
  		add_value(x_AudioTrack, 'LinkedTrackGroupId', self.LinkedTrackGroupId)
  
@@ -184,20 +801,97 @@ index 349ed2df..5eb68e75 100644
  			x_GroupTrackSlot = ET.SubElement(x_Slots, "GroupTrackSlot")
  			x_GroupTrackSlot.set('Id', str(n))
  			add_value(x_GroupTrackSlot, 'LomId', 0)
+@@ -622,21 +639,21 @@ class ableton_GroupTrack:
+ 
+ class ableton_ReturnTrack:
+ 	def __init__(self, xmltag):
+-		if xmltag: self.Id = int(xmltag.get('Id'))
++		if xmltag: self.Id = entero(xmltag.get('Id'))
+ 		self.LomId = ableton_LomId(xmltag)
+ 		self.IsContentSelectedInDocument = get_bool(xmltag, 'IsContentSelectedInDocument', True)
+-		self.PreferredContentViewMode = int(get_value(xmltag, 'PreferredContentViewMode', 0))
++		self.PreferredContentViewMode = entero(get_value(xmltag, 'PreferredContentViewMode', 0))
+ 		self.TrackDelay = ableton_TrackDelay(xmltag)
+ 		self.Name = ableton_Name(xmltag)
+-		self.Color = int(get_value_multi(xmltag, ['Color', 'ColorIndex'], 0))
++		self.Color = entero(get_value_multi(xmltag, ['Color', 'ColorIndex'], 0))
+ 		self.AutomationEnvelopes = ableton_AutomationEnvelopes(xmltag)
+ 
+-		self.TrackGroupId = int(get_value(xmltag, 'TrackGroupId', -1))
++		self.TrackGroupId = entero(get_value(xmltag, 'TrackGroupId', -1))
+ 		self.TrackUnfolded = get_bool(xmltag, 'TrackUnfolded', False)
+ 
+ 		self.TakeLanes = ableton_TakeLanes(xmltag)
+ 
+-		self.LinkedTrackGroupId = int(get_value(xmltag, 'LinkedTrackGroupId', -1))
++		self.LinkedTrackGroupId = entero(get_value(xmltag, 'LinkedTrackGroupId', -1))
+ 		self.DeviceChain = ableton_TrackDeviceChain(xmltag, 'audio')
+ 
+ 	def write(self, xmltag):
+@@ -664,17 +681,17 @@ class ableton_MasterTrack:
+ 	def __init__(self, xmltag):
+ 		self.LomId = ableton_LomId(xmltag)
+ 		self.IsContentSelectedInDocument = get_bool(xmltag, 'IsContentSelectedInDocument', False)
+-		self.PreferredContentViewMode = int(get_value(xmltag, 'PreferredContentViewMode', 0))
++		self.PreferredContentViewMode = entero(get_value(xmltag, 'PreferredContentViewMode', 0))
+ 		self.TrackDelay = ableton_TrackDelay(xmltag)
+ 		self.Name = ableton_Name(xmltag)
+-		self.Color = int(get_value_multi(xmltag, ['Color', 'ColorIndex'], 13))
++		self.Color = entero(get_value_multi(xmltag, ['Color', 'ColorIndex'], 13))
+ 		self.AutomationEnvelopes = ableton_AutomationEnvelopes(xmltag)
+-		self.TrackGroupId = int(get_value(xmltag, 'TrackGroupId', -1))
++		self.TrackGroupId = entero(get_value(xmltag, 'TrackGroupId', -1))
+ 		self.TrackUnfolded = get_bool(xmltag, 'TrackUnfolded', False)
+ 
+ 		self.TakeLanes = ableton_TakeLanes(xmltag)
+ 
+-		self.LinkedTrackGroupId = int(get_value(xmltag, 'LinkedTrackGroupId', -1))
++		self.LinkedTrackGroupId = entero(get_value(xmltag, 'LinkedTrackGroupId', -1))
+ 		self.DeviceChain = ableton_TrackDeviceChain(xmltag, 'master')
+ 
+ 		if not xmltag:
+@@ -704,16 +721,16 @@ class ableton_PreHearTrack:
+ 	def __init__(self, xmltag):
+ 		self.LomId = ableton_LomId(xmltag)
+ 		self.IsContentSelectedInDocument = get_bool(xmltag, 'IsContentSelectedInDocument', False)
+-		self.PreferredContentViewMode = int(get_value(xmltag, 'PreferredContentViewMode', 0))
++		self.PreferredContentViewMode = entero(get_value(xmltag, 'PreferredContentViewMode', 0))
+ 		self.TrackDelay = ableton_TrackDelay(xmltag)
+ 		self.Name = ableton_Name(xmltag)
+-		self.Color = int(get_value_multi(xmltag, ['Color', 'ColorIndex'], -1))
+-		self.TrackGroupId = int(get_value(xmltag, 'TrackGroupId', -1))
++		self.Color = entero(get_value_multi(xmltag, ['Color', 'ColorIndex'], -1))
++		self.TrackGroupId = entero(get_value(xmltag, 'TrackGroupId', -1))
+ 		self.TrackUnfolded = get_bool(xmltag, 'TrackUnfolded', False)
+ 
+ 		self.TakeLanes = ableton_TakeLanes(xmltag)
+ 
+-		self.LinkedTrackGroupId = int(get_value(xmltag, 'LinkedTrackGroupId', -1))
++		self.LinkedTrackGroupId = entero(get_value(xmltag, 'LinkedTrackGroupId', -1))
+ 		self.DeviceChain = ableton_TrackDeviceChain(xmltag, 'prehear')
+ 
+ 		if not xmltag:
 diff --git a/objects/file_proj/proj_ableton.py b/objects/file_proj/proj_ableton.py
-index 8a7e1259..9c2280a4 100644
+index 8a7e1259..721eb517 100644
 --- a/objects/file_proj/proj_ableton.py
 +++ b/objects/file_proj/proj_ableton.py
-@@ -27,7 +27,7 @@ class ableton_Scene:
+@@ -26,19 +26,19 @@ class ableton_Scene:
+ 		self.FollowAction = ableton_FollowAction(xmltag)
  		self.Name = get_value(xmltag, 'Name', '')
  		self.Annotation = get_value(xmltag, 'Annotation', '')
- 		self.Color = int(get_value(xmltag, 'Color', -1))
+-		self.Color = int(get_value(xmltag, 'Color', -1))
 -		self.Tempo = int(get_value(xmltag, 'Tempo', 120))
++		self.Color = entero(get_value(xmltag, 'Color', -1))
 +		self.Tempo = float(get_value(xmltag, 'Tempo', 120))  # con decimales (parche DAWning)
  		self.IsTempoEnabled = get_bool(xmltag, 'IsTempoEnabled', False)
- 		self.TimeSignatureId = int(get_value(xmltag, 'TimeSignatureId', 201))
+-		self.TimeSignatureId = int(get_value(xmltag, 'TimeSignatureId', 201))
++		self.TimeSignatureId = entero(get_value(xmltag, 'TimeSignatureId', 201))
  		self.IsTimeSignatureEnabled = get_bool(xmltag, 'IsTimeSignatureEnabled', False)
-@@ -38,7 +38,7 @@ class ableton_Scene:
+-		self.LomId = int(get_value(xmltag, 'LomId', 0))
++		self.LomId = entero(get_value(xmltag, 'LomId', 0))
+ 
+ 	def write(self, xmltag):
+ 		self.FollowAction.write(xmltag)
  		add_value(xmltag, 'Name', self.Name)
  		add_value(xmltag, 'Annotation', self.Annotation)
  		add_value(xmltag, 'Color', self.Color)
@@ -206,6 +900,140 @@ index 8a7e1259..9c2280a4 100644
  		add_bool(xmltag, 'IsTempoEnabled', self.IsTempoEnabled)
  		add_value(xmltag, 'TimeSignatureId', self.TimeSignatureId)
  		add_bool(xmltag, 'IsTimeSignatureEnabled', self.IsTimeSignatureEnabled)
+@@ -54,8 +54,8 @@ class ableton_xy_value:
+ 		if xmltag != None:
+ 			x_xy = xmltag.findall(name)
+ 			if x_xy:
+-				self.X = int(x_xy[0].get('X'))
+-				self.Y = int(x_xy[0].get('Y'))
++				self.X = entero(x_xy[0].get('X'))
++				self.Y = entero(x_xy[0].get('Y'))
+ 
+ 	def write(self, xmltag):
+ 		x_xy = ET.SubElement(xmltag, self.name)
+@@ -73,10 +73,10 @@ class ableton_tlbr_value:
+ 		if xmltag != None:
+ 			x_xy = xmltag.findall(name)
+ 			if x_xy:
+-				self.Top = int(x_xy[0].get('Top'))
+-				self.Left = int(x_xy[0].get('Left'))
+-				self.Bottom = int(x_xy[0].get('Bottom'))
+-				self.Right = int(x_xy[0].get('Right'))
++				self.Top = entero(x_xy[0].get('Top'))
++				self.Left = entero(x_xy[0].get('Left'))
++				self.Bottom = entero(x_xy[0].get('Bottom'))
++				self.Right = entero(x_xy[0].get('Right'))
+ 
+ 	def write(self, xmltag):
+ 		x_xy = ET.SubElement(xmltag, self.name)
+@@ -97,7 +97,7 @@ class ableton_SongMasterValues:
+ class ableton_Transport:
+ 	__slots__ = ['PhaseNudgeTempo','LoopOn','LoopStart','LoopLength','LoopIsSongStart','CurrentTime','PunchIn','PunchOut','MetronomeTickDuration','DrawMode']
+ 	def __init__(self, xmltag):
+-		self.PhaseNudgeTempo = int(get_value(xmltag, 'PhaseNudgeTempo', 10))
++		self.PhaseNudgeTempo = entero(get_value(xmltag, 'PhaseNudgeTempo', 10))
+ 		self.LoopOn = get_bool(xmltag, 'LoopOn', False)
+ 		self.LoopStart = float(get_value(xmltag, 'LoopStart', 8))
+ 		self.LoopLength = float(get_value(xmltag, 'LoopLength', 16))
+@@ -214,7 +214,7 @@ class ableton_ViewStates:
+ 
+ class ableton_Locator:
+ 	def __init__(self, xmltag):
+-		self.LomId = int(get_value(xmltag, 'LomId', 0))
++		self.LomId = entero(get_value(xmltag, 'LomId', 0))
+ 		self.Time = float(get_value(xmltag, 'Time', 0))
+ 		self.Name = get_value(xmltag, 'Name', '')
+ 		self.Annotation = get_value(xmltag, 'Annotation', '')
+@@ -258,8 +258,8 @@ class ableton_liveset:
+ 		#	raise ProjectFileParserException('ableton: Version '+abletonversion+' is not supported.')
+ 
+ 		x_LiveSet = root.findall('LiveSet')[0]
+-		self.NextPointeeId = int(get_value(x_LiveSet, 'NextPointeeId', 0))
+-		self.OverwriteProtectionNumber = int(get_value(x_LiveSet, 'OverwriteProtectionNumber', 2816))
++		self.NextPointeeId = entero(get_value(x_LiveSet, 'NextPointeeId', 0))
++		self.OverwriteProtectionNumber = entero(get_value(x_LiveSet, 'OverwriteProtectionNumber', 2816))
+ 		self.LomId = ableton_LomId(x_LiveSet)
+ 		x_Tracks = x_LiveSet.findall('Tracks')[0]
+ 		for x_Track in x_Tracks:
+@@ -274,17 +274,17 @@ class ableton_liveset:
+ 		x_SendsPre = x_LiveSet.findall('SendsPre')[0]
+ 		for x in x_SendsPre:
+ 			if x.tag == 'SendPreBool': 
+-				self.SendsPre[int(x.get('Id'))] = bool(['false','true'].index(x.get('Value')))
++				self.SendsPre[entero(x.get('Id'))] = bool(['false','true'].index(x.get('Value')))
+ 
+ 		self.Scenes = get_list(x_LiveSet, 'Scenes', 'Scene', ableton_Scene)
+ 		self.Transport = ableton_Transport(x_LiveSet.findall('Transport')[0])
+ 		self.SongMasterValues = ableton_SongMasterValues(x_LiveSet.findall('SongMasterValues')[0])
+-		self.GlobalQuantisation = int(get_value(x_LiveSet, 'GlobalQuantisation', 4))
+-		self.AutoQuantisation = int(get_value(x_LiveSet, 'AutoQuantisation', 0))
++		self.GlobalQuantisation = entero(get_value(x_LiveSet, 'GlobalQuantisation', 4))
++		self.AutoQuantisation = entero(get_value(x_LiveSet, 'AutoQuantisation', 0))
+ 		self.Grid = ableton_Grid(x_LiveSet, 'Grid')
+ 		self.ScaleInformation = ableton_ScaleInformation(x_LiveSet)
+ 		self.InKey = get_bool(x_LiveSet, 'InKey', False)
+-		self.SmpteFormat = int(get_value(x_LiveSet, 'SmpteFormat', 0))
++		self.SmpteFormat = entero(get_value(x_LiveSet, 'SmpteFormat', 0))
+ 		self.TimeSelection = ableton_TimeSelection(x_LiveSet)
+ 		self.SequencerNavigator = ableton_SequencerNavigator(x_LiveSet.findall('SequencerNavigator')[0])
+ 		self.ViewStateExtendedClipProperties = get_bool(x_LiveSet, 'ViewStateExtendedClipProperties', False)
+@@ -292,36 +292,36 @@ class ableton_liveset:
+ 		self.IsExpressionSplitterOpen = get_bool(x_LiveSet, 'IsExpressionSplitterOpen', True)
+ 		self.ExpressionLanes = get_list(x_LiveSet, 'ExpressionLanes', 'ExpressionLane', ableton_ExpressionLane)
+ 		self.ContentLanes = get_list(x_LiveSet, 'ContentLanes', 'ExpressionLane', ableton_ExpressionLane)
+-		self.ViewStateFxSlotCount = int(get_value(x_LiveSet, 'ViewStateFxSlotCount', 4))
+-		self.ViewStateSessionMixerHeight = int(get_value(x_LiveSet, 'ViewStateSessionMixerHeight', 120))
++		self.ViewStateFxSlotCount = entero(get_value(x_LiveSet, 'ViewStateFxSlotCount', 4))
++		self.ViewStateSessionMixerHeight = entero(get_value(x_LiveSet, 'ViewStateSessionMixerHeight', 120))
+ 		x_Locators = x_LiveSet.findall('Locators')[0]
+ 		self.Locators = get_list(x_Locators, 'Locators', 'Locator', ableton_Locator)
+ 
+ 
+-		self.ChooserBar = int(get_value(x_LiveSet, 'ChooserBar', 0))
++		self.ChooserBar = entero(get_value(x_LiveSet, 'ChooserBar', 0))
+ 		self.Annotation = get_value(x_LiveSet, 'Annotation', '')
+ 		self.SoloOrPflSavedValue = get_bool(x_LiveSet, 'SoloOrPflSavedValue', True)
+ 		self.SoloInPlace = get_bool(x_LiveSet, 'SoloInPlace', True)
+-		self.CrossfadeCurve = int(get_value(x_LiveSet, 'CrossfadeCurve', 2))
+-		self.LatencyCompensation = int(get_value(x_LiveSet, 'LatencyCompensation', 2))
+-		self.HighlightedTrackIndex = int(get_value(x_LiveSet, 'HighlightedTrackIndex', 1))
++		self.CrossfadeCurve = entero(get_value(x_LiveSet, 'CrossfadeCurve', 2))
++		self.LatencyCompensation = entero(get_value(x_LiveSet, 'LatencyCompensation', 2))
++		self.HighlightedTrackIndex = entero(get_value(x_LiveSet, 'HighlightedTrackIndex', 1))
+ 		x_GroovePool = x_LiveSet.findall('GroovePool')[0]
+ 		self.Grooves = get_list(x_GroovePool, 'Grooves', 'Groove', ableton_Groove)
+ 		self.AutomationMode = get_bool(x_LiveSet, 'AutomationMode', False)
+ 		self.SnapAutomationToGrid = get_bool(x_LiveSet, 'SnapAutomationToGrid', True)
+ 		self.ArrangementOverdub = get_bool(x_LiveSet, 'ArrangementOverdub', False)
+-		self.ColorSequenceIndex = int(get_value(x_LiveSet, 'ColorSequenceIndex', 0))
++		self.ColorSequenceIndex = entero(get_value(x_LiveSet, 'ColorSequenceIndex', 0))
+ 		self.MidiFoldIn = get_bool(x_LiveSet, 'MidiFoldIn', False)
+-		self.MidiFoldMode = int(get_value(x_LiveSet, 'MidiFoldMode', 0))
++		self.MidiFoldMode = entero(get_value(x_LiveSet, 'MidiFoldMode', 0))
+ 		self.MultiClipFocusMode = get_bool(x_LiveSet, 'MultiClipFocusMode', False)
+-		self.MultiClipLoopBarHeight = int(get_value(x_LiveSet, 'MultiClipLoopBarHeight', 0))
++		self.MultiClipLoopBarHeight = entero(get_value(x_LiveSet, 'MultiClipLoopBarHeight', 0))
+ 		self.MidiPrelisten = get_bool(x_LiveSet, 'MidiPrelisten', False)
+-		self.AccidentalSpellingPreference = int(get_value(x_LiveSet, 'AccidentalSpellingPreference', 3))
++		self.AccidentalSpellingPreference = entero(get_value(x_LiveSet, 'AccidentalSpellingPreference', 3))
+ 		self.PreferFlatRootNote = get_bool(x_LiveSet, 'PreferFlatRootNote', False)
+ 		self.UseWarperLegacyHiQMode = get_bool(x_LiveSet, 'UseWarperLegacyHiQMode', False)
+ 		self.VideoWindowRect = ableton_tlbr_value(x_LiveSet, 'VideoWindowRect')
+ 		self.ShowVideoWindow = get_bool(x_LiveSet, 'ShowVideoWindow', True)
+-		self.TrackHeaderWidth = int(get_value(x_LiveSet, 'TrackHeaderWidth', 93))
++		self.TrackHeaderWidth = entero(get_value(x_LiveSet, 'TrackHeaderWidth', 93))
+ 		self.ViewStateArrangerHasDetail = get_bool(x_LiveSet, 'ViewStateArrangerHasDetail', True)
+ 		self.ViewStateSessionHasDetail = get_bool(x_LiveSet, 'ViewStateSessionHasDetail', True)
+ 		self.ViewStateDetailIsSample = get_bool(x_LiveSet, 'ViewStateDetailIsSample', False)
+@@ -341,7 +341,7 @@ class ableton_liveset:
+ 		self.Grid = ableton_Grid(None, 'Grid')
+ 		self.ScaleInformation = ableton_ScaleInformation(None)
+ 		self.InKey = False
+-		self.SmpteFormat = int(get_value(None, 'SmpteFormat', 0))
++		self.SmpteFormat = entero(get_value(None, 'SmpteFormat', 0))
+ 		self.TimeSelection = ableton_TimeSelection(None)
+ 		self.SequencerNavigator = ableton_SequencerNavigator(None)
+ 		self.ViewStateExtendedClipProperties = False
 diff --git a/objects/file_proj/proj_dawproject.py b/objects/file_proj/proj_dawproject.py
 index f5000be8..cdc6ced8 100644
 --- a/objects/file_proj/proj_dawproject.py
@@ -319,7 +1147,7 @@ index f5000be8..cdc6ced8 100644
  		xmlstr = minidom.parseString(ET.tostring(x_root)).toprettyxml(indent="\t")
  		return xmlstr.encode("UTF-8")
 diff --git a/plugins/input/r_ableton.py b/plugins/input/r_ableton.py
-index b09211c2..3835b321 100644
+index b09211c2..7b45f2f3 100644
 --- a/plugins/input/r_ableton.py
 +++ b/plugins/input/r_ableton.py
 @@ -16,13 +16,20 @@ DEBUG_DISABLE_SAMPLER = False
@@ -344,7 +1172,17 @@ index b09211c2..3835b321 100644
  def doparam(alsparam, varname, vartype, i_fallback, i_loc, i_addmul): 
  	global autoid_assoc
  	out_value = alsparam.Manual if alsparam.exists else i_fallback
-@@ -481,8 +488,8 @@ class input_ableton(plugins.base):
+@@ -402,7 +409,8 @@ class input_ableton(plugins.base):
+ 		for _, loc in project_obj.Locators.items():
+ 			timemarker_obj = convproj_obj.timemarker__add()
+ 			timemarker_obj.visual.name = loc.Name
+-			timemarker_obj.position = loc.Time
++			# DAWning: en pulsos ×4, como los clips (sin esto los marcadores caían a un cuarto)
++			timemarker_obj.position = loc.Time*4
+ 
+ 		do_automation(convproj_obj, project_obj.MasterTrack.AutomationEnvelopes)
+ 
+@@ -481,8 +489,8 @@ class input_ableton(plugins.base):
  
  				if not DEBUG_DISABLE_PLACEMENTS:
  					
@@ -355,7 +1193,7 @@ index b09211c2..3835b321 100644
  						placement_obj.time.set_startend(clipobj.CurrentStart*4, clipobj.CurrentEnd*4)
  						placement_obj.visual.name = clipobj.Name
  						placement_obj.visual.color.from_colorset_num(colordata, clipobj.Color)
-@@ -642,8 +649,8 @@ class input_ableton(plugins.base):
+@@ -642,8 +650,8 @@ class input_ableton(plugins.base):
  
  				if not DEBUG_DISABLE_PLACEMENTS:
  					
@@ -366,7 +1204,7 @@ index b09211c2..3835b321 100644
  						placement_obj.time.set_startend(clipobj.CurrentStart*4, clipobj.CurrentEnd*4)
  						placement_obj.visual.name = clipobj.Name
  						placement_obj.visual.color.from_colorset_num(colordata, clipobj.Color)
-@@ -653,6 +660,9 @@ class input_ableton(plugins.base):
+@@ -653,6 +661,9 @@ class input_ableton(plugins.base):
  							placement_obj.timesig_auto.add_point(t.Time, [t.Numerator, t.Denominator])
  
  						for _, e in clipobj.Envelopes.items():
@@ -376,7 +1214,7 @@ index b09211c2..3835b321 100644
  							if int(e.PointeeId) in midictrls: 
  								ccnum = midictrls[int(e.PointeeId)]
  
-@@ -710,4 +720,18 @@ class input_ableton(plugins.base):
+@@ -710,4 +721,18 @@ class input_ableton(plugins.base):
  												autopoint_obj.value = autopoints[1]/autodiv
  
  
@@ -397,7 +1235,7 @@ index b09211c2..3835b321 100644
  		autoid_assoc.output(convproj_obj)
 \ No newline at end of file
 diff --git a/plugins/input/r_dawproject.py b/plugins/input/r_dawproject.py
-index 687ec370..2ee7d251 100644
+index 687ec370..e6dfdd10 100644
 --- a/plugins/input/r_dawproject.py
 +++ b/plugins/input/r_dawproject.py
 @@ -55,9 +55,16 @@ def do_masterparams(convproj_obj, dp_channel, paramset):
@@ -481,7 +1319,7 @@ index 687ec370..2ee7d251 100644
  class input_dawproject(plugins.base):
  	def __init__(self): pass
  	def is_dawvert_plugin(self): return 'input'
-@@ -368,15 +399,16 @@ class input_dawproject(plugins.base):
+@@ -368,15 +399,18 @@ class input_dawproject(plugins.base):
  		convproj_obj.timesig[1] = int(dp_timesig.denominator)
  
  		do_param(convproj_obj, convproj_obj.params, project_obj.transport.Tempo, 'bpm', None, 'float', ['main', 'bpm'])
@@ -497,11 +1335,13 @@ index 687ec370..2ee7d251 100644
 -					for clip in lane.clips.clips:
 -						if clip.notes: do_notes(track_obj, clip, clip.notes)
 -						if clip.clips: do_clips(convproj_obj, track_obj, clip, clip.clips)
-+					for clip in lane.clips.clips: do_clip(convproj_obj, track_obj, clip)
++					# DAWning: una pista con automatización y sin clips trae Lanes sin Clips
++					if lane.clips is not None:
++						for clip in lane.clips.clips: do_clip(convproj_obj, track_obj, clip)
  				for points in lane.points:
  					target_obj = points.target
  					if target_obj.parameter:
-@@ -386,6 +418,24 @@ class input_dawproject(plugins.base):
+@@ -386,6 +420,24 @@ class input_dawproject(plugins.base):
  						for point in points.points_bool: 
  							convproj_obj.automation.add_autopoint(autoloc, 'bool', point.time, point.value, 'instant')
  
@@ -526,6 +1366,16 @@ index 687ec370..2ee7d251 100644
  		timesigauto = project_obj.arrangement.timesignatureautomation
  		if timesigauto:
  			for point in timesigauto.points:
+@@ -405,7 +457,8 @@ class input_dawproject(plugins.base):
+ 				timemarker_obj = convproj_obj.timemarker__add()
+ 				if marker.name: timemarker_obj.visual.name = marker.name
+ 				if marker.color: timemarker_obj.visual.color.set_hex(marker.color)
+-				timemarker_obj.position = marker.time
++				# DAWning: un marcador en el 0 llega sin «time»
++				timemarker_obj.position = marker.time if marker.time is not None else 0
+ 
+ 		autoid_assoc.output(convproj_obj)
+ 
 diff --git a/plugins/output/ableton.py b/plugins/output/ableton.py
 index e9a044af..34bb37f0 100644
 --- a/plugins/output/ableton.py
@@ -624,10 +1474,10 @@ index e9a044af..34bb37f0 100644
  		project_obj.Transport.LoopStart = convproj_obj.loop_start
  		project_obj.Transport.LoopLength = convproj_obj.loop_end-convproj_obj.loop_start
 diff --git a/plugins/output/dawproject.py b/plugins/output/dawproject.py
-index 33d791f9..492e1624 100644
+index 33d791f9..1c64695d 100644
 --- a/plugins/output/dawproject.py
 +++ b/plugins/output/dawproject.py
-@@ -175,6 +175,31 @@ def make_dp_audio(convproj_obj, samplepart_obj):
+@@ -175,6 +175,40 @@ def make_dp_audio(convproj_obj, samplepart_obj):
  				dp_warps.points.append(dp_warppoint)
  				maxlen = warppoint.beat
  
@@ -656,10 +1506,28 @@ index 33d791f9..492e1624 100644
 +			tam = stretch_obj.calc_tempo_size if stretch_obj.calc_tempo_size != 1 or stretch_obj.bpm != 120 else bpm / 120
 +			maxlen = sampleref_obj.dur_sec * 2 * tam
 +
++		if os.environ.get('DAWNING_AUDIO_FUERA') and filepath:
++			# DAWning (20-dic-2026): con DAWNING_AUDIO_FUERA el audio no entra en el
++			# .dawproject: va su ruta, `external="true"`, y DAWning lo lee de su
++			# sitio. Un set de 40 minutos metía 6 GB en un ZIP en memoria, tardaba
++			# diez minutos y no llegaba. Y dos audios con el mismo nombre en
++			# carpetas distintas ya no se pisan en `audio/`.
++			dp_audio.file.set(filepath)
++			dp_audio.file.external = 'true'
++			return dp_audio, dp_warps, None, filepath, maxlen
  		zip_filepath = 'audio/'+basename
  		dp_audio.file.set(zip_filepath)
  
-@@ -563,13 +588,16 @@ class output_dawproject(plugins.base):
+@@ -196,7 +230,7 @@ def make_audioclip(convproj_obj, cvpj_audioclip, dp_clips_obj, dotime):
+ 		dp_clip_obj.duration = maxlen
+ 		dp_clip_obj.playStart = 0
+ 
+-	if os.path.exists(real_filepath) and zip_filepath not in dawproject_zip.namelist(): 
++	if zip_filepath and real_filepath and os.path.exists(real_filepath) and zip_filepath not in dawproject_zip.namelist(): 
+ 		dawproject_zip.write(real_filepath, zip_filepath)
+ 
+ 	autodata = {}
+@@ -563,13 +597,16 @@ class output_dawproject(plugins.base):
  						send_obj = track_obj.sends.data[returnid]
  						dp_send = make_send(send_obj, returnid)
  						dp_track.channel.sends.append(dp_send)
@@ -677,7 +1545,7 @@ index 33d791f9..492e1624 100644
  					dp_track.channel.sends.append(dp_send)
  			project_obj.tracks.append(dp_track)
  
-@@ -603,6 +631,43 @@ class output_dawproject(plugins.base):
+@@ -603,6 +640,43 @@ class output_dawproject(plugins.base):
  				point_obj.denominator = value[1]
  				dp_timesig.points.append(point_obj)
  

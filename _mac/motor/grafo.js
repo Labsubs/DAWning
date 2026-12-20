@@ -1893,6 +1893,20 @@ class Grabador extends Nodo {
    las pistas van hasta L bloques por delante del máster, y R = L + 3.
    Cabecera (Int32): [0] el último bloque escrito, [1] R, [2…2+R) los canales
    de cada hueco y [2+R…2+2R) el bloque que guarda cada hueco. */
+/* AUDIO COMPARTIDO (19-dic-2026, proyecto grande): un lector de audio
+   (`warp-proc`) recibía cada muestra con sus canales copiados, uno por pista:
+   82 pistas con los mismos 8 audios eran 252 MB en el motor. Ahora la página
+   manda el audio UNA vez (`buf`, que motor.js deja en memoria compartida
+   para todos los hilos) y al lector sólo su número (`ref`); aquí se le dan
+   los canales de ése, sin copiar (el lector se hace vistas: `new
+   Float32Array(b)`). Lo pide la página sólo si el motor lo dice al abrir
+   (`bufRef`). Sin ese audio (no debería pasar), sin canales: calla. */
+function bufDeRef(g, d) {
+  const B = g.bufs.get(d.ref);
+  if (!B || !B.c || !B.c.length) return Object.assign({}, d, { ch: [new ArrayBuffer(4 * Math.max(1, d.len | 0))] });
+  const ch = B.c.slice(0, 2).map(x => (x.byteOffset === 0 && x.byteLength === x.buffer.byteLength) ? x.buffer : x.slice().buffer);
+  return Object.assign({}, d, { ch, len: d.len != null ? d.len : B.c[0].length, sr: d.sr || B.sr });
+}
 const CAP_RANURA = 8;
 function nuevaRanura(B, R) {
   R = Math.max(2, R | 0);
@@ -2332,7 +2346,11 @@ class PluginNodo extends Nodo {
      lanzarlo, `nm` y `np` son 0: lo suyo ya salió en soltarEnviado. */
   acabar(r, n, s, A, nm, np, quieto, L, R) {
     const G = this.g;
-    if (r === 2 || r === 5) G.plTarde = (G.plTarde || 0) + 1;     // (6-dic) los bloques que no llegan, contados (obrero.js e hilo.js los dicen al cerrar)
+    if (r === 2 || r === 5) {     // (6-dic) los bloques que no llegan, contados (obrero.js e hilo.js los dicen al cerrar)
+      G.plTarde = (G.plTarde || 0) + 1; if (r === 5) G.plSeguia = (G.plSeguia || 0) + 1;
+      /* (20-dic-2026) y de quién, para decirlo sonando (plPerdidos) */
+      const q = G.plTardeQ || (G.plTardeQ = new Map()); q.set(this.nom, (q.get(this.nom) || 0) + 1);
+    }
     if (r === 0 && A) this.repartir(n, s, A);
     /* cargando: deja pasar; tarde, de otro nodo, caído o sin ir: calla. Si
        ha caído, el `fin` (con su código o su señal) lo trae leer(): el addon
@@ -2416,7 +2434,9 @@ function apiPlugins(D) {
              /* (A4) la cadena; un addon de antes no la tiene */
              cadena: PL_CADENA && !D.offline && typeof A.pluginPreparar === 'function' && typeof A.pluginSiguiente === 'function',
              preparar: A.pluginPreparar, puede: A.pluginPuede, enlazado: A.pluginEnlazado, siguiente: A.pluginSiguiente,
-             soltar: A.pluginSoltar, vivos: A.pluginVivos, tarde: A.pluginTarde, exe: x.exe, fuera: !!D.offline };
+             soltar: A.pluginSoltar, vivos: A.pluginVivos, tarde: A.pluginTarde, exe: x.exe, fuera: !!D.offline,
+             /* (20-dic-2026) lo que tarda el plugin; un addon de antes no lo tiene */
+             ns: typeof A.pluginNs === 'function' ? A.pluginNs : null };
   } catch (e) { return null; }
 }
 
@@ -2575,8 +2595,22 @@ class Grafo {
   }
   /* (A3) Los lanzados que el grafo no ha recogido (no llegaban a nada): se
      recogen aquí, para que el siguiente bloque no los encuentre en marcha. */
+  /* (20-dic-2026, prueba con Live: con 96 pistas, los hilos 4–7 al 100–125 %
+     y los 1–3 al 60–80 %) LO QUE PESAN LOS PLUGINS, EN EL COSTE DE SU PISTA.
+     Un plugin trabaja en su ayudante, en paralelo, y la unidad sólo medía lo
+     que esperaba por él: casi nada si lo recogía tarde, mucho si pronto, así
+     que el reparto creía ligeras pistas con un Model 77 y las amontonaba. Lo
+     que el ayudante tardó en el bloque (`ns`, del addon) se suma a la media
+     de su unidad (`costes`: la media es lineal, así que sumar 0,02·ms tras
+     el paso de la unidad es la media de lo medido más el plugin). Sólo con
+     un addon que lo diga. */
   recogerPlugins(v, f0, n) {
-    if (v) for (const x of v) if (x.vueloF === f0) x.procesar(f0, n);
+    if (!v) return;
+    const C = this.costes, ns = C && this.plugins ? this.plugins.ns : null, nb = this.nb || 1;
+    for (const x of v) if (x.vueloF === f0) {
+      x.procesar(f0, n);
+      if (ns && x.ext && x.u != null) { const t = ns(x.ext) / 1e6 / nb, i = x.u % C.length; if (t > 0 && t < 1e3 && C[i] > 0) C[i] += 0.02 * t; }
+    }
   }
   unidad(u) { let U = this.unidades.get(u); if (!U) { U = { tirones: new Set(), raices: new Set(), remotos: new Set(), j: null, noGrande: new Set(), ciclo: false }; this.unidades.set(u, U); } return U; }
   /* (6y) ¿La unidad puede ir con BLOQUES GRANDES? No, con un nodo que no los
@@ -2774,12 +2808,22 @@ class Grafo {
         else n.prop(m.k, m.v); break; }
       case 'start': { const n = this.nodos.get(m.id); if (!n) return; if (n.arrancar) n.arrancar(m.when, m.offset, m.dur); else n.ini = m.when; break; }
       case 'stop': { const n = this.nodos.get(m.id); if (n) n.fin = m.when; break; }
-      case 'msg': { const n = this.nodos.get(m.id); if (n && n.puerto) n.puerto.recibir(m.wz ? conFichas(this, m.d) : m.pt ? conPuertos(this, m.d) : m.d); break; }
+      case 'msg': { const n = this.nodos.get(m.id); if (n && n.puerto) n.puerto.recibir(m.wz ? conFichas(this, m.d) : m.pt ? conPuertos(this, m.d) : (m.d && m.d.t === 'buf' && m.d.ref != null && !m.d.ch) ? bufDeRef(this, m.d) : m.d); break; }
       case 'wasm': this.wasm.set(m.id, m.mod); break;
       case 'pmsg': { const p = this.puertos.get(m.id); if (p) p.recibir(m.d); break; }
       case 'pcerrar': this.puertos.delete(m.id); break;
       case 'buf': this.bufs.set(m.id, { c: m.c, sr: m.sr }); break;
       case 'bufFuera': this.bufs.delete(m.id); break;
+      /* EL AUDIO GRANDE, POR TROZOS: lo junta motor.js (juntar() en lanzar.js);
+         si llegan aquí (el banco), se juntan aquí. */
+      case 'bufTrozo': {
+        const T = this.trozos || (this.trozos = new Map());
+        let j = T.get(m.id);
+        if (!j) { j = { c: [], falta: m.n * m.nc }; for (let k = 0; k < m.nc; k++) j.c.push(new Float32Array(m.n)); T.set(m.id, j); }
+        j.c[m.k].set(m.d, m.de); j.falta -= m.d.length;
+        if (j.falta <= 0) { T.delete(m.id); this.bufs.set(m.id, { c: j.c, sr: m.sr }); }
+        break;
+      }
       /* La página ya no lo tiene: se olvida su número y, cuando ya no pueda
          sonar, sus destinos lo sueltan (`muerto`, en Nodo.tirar). */
       case 'libre': { const n = this.nodos.get(m.id); if (!n) return; this.nodos.delete(m.id); this.tirones.delete(n); n.libre = true; if (n.alSoltar) n.alSoltar();
@@ -2805,6 +2849,25 @@ class Grafo {
     }
     l.length = 0; this.huecosSueno += k; this.msHueco += performance.now() - t0;
     return k;
+  }
+  /* (20-dic-2026, prueba con Live: «algunos enganches ocasionales, muy
+     sutiles» sin un solo bloque lento) LOS BLOQUES DE PLUGIN PERDIDOS,
+     SONANDO: un plugin que no acaba en su plazo calla ese bloque, y eso sólo
+     salía al cerrar el motor. Ahora, cada 2 s (cada 10 s después de los diez
+     primeros avisos), cuántos ha perdido este hilo y de qué plugins. Lo llama
+     el hilo (obrero.js, hilo.js) entre bloque y bloque; sin pérdidas, nada. */
+  plPerdidos(ahora) {
+    const n = this.plTarde || 0, s5 = this.plSeguia || 0;
+    const P = this.plInf || (this.plInf = { t: ahora, n, s5, k: 0 });
+    if (ahora - P.t < (P.k < 10 ? 2000 : 10000)) return null;
+    const d = n - P.n, d5 = s5 - P.s5, dt = (ahora - P.t) / 1000, q = this.plTardeQ;
+    P.t = ahora; P.n = n; P.s5 = s5;
+    if (!(d > 0)) { if (q) q.clear(); return null; }
+    P.k++;
+    const l = q ? [...q].sort((a, b) => b[1] - a[1]) : [];
+    if (q) q.clear();
+    return 'plugins: ' + d + ' bloques perdidos en ' + dt.toFixed(0) + ' s (fuera de plazo, callan' + (d5 ? '; ' + d5 + ' con el anterior aún en marcha' : '') + ')'
+      + (l.length ? ' · ' + l.slice(0, 6).map(([k, v]) => k + ' ' + v).join(', ') + (l.length > 6 ? ' y ' + (l.length - 6) + ' más' : '') : '');
   }
   sueno() {
     let d = 0, t = 0; const l = [], pr = new Map();

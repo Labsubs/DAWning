@@ -204,7 +204,7 @@ function especial(m) {
     if (process.env.DAWNING_DEPURAR_RELOJ === '1') g.depurar = s => { require('fs').writeSync(2, 'VIVO hilo 0: ' + s + ' · kB ' + kB + ' · unidades ' + g.ordenU.join(' ') + '\n');
       if (rep) { const l = []; for (const [k, R] of rep.ranuras) { const n = rep.nodos.get(+k.split(':')[0]); l.push(R.idx + ':' + k + ' u' + (n ? n.u : '?') + '@h' + R.h + ' →' + [...R.rem.keys()].join(',')); }
         require('fs').writeSync(2, 'VIVO ranuras ' + l.join(' | ') + '\nVIVO directas ' + [...rep.directas].join(',') + ' · claveD ' + rep.claveD.join(' / ') + ' · pistaU ' + [...rep.pistaU].map(([p, u]) => p + '=' + u + '@h' + (rep.unidades.get(u) || {}).h).join(' ') + '\nVIVO aristas ' + rep.aristas.map(e => e.uDe + '>' + e.uA + (e.rem != null ? '*' : '')).join(' ') + '\n'); } };
-    if (MULTI) { rep = new Reparto({ N, B, sr: SR, aHilo, costes, nuevaRanura, log, adelanto: ADEL, fuera: !!D.offline || process.env.DAWNING_FUERA === '1' }); rep.graciaHasta = GRACIA_ABRIR_B; for (let h = 1; h < N; h++) aObrero(h, m); vaciar();
+    if (MULTI) { rep = new Reparto({ N, B, sr: SR, aHilo, costes, nuevaRanura, log, adelanto: ADEL, fuera: !!D.offline || process.env.DAWNING_FUERA === '1', vCostes: g.plugins && g.plugins.ns ? 2 : 0 }); rep.graciaHasta = GRACIA_ABRIR_B; for (let h = 1; h < N; h++) aObrero(h, m); vaciar();
       if (MEDIR_CREAR_H) { const c0 = rep.colocar.bind(rep), u0 = rep.una.bind(rep), f0 = rep.fin.bind(rep); rep.colocar = l => { const t = now(); c0(l); DES.col += now() - t; }; rep.una = x => { const t = now(); u0(x); DES.una += now() - t; }; rep.fin = () => { const t = now(); f0(); DES.fin += now() - t; }; } }
     if (ADEL) for (let h = 1; h < N; h++) Atomics.store(ctl, despierta(h), ADEL);   // (6f, paso 2) todos por delante, hasta que el reparto diga
     return true;
@@ -322,14 +322,22 @@ function medir(tOrd, tGra, que) {
    las órdenes de la página y la espera a los demás hilos, que es lo que
    decide si llega a tiempo—, cuántos han pasado del periodo y, con varios
    hilos, lo ocupado de cada uno (de `costes`, sin sus esperas). Un objeto
-   pequeño cada 190 bloques, como los «tiempo» que ya salen cada 4. */
-let cB = 0, cSum = 0, cMax = 0, cTarde = 0; const cAnt = [];
+   pequeño cada 190 bloques, como los «tiempo» que ya salen cada 4.
+   (20-dic-2026) Y `pl`: los bloques de plugin perdidos en todos los hilos
+   desde el anterior (cada hilo deja su cuenta en `costes`, 33 por debajo de
+   lo ocupado; obrero.js, apuntar). Un plugin fuera de plazo calla su bloque
+   aunque ningún bloque del motor llegue tarde: el medidor lo tiene que ver. */
+let cB = 0, cSum = 0, cMax = 0, cTarde = 0, cPl = 0; const cAnt = [];
 function medirCarga(d) {
   cB++; cSum += d; if (d > cMax) cMax = d; if (d > PER) cTarde++;
   if (cB * PER < 500) return;
   let h = null;
   if (MULTI && costes) { h = []; for (let i = 0; i < N; i++) { const x = costes[costes.length - 1 - i]; h.push(Math.round((x - (cAnt[i] || 0)) / (cB * PER) * 100)); cAnt[i] = x; } }
-  enviar({ t: 'carga', m: cSum / cB / PER * 100, p: cMax / PER * 100, x: cTarde, h, hilos: N });
+  let pl = g ? g.plTarde || 0 : 0;
+  if (MULTI && costes) for (let i = 1; i < Math.min(N, 16); i++) pl += costes[costes.length - 33 - i] || 0;
+  const dpl = Math.max(0, pl - cPl); cPl = pl;
+  if (g) { const t = g.plPerdidos(now()); if (t) log('hilo 0: ' + t); }
+  enviar({ t: 'carga', m: cSum / cB / PER * 100, p: cMax / PER * 100, x: cTarde, h, hilos: N, pl: dpl });
   cB = 0; cSum = cMax = 0; cTarde = 0;
 }
 /* El grafo de un bloque. Con varios hilos: el bloque kB para todos (las
@@ -606,7 +614,7 @@ function bucle() {
     if (rep && (n & 63) === 0) rep.muestrear(64 * B / SR);     // (6-dic) lo que cuesta cada pista, con memoria (reparto.js)
     /* (6y) Y a la página, cada 3 s más o menos, si ha cambiado: lo guarda con
        el proyecto y lo devuelve con el reparto al abrirlo (reparto.js). */
-    if (rep && (n & 63) === 0 && (n - nCostes) * B > 3 * SR) { nCostes = n; const l = rep.paraPagina(); if (l) enviar({ t: 'costesPistas', l }); }
+    if (rep && (n & 63) === 0 && (n - nCostes) * B > 3 * SR) { nCostes = n; const l = rep.paraPagina(); if (l) enviar({ t: 'costesPistas', l, v: rep.vCostes }); }
     if (HUECO) try { hueco(); } catch (e) { log('hilo: ' + (e && e.stack || e)); }
     /* (fase 6w) Lo grande que quiere dormir, mirado aquí, antes del bloque
        siguiente (grafo.js, mirarHueco): hasta el 60 % del periodo. */
