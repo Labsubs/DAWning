@@ -11,6 +11,8 @@
   <a href="docs/getting-started.md">Getting started</a> ·
   <a href="docs/features.md">Features</a> ·
   <a href="docs/installation-macos.md">macOS install</a> ·
+  <a href="docs/installation-windows.md">Windows install</a> ·
+  <a href="docs/installation-linux.md">Linux install</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="THIRD_PARTY.md">Credits</a>
 </p>
@@ -18,12 +20,12 @@
 <p align="center">
   <img alt="Version 0.9.4.1" src="https://img.shields.io/badge/version-0.9.4.1-e8702a">
   <img alt="Licence GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-blue">
-  <img alt="Runs in Chrome" src="https://img.shields.io/badge/runs%20in-Chrome%20%7C%20macOS-555">
+  <img alt="Runs on Chrome, macOS, Windows and Linux" src="https://img.shields.io/badge/runs%20on-Chrome%20%7C%20macOS%20%7C%20Windows%20%7C%20Linux-555">
 </p>
 
 ---
 
-DAWning is a complete digital audio workstation that lives in **a single HTML file**. It opens in the browser with no installation, no server and no cloud: synthesis, effects, time-stretching, mixing, AI tools and export are all computed on your own machine. On a Mac with Apple silicon it also runs as a native app, with its own audio engine and VST3, AU and CLAP plugins.
+DAWning is a complete digital audio workstation that lives in **a single HTML file**. It opens in the browser with no installation, no server and no cloud: synthesis, effects, time-stretching, mixing, AI tools and export are all computed on your own machine. It also runs as a native app on macOS (Apple silicon), Windows (preview) and Linux, with its own audio engine and VST3 and CLAP plugins, plus AU on the Mac.
 
 ![Arrangement with GridBeats and PeakDrums in the device chain](docs/images/arrangement-devices.png)
 
@@ -92,6 +94,7 @@ The Mac apps are not signed with an Apple Developer ID, so macOS asks you to all
 - **Browser version:** a recent Chromium-based browser (Chrome, Edge, Brave, Arc) on macOS, Windows or Linux. Other browsers are not supported: DAWning relies on AudioWorklet, the File System Access API, WebGPU and WebMIDI as Chrome implements them.
 - **AI tools:** the models are downloaded the first time you use them (from a few hundred MB to a few GB). WebGPU makes them much faster.
 - **DAWning (Mac):** Apple silicon and macOS 13 Ventura or later.
+- **DAWning (Windows):** Windows 10 or 11, x86-64.
 - **DAWning (Linux):** x86-64 or ARM64, and JACK or PipeWire with its JACK layer (`pipewire-jack`).
 - **Recording with all the inputs of a multichannel interface** in Chrome needs Python 3 (the helper in DAWning (Chrome) uses it).
 
@@ -114,7 +117,8 @@ DAWning is already used to make complete tracks, but it is young: it went from n
 |---|---|
 | `dawning.html` | The application. This file **is** the source code of DAWning: open it in any text editor. |
 | `_fuentes/` | Sources of the third-party engines compiled to WebAssembly and embedded in `dawning.html` (Pure Data, Elements, LXR, OB-Xf, Dexed, setBfree, CRT-4…), with their licences and build scripts, plus DAWning's preset sources. |
-| `_mac/` | DAWning for Mac and Linux: the Electron shell, the native audio engine (Rust and Node), the plugin host and the build and packaging scripts (`_mac/linux/` for Linux). |
+| `_mac/` | DAWning for Mac, Windows and Linux: the Electron shell, the native audio engine (Rust and Node), the plugin host and the build and packaging scripts (`_mac/linux/` for Linux). |
+| `_windows/` | The Windows build script, the installer and the launcher. |
 | `mcp/` | The MCP server that lets an AI agent drive DAWning, its Claude extension (`.mcpb`) and its Claude Code plugin. |
 | `touchdawn/` | TouchDAWn, a touch remote for tablets and phones. |
 | `stream_deck/` | A Stream Deck profile and icon pack, and pages for StreamController on Linux. |
