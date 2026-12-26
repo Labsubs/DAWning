@@ -6,20 +6,11 @@
    la exportación offline dan exactamente el mismo resultado.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { tmRandom, tmHash, tmSequence, tmSnapshot, apagarVoz, sincronizarFader, verFader, rangoVer, tempoInvalidar, tempoDesdeCero, tempoPuntos, tempoTabla, tempoB2S, tempoS2B, tempoEn, tempoTablaFija, tempoTramoBpm, tempoEnTabla, tempoEmpalmar, tempoVigente, tempoQueManda, tempoRampa, tempoMenuRampa, sigEn, barraEn, snapToKey });
+Object.assign(globalThis, { tmRandom, tmSequence, tmSnapshot, apagarVoz, sincronizarFader, verFader, rangoVer, tempoInvalidar, tempoDesdeCero, tempoPuntos, tempoTabla, tempoB2S, tempoS2B, tempoEn, tempoTablaFija, tempoEnTabla, tempoEmpalmar, tempoVigente, tempoQueManda, tempoRampa, tempoMenuRampa, sigEn, barraEn, snapToKey });
 Object.defineProperties(globalThis, { tempoFirma: { get: () => tempoFirma, enumerable: true, configurable: true }, tempoVariable: { get: () => tempoVariable, enumerable: true, configurable: true }, NVOZ: { get: () => NVOZ, set: v => { NVOZ = v; }, enumerable: true, configurable: true } });
 function tmRandom(seed) {
   let s = (seed | 0) || 1;
   return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-}
-/* Mezclador entero para los sorteos por paso.
-   Sembrar el LCG con una función lineal de k y tomar su primera salida devolvía
-   una progresión aritmética mod 1 —una secuencia de Weyl con incremento fijo de
-   0,7327—: ni la densidad ni la velocidad eran aleatorias, precesaban. */
-function tmHash(a, b) {
-  let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 /* Registro de desplazamiento de la Turing Machine, simulado desde la semilla */
 const TM_CACHE = new Map();

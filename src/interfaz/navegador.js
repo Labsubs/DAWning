@@ -16,7 +16,9 @@ function navSonar(clave, buf, boton, porMaster) {
   const src = ctx.createBufferSource(); src.buffer = buf;
   /* `porMaster`: lo que no es preescuchar una muestra sino oír la mezcla (el ▶ de
      la Puesta al día) va por el máster aunque haya escucha previa (13-dic-2026). */
-  src.connect((!porMaster && E && E.cueActivo && E.cueBus) ? E.cueBus : E.masterIn);
+  /* En DUSKing, a la Escucha: ni lo tocan los efectos del máster ni cuenta en
+     los medidores, que miden el disco. */
+  src.connect((!porMaster && E && E.cueActivo && E.cueBus) ? E.cueBus : E.oir ? E.oir.suma : E.masterIn);
   try { src.start(); } catch (e) { return; }
   NAV.fuente = src; NAV.clave = clave;
   if (boton) { boton.classList.add('on'); boton.textContent = '■'; }
@@ -301,6 +303,8 @@ const ICO_INST = {
   retrochips: '<rect x="4" y="6" width="16" height="12" rx="1"/><path d="M7 6V3M10 6V3M14 6V3M17 6V3M7 18v3M10 18v3M14 18v3M17 18v3"/>'
     + '<path d="M7 12h4M9 10v4"/><circle cx="15.5" cy="12" r="1.2"/>',
   /* CZ-Top: un seno con la fase torcida, que sube de golpe y baja despacio */
+  /* Morty: una rejilla de conexiones, con las que están puestas. */
+  morty: '<path d="M4 4v16h16M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16M20 4v16M4 4h16" opacity=".45"/><circle cx="9.3" cy="9.3" r="1.9"/><circle cx="14.7" cy="14.7" r="1.9"/><circle cx="20" cy="9.3" r="1.9"/>',
   cztop: '<path d="M2 16C3 6 4 5 5 5c2.5 0 4.5 11 7 11C13 6 14 5 15 5c2.5 0 4.5 11 7 11"/><path d="M2 20h20" opacity=".5"/>',
   /* Oktowallet: una ondícula y, debajo, sus átomos, más estrechos en cada banda */
   oktowallet: '<path d="M2.5 9h5c1.2 0 1.6-6 3-6s1.8 10 3.2 10 1.3-4 2.3-4h5.5"/>'
@@ -450,5 +454,6 @@ const NAV_COLOR = {
   m: 'var(--fam-midi)', o: 'var(--fam-mod)', g: 'var(--fam-gen)', r: 'var(--fam-rack)',
   p: 'var(--nav-pre)', s: 'var(--nav-mue)', f: 'var(--nav-car)',
   pl: 'var(--fam-plug)',
+  pr: 'var(--fam-drum)',                        // DUSKING: los proyectos de DAWning
   v: 'var(--nav-fav)', t: 'var(--nav-eti)',      // FAVORITOS Y ETIQUETAS
 };

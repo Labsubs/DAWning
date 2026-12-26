@@ -24,8 +24,8 @@
      clavadas justo cuando se toca en directo.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { lanzadorFuera, lzDelante, lzSeQuedoFuera, lzVolverACasa, abrirLanzadorFlotante, abrirLanzadorEnVentana, lzBucle, ariaEstado, vigilarEstados, anunciar, menuFoco, teclaMenu, guiaAbierta, manejarTecla });
-Object.defineProperties(globalThis, { LZ_WIN: { get: () => LZ_WIN, set: v => { LZ_WIN = v; }, enumerable: true, configurable: true }, LZ_TOCADO: { get: () => LZ_TOCADO, set: v => { LZ_TOCADO = v; }, enumerable: true, configurable: true }, CONMUTADORES: { get: () => CONMUTADORES, enumerable: true, configurable: true }, MB_NOMBRE: { get: () => MB_NOMBRE, enumerable: true, configurable: true }, itemsMenu: { get: () => itemsMenu, enumerable: true, configurable: true } });
+Object.assign(globalThis, { lanzadorFuera, lzDelante, lzSeQuedoFuera, lzVolverACasa, abrirLanzadorFlotante, abrirLanzadorEnVentana, vigilarEstados, anunciar, menuFoco, teclaMenu, guiaAbierta, manejarTecla });
+Object.defineProperties(globalThis, { LZ_WIN: { get: () => LZ_WIN, set: v => { LZ_WIN = v; }, enumerable: true, configurable: true }, LZ_TOCADO: { get: () => LZ_TOCADO, set: v => { LZ_TOCADO = v; }, enumerable: true, configurable: true } });
 /* `var` y funciones declaradas, como las del mezclador: `irA()`, el menú y
    `ventanasHijas()` los consultan y pueden correr antes que este bloque. */
 var LZ_WIN = null, LZ_TOCADO = false;
@@ -299,7 +299,7 @@ function manejarTecla(e) {
       e.preventDefault();
       if ($('#veil').classList.contains('on')) return;
       try { e.target.blur(); } catch (x) { globalThis.calla?.(x) }
-      const a = ATAJOS.find(x => x.key === 's' && x.meta === true);
+      const a = (DUSK ? DK.ATAJOS : ATAJOS).find(x => x.key === 's' && x.meta === true);
       if (a) a.hacer(e);
     }
     return;

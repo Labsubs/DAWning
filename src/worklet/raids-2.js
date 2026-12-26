@@ -426,7 +426,7 @@ const RD_DEF = {
    ×1 —el índice 3, el de fábrica— no pasa por aquí: la ranura lee el LFO como
    siempre y un proyecto guardado antes suena igual bit a bit. Los índices son
    datos guardados: no se reordenan. */
-const RD_MULT = [0.125, 0.25, 0.5, 1, 2, 4, 8];
+const RD_MULT = LEFO_MULT;   // src/comun/compartido.js
 const RD_MULT_UNO = 3;
 const RD_SH_SEMILLA = 0x52414944;
 /* ------------------------------------------------------------------------

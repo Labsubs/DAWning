@@ -1,7 +1,7 @@
 /* ============================ TRANSPORTE + BUCLES ============================ */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { pinchazoConmutar, pinchazoBotones, pinchaTramo, pinchaClip, pinchaNotas, pinchazoVigila, recPicos, recVivo, cabezalAE, cabezalPR, meters, stripMeters, mmCabezal });
-Object.defineProperties(globalThis, { pinchazoActivo: { get: () => pinchazoActivo, enumerable: true, configurable: true }, REC_PICO: { get: () => REC_PICO, enumerable: true, configurable: true }, setPlayhead: { get: () => setPlayhead, set: v => { setPlayhead = v; }, enumerable: true, configurable: true }, MTR_CAIDA: { get: () => MTR_CAIDA, enumerable: true, configurable: true }, TICK_FALLOS: { get: () => TICK_FALLOS, set: v => { TICK_FALLOS = v; }, enumerable: true, configurable: true }, TICK_VISTOS: { get: () => TICK_VISTOS, set: v => { TICK_VISTOS = v; }, enumerable: true, configurable: true } });
+Object.assign(globalThis, { pinchazoConmutar, pinchazoBotones, pinchaClip, pinchaNotas, pinchazoVigila, recPicos, recVivo, cabezalAE, cabezalPR, meters, stripMeters, mmCabezal });
+Object.defineProperties(globalThis, { pinchazoActivo: { get: () => pinchazoActivo, enumerable: true, configurable: true }, REC_PICO: { get: () => REC_PICO, enumerable: true, configurable: true }, setPlayhead: { get: () => setPlayhead, set: v => { setPlayhead = v; }, enumerable: true, configurable: true }, TICK_FALLOS: { get: () => TICK_FALLOS, set: v => { TICK_FALLOS = v; }, enumerable: true, configurable: true }, TICK_VISTOS: { get: () => TICK_VISTOS, set: v => { TICK_VISTOS = v; }, enumerable: true, configurable: true } });
 /* ============================================================================
    PINCHAZOS · de entrada y de salida (Lord Labsubs, 25-sep-2026)
    `P.punch = { a, b, ent, sal }`: dos pulsos y un conmutador por lado, que se
@@ -218,6 +218,7 @@ function recVivo() {
    `left` cada fotograma era un *layout* y la ventana entera repintada
    (medido el 4-oct-2026). */
 function setPlayhead() {
+  if (DUSK) { DK.cabezal(); return; }
   const b = E ? E.position() : 0;
   const pos = $('#pos'), tx = fmtReloj(b), mc = relojMarca();
   if (pos.textContent !== tx) pos.textContent = tx;
@@ -319,6 +320,7 @@ function meters() {
   const ahora = performance.now();
   const dt = MTR_ULT ? Math.min(0.5, (ahora - MTR_ULT) / 1000) : 1 / 60;
   MTR_ULT = ahora;
+  if (DUSK) { DK.medidores(); DK.sonoridadAlDia(); }
   const rd = (an, buf) => {
     if (!an) return 0;
     an.getFloatTimeDomainData(buf);
@@ -335,6 +337,13 @@ function meters() {
      perdido, todavía no ha llegado. Dos fotogramas seguidos sin mensaje ya sí
      son silencio. */
   const leerPico = est => {
+    if (est.fila) {                                     // bloques largos: ver engancharPico
+      let l = 0, r = 0, hay = false;
+      while (est.fila.length && est.fila[0][2] <= ahora) { const x = est.fila.shift(); if (x[0] > l) l = x[0]; if (x[1] > r) r = x[1]; hay = true; est.hueco = x[2]; }
+      if (hay) est.ult = [l, r];
+      else if (!est.fila.length && ahora - est.hueco > est.pausa) est.ult = [0, 0];
+      return est.ult;
+    }
     if (est.l === 0 && est.r === 0 && est.hueco === 0) { est.hueco = 1; return est.ult; }
     est.hueco = 0;
     est.ult = [est.l, est.r];
@@ -342,10 +351,9 @@ function meters() {
     return est.ult;
   };
   /* Un único camino para TODOS los canales: pista, retorno o máster.
-     Misma escala, mismo pico retenido, misma lectura numérica.
-     Dos barras: izquierda y derecha por separado. La retención de pico y la
-     cifra en dB toman el mayor de los dos, que es lo que importa para no
-     recortar. */
+     Misma escala, mismo pico retenido.
+     Dos barras: izquierda y derecha por separado. La retención de pico toma el
+     mayor de los dos, que es lo que importa para no recortar. */
   const paint = (t, pkL, pkR) => {
     if (pkL > 1e-5 || pkR > 1e-5) MTR_SUENA_T = ahora;   // suena algo: el tick no se va al reposo
     const dbL = gainToDb(pkL), dbR = gainToDb(pkR);
@@ -363,26 +371,6 @@ function meters() {
        medidos— y el medidor no se paraba nunca. */
     t._pk = db > prev ? db : Math.max(MTR_BOT, prev - MTR_CAIDA * dt);
     if (t._vhold) t._vhold.style.transform = 'translateY(calc(' + (1 - clamp(meterNorm(t._pk), 0, 1)) * 100 + '% - 1px))';
-    /* La RAYITA y la CIFRA son dos cosas distintas y antes compartían variable.
-       La rayita del medidor tiene que caer —si no, deja de seguir a la música y
-       a los diez segundos está clavada arriba—. La cifra tiene que quedarse: lo
-       que se quiere saber al terminar una pasada es a cuánto llegó de verdad
-       esa pista, no a cuánto llegó hace medio segundo. Así que la cifra es el
-       MÁXIMO desde el último reinicio y no baja nunca.
-       El rojo de «over» se queda pegado por lo mismo, y es lo que se quiere:
-       dice «esta pista clipeó en algún momento», que es la pregunta. */
-    if (t._pkMax == null || db > t._pkMax) t._pkMax = db;
-    if (t._pkTx) {
-      const v = t._pkMax;
-      /* SÓLO SI CAMBIA (4-oct-2026). Asignar `textContent` sustituye el nodo
-         de texto aunque el texto sea el mismo, y eso es un *layout* y la
-         ventana entera repintada; en todas las tiras y en cada fotograma, con
-         el mezclador a la vista o no. Medido arrastrando un fader: de 511
-         *layouts* a 2. */
-      const tx = v <= MTR_BOT ? '-∞' : (v > 0 ? '+' : '') + v.toFixed(1);
-      if (t._pkTx.textContent !== tx) t._pkTx.textContent = tx;
-      t._pkTx.classList.toggle('over', v > MTR_RED);
-    }
   };
   /* EL PLAY DE CALENTAR (reloj-del-planificador.js) no se ve: mientras la
      salida del motor esté callada, lo medido se lee (y se tira) y se pinta 0. */
@@ -407,11 +395,10 @@ function meters() {
 /* Medidores del Labstrip visible: reducción de ganancia, entrada y salida */
 
 function stripMeters() {
-  if (V.pane !== 'ch') return;
+  const ve = V.pane === 'ch', sueltos = DK.vent.devs();       // la vista Dispositivos y las ventanas de efecto
+  if (!ve && !sueltos.length) return;
   PANEL_DRAW.forEach(f => { try { f(); } catch (e) { globalThis.calla?.(e) } });
   padColoresAlDia();
-  const ch = curChannel(); if (!ch) return;
-  const chain = ch.chain, list = ch.devs();
   /* Se comprobaba el contenedor y NO su primer hijo. Basta un fotograma que
      pille el elemento existiendo pero ya vaciado —reconstruir la cadena de
      efectos y pintar sus medidores caen en el mismo fotograma— para que
@@ -424,7 +411,8 @@ function stripMeters() {
   };
   /* Todo el canal, también lo de dentro de una Cadena (RACKS · EQ4 Y STRIP
      DENTRO DE UNA CADENA): antes, `chain.forEach`, sólo el primer nivel. */
-  const todos = []; devsRecorrer(ch.t, d => { todos.push(d); });
+  const ch = ve ? curChannel() : null, todos = new Set(sueltos);
+  if (ch) devsRecorrer(ch.t, d => { todos.add(d); });
   todos.forEach(d => {
     /* EQ4 tiene el mismo visor, así que entra en el mismo repintado. Lo demás
        —medidor de reducción, entrada y salida— es del Labstrip y se salta. */

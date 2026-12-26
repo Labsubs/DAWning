@@ -40,6 +40,8 @@
    manda es lo que ha cambiado desde lo último que se le dijo (`DDC.cache`),
    y lo que pide se le devuelve hecho (ver `ddcPista`).
    Se apaga en MIDI ▸ Superficies de Control ▸ Softube On-Screen Display.
+   CON DUSKING ABIERTO le habla una de las dos ventanas, la que tiene el foco:
+   ver DE QUIÉN ES EL OSD, abajo.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { ddcApunta, c1fPorOsd, ddcEsSuyo, ddcUsar, ddcCanales, ddcMedidores, ddcBuscar, ddcPintar, ddcEstadoTexto });
@@ -61,7 +63,9 @@ const DDC = {
   cache: new Map(),                    // trackId → lo que el OSD sabe de esa pista
   activos: [],                         // `activeTracks`: el sitio de cada medidor
   med: new Map(), medT: -1e9, pintT: -1e9,
-  reg: []                              // el registro (ver `c1fApunta`); en la consola, `DDC.reg`
+  reg: [],                             // el registro (ver `c1fApunta`); en la consola, `DDC.reg`
+  fuera: () => turnoFuera(),           // lo lleva la otra ventana (ver DE QUIÉN ES EL OSD)
+  nombre: (c, n) => ddcNombre(c, n)    // cómo se llama allí un canal
 };
 function ddcApunta(o) { o.ms = Math.round(performance.now()); DDC.reg.push(o); if (DDC.reg.length > 2000) DDC.reg.splice(0, 500); }
 /* EL DISEÑO HÍBRIDO (8-dic-2026). Lord Labsubs eligió «Híbrido, como en
@@ -75,22 +79,102 @@ function ddcApunta(o) { o.ms = Math.round(performance.now()); DDC.reg.push(o); i
    recibe el mezclador —con «Incluir retornos y máster» como en el soporte
    propio—; sin él, sólo los canales que llevan un Console 1, que es lo que
    el OSD haría por su cuenta con los plugins, más su nombre, su color y su
-   número. Sin Console 1 y con la Fader apagada, no se le habla. */
-const ddcQuiere = () => !!DDC_AJ.on && (!!C1F_AJ.on || c1pEnProyecto());
+   número. Sin Console 1 y con la Fader apagada, no se le habla.
+   Una pista MIDI sin audio no va (23-dic-2026): no hay nada que mezclar. */
+const ddcQuiere = () => turnoQuiere() && !turnoFuera();
 function ddcVa(c) {
   if (c1pPrimero(c)) return true;
-  if (!C1F_AJ.on) return false;
+  if (!C1F_AJ.on || pistaSinAudio(c)) return false;
   return !!C1F_AJ.todos || !(c === P.master || (P.returns || []).includes(c));
 }
+/* DE QUIÉN ES EL OSD (25-dic-2026). Labsubs, con Console 1 puesto en DUSKing:
+   «Manda DAWning. ¿Habría alguna manera de que cuando tenga el foco en
+   DUSKing, si hay instancias de Console 1 insertadas, se reflejaran en el OSD
+   y cuando tengo el foco en DAWning, se cambie a lo que tiene DAWning
+   cargado?». DUSKing no le hablaba, y al OSD sólo le puede hablar un DAW a la
+   vez, así que las dos ventanas se turnan:
+     · Es de la que tuvo el foco la última, si tiene algo que enseñarle
+       (`turnoQuiere`): DUSKing, con un Console 1 en el disco; DAWning, como
+       siempre. Con el foco en otro programa, en el OSD o en la ventana de un
+       plugin, no cambia. El mezclador y el Lanzador en ventana propia cuentan
+       como DAWning.
+     · Cada una le dice a la otra cuándo tuvo el foco y si lo quiere (recado
+       `osd`), y las dos llegan a lo mismo sin preguntarse.
+     · EL RELEVO: la que lo pierde le dice RESET y deja de oírlo; la otra le
+       saluda medio segundo después, como al cambiar la forma.
+     · Los Console 1 siguen conectados al OSD por su cuenta, estén en la
+       ventana que estén. Para que no caigan en las pistas de la otra, los de la
+       que no lo tiene pasan a unos números lejos de los suyos (`plCanalInfo`),
+       y los ids de DUSKing llevan «dk» delante (el máster era «mst» en las dos).
+     · Mientras lo tiene DUSKing, DAWning tampoco toca la Console 1 Fader
+       (`c1fPausada`). */
+const TURNO_FOCO_MS = 200, TURNO_RELEVO_MS = 500, TURNO_MIRA_MS = 250;
+const TURNO = { foco: 0, desde: 0, tengo: false, quiere: false, otra: null, fuera: false, espera: -1e9, pide: false };
+/* En DUSKing, además, con el OSD abierto: sin él la Fader sigue siendo de DAWning. */
+const turnoQuiere = () => !TALLER && !!DDC_AJ.on && (DUSK ? c1pEnProyecto() && turnoPuerto() : !!C1F_AJ.on || c1pEnProyecto());
+const ddcVisto = a => !!a && [...a.inputs.values()].some(p => p.state !== 'disconnected' && DDC_PUERTO.test(p.name));
+function turnoPuerto() {
+  if (DDC.acc) return ddcVisto(DDC.acc);
+  if (TURNO.pide || DDC.sinPermiso || !navigator.requestMIDIAccess) return false;
+  TURNO.pide = true;
+  navigator.requestMIDIAccess({ sysex: true }).then(a => { ddcAcceso(a); turnoMirar(); }, () => { DDC.sinPermiso = true; });
+  return false;
+}
+function turnoFuera() {
+  const o = TURNO.otra;
+  return !!(o && o.quiere && (!TURNO.quiere || o.foco > TURNO.foco || (o.foco === TURNO.foco && DUSK)));
+}
+const turnoFoco = () => document.hasFocus() || [MIX_WIN, LZ_WIN].some(w => { try { return !!w && !w.closed && w.document.hasFocus(); } catch (e) { return false; } });
+const turnoDice = pide => DK.decir({ t: 'osd', foco: TURNO.foco, quiere: TURNO.quiere, pide: !!pide });
+function turnoOye(m) {
+  TURNO.otra = { foco: +m.foco || 0, quiere: !!m.quiere };
+  if (m.pide) turnoDice();
+  turnoAplica();
+}
+function turnoMirar() {
+  const ahora = performance.now(), foco = turnoFoco();
+  let dice = false;
+  if (!foco) { TURNO.desde = 0; TURNO.tengo = false; }
+  else if (!TURNO.desde) TURNO.desde = ahora;
+  if (foco && !TURNO.tengo && ahora - TURNO.desde >= TURNO_FOCO_MS) { TURNO.tengo = true; TURNO.foco = Date.now(); dice = true; }
+  const q = turnoQuiere();
+  if (q !== TURNO.quiere) { TURNO.quiere = q; dice = true; if (!q && DDC.entrada) ddcSoltar(); }
+  if (dice) turnoDice();
+  turnoAplica();
+}
+function turnoAplica() {
+  const f = turnoFuera(); if (f === TURNO.fuera) return;
+  TURNO.fuera = f; C1P_PAUSA.t = -1e9;
+  ddcApunta({ k: f ? 'turno de la otra ventana' : 'turno de esta ventana' });
+  if (f) { if (DDC.entrada) ddcSoltar(true); } else { TURNO.espera = performance.now() + TURNO_RELEVO_MS; DDC.buscarT = -1e9; }
+  try { plCanalesMirar(); } catch (e) { globalThis.calla?.(e); }
+  despertarPintado(true);
+}
+setTimeout(() => {
+  if (TALLER || !plHay()) return;                        // sin plugins no hay Console 1 que enseñar en DUSKing
+  DK.recados.osd = turnoOye;
+  turnoMirar(); turnoDice(true);
+  setInterval(() => { try { turnoMirar(); } catch (e) { globalThis.calla?.(e); } }, TURNO_MIRA_MS);
+  addEventListener('focus', () => setTimeout(turnoMirar, TURNO_FOCO_MS + 10));
+  addEventListener('pagehide', () => { TURNO.quiere = false; TURNO.foco = 0; turnoDice(); });
+  /* El ajuste es el mismo en las dos ventanas. */
+  addEventListener('storage', e => {
+    try {
+      if (e.key === 'dawning.ddc') Object.assign(DDC_AJ, JSON.parse(e.newValue || '{}'));
+      else if (DUSK && e.key === 'dawning.c1f') Object.assign(C1F_AJ, JSON.parse(e.newValue || '{}'));
+    } catch (x) { globalThis.calla?.(x); }
+  });
+}, 0);
 const ddcActivo = () => !!(DDC.salida && DDC.activo);
 function c1fPorOsd() { return !!(DDC.entrada && !DDC.negado); }
 function ddcEsSuyo(i) { return !!(DDC.entrada && i && (i === DDC.entrada || i.id === DDC.entrada.id || i.name === DDC.entrada.name)); }
 function ddcUsar(on) { DDC_AJ.on = !!on; ddcGuardar(); if (on) ddcBuscar(); else ddcSoltar(); }
 
 /* ---------- cada pista, como la ve el OSD ---------- */
-const ddcId = c => c === P.master ? 'mst' : String(c.id);
+const ddcId = c => (DUSK ? 'dk' : '') + (c === P.master ? 'mst' : String(c.id));
 function ddcNombre(c, n) {
   if (c === P.master) return T('Máster');
+  if (c.escucha) return T('Escucha');
   const s = String(c.name || '').trim();
   if (s) return s;
   const r = (P.returns || []).indexOf(c);
@@ -110,9 +194,9 @@ function ddcPropiedades(c, n, elegido) {
     maxVolumeValue: MTR_TOP, volume: ddcDb(+mcuValor(c, 'vol')),
     pan: Math.round(clamp(((+mcuValor(c, 'pan') || 0) + 1) / 2, 0, 1) * 1000) / 1000
   };
-  if (c !== P.master) {                // el máster no tiene mute, solo ni envíos (como en Live)
+  if (c !== P.master && !c.escucha) {  // el máster no tiene mute, solo ni envíos (como en Live); la Escucha de DUSKing, tampoco
     o.mute = !!c.mute; o.solo = !!c.solo; o.maxSendValue = 0;
-    const nr = (P.returns || []).length;
+    const nr = DUSK ? 0 : (P.returns || []).length;
     for (let j = 0; j < DDC_ENVIOS; j++) {
       const hay = j < nr && !!autoLaneDe(c, 'send' + j);
       o['send' + (j + 1) + 'On'] = hay;
@@ -130,6 +214,7 @@ function ddcPropiedades(c, n, elegido) {
    a cada plugin (`plCanalInfo`). */
 function ddcCanales() {
   if (typeof P === 'undefined' || !P) return [];
+  if (DUSK) return (P.tracks || []).concat(P.master || [], P.returns || []);      // los temas, el máster y la Escucha
   const vs = P.vcas || [], pri = !!(C1F_AJ.vcas && vs.length);
   return (pri ? vs : []).concat(P.tracks || [], P.returns || [], pri ? [] : vs, P.master ? [P.master] : []).filter(Boolean);
 }
@@ -245,7 +330,7 @@ function ddcMensaje(m) {
     if (m.handshake.ack) {
       DDC.activo = true; DDC.negado = false;
       ddcTodo();
-      if (!DDC.avisado) { DDC.avisado = true; toast(T('Softube On-Screen Display: con las pistas de DAWning'), 4000); }
+      if (!DDC.avisado) { DDC.avisado = true; toast(T(DUSK ? 'Softube On-Screen Display: con los temas de DUSKing' : 'Softube On-Screen Display: con las pistas de DAWning'), 4000); }
     } else {
       DDC.activo = false;
       if (!DDC.negado) { DDC.negado = true; toast(T('El On-Screen Display de Softube no ha aceptado a DAWning'), 6000); }
@@ -265,7 +350,7 @@ function ddcMensaje(m) {
    también se le repite: así se pone al día si se había quedado atrás. */
 function ddcPista(id, m) {
   const cs = ddcCanales(), i = cs.findIndex(x => ddcId(x) === id); if (i < 0) return;
-  const c = cs[i], mst = c === P.master, ref = mapRef(c), hechas = [];
+  const c = cs[i], mst = c === P.master || !!c.escucha, ref = mapRef(c), hechas = [];
   /* Lo que casi no se mueve no se aplica (pero se le devuelve): al tocar un
      fader de la Fader —también al pulsar su MUTE o su SOLO, con el dedo al
      lado— el OSD manda su posición, unas milésimas de dB fuera de donde está
@@ -313,20 +398,20 @@ function ddcCargar(c, nombre) {
 /* ---------- el puerto ---------- */
 /* Sólo se pide el permiso de SysEx si el puerto del OSD está a la vista (con
    el acceso sin SysEx no se pregunta nada), y una vez. */
+function ddcAcceso(acc) { if (acc !== DDC.acc) { DDC.acc = acc; try { acc.addEventListener('statechange', () => ddcBuscar()); } catch (e) { globalThis.calla?.(e) } } }
 async function ddcBuscar() {
-  if (DDC.buscando) return;
+  if (DDC.buscando || performance.now() < TURNO.espera) return;
   if (!ddcQuiere()) { if (DDC.entrada) ddcSoltar(); return; }
   DDC.buscarT = performance.now();
-  const visto = a => a && [...a.inputs.values()].some(p => p.state !== 'disconnected' && DDC_PUERTO.test(p.name));
   let acc = DDC.acc || C1F.acc || null;
   if (!acc) {
-    if (DDC.sinPermiso || !navigator.requestMIDIAccess || typeof MIDI_ACC === 'undefined' || !visto(MIDI_ACC)) return;
+    if (DDC.sinPermiso || !navigator.requestMIDIAccess || typeof MIDI_ACC === 'undefined' || !ddcVisto(MIDI_ACC)) return;
     DDC.buscando = true;
     try { acc = await navigator.requestMIDIAccess({ sysex: true }); } catch (e) { acc = null; }
     DDC.buscando = false;
     if (!acc) { DDC.sinPermiso = true; toast(T('Softube On-Screen Display: sin el permiso de SysEx no se le puede hablar'), 7000); return; }
   }
-  if (acc !== DDC.acc) { DDC.acc = acc; try { acc.addEventListener('statechange', () => ddcBuscar()); } catch (e) { globalThis.calla?.(e) } }
+  ddcAcceso(acc);
   if (!ddcQuiere()) return;
   const vivo = p => p.state !== 'disconnected';
   const i = [...acc.inputs.values()].find(p => vivo(p) && DDC_PUERTO.test(p.name));
@@ -394,7 +479,7 @@ function ddcEstadoTexto() {
   const ult = DDC.reg.slice(-12).map(x => x.k === 'in' ? 'llega ' + Object.keys(x.m || {}).join('+') + (x.m && x.m.trackId != null ? ' (' + x.m.trackId + ')' : '')
     : x.k === 'vg' ? 'el plugin de ' + x.canal + ' mueve ' + x.que + (x.unido ? '' : ' (sin unir)') + (x.e ? ' (estado)' : '')
     : x.k + (x.n != null ? ' ' + x.n : '')).join(', ');
-  const est = ddcActivo() ? 'con las pistas de DAWning (' + DDC.cache.size + ' canales; medidores de ' + DDC.activos.length + ')'
+  const est = TURNO.fuera ? 'lo tiene la otra ventana, la última que tuvo el foco' : ddcActivo() ? 'con las pistas de DAWning (' + DDC.cache.size + ' canales; medidores de ' + DDC.activos.length + ')'
     : DDC.entrada ? 'saludado por «' + DDC.entrada.name + '», esperando su respuesta' + (DDC.negado ? ' (la última vez dijo que no)' : '')
     : !DDC_AJ.on ? 'apagado (MIDI ▸ Superficies de Control ▸ Softube On-Screen Display)'
     : DDC.sinPermiso ? 'sin el permiso de SysEx'
@@ -404,6 +489,7 @@ function ddcEstadoTexto() {
   return est + (tiras ? ' · tiras del OSD: ' + tiras : '') + (ult ? ' · lo último: ' + ult : '');
 }
 [['Softube On-Screen Display: con las pistas de DAWning', 'Softube On-Screen Display: with DAWning’s tracks', 'Softube On-Screen Display: amb les pistes de DAWning'],
+  ['Softube On-Screen Display: con los temas de DUSKing', 'Softube On-Screen Display: with DUSKing’s songs', 'Softube On-Screen Display: amb els temes de DUSKing'],
   ['El On-Screen Display de Softube no ha aceptado a DAWning', 'Softube’s On-Screen Display has not accepted DAWning', 'L’On-Screen Display de Softube no ha acceptat DAWning'],
   ['Softube On-Screen Display: sin el permiso de SysEx no se le puede hablar', 'Softube On-Screen Display: without SysEx permission it can’t be spoken to', 'Softube On-Screen Display: sense el permís de SysEx no s’hi pot parlar'],
   ['Console 1 pide «{x}», que no está entre los plugins de DAWning', 'Console 1 asks for “{x}”, which is not among DAWning’s plug-ins', 'Console 1 demana «{x}», que no és entre els plugins de DAWning'],

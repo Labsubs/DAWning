@@ -21,6 +21,9 @@
    Un pad sólo tiene una Drum Aux: si hubiera dos —duplicando a mano un
    proyecto—, se lo queda la primera de la lista, en el motor y en el panel.
    ========================================================================== */
+(() => { // ── nombres propios (21-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
+Object.assign(globalThis, { dauxClave, escuchaEntrada, ponerEscucha, tipoClips, dauxFuente, dauxNombreFuente, dauxDeInst, dauxMarcarPad, dauxTagBB, itemsFuenteDrumAux, menuFuenteDrumAux, dauxPonerEscucha, dauxTiraIO, grupoTiraIO, grabadorInterno, nuevaPistaDrumAux });
+Object.defineProperties(globalThis, { dauxHtml: { get: () => dauxHtml, enumerable: true, configurable: true }, dauxNomPad: { get: () => dauxNomPad, enumerable: true, configurable: true }, conEscucha: { get: () => conEscucha, enumerable: true, configurable: true }, clipsDeAudio: { get: () => clipsDeAudio, enumerable: true, configurable: true }, dauxGrabador: { get: () => dauxGrabador, enumerable: true, configurable: true }, grupoConPistas: { get: () => grupoConPistas, enumerable: true, configurable: true } });
 /* El pad de una Drum Aux por su clave: en FMDrums y PeakDrums las octavas se
    repiten, en BasicBeat manda la clase de altura y en Drammar la nota exacta;
    en SPSDrums también, pero se guarda el índice de su pista. */
@@ -50,11 +53,11 @@ function escuchaEntrada(t) {
   if (t.type === 'group') return t.gesc !== 0;
   return true;
 }
-function ponerEscucha(t, entrada) {
+function ponerEscucha(t, entrada, tras) {
   if (t.daux) t.daux.esc = entrada ? 1 : 0;
   else if (t.type === 'group') t.gesc = entrada ? 1 : 0;
   else return;
-  E.escuchaDrumAux(t);
+  E.escuchaDrumAux(t, tras);
 }
 /* QUÉ CLIPS LLEVA UNA PISTA: 'audio' las de audio —Drum Aux incluidas— y los
    grupos, que desde el 25-sep-2026 graban lo que les llega; 'midi' las MIDI.
@@ -164,13 +167,13 @@ function dauxPonerEscucha(t, entrada) {
    monitor, una Drum Aux lleva su pad y su escucha. */
 function dauxTiraIO(io, t) {
   const f = dauxFuente(t);
-  const b = document.createElement('button');
+  const b = el('button', 'fila');
   b.textContent = '◆ ' + (f ? dauxNomPad(f) : T('sin pad'));
   b.title = f ? 'Drum Aux · ' + f.t.name + ' › ' + dauxNomPad(f) + ' · ' + T('clic para cambiar el pad')
     : T('Drum Aux sin pad · clic para elegir uno de una caja de ritmos');
   b.onclick = e => { e.stopPropagation(); menuFuenteDrumAux(b, t); };
   const esc = escuchaEntrada(t);
-  const mb = el('button', esc ? 'dxe' : '', esc ? 'ENTRADA' : 'CLIPS');
+  const mb = el('button', esc ? 'fila dxe' : 'fila', esc ? 'ENTRADA' : 'CLIPS');
   mb.title = T(esc ? 'Suena el pad en vivo y los clips de la pista callan · clic para escuchar los clips'
     : 'Suenan los clips grabados y el pad en vivo calla · clic para escuchar el pad');
   mb.onclick = () => dauxPonerEscucha(t, !escuchaEntrada(t));
@@ -179,11 +182,10 @@ function dauxTiraIO(io, t) {
 /* La tira de un grupo: donde una pista de audio lleva su entrada, el grupo
    dice que es un BUS y lleva su escucha, como la Drum Aux. */
 function grupoTiraIO(io, t) {
-  const g = el('div', 'ghost', 'BUS');
-  g.style.flex = '1';
+  const g = el('div', 'ghost bus', 'BUS');
   g.title = T('Un grupo no tiene entrada propia: lo alimentan las pistas que salen a él');
   const esc = escuchaEntrada(t);
-  const mb = el('button', esc ? 'dxe' : '', esc ? 'ENTRADA' : 'CLIPS');
+  const mb = el('button', esc ? 'fila dxe' : 'fila', esc ? 'ENTRADA' : 'CLIPS');
   mb.title = T(esc ? 'Suena lo que llega al grupo y sus clips callan · clic para escuchar los clips'
     : 'Suenan los clips grabados y lo que llega al grupo calla · clic para escuchar lo que llega');
   mb.onclick = () => dauxPonerEscucha(t, !escuchaEntrada(t));
@@ -195,12 +197,10 @@ function grupoTiraIO(io, t) {
    del grabador: arranca en la muestra del primer pulso y graba como silencio
    la entrada vacía —entre golpe y golpe de Drammar no hay ningún nodo sonando
    delante—. Ver RecProcessor.
-   EN UN GRUPO NO SE COMPENSA la latencia de sus pistas, y no hace falta: lo
-   que llega a su entrada ya viene `e` muestras tarde —la mayor latencia de lo
-   que entra, ver calcularPDC—, se graba así, y al sonar el clip entra por el
-   mismo sitio, detrás del mismo retardo de bus: llega al máster alineado. Lo
-   único que se nota es que, con un compresor con anticipación delante, la
-   onda del clip se ve esas muestras más a la derecha. */
+   LO QUE LLEGA VIENE TARDE la latencia de lo de delante (`E.tardeInterno`): se
+   graba desde esas muestras después, así que el clip cae en la rejilla, y al
+   sonar el lector espera lo mismo (`clipsTarde` en motor.js). Hasta el
+   22-dic-2026 un grupo no lo compensaba y la onda se veía a la derecha. */
 function grabadorInterno(t) {
   const h = E.nodes.get(t.id);
   if (!h || !h.padTap || (t.daux && !h.padOk)) return null;
@@ -243,3 +243,4 @@ function nuevaPistaDrumAux() {
     : 'Drum Aux creada · pon una caja de ritmos en una pista MIDI para darle un pad', 5000);
 }
 
+})(); // ── fin de los nombres propios

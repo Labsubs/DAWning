@@ -1,5 +1,5 @@
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { mcpKit, mcpKitArchivos, mcpKitGuardar, mcpSecInstalar, mcpCuerpo, mcpPintar, mcpDialogo, mcpGuiaOrdenes });
+Object.assign(globalThis, { mcpKitArchivos, mcpCuerpo, mcpPintar, mcpDialogo, mcpGuiaOrdenes });
 const MCPK = { kit: null, ocupado: false };
 function mcpKit() {
   if (MCPK.kit) return MCPK.kit;

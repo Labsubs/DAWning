@@ -44,8 +44,8 @@
      sitio cada seis muescas, en un paso de deshacer por gesto.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { pushEnSesion, pushEscenaElegida, pushSesGrabar, pushMel, pushMelNotasPaso, pushMelRango, pushMelLayout, pushMelPad, pushMelAlternar, pushMelEstado, pushDevBypass, pushDevMover, pushDevElegir, pushDevVer, pushDevSeguir, pushDevBorrar });
-Object.defineProperties(globalThis, { pushMelVista: { get: () => pushMelVista, enumerable: true, configurable: true }, pushMelPc: { get: () => pushMelPc, enumerable: true, configurable: true } });
+Object.assign(globalThis, { pushEnSesion, pushEscenaElegida, pushSesGrabar, pushMel, pushMelRango, pushMelLayout, pushMelPad, pushMelEstado, pushDevBypass, pushDevMover, pushDevElegir, pushDevVer, pushDevSeguir, pushDevBorrar });
+Object.defineProperties(globalThis, { pushMelVista: { get: () => pushMelVista, enumerable: true, configurable: true } });
 Object.assign(PUSH, { devVisto: null, melo: null, melDesp: 0, mpag: 0, melSel: new Set(), melMant: new Map(), devMant: null });
 
 /* ---------- Record en el Lanzador ---------- */
@@ -67,7 +67,7 @@ function pushSesGrabar() {
   let ts = P.tracks.filter(lzGrabable);
   if (!ts.length) {
     const ch = curChannel(), t = ch && ch.kind === 'trk' ? ch.t : null;
-    if (!t || !(t.type === 'midi' || (t.type === 'audio' && !t.daux))) { pushAvisar(T('Arma una pista para grabar')); return; }
+    if (!t || !lzTipo(t)) { pushAvisar(T('Arma una pista para grabar')); return; }
     mapPonerBoton({ canal: mapRef(t), que: 'arm' }, 1);
     if (!lzGrabable(t)) { pushAvisar(T('Arma una pista para grabar')); return; }
     ts = [t];

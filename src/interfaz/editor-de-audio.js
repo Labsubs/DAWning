@@ -1,7 +1,7 @@
 /* ============================ EDITOR DE AUDIO ============================ */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { aeMaterial, aeLargo, aeVista, aePararFuente, aePreescuchar, aeFundidoMs, aeFundidoPulsos, aeMotor, aeRGB, aeContraste, aeFondoDetras, aeColorClip, aeTinta, renderAE, dibujarRejillaAE, aeExtras });
-Object.defineProperties(globalThis, { AE: { get: () => AE, enumerable: true, configurable: true }, aeXdeB: { get: () => aeXdeB, enumerable: true, configurable: true }, aeBdeX: { get: () => aeBdeX, enumerable: true, configurable: true }, AE_MOTOR: { get: () => AE_MOTOR, enumerable: true, configurable: true }, aeMezcla: { get: () => aeMezcla, enumerable: true, configurable: true }, AE_GRID_MIN: { get: () => AE_GRID_MIN, enumerable: true, configurable: true }, AE_GRID_ALFA: { get: () => AE_GRID_ALFA, enumerable: true, configurable: true }, AE_REGLA: { get: () => AE_REGLA, enumerable: true, configurable: true }, AE_SLIP: { get: () => AE_SLIP, enumerable: true, configurable: true }, AE_TIRA: { get: () => AE_TIRA, enumerable: true, configurable: true }, AE_BUC: { get: () => AE_BUC, enumerable: true, configurable: true }, AE_INI: { get: () => AE_INI, enumerable: true, configurable: true }, AE_ARRIBA: { get: () => AE_ARRIBA, enumerable: true, configurable: true }, aplicaWarp: { get: () => aplicaWarp, set: v => { aplicaWarp = v; }, enumerable: true, configurable: true }, FLUX_MOTOR_AVISO: { get: () => FLUX_MOTOR_AVISO, enumerable: true, configurable: true } });
+Object.assign(globalThis, { aeMaterial, aeLargo, aeVista, aePararFuente, aePreescuchar, aeFundidoPulsos, aeRGB, aeContraste, aeFondoDetras, aeColorClip, aeTinta, renderAE, dibujarRejillaAE });
+Object.defineProperties(globalThis, { AE: { get: () => AE, enumerable: true, configurable: true }, aeXdeB: { get: () => aeXdeB, enumerable: true, configurable: true }, aeBdeX: { get: () => aeBdeX, enumerable: true, configurable: true }, aeMezcla: { get: () => aeMezcla, enumerable: true, configurable: true }, AE_REGLA: { get: () => AE_REGLA, enumerable: true, configurable: true }, AE_SLIP: { get: () => AE_SLIP, enumerable: true, configurable: true }, AE_TIRA: { get: () => AE_TIRA, enumerable: true, configurable: true }, AE_BUC: { get: () => AE_BUC, enumerable: true, configurable: true }, AE_INI: { get: () => AE_INI, enumerable: true, configurable: true }, AE_ARRIBA: { get: () => AE_ARRIBA, enumerable: true, configurable: true }, aplicaWarp: { get: () => aplicaWarp, set: v => { aplicaWarp = v; }, enumerable: true, configurable: true }, FLUX_MOTOR_AVISO: { get: () => FLUX_MOTOR_AVISO, enumerable: true, configurable: true } });
 /* ============================================================================
    Editor de audio · vista, cursor y selección
    El lienzo sólo aceptaba marcadores de warp: no había forma de poner el
@@ -357,6 +357,7 @@ function renderAE() {
   $('#aeAnti').classList.toggle('on', c.anticlic !== false);
   $('#aeFin').value = Math.round(aeFundidoMs(sc, 'fin'));
   $('#aeFout').value = Math.round(aeFundidoMs(sc, 'fout'));
+  $('#aeFinC').innerHTML = CRUCES.icono(c.curvaE | 0, false); $('#aeFoutC').innerHTML = CRUCES.icono(c.curvaS | 0, true);
   aeExtras(c);
   engancharLienzoAE();
   if (!pk) return;
@@ -607,18 +608,8 @@ function dibujarFadesAE(g, c, w, h) {
   const L = aeLargo(c);
   /* El de entrada empieza donde empieza a sonar el clip (`bucIni`). */
   const px = b => aeXdeB(b, c, w), x0 = px(bucIni(c)), xL = px(L);
-  if (c.fin > 0.001) {
-    const x = px(bucIni(c) + c.fin);
-    g.fillStyle = TEMA.sombra2; g.beginPath();
-    g.moveTo(x0, 0); g.lineTo(x, 0); g.lineTo(x0, h); g.closePath(); g.fill();
-    g.strokeStyle = TEMA.glowMaxc; g.beginPath(); g.moveTo(x0, h); g.lineTo(x, 0); g.stroke();
-  }
-  if (c.fout > 0.001) {
-    const x = px(L - c.fout);
-    g.fillStyle = TEMA.sombra2; g.beginPath();
-    g.moveTo(xL, 0); g.lineTo(x, 0); g.lineTo(xL, h); g.closePath(); g.fill();
-    g.strokeStyle = TEMA.glowMaxc; g.beginPath(); g.moveTo(x, 0); g.lineTo(xL, h); g.stroke();
-  }
+  if (c.fin > 0.001) CRUCES.cuna(g, x0, px(bucIni(c) + c.fin), h, c.curvaE | 0);
+  if (c.fout > 0.001) CRUCES.cuna(g, xL, px(L - c.fout), h, c.curvaS | 0);
 }
 
 /* Regla, tiradores, selección y cursor: lo que hace clicable el editor.
@@ -1023,8 +1014,8 @@ Object.assign(CATALA, {
     'Encès, Detectar porta cada marcador a la quadrícula de la barra superior; apagat, el deixa al transitori exacte'
 });
 /* La barra del editor de audio por grupos, en inglés y en catalán. */
-Object.assign(EN, { 'Tono y nivel': 'Pitch and level', 'Fundidos': 'Fades', 'Ent.': 'In', 'Sal.': 'Out' });
-Object.assign(CATALA, { 'Carril': 'Carril', 'Vista': 'Vista', 'Motor': 'Motor', 'Tempo': 'Tempo', 'Clip': 'Clip', 'Tono y nivel': 'To i nivell', 'Fundidos': 'Fosses', 'Ent.': 'Ent.', 'Sal.': 'Sort.' });
+Object.assign(EN, { 'Tono y nivel': 'Pitch and level', 'Fundidos': 'Fades' });
+Object.assign(CATALA, { 'Carril': 'Carril', 'Vista': 'Vista', 'Motor': 'Motor', 'Tempo': 'Tempo', 'Clip': 'Clip', 'Tono y nivel': 'To i nivell', 'Fundidos': 'Fosses' });
 /* Lo nuevo del Flux, en inglés y en catalán. */
 Object.assign(EN, {
   'Motor de fluxing: cómo se estira el audio para seguir al tempo': 'Fluxing engine: how the audio is stretched to follow the tempo',

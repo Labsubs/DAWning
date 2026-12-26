@@ -105,30 +105,15 @@ function bpmDeCompases(c, comp) {
        empatan se prefiere la que caiga en el rango habitual.
      · No decía nada de lo segura que estaba. Ahora devuelve una confianza —lo
        que destaca el ganador sobre el promedio— y quien la use puede avisar. */
-/* Detección de tempo. Se intenta en el hilo de al lado; si no hay Worker, aquí
-   mismo por trozos, como venía haciéndose. Al Worker se le manda una COPIA del
-   canal —transferida, no clonada—, porque el Float32Array del AudioBuffer no se
-   puede ceder: sigue siendo del motor de audio. */
-async function detectBPM(buf, alProgreso) {
-  /* Del disco: mira los primeros 30 s (`nucleoBPM`), así que sólo se leen ésos. */
-  if (buf && buf.disco) {
-    const ch = await clipDiscoLeer(buf.disco, 0, Math.round(buf.disco.sr * 30)), sr0 = buf.disco.sr;
-    buf = { sampleRate: sr0, getChannelData: c => ch[c] };
-  }
-  const d = buf.getChannelData(0), sr = buf.sampleRate;
-  const copia = new Float32Array(d).buffer;
-  const t = enTrabajador({ t: 'bpm', d: copia, sr }, [copia], alProgreso);
-  if (t) { try { return (await t).r; } catch (e) { /* si el Worker falla, se hace aquí */ } }
-  return nucleoBPM(d, sr, alProgreso, () => new Promise(r => setTimeout(r)));
-}
-
+/* `detectBPM`, quien elige qué se escucha y quién contesta, está en TEMPO POR
+   PULSOS. */
 /* Núcleo de la detección de tempo, sin dependencias del documento: recibe un
    Float32Array y una frecuencia de muestreo, y nada más. Está así a propósito,
    porque el Worker se construye con `toString()` de estas mismas funciones: hay
    UNA implementación, no una copia en la página y otra en el hilo de al lado
    que se desincronizan a la tercera corrección. `ceder` es el hueco para soltar
    el hilo; en el Worker no hace falta y se pasa nulo. */
-async function nucleoBPM(d, sr, alProgreso, ceder) {
+async function nucleoBPM(d, sr, alProgreso, ceder, previo) {
   /* REHECHO el 12-oct-2026. El de antes autocorrelaba una envolvente de dos
      bandas en desfases ENTEROS de un cuadro de 5 ms —1,2 BPM de salto a 120—
      y contaba los cuadros a 200 por segundo cuando a 44,1 kHz son 200,45 (un
@@ -159,13 +144,19 @@ async function nucleoBPM(d, sr, alProgreso, ceder) {
        su rejilla recoge al menos el 60 % de lo que la elegida: un break a 87 y
        un drum and bass a 174 son la misma rejilla y no hay cuenta que los
        distinga. Antes sólo se daba la mitad, y sólo si se había doblado.
-     Analiza los primeros 30 s: el tempo no cambia por mirar más, y el coste
-     va con lo que se mira (~100 ms por cada 10 s). */
+     · LA BANDA (22-dic-2026) va de 70 a 180 con preferencia por el medio —una
+       campana de 0,7 octavas centrada en 120—. Era de 85 a 180 sin ella, y un
+       tema a 75 salía siempre a 150. Con 333 canciones de GTZAN acierta
+       lo mismo o algo más (77 → 79 %): lo que gana es poder bajar de 85.
+     · CON `previo` —el tempo que han dicho los pulsos, ver TEMPO POR PULSOS— no
+       se busca: se afina a ±1,5 % de él, que es lo que puede fallar.
+     Analiza los primeros 30 s de lo que le llega (quién los elige, `bpmTramo`):
+     el coste va con lo que se mira (~100 ms por cada 10 s). */
   const hop = Math.max(1, Math.round(sr / 200)), dsr = sr / hop;
   let N = 1; while (N < sr * 0.02) N <<= 1;
   const largo = Math.min(d.length, Math.round(sr * 30));
   const n = Math.max(0, Math.floor((largo - N) / hop) + 1);
-  if (n < 64) return { bpm: 120, conf: 0, alterna: null };
+  if (n < 64) return { bpm: previo ? Math.round(previo * 100) / 100 : 120, conf: 0, alterna: null };
   const crudo = new Float32Array(n), ven = new Float32Array(N);
   for (let i = 0; i < N; i++) ven[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
   const re = new Float64Array(N), im = new Float64Array(N), ant = new Float32Array(N / 2);
@@ -190,7 +181,7 @@ async function nucleoBPM(d, sr, alProgreso, ceder) {
     env[i] = Math.max(0, crudo[i] - (cs[b] - cs[a]) / (b - a)); media += env[i];
   }
   media /= n;
-  if (!(media > 1e-9)) return { bpm: 120, conf: 0, alterna: null };   // silencio
+  if (!(media > 1e-9)) return { bpm: previo ? Math.round(previo * 100) / 100 : 120, conf: 0, alterna: null };   // silencio
   // la rejilla de periodo `per` cuadros y fase `o`: lo que vale en sus puntos contra la media
   const junta = (per, o) => {
     let s = 0, k = 0;
@@ -206,14 +197,17 @@ async function nucleoBPM(d, sr, alProgreso, ceder) {
   const memo = new Map();
   const c = bpm => { const k = Math.round(bpm * 4); let v = memo.get(k); if (v === undefined) { v = rejilla(k / 4, 1); memo.set(k, v); } return v; };
   let best = 120, bestZ = -1, k = 0;
-  for (let bpm = 85; bpm <= 180; bpm += 0.25) {
-    const z = c(bpm) + 0.5 * c(bpm / 2) + 0.25 * c(bpm * 2);
+  if (previo) best = previo;
+  else for (let bpm = 70; bpm <= 180; bpm += 0.25) {
+    const oct = Math.log2(bpm / 120) / 0.7;
+    const z = (c(bpm) + 0.5 * c(bpm / 2) + 0.25 * c(bpm * 2)) * Math.exp(-0.5 * oct * oct);
     if (z > bestZ) { bestZ = z; best = bpm; }
-    if ((++k & 31) === 0) { if (alProgreso) alProgreso(0.5 + 0.4 * (bpm - 85) / 95); if (ceder) await ceder(); }
+    if ((++k & 31) === 0) { if (alProgreso) alProgreso(0.5 + 0.4 * (bpm - 70) / 110); if (ceder) await ceder(); }
   }
-  if (best * 2 <= 180 && rejilla(best * 2, 0.25) >= 0.92 * rejilla(best, 0.25)) best *= 2;
+  if (!previo && best * 2 <= 180 && rejilla(best * 2, 0.25) >= 0.92 * rejilla(best, 0.25)) best *= 2;
   let afin = best, afinS = -1;
-  for (let j = -40; j <= 40; j++) {
+  const J = previo ? Math.max(40, Math.round(previo * 1.5)) : 40;
+  for (let j = -J; j <= J; j++) {
     const bpm = best + j * 0.01, v = rejilla(bpm, 0.25) + rejilla(bpm / 2, 0.25) + rejilla(bpm / 4, 0.25);
     if (v > afinS) { afinS = v; afin = bpm; }
   }

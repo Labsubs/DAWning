@@ -29,8 +29,8 @@
    enseña y los faders llegan numerados de otra manera.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { c1fPos, c1fDb, c1fApunta, c1fTrama, c1fLeer, c1fDetectar, c1fEsSuya, c1fBuscar, c1fUsar, c1fElegir, c1fCanales, c1fVcas, c1fBanco, c1fEnBanco, c1fSoltarTodos, c1fEntrada, c1fPintar, c1fMedSeg, c1fMedTrama, c1fMedidores, c1fLucesTrama, c1fPan, c1fPagina });
-Object.defineProperties(globalThis, { C1F_N: { get: () => C1F_N, enumerable: true, configurable: true }, C1F_MOTOR_CC: { get: () => C1F_MOTOR_CC, enumerable: true, configurable: true }, C1F_MANO_MS: { get: () => C1F_MANO_MS, enumerable: true, configurable: true }, C1F_ECO_MS: { get: () => C1F_ECO_MS, enumerable: true, configurable: true }, C1F_ZONA: { get: () => C1F_ZONA, enumerable: true, configurable: true }, C1F_RUIDO: { get: () => C1F_RUIDO, enumerable: true, configurable: true }, C1F_PASO: { get: () => C1F_PASO, enumerable: true, configurable: true }, C1F_AJ: { get: () => C1F_AJ, set: v => { C1F_AJ = v; }, enumerable: true, configurable: true }, C1F: { get: () => C1F, enumerable: true, configurable: true }, c1fConectada: { get: () => c1fConectada, enumerable: true, configurable: true }, c1fRotulo: { get: () => c1fRotulo, enumerable: true, configurable: true }, c1fTodos: { get: () => c1fTodos, set: v => { c1fTodos = v; }, enumerable: true, configurable: true }, C1F_LUZ: { get: () => C1F_LUZ, enumerable: true, configurable: true }, c1fTira: { get: () => c1fTira, enumerable: true, configurable: true } });
+Object.assign(globalThis, { c1fPos, c1fDb, c1fApunta, c1fTrama, c1fLeer, c1fDetectar, c1fEsSuya, c1fBuscar, c1fUsar, c1fElegir, c1fCanales, c1fVcas, c1fBanco, c1fEnBanco, c1fSoltarTodos, c1fEntrada, c1fPintar, c1fMedSeg, c1fMedTrama, c1fMedidores, c1fLucesTrama, c1fPagina });
+Object.defineProperties(globalThis, { C1F_N: { get: () => C1F_N, enumerable: true, configurable: true }, C1F_MOTOR_CC: { get: () => C1F_MOTOR_CC, enumerable: true, configurable: true }, C1F_AJ: { get: () => C1F_AJ, set: v => { C1F_AJ = v; }, enumerable: true, configurable: true }, C1F: { get: () => C1F, enumerable: true, configurable: true }, c1fConectada: { get: () => c1fConectada, enumerable: true, configurable: true }, c1fRotulo: { get: () => c1fRotulo, enumerable: true, configurable: true }, c1fTodos: { get: () => c1fTodos, set: v => { c1fTodos = v; }, enumerable: true, configurable: true }, C1F_LUZ: { get: () => C1F_LUZ, enumerable: true, configurable: true }, c1fTira: { get: () => c1fTira, enumerable: true, configurable: true } });
 const C1F_N = 10;
 const C1F_PUERTO = /console ?1 fader/i;
 const C1F_MOTOR_CC = 100;                       // el fader i, por CC 100 + 2i del canal 1
@@ -180,12 +180,13 @@ function c1fElegir(v) { C1F_AJ.entrada = v; c1fGuardar(); c1fSoltar(true); c1fBu
 /* Los canales que recorre: las pistas y, con «Incluir retornos y máster»
    (MIDI ▸ Superficies de Control ▸ Console 1 Fader), detrás los retornos y el máster, como el
    Push. Los bancos siguen siendo de diez en diez. */
+/* Una pista MIDI sin audio no es un canal: no está (`pistasConAudio`). */
 /* LOS VCA (11-nov-2026): con «Incluir retornos y máster», detrás de los
    retornos; con «Los VCA en el primer banco», delante de todo, que es lo que
    hace útil un VCA con diez faders: una mezcla entera sin pasar páginas. */
 function c1fCanales() {
   const vs = P.vcas || [], pri = !!(C1F_AJ.vcas && vs.length);
-  const base = (pri ? vs : []).concat(P.tracks || []);
+  const base = (pri ? vs : []).concat(pistasConAudio());
   return C1F_AJ.todos ? base.concat(P.returns || [], pri ? [] : vs, [P.master]) : base;
 }
 function c1fVcas(on) { C1F_AJ.vcas = !!on; C1F.b0 = 0; c1fGuardar(); c1fBanco(); c1fSoltarTodos(); renderAll(); }

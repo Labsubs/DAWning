@@ -12,7 +12,7 @@
    suene de él. Mientras tanto suena entero, como un solo trozo.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { pcAfinar, pcCalcular, pcGolpes, pcPreparar, pcTrozos, warpTramos, detectarTransitorios });
+Object.assign(globalThis, { pcGolpes, pcPreparar, pcTrozos, warpTramos, detectarTransitorios });
 Object.defineProperties(globalThis, { PC_PRE: { get: () => PC_PRE, enumerable: true, configurable: true }, PC_GOLPES: { get: () => PC_GOLPES, enumerable: true, configurable: true }, pcSens: { get: () => pcSens, set: v => { pcSens = v; }, enumerable: true, configurable: true } });
 const PC_PRE = 32;                             // muestras de la fuente delante del ataque
 const PC_SENS = [2.4, 1.6, 1.15];              // POCOS, NORMAL, MUCHOS (el umbral de Detectar)

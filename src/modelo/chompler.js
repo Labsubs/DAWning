@@ -12,7 +12,7 @@
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { chmpParams, chmpBufRanura, chmpCargar, chmpSoltable, chmpVisor, chmpLooper, chmpPads, chmpNotas, chmpNotasSuelto });
-Object.defineProperties(globalThis, { CHMP_NRAN: { get: () => CHMP_NRAN, enumerable: true, configurable: true }, CHMP_LZ_EST: { get: () => CHMP_LZ_EST, enumerable: true, configurable: true }, CHMP_NOTA: { get: () => CHMP_NOTA, enumerable: true, configurable: true }, chmpCifra: { get: () => chmpCifra, enumerable: true, configurable: true } });
+Object.defineProperties(globalThis, { CHMP_NRAN: { get: () => CHMP_NRAN, enumerable: true, configurable: true }, CHMP_NOTA: { get: () => CHMP_NOTA, enumerable: true, configurable: true }, chmpCifra: { get: () => chmpCifra, enumerable: true, configurable: true } });
 const CHMP_NRAN = 15;
 /* El looper: los cuatro ESTADOS, lo que pinta cada botón, lo que hace de
    verdad y los compases de cada LARGO. */

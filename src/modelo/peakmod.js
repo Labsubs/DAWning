@@ -41,7 +41,7 @@
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { pmxVivo, pmxOffline, pmxOfflineReinicio, pmxCorre, pmxPonerTipo, pmxParams });
-Object.defineProperties(globalThis, { PMX_SR: { get: () => PMX_SR, enumerable: true, configurable: true }, PMX_HIST: { get: () => PMX_HIST, enumerable: true, configurable: true }, PMX_PUERTA: { get: () => PMX_PUERTA, enumerable: true, configurable: true }, PMX_FN: { get: () => PMX_FN, enumerable: true, configurable: true }, PMX_TIPOS: { get: () => PMX_TIPOS, enumerable: true, configurable: true }, PMX_ORDEN: { get: () => PMX_ORDEN, enumerable: true, configurable: true }, pmxTipo: { get: () => pmxTipo, enumerable: true, configurable: true }, pmxLfoHz: { get: () => pmxLfoHz, enumerable: true, configurable: true }, PMX_FORMAS: { get: () => PMX_FORMAS, enumerable: true, configurable: true }, PMX_FMT: { get: () => PMX_FMT, enumerable: true, configurable: true }, PMX: { get: () => PMX, enumerable: true, configurable: true }, WS_NOM: { get: () => WS_NOM, enumerable: true, configurable: true }, BF_NOM: { get: () => BF_NOM, enumerable: true, configurable: true } });
+Object.defineProperties(globalThis, { PMX_SR: { get: () => PMX_SR, enumerable: true, configurable: true }, PMX_HIST: { get: () => PMX_HIST, enumerable: true, configurable: true }, PMX_TIPOS: { get: () => PMX_TIPOS, enumerable: true, configurable: true }, PMX_ORDEN: { get: () => PMX_ORDEN, enumerable: true, configurable: true }, pmxTipo: { get: () => pmxTipo, enumerable: true, configurable: true }, pmxLfoHz: { get: () => pmxLfoHz, enumerable: true, configurable: true }, PMX_FMT: { get: () => PMX_FMT, enumerable: true, configurable: true }, PMX: { get: () => PMX, enumerable: true, configurable: true }, WS_NOM: { get: () => WS_NOM, enumerable: true, configurable: true }, BF_NOM: { get: () => BF_NOM, enumerable: true, configurable: true } });
 const PMX_SR = 48000;
 const PMX_DEC = 240;                 // una muestra de la historia cada 5 ms
 const PMX_HIST = 480;                // 2,4 s de historia para el visor
@@ -174,62 +174,18 @@ function pmxBytes(t) {
   for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
   return out;
 }
-/* La envoltura, la misma que `PkdDMC` del worklet —que es la `DMC` de
-   BouncingGrooves— y además `reinicio()`, que devuelve la instancia entera a
-   como nació. */
-class PmxDMC {
+/* La envoltura común (`DmcWasm`, src/comun/compartido.js) y además
+   `reinicio()`, que devuelve la instancia entera a como nació. */
+class PmxDMC extends DmcWasm {
   constructor(inst) {
-    this.x = inst.exports;
-    if (this.x.__wasm_call_ctors) this.x.__wasm_call_ctors();
-    this.n = this.x.dmc_nproc();
-    this.gates = []; this.outs = [];
-    this.vistas();
-    this.cache = [];
-    for (let i = 0; i < this.n; i++) this.cache.push({ fn: -2, idx: -1, p: new Int32Array([-1, -1, -1, -1]) });
-    this.roto = new Uint8Array(this.n);
+    super(inst);
     this.pristino = new Uint8Array(this.x.memory.buffer).slice();
-  }
-  vistas() {
-    this.mem = this.x.memory.buffer;
-    for (let i = 0; i < this.n; i++) {
-      this.gates[i] = new Uint8Array(this.mem, this.x.dmc_gates(i), 256);
-      this.outs[i] = new Int16Array(this.mem, this.x.dmc_outs(i), 256);
-    }
   }
   reinicio() {
     if (this.x.memory.buffer !== this.mem) this.vistas();
     new Uint8Array(this.mem).set(this.pristino);
     this.cache.forEach(c => { c.fn = -2; c.idx = -1; c.p.fill(-1); });
     this.roto.fill(0);
-  }
-  prepara(i, fn, idx) {
-    const c = this.cache[i];
-    if (c.fn === fn && c.idx === idx) return false;
-    this.x.dmc_init(i, idx);
-    this.x.dmc_function(i, fn);
-    this.x.dmc_mode(i, 0);                   // CONTROL_MODE_FULL: los cuatro mandos
-    c.fn = fn; c.idx = idx; c.p.fill(-1);
-    this.roto[i] = 0;
-    return true;
-  }
-  param(i, k, v) {
-    v = v < 0 ? 0 : v > 65535 ? 65535 : v | 0;
-    const c = this.cache[i];
-    if (c.p[k] === v) return;
-    c.p[k] = v;
-    this.roto[i] = 0;
-    this.x.dmc_param(i, k, v);
-  }
-  /* Una trampa de WebAssembly apaga ESE procesador hasta que cambien sus
-     mandos; los demás siguen. Bytebeats era el único que las tenía y el
-     binario ya las esquiva, así que esto es la red. */
-  proceso(i, n) {
-    if (this.x.memory.buffer !== this.mem) this.vistas();
-    const o = this.outs[i];
-    if (this.roto[i]) { o.fill(0); return o; }
-    try { this.x.dmc_process(i, n); }
-    catch (e) { this.roto[i] = 1; o.fill(0); }
-    return o;
   }
 }
 /* Compilar el binario en el hilo principal tiene que ser ASÍNCRONO: Chrome no

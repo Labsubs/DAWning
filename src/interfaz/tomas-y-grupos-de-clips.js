@@ -79,7 +79,7 @@ function partirBucleAudio(t, c, at) {
   // dónde acaba la vuelta en la que cae el corte, en pulsos del clip
   const pe = cut < F - 1e-9 ? F : F + (Math.floor((cut - F) / L + 1e-9) + 1) * L;
   const enFrontera = cut >= F - 1e-9 && Math.abs((cut - F) / L - Math.round((cut - F) / L)) < 1e-9;
-  const copia = () => { const x = JSON.parse(JSON.stringify(c)); x.id = uid('c'); x.fin = 0; return x; };
+  const copia = () => { const x = JSON.parse(JSON.stringify(c)); x.id = uid('c'); x.fin = 0; delete x.curvaE; return x; };
   const nuevos = [];
   // 2 · lo que queda de esta vuelta, sin bucle
   if (!enFrontera) {
@@ -99,8 +99,8 @@ function partirBucleAudio(t, c, at) {
     nuevos.push(b2);
   }
   // el fundido de salida se lo queda el último; los de en medio, sin fundidos
-  nuevos.forEach((x, i) => { if (i < nuevos.length - 1) x.fout = 0; });
-  c.fout = 0; c.len = cut;
+  nuevos.forEach((x, i) => { if (i < nuevos.length - 1) { x.fout = 0; delete x.curvaS; } });
+  c.fout = 0; delete c.curvaS; c.len = cut;
   nuevos.forEach(x => t.clips.push(x));
   return nuevos[0] || null;
 }
@@ -112,7 +112,7 @@ function splitClip(t, c, at) {
   const cut = at - c.start;
   if (clipsDeAudio(t)) {
     correrContenido(b, cut);
-    b.fin = 0; c.fout = 0;
+    b.fin = 0; c.fout = 0; delete b.curvaE; delete c.curvaS;
   } else {
     // al dividir, cada mitad deja de repetir y conserva las notas que le tocan
     if (c.tomas && !c.tomasL && c.loop) c.tomasL = b.tomasL = c.loopLen;   // CARRIL DE TOMAS
@@ -174,18 +174,20 @@ function naturalLen(c, t) {
    un fundido puesto a mano —en el clip o en el editor de audio— desaparecía en
    cuanto se movía cualquier clip de la pista con Auto encendido, que es como
    viene. Un solape sigue mandando: si dos clips se solapan, el fundido cruzado
-   pisa el que hubiera a mano en esos dos bordes. */
+   pisa el que hubiera a mano en esos dos bordes. La CURVA se queda: la que ya
+   compartían los dos lados del cruce (`CRUCES.comun`). */
 function autoFades(t) {
   if (!clipsDeAudio(t)) return;
   const cs = [...t.clips].sort((a, b) => a.start - b.start);
+  const ks = cs.map((c, i) => cs[i + 1] ? CRUCES.comun(c, cs[i + 1]) : 0);      // antes de borrar nada
   cs.forEach(c => {
-    if (c.finA) { c.fin = 0; delete c.finA; }
-    if (c.foutA) { c.fout = 0; delete c.foutA; }
+    if (c.finA) { c.fin = 0; delete c.finA; delete c.curvaE; }
+    if (c.foutA) { c.fout = 0; delete c.foutA; delete c.curvaS; }
   });
   for (let i = 0; i < cs.length - 1; i++) {
     const a = cs[i], b = cs[i + 1];
     const ov = (a.start + a.len) - b.start;
-    if (ov > 0.001) { a.fout = Math.min(ov, a.len); a.foutA = 1; b.fin = Math.min(ov, b.len); b.finA = 1; }
+    if (ov > 0.001) { a.fout = Math.min(ov, a.len); a.foutA = 1; b.fin = Math.min(ov, b.len); b.finA = 1; CRUCES.escribe(a, 'fout', ks[i]); CRUCES.escribe(b, 'fin', ks[i]); }
   }
 }
 const noteName = p => NOTE_NAMES[((p % 12) + 12) % 12] + (Math.floor(p / 12) - 1);

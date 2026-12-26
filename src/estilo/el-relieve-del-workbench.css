@@ -327,3 +327,62 @@
 #chBody [data-dev].enrango:not(.insmarco){outline:2px dashed var(--kc-hi,var(--amber));outline-offset:-2px}
 #chBody [data-dev].elegido:not(.insmarco){outline:2px solid var(--kc-hi,var(--amber));outline-offset:-2px}
 #chBody [data-dev].elegido .dhead{background-image:linear-gradient(var(--tinte-kc,transparent),var(--tinte-kc,transparent))}
+/* --- RELIEVE DE TIRAS Y CABECERAS ---
+   Pedido por Lord Labsubs el 25-dic-2026 («algo más de volumen» en las tiras
+   del mezclador y las cabeceras de pista); eligió «Relieve» entre tres con
+   renders. Es el RELIEVE de los mandos llevado a la tarjeta: la luz viene de
+   arriba, así que cada una tiene un filo claro en el canto de arriba, se
+   oscurece hacia abajo y echa sombra sobre el fondo. Nada cambia de tamaño.
+   En la cabecera va todo en su `::before`, que ya es la tarjeta. En la tira, el
+   filo va en un `::after` por ENCIMA del contenido: un `inset` de la propia
+   tira queda debajo de la banda de color y de las secciones. No necesita
+   `position` en la tira: `content-visibility` ya la hace la referencia de lo
+   que cuelga de ella.
+   Las marcas de Mackie y de Push son también sombras interiores de la tira:
+   se suman aquí por variables (`--vt-m*`), porque esta regla gana a las suyas.
+   Atari y Amiga se quedan planos, como en los mandos. */
+:root{
+  --vt-luz:rgba(255,255,255,.34);--vt-luz-2:rgba(255,255,255,.10);--vt-canto:rgba(0,0,0,.34);--vt-sombra:rgba(0,0,0,.55);
+  --vt-claro:rgba(255,255,255,.11);--vt-oscuro:rgba(0,0,0,.22);
+}
+:root:not([data-tema]){
+  --vt-luz:rgba(255,255,255,.24);--vt-canto:rgba(0,0,0,.5);--vt-sombra:rgba(0,0,0,.8);--vt-claro:rgba(255,255,255,.085);
+}
+:root[data-tema="claro"]{
+  --vt-luz:rgba(255,255,255,.85);--vt-luz-2:rgba(255,255,255,.7);--vt-canto:rgba(90,70,45,.22);--vt-sombra:rgba(60,45,30,.36);
+  --vt-claro:rgba(255,255,255,.34);--vt-oscuro:rgba(90,70,45,.10);
+}
+/* el tinte de la tarjeta de Crema; una tira lavada del color de su pista no lo lleva */
+:root[data-tema="claro"] :is(.th,.strip){--vt-tinte:linear-gradient(var(--tinte-fam-midi),var(--tinte-fam-midi))}
+:root[data-tema="claro"][data-tiras="color"] .strip.tinta{--vt-tinte:linear-gradient(transparent,transparent)}
+.strip.foco{--vt-m1:inset 0 2px 0 var(--amber)}
+.strip.mcu{--vt-m2:inset 0 -3px 0 var(--cyan)}
+.strip.push{--vt-m3:inset 3px 0 0 var(--verde)}
+:root:not([data-tema="atari"],[data-tema="workbench"]) .strip.strip.strip{
+  background-image:linear-gradient(180deg,var(--vt-claro),transparent 34%,transparent 62%,var(--vt-oscuro)),var(--vt-tinte,linear-gradient(transparent,transparent));
+  box-shadow:var(--vt-m1,0 0 transparent),var(--vt-m2,0 0 transparent),var(--vt-m3,0 0 transparent),0 2px 4px var(--vt-sombra),0 0 2px var(--vt-sombra);
+}
+:root:not([data-tema="atari"],[data-tema="workbench"]) .strip::after{
+  content:'';position:absolute;inset:0;border-radius:7px;pointer-events:none;z-index:4;
+  box-shadow:inset 0 1px 0 var(--vt-luz),inset 1px 0 0 var(--vt-luz-2),inset 0 -1px 0 var(--vt-canto),inset -1px 0 0 var(--vt-canto);
+}
+:root:not([data-tema="atari"],[data-tema="workbench"]) .th.th.th::before{
+  background-image:linear-gradient(180deg,var(--vt-claro),transparent 45%,var(--vt-oscuro)),var(--vt-tinte,linear-gradient(transparent,transparent));
+  box-shadow:inset 0 1px 0 var(--vt-luz),inset 0 -1px 0 var(--vt-canto),0 2px 3px var(--vt-sombra);
+}
+:root:not([data-tema="atari"],[data-tema="workbench"]) .th.th.th.foco::before{
+  box-shadow:0 0 0 1px var(--amber),inset 0 1px 0 var(--vt-luz),inset 0 -1px 0 var(--vt-canto),0 2px 4px 1px var(--vt-sombra);
+}
+/* la muestra de color de la pista, con el mismo bulto. `!important` porque el
+   color llega en línea, con `background` entero, y se lleva la imagen */
+:root:not([data-tema="atari"],[data-tema="workbench"]) .strip .top{background-image:linear-gradient(180deg,rgba(255,255,255,.34),transparent 55%,rgba(0,0,0,.24))!important}
+:root:not([data-tema="atari"],[data-tema="workbench"]) .th .cc{background-image:linear-gradient(90deg,rgba(255,255,255,.32),transparent 55%,rgba(0,0,0,.24))!important}
+/* Con las TIRAS DEL COLOR DE LA PISTA la muestra y el nombre son del mismo
+   color y se leen como UNA cabecera: con el bulto sólo en la muestra salía una
+   raya oscura cruzándola (lo vio Lord Labsubs el 25-dic-2026). Aquí el degradado
+   es uno solo, del alto de las dos juntas, y cada una enseña su trozo. */
+:root[data-tiras="color"]:not([data-tema="atari"],[data-tema="workbench"]) .strip.tinta:not(.armed) :is(.top,.nm2){
+  background-image:linear-gradient(180deg,rgba(255,255,255,.2),transparent 55%,rgba(0,0,0,.12))!important;
+  background-size:100% calc(var(--s-top) + var(--s-name))!important;background-repeat:no-repeat!important;
+}
+:root[data-tiras="color"] .strip.tinta:not(.armed) .nm2{background-position:0 calc(-1 * var(--s-top))!important}

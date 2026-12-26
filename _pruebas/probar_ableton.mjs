@@ -95,7 +95,7 @@ await pg.waitForTimeout(2600);
 /* el instalador relleno (con el puerto de siempre: la prueba lo cambia después) */
 {
   const r = await pg.evaluate(() => { const t = ablInstalador(); return { t, resto: (t.match(/__[A-Z0-9_]+__/g) || []).filter(x => x !== '__init__' && x !== '__main__' && x !== '__file__' && x !== '__name__') }; });
-  ok(!r.resto.length && /^PUERTO=9913$/m.test(r.t) && /^COMMIT=c6c8be9e0660d9e75a3acecce43a13b0dbe0029c$/m.test(r.t) && /^VERSION=1\.12$/m.test(r.t),
+  ok(!r.resto.length && /^PUERTO=9913$/m.test(r.t) && /^COMMIT=c6c8be9e0660d9e75a3acecce43a13b0dbe0029c$/m.test(r.t) && /^VERSION=1\.18$/m.test(r.t),
     'el instalador sale relleno: puerto, commit de DawVert y versión', r.resto);
   fs.writeFileSync(path.join(DIR, 'instalar.command'), r.t);
   let bien = true; try { execFileSync('bash', ['-n', path.join(DIR, 'instalar.command')]); } catch (e) { bien = false; }
@@ -106,7 +106,7 @@ await pg.evaluate(PM => { ABL.PUERTO = PM; try { localStorage.removeItem(ABL_VIS
 /* ---- 1 · conecta ---- */
 {
   const r = await pg.evaluate(async () => { const c = await ablConectar(2000); return { c, est: ABL.est, visto: ablConocido() }; });
-  ok(r.c && r.est.simulado && r.est.version === '1.12' && r.est.dawvert === 'c6c8be9e0660d9e75a3acecce43a13b0dbe0029c' && r.visto,
+  ok(r.c && r.est.simulado && r.est.version === '1.18' && r.est.dawvert === 'c6c8be9e0660d9e75a3acecce43a13b0dbe0029c' && r.visto,
     'conecta y dice qué tiene: simulado, versión, el commit de DawVert; y queda apuntado que está', r.est);
   const e = await (await fetch('http://127.0.0.1:' + PM + '/estado')).json();
   ok(e.t === 'hola' && e.v === 1, '/estado contesta por HTTP', e);
@@ -163,6 +163,13 @@ const exportar = async (audio, nombre) => {
 };
 {
   const t = await exportar(false);
+  { const b = await pg.evaluate(() => { const b = document.querySelector('#expLanzar'); const txt = b ? b.textContent : ''; const dis = b ? b.disabled : null; if (b) b.click(); return { txt, dis, abierto: document.querySelector('#veil').classList.contains('on') }; });
+    ok(b.txt === 'Hecho' && !b.dis && !b.abierto, 'al acabar, Exportar pasa a Hecho y al pulsarlo se cierra la ventana', b); }
+  { await pg.evaluate(() => exportarDAWprojectDialogo()); await hasta(() => !!document.querySelector('#expLanzar'), 10000);
+    await pg.evaluate(() => { globalThis.exportarDestino = async () => null; document.querySelector('#xdAudio').value = '0'; document.querySelector('#expLanzar').click(); });
+    await hasta(() => { const e = document.querySelector('#expEstado'); return e && /Exportado|Error|Cancelado/.test(e.textContent) && !EXPORTANDO; }, 120000);
+    const b = await pg.evaluate(() => { const b = document.querySelector('#expLanzar'); const txt = b ? b.textContent : ''; if (b) b.click(); return { txt, abierto: document.querySelector('#veil').classList.contains('on') }; });
+    ok(b.txt === 'Hecho' && !b.abierto, 'en DAWproject también: Hecho, que cierra la ventana', b); }
   const proy = path.join(SALIDA, 'Prueba Ableton Project'), als = path.join(proy, 'Prueba Ableton.als');
   ok(/Exportado «Prueba Ableton Project\/Prueba Ableton\.als»/.test(t || ''), 'exportar a Live deja «Prueba Ableton Project/Prueba Ableton.als» y lo dice', t);
   const crudo = fs.existsSync(als) ? fs.readFileSync(als) : Buffer.alloc(0);
@@ -183,7 +190,13 @@ const exportar = async (audio, nombre) => {
   const tN = await exportar(false, 'Mi Set de Live');
   ok(/Exportado «Mi Set de Live Project\/Mi Set de Live\.als»/.test(tN || '') && fs.existsSync(path.join(SALIDA, 'Mi Set de Live Project/Mi Set de Live.als')) && (await pg.evaluate(() => P.name)) === 'Prueba Ableton',
     'con otro nombre en el campo, el set se llama así y el proyecto de DAWning no cambia', tN);
+  /* (1.17) Bassic sale a Live como Analog, con sus mandos: ya no se renderiza */
+  ok(/<MidiTrack [\s\S]*?<UltraAnalog Id=/.test(x) && /Instrumentos de DAWning con su equivalente de Live/.test(t || ''),
+    'Bassic sale a Live como Analog (1.17), sin render', (t || '').slice(0, 300));
+  /* El render, con un programa de antes de la 1.17 (Bassic no tenía equivalente) */
+  await pg.evaluate(() => { ABL.est.version = '1.16'; });
   const t2 = await exportar(true);
+  await pg.evaluate(() => { ABL.est.version = '1.17'; });
   const nMuestras = s => +((/clips, (\d+) muestras/.exec(s || '') || [])[1] || 0);
   const als2 = path.join(SALIDA, 'Prueba Ableton 2 Project/Prueba Ableton 2.als');
   const x2 = fs.existsSync(als2) ? zlib.gunzipSync(fs.readFileSync(als2)).toString() : '';

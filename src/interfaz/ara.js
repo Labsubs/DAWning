@@ -221,7 +221,8 @@ function araRuta(id) {
 }
 /* Antes de exportar o congelar: las rutas de los audios de las pistas con ARA. */
 async function araPreparar() {
-  if (typeof ctx === 'undefined' || !ctx || !ctx.__nativo || typeof P === 'undefined' || !P) return;
+  /* EL TALLER de DUSKing no tiene motor que suene: exporta con el nativo igual. */
+  if (typeof ctx === 'undefined' || !ctx || !(ctx.__nativo || (TALLER && exportarConMotor())) || typeof P === 'undefined' || !P) return;
   const ids = new Set();
   for (const t of P.tracks || []) {
     if (t.type !== 'audio') continue;

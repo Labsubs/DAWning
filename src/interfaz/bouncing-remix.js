@@ -324,7 +324,7 @@ let MIDI_ACORDEON = 'salidas';
    abrir también la sección; cerrarlo deja la sección abierta, y cerrar la
    sección cierra el bloque que hubiera. Un solo estado para los dos niveles:
    no puede quedar abierto un bloque de una sección cerrada. */
-const MIDI_SUBS = ['mcu', 'c1f', 'lcx', 'osd', 'touchdawn', 'push', 'launchpad'];
+const MIDI_SUBS = ['mcu', 'launchpad', 'lcx', 'c1f', 'osd', 'push', 'touchdawn'];
 function midiSeccionAbierta(id) {
   return MIDI_ACORDEON === id || (id === 'superficie' && MIDI_SUBS.includes(MIDI_ACORDEON));
 }

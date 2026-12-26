@@ -222,3 +222,4 @@ class BorgProcessor extends AudioWorkletProcessor {
   }
 }
 registerProcessor('borg-proc', BorgProcessor);
+/* El binario de Morty en base64 sin relleno: lo rehace `_fuentes/morty-wasm/build.sh`. */

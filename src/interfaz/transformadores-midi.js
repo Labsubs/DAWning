@@ -40,7 +40,7 @@
    transformado manda sobre lo que hubiera debajo en el mismo tono. */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { prTransNombre, prTransEscala, prTransformar, prTransLlenar, alGrado, totalBeats });
-Object.defineProperties(globalThis, { PR_TRANS_ESCALA: { get: () => PR_TRANS_ESCALA, enumerable: true, configurable: true }, prTransDentro: { get: () => prTransDentro, enumerable: true, configurable: true }, prTransPlegar: { get: () => prTransPlegar, enumerable: true, configurable: true } });
+Object.defineProperties(globalThis, { PR_TRANS_ESCALA: { get: () => PR_TRANS_ESCALA, enumerable: true, configurable: true } });
 const PR_TRANS = [
   ['Tiempo', [['dobleVel', 'Doble velocidad'], ['mitadVel', 'Mitad de velocidad'], ['retro', 'Retrógrado'],
               ['rasgueo', 'Rasgueo'], ['staccato', 'Staccato']]],

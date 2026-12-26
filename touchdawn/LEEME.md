@@ -1,7 +1,8 @@
 # TouchDAWn by Labsubs
 
 La superficie de control táctil de DAWning para el iPad y el iPhone: mezclador,
-Lanzador, dispositivos de la pista elegida, teclado y pads. Una aplicación web
+Lanzador, dispositivos de la pista elegida, teclado y pads, y el disco abierto en
+DUSKing (temas, línea de tiempo y medidores). Una aplicación web
 (se deja en la pantalla de inicio desde Safari) alojada en Netlify.
 
 ## Qué hay aquí
@@ -60,3 +61,5 @@ que abre la aplicación.
 `_pruebas/probar_touchdawn.mjs` levanta un servidor con la función de verdad
 (con un almacén en memoria en lugar de Blobs), abre DAWning y TouchDAWn en dos
 pestañas de Chromium y comprueba que se conectan y que lo que se toca llega.
+`_pruebas/probar_touchdawn_dusking.mjs` hace lo mismo con DUSKing abierto, con
+DAWning y a solas.

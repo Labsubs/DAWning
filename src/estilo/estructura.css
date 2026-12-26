@@ -564,8 +564,8 @@ select.num{cursor:pointer;-webkit-appearance:none;appearance:none;padding-right:
 /* La tira de un VCA: sus canales donde las pistas llevan su cadena, y sin
    medidor ni paneo, que van en hueco para que todas las tiras alineen. */
 .strip.vca .vmeter.vacio{visibility:hidden}
-/* Una pista MIDI sin audio (MIDI SIN AUDIO): sin fader, medidor, pico, paneo ni dB. */
-.strip.sinaudio .fz>*,.strip.sinaudio .pk,.strip.sinaudio .bot>:first-child,.strip.sinaudio:hover .bot>.val,
+/* Una pista MIDI sin audio (MIDI SIN AUDIO): sin fader, medidor, paneo ni dB. */
+.strip.sinaudio .fz>*,.strip.sinaudio .bot>:first-child,.strip.sinaudio:hover .bot>.val,
 .th.sinaudio .fdh,.th.sinaudio .db{visibility:hidden}
 .strip.vca .kbhueco{height:45px;flex:none}
 .strip.vca .vmb{
@@ -723,5 +723,5 @@ select.num{cursor:pointer;-webkit-appearance:none;appearance:none;padding-right:
      4x24 = 96, más los 8 del relleno de la caja y 1 del filete de abajo. Antes
      eran 78 y cabían tres: la cuarta salía cortada y había que desplazar. */
   --s-name:26px; --s-chain:105px; --s-sends:54px; --s-io:40px;
-  --s-peak:15px; --s-bot:76px; --s-top:4px;
+  --s-bot:76px; --s-top:4px;
 }

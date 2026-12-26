@@ -202,9 +202,10 @@ async function finishRecCuerpo() {
   // pedir el último bloque a cada grabador y esperar su confirmación
   await Promise.all(r.audio.map(e => new Promise(res => {
     let settled = false;
+    if (e.fin) return res();              // ya cerrada: el motor la cerró al perder el aparato
     e.done = () => { if (!settled) { settled = true; res(); } };
     e.node.port.postMessage({ on: false });
-    setTimeout(() => e.done(), e.nativo ? 8000 : 400);     // el motor cierra el archivo antes de contestar
+    setTimeout(() => e.done(), e.nativo ? (ctx && ctx.caido ? 300 : 8000) : 400);     // el motor cierra el archivo antes de contestar
   })));
   /* Las tomas del disco (EL GRABADOR NATIVO), de su archivo. */
   for (const e of r.audio) if (e.nativo) await natGrabPreparar(e);
@@ -268,7 +269,7 @@ async function finishRecCuerpo() {
        trama en que empezó a grabar (`f0`) hasta la del arranque, más la
        compensación de ESA entrada; así el clip empieza justo en el pulso de
        arranque, y las tomas en bucle salen de ahí. Una Drum Aux o un grupo ya
-       arrancan en esa trama y no compensan nada. */
+       arrancan en su trama (`E.tardeInterno`) y no traen cabeza. */
     const sr0 = ctx.sampleRate;
     let cabeza = 0;
     if (!e.interno && !NG) {
@@ -341,7 +342,7 @@ async function finishRecCuerpo() {
     made++;
     /* Tomada la toma, la Drum Aux o el grupo escuchan sus clips: lo que llega
        en vivo encima sonaría dos veces. */
-    if (e.interno && conEscucha(e.t)) { ponerEscucha(e.t, false); dauxHechas.push(e.t.name); }
+    if (e.interno && conEscucha(e.t)) { ponerEscucha(e.t, false, E.playing); dauxHechas.push(e.t.name); }
   });
 
   let midiN = 0;

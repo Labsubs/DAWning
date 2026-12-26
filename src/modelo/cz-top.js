@@ -18,7 +18,7 @@
    Los índices de opciones se guardan en los proyectos: lo nuevo, AL FINAL.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { cztInit, cztParamsDe, cztTono, cztLeerSyx, cztSyxTono, cztParams, cztLayout, cztDibujar, cztDibEnv, cztVoz, cztNotasGuia });
+Object.assign(globalThis, { cztInit, cztParamsDe, cztTono, cztLeerSyx, cztSyxTono, cztParams, cztLayout, cztDibujar, cztDibEnv, cztNotasGuia });
 Object.defineProperties(globalThis, { CZT_MTX_K: { get: () => CZT_MTX_K, enumerable: true, configurable: true } });
 const CZT_LINEAS = ['LÍNEA 1', 'LÍNEA 2', '1 + 2′', '1 + 1′'];
 const CZT_ONDAS = ['SIERRA', 'CUADRADA', 'PULSO', 'NULA', 'DOBLE SENO', 'SIERRA-PULSO', 'RESONANCIA', 'PULSO 2'];
@@ -50,7 +50,7 @@ function cztDecode(d) {
   p.sign = d[1] & 1; p.fine = Math.min(60, fine - (fine >> 4)); p.doct = Math.min(3, Math.floor(d[3] / 12)); p.note = d[3] % 12;
   p.vwave = d[4] === 4 ? 1 : d[4] === 32 ? 2 : d[4] === 2 ? 3 : 0;
   p.vdelay = Math.min(99, d[5]); p.vrate = Math.min(99, d[8]); p.vdep = Math.min(99, d[11]);
-  p.rmod = mb === 3 ? 2 : mb === 4 ? 1 : 0;
+  p.rmod = mb & 4 ? 1 : mb === 3 ? 2 : 0;
   for (let l = 0; l < 2; l++) {
     const o = l ? 71 : 14, L = 'L' + (l + 1);
     p[L + 'w1'] = d[o] >> 5; p[L + 'w2'] = (d[o] & 2) ? 1 + ((d[o] >> 2) & 7) : 0;
@@ -135,6 +135,7 @@ function cztTono(p) {
     const x = base[i] ^ next[i];
     if (x === 128) out[i] = (raw[i] & 127) | (next[i] & 128);
     else if (x) out[i] = next[i];
+    if (x && i === 15 && next[i] & 32) out[i] |= raw[i] & 4;   // callar la línea 1 con ANILLO: no está en el panel, viaja con el tono
   }
   const n = String(p.nom == null ? '' : p.nom).toUpperCase().replace(/[^\x20-\x7e]/g, ' ').slice(0, 16);
   for (let i = 0; i < 16; i++) out[128 + i] = i < n.length ? n.charCodeAt(i) : 32;
@@ -273,7 +274,8 @@ function cztParams() {
     { k: 'vol', n: 'Volumen', min: -24, max: 24, d: 0, u: ' dB', sec: 'TOCAR' },
     ...cztModParams(),
     { k: 'nom', n: 'Nombre del tono', d: 'INIT', hidden: 1, noauto: 1 },
-    { k: 'crudo', n: 'El tono', d: cztB64(cztInit()), hidden: 1, noauto: 1 });
+    { k: 'crudo', n: 'El tono', d: cztB64(cztInit()), hidden: 1, noauto: 1 },
+    { k: 'anl', n: 'La línea 1 suena con ANILLO', d: 1, hidden: 1, noauto: 1 });   // marca de versión: lo lee `cztAnilloAntiguo` al abrir
   /* Lo de partida es el tono de partida, tal cual. */
   const D0 = cztDecode(cztInit());
   l.forEach(x => { if (D0[x.k] !== undefined) x.d = D0[x.k]; });
@@ -411,7 +413,7 @@ function cztCargar(dev, apply, btn) {
     if (!tonos.length) { toast(T('Ese archivo no tiene tonos del CZ')); return; }
     if (tonos.length === 1) { cztPonerTono(dev, apply, tonos[0].v); return; }
     const items = tonos.map((o, k) => [(k + 1) + ' · ' + (o.nombre || '—'), () => cztPonerTono(dev, apply, o.v), null, null, true]);
-    items.unshift([T('Añadir los tonos a mis presets'), () => cztBancoAPresets(tonos, f.name)], null);
+    items.unshift([T('Añadir los tonos a mis presets'), () => cztBancoAPresets(tonos, f.name)], '-');
     menuBajoBoton(btn, items);
   };
   i.click();
@@ -427,7 +429,7 @@ async function cztBancoAPresets(tonos, archivo) {
     while (vistos.has(nombre)) nombre = (o.nombre || 'CZ') + ' (' + (k++) + ')';
     vistos.add(nombre);
     try {
-      await presetEscribir({ dawnpreset: PRESET_FORMATO, dawning: DAWNING_FORMATO, tipo: 'cztop', nombre, cat: cztCategoria(o.nombre), params: cztParamsDe(o.v) });
+      await presetEscribir({ dawnpreset: PRESET_FORMATO, dawning: DAWNING_FORMATO, tipo: 'cztop', nombre, cat: cztCategoria(o.nombre), params: Object.assign(cztParamsDe(o.v), { anl: 1 }) });
       n++;
     } catch (e) { globalThis.calla?.(e) }
   }
@@ -443,7 +445,7 @@ function cztNotasGuia(lg) {
     env: ['Qué envolvente se edita: DCO mueve el tono, DCW abre la forma (el brillo) y DCA es el volumen.', 'Which envelope is being edited: DCO moves pitch, DCW opens the wave (brightness) and DCA is volume.', "Quina envolupant s'edita: DCO mou el to, DCW obre la forma (la brillantor) i DCA és el volum."],
     line: ['Qué suena: la línea 1, la 2, las dos (1 + 2′) o la 1 doblada (1 + 1′, la segunda repite la primera con su desafinado).', 'What sounds: line 1, line 2, both (1 + 2′) or line 1 doubled (1 + 1′, the second repeats the first with its detune).', "Què sona: la línia 1, la 2, les dues (1 + 2′) o la 1 doblada (1 + 1′, la segona repeteix la primera amb el seu desafinat)."],
     oct: ['Una octava abajo, ninguna o una arriba, para todo el tono.', 'One octave down, none or one up, for the whole tone.', 'Una octava avall, cap o una amunt, per a tot el to.'],
-    rmod: ['Qué hace la línea 1 con la 2: nada, multiplicarlas (ANILLO, campanas y metales) o desordenar el tono de la 2 con RUIDO.', 'What line 1 does to line 2: nothing, multiply them (RING, bells and metals) or scramble line 2 pitch with NOISE.', 'Què fa la línia 1 amb la 2: res, multiplicar-les (ANELL, campanes i metalls) o desordenar el to de la 2 amb SOROLL.'],
+    rmod: ['Qué hace la línea 1 con la 2: nada, multiplicar la 2 por ella sin dejar de sonar (ANILLO, campanas y metales) o desordenar el tono de la 2 con RUIDO.', 'What line 1 does to line 2: nothing, multiply line 2 by it while still sounding (RING, bells and metals) or scramble line 2 pitch with NOISE.', 'Què fa la línia 1 amb la 2: res, multiplicar la 2 per ella sense deixar de sonar (ANELL, campanes i metalls) o desordenar el to de la 2 amb SOROLL.'],
     sign: ['Hacia dónde se desafina la segunda línea: arriba o abajo.', 'Which way the second line is detuned: up or down.', 'Cap a on es desafina la segona línia: amunt o avall.'],
     doct: ['Octavas de desafinado de la segunda línea.', 'Detune of the second line, in octaves.', 'Octaves de desafinat de la segona línia.'],
     note: ['Semitonos de desafinado de la segunda línea: 7 es una quinta.', 'Detune of the second line, in semitones: 7 is a fifth.', 'Semitons de desafinat de la segona línia: 7 és una quinta.'],

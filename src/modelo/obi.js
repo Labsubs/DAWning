@@ -14,7 +14,7 @@
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { obiNorm, obiDeNorm, obiParams, obiLayout, obiEnvFiltro, obiEnvAmp, obiLeerFx, obiEscribirFxp, obiNotasGuia });
-Object.defineProperties(globalThis, { OBI_P: { get: () => OBI_P, enumerable: true, configurable: true }, OBI_IDX: { get: () => OBI_IDX, enumerable: true, configurable: true }, OBI_DEF: { get: () => OBI_DEF, enumerable: true, configurable: true }, OBI_MD: { get: () => OBI_MD, enumerable: true, configurable: true } });
+Object.defineProperties(globalThis, { OBI_P: { get: () => OBI_P, enumerable: true, configurable: true }, OBI_IDX: { get: () => OBI_IDX, enumerable: true, configurable: true } });
 const OBI_SYNC = ['4/1', '3/1', '2/1', '1/1 D', '1/1', '1/2 D', '1/1 T', '1/2', '1/4 D', '1/2 T', '1/4', '1/8 D', '1/4 T', '1/8', '1/16 D', '1/8 T', '1/16', '1/32 D', '1/16 T', '1/32', '1/32 T'];
 const OBI_XP = ['LP4', 'LP3', 'LP2', 'LP1', 'HP3', 'HP2', 'HP1', 'BP4', 'BP2', 'N2', 'PH3', 'HP2+LP1', 'HP3+LP1', 'N2+LP1', 'PH3+LP1'];
 /* La curva de los mandos del motor: logsc(v, mín, máx, caída). */
@@ -245,7 +245,7 @@ function obiCargar(dev, apply, btn) {
     if (!l.length) { toast(T('Ese archivo no tiene patches de OB-Xf ni de OB-Xd')); return; }
     if (l.length === 1) { obiPonerPatch(dev, apply, l[0].p); return; }
     const items = l.map((o, k) => [(k + 1) + ' · ' + (o.n || '—'), () => obiPonerPatch(dev, apply, o.p), null, null, true]);
-    items.unshift([T('Añadir el banco a mis presets'), () => obiBancoAPresets(l, f.name)], null);
+    items.unshift([T('Añadir el banco a mis presets'), () => obiBancoAPresets(l, f.name)], '-');
     menuBajoBoton(btn, items);
   };
   i.click();

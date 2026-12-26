@@ -26,6 +26,7 @@ pub const STREAMS: u32 = fcc(b"stm#");
 pub const WORKGROUP: u32 = fcc(b"oswg");
 pub const SOBRECARGA: u32 = fcc(b"over");
 pub const SALIDA_DEFECTO: u32 = fcc(b"dOut");
+pub const VIVO: u32 = fcc(b"livn");
 pub const TRANSPORTE: u32 = fcc(b"tran");
 
 #[repr(C)] #[derive(Clone, Copy)]
@@ -83,6 +84,7 @@ extern "C" {
     pub fn thread_policy_set(hilo: u32, sabor: u32, info: *const u32, n: u32) -> i32;
     pub fn os_workgroup_join(wg: *mut c_void, ficha: *mut Ficha) -> i32;
     pub fn os_workgroup_leave(wg: *mut c_void, ficha: *mut Ficha);
+    pub fn os_retain(o: *mut c_void) -> *mut c_void;
     pub fn os_release(o: *mut c_void);
 }
 pub const PARA_SIEMPRE: u64 = !0;

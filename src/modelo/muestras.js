@@ -5,7 +5,7 @@
    el bucle del bloque `smpl` (WAV) o `INST`/`MARK` (AIFF), con el final
    EXCLUSIVO. */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { rmpLeerWav, rmpPcm, rmpLeerAiff, rmpLeerNcw, rmpNcwBloques, rmpDescodificar });
+Object.assign(globalThis, { rmpLeerWav, rmpPcm, rmpLeerNcw, rmpNcwBloques, rmpDescodificar });
 Object.defineProperties(globalThis, { RMP_ESC32767: { get: () => RMP_ESC32767, enumerable: true, configurable: true }, RMP_ESC127: { get: () => RMP_ESC127, enumerable: true, configurable: true } });
 function rmpLeerWav(u8) {
   const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);

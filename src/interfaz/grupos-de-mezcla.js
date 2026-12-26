@@ -12,7 +12,7 @@
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { enlaceOyente, enlaceGrupo, enlaceArrastra, enlaceConmutar, enlaceSeleccion, enlaceMarca, enlaceLimpiar, enlaceSacar, nuevoEnlace, itemsEnlace });
-Object.defineProperties(globalThis, { ENLACE_SUSP: { get: () => ENLACE_SUSP, set: v => { ENLACE_SUSP = v; }, enumerable: true, configurable: true }, enlaceLetra: { get: () => enlaceLetra, enumerable: true, configurable: true } });
+Object.defineProperties(globalThis, { enlaceLetra: { get: () => enlaceLetra, enumerable: true, configurable: true } });
 let ENLACE_SUSP = false;
 function enlaceOyente(doc) {
   doc.addEventListener('pointerdown', e => { ENLACE_SUSP = !!e.altKey; }, true);

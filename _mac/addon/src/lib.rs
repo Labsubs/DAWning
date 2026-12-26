@@ -163,6 +163,12 @@ pub(crate) struct Estado {
     ayudante: Option<Ayudante>,
     tarde_plugin: u64,
     h_plugin: Vec<u32>,
+    /// (26-dic-2026) el bloque de antes no se ha oído: el que venga entra subiendo (`fundir`)
+    callado: bool,
+    /// DAWNING_FUNDIR=0: los bloques tarde, en silencio seco, como antes
+    con_fundido: bool,
+    /// cuántas muestras dura el fundido (5 ms)
+    n_fundido: usize,
     /// bloques tarde por décima de segundo, los dos primeros segundos
     tarde_decima: [u64; 20],
     t_gen: AtomicU64,
@@ -211,9 +217,16 @@ pub(crate) trait Backend: Send {
     fn parar(&mut self);
     /// Quita lo que escucha del aparato (las sobrecargas en Core Audio).
     fn quitar_escuchas(&mut self, _p: *mut Estado) {}
+    /// (26-dic-2026) Lo último que se sabe del aparato: si vive, su frecuencia, su
+    /// buffer y cuál es ahora el de salida del sistema. Sin preguntarle aquí (puede
+    /// no contestar): lo lee un hilo aparte (`coreaudio::vigilar`). `None`, no se sabe.
+    fn como_esta(&self) -> Option<ComoEsta> { None }
     /// Deja el aparato como estaba antes de abrirlo (buffer, frecuencia).
     fn restaurar(&mut self, _b: usize) {}
 }
+
+#[derive(Clone, Copy)]
+pub(crate) struct ComoEsta { pub vivo: bool, pub frecuencia: f64, pub buffer: u32, pub defecto: u32 }
 
 /// Lo que da un aparato al prepararlo, para montar el estado.
 pub(crate) struct Preparado {
@@ -278,7 +291,8 @@ pub fn abrir(id: u32, buffer: u32, frecuencia: f64, hilos: u32, ganancia: f64) -
         hecho_gen: (0..h).map(|_| AtomicU64::new(0)).collect(), visto: (0..h).map(|_| AtomicU64::new(0)).collect(),
         ent: vec![0.0; (nin.max(1) * b) as usize], sal: (0..h).map(|_| vec![0.0; (nout.max(2) * b) as usize]).collect(),
         reg_ent: (0..h).map(|_| AtomicUsize::new(0)).collect(), reg_sal: (0..h).map(|_| AtomicUsize::new(0)).collect(),
-        mezcla: vec![0.0; (nout.max(2) * b) as usize], ayudante: None, tarde_plugin: 0, h_plugin: vec![0; CUBOS], tarde_decima: [0; 20],
+        mezcla: vec![0.0; (nout.max(2) * b) as usize], ayudante: None, tarde_plugin: 0, h_plugin: vec![0; CUBOS],
+        callado: false, con_fundido: std::env::var("DAWNING_FUNDIR").map(|v| v != "0").unwrap_or(true), n_fundido: (sr * 0.005) as usize, tarde_decima: [0; 20],
         t_gen: AtomicU64::new(0), t_desp: (0..h).map(|_| AtomicU64::new(0)).collect(),
         h_desp: (0..CUBOS).map(|_| AtomicU32::new(0)).collect(), h_comp: (0..CUBOS).map(|_| AtomicU32::new(0)).collect(),
         bloques: 0, tarde: 0, tarde_ini: 0, raros: 0, hist: vec![0; CUBOS], max_abs: 0, ultimo: 0, desvio_max: 0,
@@ -348,6 +362,28 @@ pub fn arrancar() -> Result<()> {
     match e.back.as_mut() { Some(b) => b.arrancar(), None => Err(Error::from_reason("no hay aparato")) }
 }
 
+/// (26-dic-2026) CÓMO ESTÁ EL APARATO, para vigilarlo mientras suena (motor.js,
+/// `vigilar`): los bloques que lleva (si no avanzan, se ha parado), y lo que
+/// sepa cada sistema de él (0 o `true` donde no se sabe).
+#[napi(object)]
+pub struct AparatoAhora {
+    pub bloques: i64,
+    pub sobrecargas: u32,
+    pub vivo: bool,
+    pub frecuencia: f64,
+    pub buffer: u32,
+    /// el id del aparato de salida del sistema ahora mismo
+    pub defecto: u32,
+}
+#[napi]
+pub fn aparato_ahora() -> Result<AparatoAhora> {
+    let e = estado()?;
+    let c = e.back.as_ref().and_then(|b| b.como_esta()).unwrap_or(ComoEsta { vivo: true, frecuencia: 0.0, buffer: 0, defecto: 0 });
+    // lo escribe la llamada del aparato: leído de una vez, sin que el compilador lo guarde
+    let bloques = unsafe { std::ptr::read_volatile(&e.bloques) };
+    Ok(AparatoAhora { bloques: bloques as i64, sobrecargas: e.sobrecargas.load(Ordering::Relaxed), vivo: c.vivo, frecuencia: c.frecuencia, buffer: c.buffer, defecto: c.defecto })
+}
+
 /// El principio de cada bloque, en la llamada del aparato: la hora y el
 /// desvío respecto al periodo. Devuelve la hora (`t0`).
 #[inline]
@@ -397,8 +433,47 @@ pub(crate) unsafe fn medio_bloque(e: &mut Estado, t0: u64, tam: usize, marca: en
             else { e.mezcla[..b].copy_from_slice(&c.sal[0][..b]); e.mezcla[e.b..e.b + b].copy_from_slice(&c.sal[1][..b]); }
         }
     }
+    // un bloque que no llega: lo último que sonó, apagándose (sigue en `mezcla`: no se ha tocado)
+    let mut suena = !tarde && !tarde_p;
+    if e.con_fundido {
+        let b = e.b; let m = e.n_fundido.min(b);
+        if tarde {
+            if !e.callado { for c in e.mezcla.chunks_exact_mut(b) { apagar_espejo(c, m); } suena = true; }
+            e.callado = true;
+        } else if tarde_p { e.callado = true; }
+        else if e.callado { for c in e.mezcla.chunks_exact_mut(b) { encender(c, m); } e.callado = false; }
+    }
     if tarde || tarde_p { let d = abs_a_ns(t0 - e.t_inicio, e.tb) / 100_000_000; if d < 20 { e.tarde_decima[d as usize] += 1; } }
-    !tarde && !tarde_p && e.ganancia > 0.0
+    suena && e.ganancia > 0.0
+}
+
+/// LO QUE NO LLEGA, FUNDIDO (26-dic-2026; la misma cuenta que en grafo.js).
+/// Un bloque tarde salía en silencio seco: dos escalones, dos chasquidos.
+/// Ahora el canal sigue con lo último que sonó, leído hacia atrás desde su
+/// última muestra (empieza donde acabó) y apagándose en `m` muestras; el
+/// bloque que vuelve entra subiendo (`encender`).
+fn apagar_espejo(x: &mut [f32], m: usize) {
+    x.reverse();
+    for (i, v) in x.iter_mut().enumerate() {
+        *v = if i < m { *v * (0.5 + 0.5 * (std::f32::consts::PI * (i + 1) as f32 / (m + 1) as f32).cos()) } else { 0.0 };
+    }
+}
+fn encender(x: &mut [f32], m: usize) {
+    for (i, v) in x.iter_mut().take(m).enumerate() { *v *= 0.5 - 0.5 * (std::f32::consts::PI * (i + 1) as f32 / (m + 1) as f32).cos(); }
+}
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+    #[test]
+    fn el_fundido_no_da_escalones() {
+        let b = 512; let seno = |i: usize| (i as f32 * 0.05).sin();
+        let mut x: Vec<f32> = (0..b).map(seno).collect(); let ultimo = x[b - 1];
+        apagar_espejo(&mut x, 240);
+        assert!((x[0] - ultimo).abs() < 1e-3); assert!(x[239].abs() < 1e-3); assert!(x[240..].iter().all(|v| *v == 0.0));
+        assert!(x.windows(2).all(|w| (w[1] - w[0]).abs() < 0.06));
+        let mut y: Vec<f32> = (0..b).map(|i| seno(i + 30)).collect(); encender(&mut y, 240);
+        assert!(y[0].abs() < 1e-3); assert_eq!(y[300], seno(330)); assert!(y.windows(2).all(|w| (w[1] - w[0]).abs() < 0.06));
+    }
 }
 
 /// El final de cada bloque: lo que ha durado la llamada.
@@ -414,8 +489,11 @@ pub(crate) unsafe fn fin_bloque(e: &mut Estado, t0: u64) {
 /// Desde un hilo de trabajo, una vez: tiempo real de Mach con el periodo del
 /// aparato y dentro de su workgroup de audio. Devuelve lo que ha conseguido.
 #[napi]
-pub fn unirse() -> Result<String> {
+pub fn unirse(mut env: Env) -> Result<String> {
     let e = estado()?;
+    /* Al terminar este hilo, también si lo cortan con `terminate()`, fuera del
+       workgroup: Node corre esto en el propio hilo (ver `Miembro`, mac.rs). */
+    let _ = env.add_env_cleanup_hook((), |_| plataforma::salir_grupo());
     let r1 = plataforma::tiempo_real(e.periodo_abs);
     let r2 = if e.wg.is_null() { -1 } else { plataforma::unirse_grupo(e.wg) };
     Ok(format!("tiempo real {} · workgroup {}", if r1 == 0 { "sí".into() } else { format!("no ({r1})") },
@@ -494,10 +572,7 @@ pub fn hecho_r(hilo: u32, gen: i64) -> Result<()> {
 }
 
 #[napi]
-pub fn salir() {
-    let wg = estado().map(|e| e.wg).unwrap_or(std::ptr::null_mut());
-    plataforma::salir_grupo(wg);
-}
+pub fn salir() { plataforma::salir_grupo(); }
 
 /// Para el aparato, despierta a los hilos para que acaben, deja buffer y
 /// frecuencia como estaban y devuelve lo medido.

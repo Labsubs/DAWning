@@ -36,3 +36,13 @@ y `python3 _parches/_obi.py` lo mete en el html.
 
 Los 621 patches de fábrica son CC0; se quedan 619 (Init/Default fuera, y dos casi mudos).
 UnisonVoices de patches anteriores al 13-dic-2025 se migra como hace OB-Xf.
+
+## Tocado a mano después (21-dic-2026)
+
+Siete niveles de `OBI_FAB_I` (Woodblock, Reeder, OBX Jet, Brass Section Chords, Blastine,
+Pacer, Early Piano) van ajustados con la app, por `renderRango`, que no da siempre lo mismo que
+el motor suelto. Y **Kick Softer** no sonaba: es el filtro oscilando solo, sin ningún
+oscilador ni ruido que lo arranque. `nivelar.mjs` lo midió detrás de otro patch, con el filtro
+todavía moviéndose; en un Obi recién puesto daba −67 LUFS. Lleva ahora el pulso del oscilador
+1 (`q1` = 1, `m1` = 1 en su sitio de `OBI_FAB`), que lo arranca igual en cada golpe. Si se
+rehace el banco, hay que volver a ponerlo.

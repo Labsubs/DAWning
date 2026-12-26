@@ -1,7 +1,7 @@
 /* ============================ MODALES ============================ */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { traducirDialogo, pedirTexto, closeModal, atajoDe, guiaAtajosHTML });
-Object.defineProperties(globalThis, { MODAL_SIN_TRADUCIR: { get: () => MODAL_SIN_TRADUCIR, enumerable: true, configurable: true }, modal: { get: () => modal, set: v => { modal = v; }, enumerable: true, configurable: true }, ATAJOS: { get: () => ATAJOS, enumerable: true, configurable: true }, ATAJOS_MANUALES: { get: () => ATAJOS_MANUALES, enumerable: true, configurable: true } });
+Object.defineProperties(globalThis, { modal: { get: () => modal, set: v => { modal = v; }, enumerable: true, configurable: true }, ATAJOS: { get: () => ATAJOS, enumerable: true, configurable: true }, ATAJOS_MANUALES: { get: () => ATAJOS_MANUALES, enumerable: true, configurable: true } });
 /* LO QUE PINTA `modal()` PASA POR EL DICCIONARIO. Los diálogos se escriben
    como marcado en castellano y nada lo traducía: Exportar mezcla, Ajustes de
    audio y Archivo salían enteros en castellano con la interfaz en inglés —
@@ -183,7 +183,9 @@ const ATAJOS = [
      ANTES que la E suelta de la herramienta de borrar, o en Windows —donde Alt
      no cambia el carácter— se la comería ella. */
   { g:'Transporte y archivo', n:'Exportar', t:'⌥E',
-    code:'KeyE', alt:true, meta:false, hacer: () => exportModal() },
+    code:'KeyE', alt:true, meta:false, shift:false, hacer: () => exportModal() },
+  { g:'Transporte y archivo', n:'Enviar a DUSKing', t:'⇧⌥E',
+    code:'KeyE', alt:true, meta:false, shift:true, hacer: () => DK.enviar() },
   { g:'Edición', n:'Bucle = selección', t:'⌥L',
     code:'KeyL', alt:true, meta:false, hacer: () => bucleALaSeleccion() },
 
@@ -417,7 +419,7 @@ function atajoCasa(a, e, meta) {
 }
 /* El PRIMERO que case, como en la cadena de `else if` que habia aqui. */
 function atajoDe(e, meta) {
-  for (const a of ATAJOS) if (atajoCasa(a, e, meta)) return a;
+  for (const a of DUSK ? DK.ATAJOS : ATAJOS) if (atajoCasa(a, e, meta)) return a;
   return null;
 }
 
@@ -426,9 +428,9 @@ function atajoDe(e, meta) {
    Las teclas se escriben como en un Mac —↖ y no «Inicio», ⌫ y no «Supr»—, y
    la columna pasa por `T()`: «Espacio» es Space en la guía inglesa. */
 const ATAJOS_GRUPOS = ['Transporte y archivo', 'Edición', 'Herramientas del arreglo',
-                       'Pistas', 'Editor MIDI', 'Vista'];
+                       'Pistas', 'Editor MIDI', 'Vista', 'DUSKing'];
 function guiaAtajosHTML() {
-  const todos = ATAJOS.filter(a => a.doc !== false).concat(ATAJOS_MANUALES);
+  const todos = ATAJOS.concat(DK.ATAJOS).filter(a => a.doc !== false).concat(ATAJOS_MANUALES);
   return ATAJOS_GRUPOS.map(gr => {
     const filas = todos.filter(a => a.g === gr);
     if (!filas.length) return '';

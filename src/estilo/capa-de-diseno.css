@@ -143,8 +143,9 @@
 /* La tira seleccionada NO se lava de gris. Ése era el origen de que el paneo
    desapareciera: el lavado de selección y el aro del mando acababan en el mismo
    peldaño de la rampa, y cualquier control de dibujo neutro se perdía encima.
-   La selección se marca con el borde y con la raya bajo el nombre, que es lo
-   que hace el diseño; el fondo se queda como el de las demás. */
+   La selección se marca con el borde; el fondo se queda como el de las demás.
+   Llevaba además una raya bajo el nombre: fuera el 25-dic-2026, a petición de
+   Lord Labsubs. */
 .strip.sel{border-color:var(--amber);background:var(--panel)}
 /* Con la tarjeta, el filete de cada sección interior sobra: el borde ya separa. */
 .strip .nm2{border-bottom-color:var(--n4)}

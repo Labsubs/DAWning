@@ -167,29 +167,8 @@ function bndGan(db) { db = +db || 0; return db <= BND_OFF + 0.05 ? 0 : Math.pow(
    el 0 es el paso bajo y el 13 el paso alto. */
 const BND_PASOS = 16;
 const BND_PATRON = [2, 4, 6, 8, 10, 12, 8, 4, 3, 5, 7, 9, 11, 9, 7, 5].map(b => 1 << b);
-/* Las cuatro direcciones de MiniSQ y Stepper —ADELANTE, AL REVÉS, ALTERNA y
-   AL AZAR—, en una COPIA de `msqIndice` y de su `tmHash`: aquéllas viven en
-   el bloque de la interfaz, que se carga después de construir `WORKLET_SRC`,
-   y no se pueden inyectar desde aquí. `probar_eq_filtros` compara esta copia
-   con la de MiniSQ paso a paso, en las cuatro direcciones y en las dieciséis
-   longitudes: si una cambia y la otra no, la prueba lo dice. */
-function bndIndice(k, n, dir) {
-  const m = ((k % n) + n) % n;
-  if (n <= 1) return 0;
-  if (dir === 1) return n - 1 - m;
-  if (dir === 2) {
-    const ciclo = 2 * n - 2, j = ((k % ciclo) + ciclo) % ciclo;
-    return j < n ? j : ciclo - j;
-  }
-  if (dir === 3) {
-    let h = Math.imul(k | 0, 374761393) + Math.imul(20260920, 668265263) | 0;
-    h = Math.imul(h ^ (h >>> 13), 1274126177);
-    return Math.min(n - 1, Math.floor(((h ^ (h >>> 16)) >>> 0) / 4294967296 * n));
-  }
-  return m;
-}
 /* El paso que suena en el pulso `pos`, con la división en pulsos. */
-function bndPaso(pos, div, n, dir) { return bndIndice(Math.floor(pos / div + 1e-9), Math.max(1, n), dir); }
+function bndPaso(pos, div, n, dir) { return msqIndice(Math.floor(pos / div + 1e-9), Math.max(1, n), dir); }
 
 /* ----------------------------------------------------------------- SHAVR --
    El filtro de DJ de un solo mando: a la izquierda del centro, un paso bajo

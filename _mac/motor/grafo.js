@@ -502,12 +502,30 @@ function mezclarEn(dst, ndst, src, nsrc, n, interp) {
   for (let c = 0; c < m; c++) { const d = dst[c], s = src[c]; for (let i = 0; i < n; i++) d[i] += s[i]; }
 }
 
+/* DAWNING_SIN_COPIAS=0: cada nodo copia lo que le llega, como antes (ver busDe) */
+const SIN_COPIAS = PROPAGA && !(typeof process !== 'undefined' && process.env && process.env.DAWNING_SIN_COPIAS === '0');
+/* (26-dic-2026) LOS BUSES SUMAN EN 64 BITS. Cada suma en coma flotante de 32
+   redondea: con cien pistas en el máster, cien redondeos seguidos, y el
+   ruido de redondeo sube con las pistas. Un bus con tres conexiones o más
+   sonando acumula en 64 y redondea una vez, al acabar (con dos es lo mismo:
+   la suma de dos números de 32 redondeada una vez). DAWNING_SUMA64=0, como
+   antes, que es como suma Chromium. */
+const SUMA64 = !(typeof process !== 'undefined' && process.env && process.env.DAWNING_SUMA64 === '0');
+function mas64(a, x, n) { for (let i = 0; i < n; i++) a[i] += x[i]; }
+/* El silencio de todos: canales a cero del tamaño del bloque. Nadie escribe
+   en ellos (los que escriben su salida lo hacen siempre en la `propia`). */
+const CEROS = new Map(); let CERO_N = 0, CERO_L = null;
+function ceros(n, nc) {
+  if (n !== CERO_N) { CERO_L = CEROS.get(n); if (!CERO_L) CEROS.set(n, CERO_L = []); CERO_N = n; }
+  while (CERO_L.length < nc) CERO_L.push(new Float32Array(n));
+  return CERO_L;
+}
 class Nodo {
   constructor(g, id, nIn, nOut, o) {
     this.g = g; this.id = id; this.nIn = nIn; this.nOut = nOut;
     this.cc = (o && o.channelCount) || 2; this.ccm = (o && o.channelCountMode) || 'max'; this.ci = (o && o.channelInterpretation) || 'speakers';
     this.ent = []; for (let i = 0; i < nIn; i++) this.ent.push([]);       // conexiones { n, o }
-    this.bus = []; for (let i = 0; i < nIn; i++) this.bus.push({ c: [], nc: 0, mudo: true });
+    this.bus = []; for (let i = 0; i < nIn; i++) { const c = []; this.bus.push({ c, propio: c, nc: 0, mudo: true }); }
     this.sal = []; this.nsal = [];
     for (let i = 0; i < nOut; i++) { this.sal.push([]); this.nsal.push(1); }
     this.mudas = []; for (let i = 0; i < nOut; i++) this.mudas.push(false);   // (6c) ¿cada salida, cero exacto en este bloque?
@@ -598,7 +616,9 @@ class Nodo {
       const nc = this.canalesBus(i), b = this.bus[i];
       b.nc = nc; b.mudo = true;
       if (!nc) continue;
-      const cs = this.canales(b.c, nc, n);
+      if (this.soloLee && this.busDe(i, f0, n, nc, b)) continue;     // también si no le suena nada
+      const cs = b.c = this.canales(b.propio, nc, n);
+      if (SUMA64 && this.ent[i].length > 2 && this.sumar64(this.ent[i], cs, nc, n)) { b.mudo = false; continue; }
       /* (18-dic-2026) El bus ya no se pone a cero para luego sumarle lo
          primero que llega: si lo primero tiene sus mismos canales, se escribe
          0 + x (igual bit a bit que sumarlo a un cero, también el signo de un
@@ -619,7 +639,53 @@ class Nodo {
     if (vivo) { const sr = this.g.sr; for (let q = 0; q < pl.length; q++) pl[q].calcular(f0, n, sr); }
     this.marcadas = false;
   }
+  /* (26-dic-2026) LA CADENA DE NODOS SIMPLES, SIN COPIAS ENTRE UNO Y OTRO. Un
+     Gain, un paneo, un retardo y un filtro sólo leen su bus: si en este
+     bloque les suena UNA sola conexión, con sus mismos canales, leen
+     directamente la salida del nodo de delante (`soloLee`). Fader, paneo,
+     regla del paneo y compensación de una pista son así un paso de datos y
+     no cuatro copias más cuatro cálculos. Lo de delante ya está hecho en
+     este bloque (`f === f0`; en un ciclo no, y se copia) y no cambia hasta
+     el siguiente. Un Remoto, no: su memoria es de la ranura. Lo mismo bit a
+     bit, salvo el signo de un cero (ver Gain). Y si no le suena nada, un
+     silencio común a todos (ceros), en vez de poner a cero su bus y su salida
+     en cada bloque: en un proyecto grande, casi todo calla casi siempre. */
+  sumar64(l, cs, nc, n) {
+    let cu = 0; const sp = this.ci === 'speakers';
+    for (let j = 0; j < l.length; j++) {
+      const c = l[j]; if (PROPAGA && c.n.mudas[c.o]) continue;
+      const src = c.n.salida(c.o), k = Math.min(c.n.canalesSalida(c.o), src.length);
+      if (!k || src[0].length !== n) continue;
+      if (k !== nc && !(sp && nc === 2 && k === 1) && !(sp && nc === 1 && k === 2)) return false;
+      cu++;
+    }
+    if (cu < 3) return false;
+    const G = this.g, A = G.suma64 || (G.suma64 = []);
+    for (let q = 0; q < nc; q++) { if (!A[q] || A[q].length < n) A[q] = new Float64Array(Math.max(n, G.Bmax || 0)); A[q].fill(0, 0, n); }
+    for (let j = 0; j < l.length; j++) {
+      const c = l[j]; if (PROPAGA && c.n.mudas[c.o]) continue;
+      const src = c.n.salida(c.o), k = Math.min(c.n.canalesSalida(c.o), src.length);
+      if (!k || src[0].length !== n) continue;
+      if (k === nc) for (let q = 0; q < nc; q++) mas64(A[q], src[q], n);
+      else if (k === 1) { mas64(A[0], src[0], n); mas64(A[1], src[0], n); }
+      else { const a = A[0], x = src[0], y = src[1]; for (let i = 0; i < n; i++) a[i] += 0.5 * x[i] + 0.5 * y[i]; }
+    }
+    for (let q = 0; q < nc; q++) { const d = cs[q], a = A[q]; for (let i = 0; i < n; i++) d[i] = a[i]; }
+    return true;
+  }
+  busDe(i, f0, n, nc, b) {
+    const l = this.ent[i]; let u = null;
+    for (let j = 0; j < l.length; j++) { const c = l[j]; if (PROPAGA && c.n.mudas[c.o]) continue; if (u) return false; u = c; }
+    if (!u) { b.c = ceros(n, nc); return true; }
+    if (u.n.f !== f0 || u.n instanceof Remoto) return false;
+    const src = u.n.salida(u.o), k = Math.min(u.n.canalesSalida(u.o), src.length);
+    if (k !== nc || src[0].length !== n) return false;
+    b.c = src; b.mudo = false;
+    return true;
+  }
   procesar(f0, n) { for (let o = 0; o < this.nOut; o++) this.ponerSalida(o, 1, n); }
+  /* (26-dic-2026) Calla con el silencio común (ver busDe): sólo la salida 0, y sólo quien tiene `propia`. */
+  callaCero(nc, n) { this.sal[0] = SIN_COPIAS ? ceros(n, nc) : this.canales(this.propia, nc, n); this.nsal[0] = nc; if (!SIN_COPIAS) for (let c = 0; c < nc; c++) aCero(this.sal[0][c], n); this.callada(); }
   /* (6c) Las salidas se han quedado a cero (ponerSalida) y el nodo lo sabe. */
   callada() { for (let o = 0; o < this.nOut; o++) this.mudas[o] = true; this.marcadas = true; }
   /* (6c) Quien no lo sabe: se mira (para en la primera muestra que suena). */
@@ -670,7 +736,9 @@ class Gain extends Nodo {
     b.nc = nc; b.mudo = true; this.marcadas = false;
     const muda = PROPAGA && y.mudas[c.o], src = y.salida(c.o), k = Math.min(kc, src.length);
     if (!muda && k === nc && src[0].length === n && p.cte && p.buf[0] === 1 && y.f === f0) { this.pasa = src; this.pasaK = k; b.mudo = false; return; }
-    const cs = this.canales(b.c, nc, n);
+    if (SIN_COPIAS && (muda || !k)) { b.c = ceros(n, nc); return; }
+    if (SIN_COPIAS && k === nc && src[0].length === n && y.f === f0) { b.c = src; b.mudo = false; return; }   // ver busDe()
+    const cs = b.c = this.canales(b.propio, nc, n);
     if (!muda && k && src[0].length === n) {
       if (k === nc) { for (let q = 0; q < nc; q++) { const d = cs[q], x = src[q]; for (let j = 0; j < n; j++) d[j] = 0 + x[j]; } }
       else { for (let q = 0; q < nc; q++) aCero(cs[q], n); mezclarEn(cs, nc, src, k, n, this.ci); }
@@ -681,15 +749,18 @@ class Gain extends Nodo {
     if (this.pasa) { this.sal[0] = this.pasa; this.nsal[0] = this.pasaK; return; }
     const b = this.bus[0], nc = b.nc || 1;
     this.sal[0] = this.propia;
-    if (b.mudo) { this.ponerSalida(0, nc, n); this.callada(); return; }            // (6c) también sin nada conectado
+    if (b.mudo) { this.callaCero(nc, n); return; }            // (6c) también sin nada conectado
     const p = this.params.gain;
-    if (p.cte && p.buf[0] === 0) { this.ponerSalida(0, nc, n); this.callada(); return; }
+    if (p.cte && p.buf[0] === 0) { this.callaCero(nc, n); return; }
     /* (19-dic-2026, proyecto grande) A 1 y fijo, la salida ES su bus (x · 1 =
        x, bit a bit, también −0 y NaN): sin copiar ni multiplicar. El bus es
        suyo y no se vuelve a escribir hasta su bloque siguiente (como la
        ranura de Remoto). Más de la mitad de los 4.739 Gain del proyecto de
        200 pistas están así (el 15 % del motor). */
-    if (p.cte && p.buf[0] === 1) { this.sal[0] = b.c; this.nsal[0] = nc; return; }
+    if (p.cte && p.buf[0] === 1 && b.c === b.propio) { this.sal[0] = b.c; this.nsal[0] = nc; return; }
+    /* leyendo lo de delante (busDe), copiado: en un ciclo, lo de este bloque
+       se lee en el siguiente, y lo de delante ya habrá cambiado */
+    if (p.cte && p.buf[0] === 1) { const s = this.salidaEntera(0, nc, n); for (let c = 0; c < nc; c++) s[c].set(b.c[c]); return; }
     const s = this.salidaEntera(0, nc, n);
     if (p.cte) { const k = p.buf[0]; for (let c = 0; c < nc; c++) { const d = s[c], x = b.c[c]; for (let i = 0; i < n; i++) d[i] = x[i] * k; } }
     else { const g = p.buf; for (let c = 0; c < nc; c++) { const d = s[c], x = b.c[c]; for (let i = 0; i < n; i++) d[i] = x[i] * g[i]; } }
@@ -699,10 +770,11 @@ class Gain extends Nodo {
 /* StereoPanner de Chromium (stereo_panner.cc): igual potencia; con entrada
    estéreo, el lado al que se va recibe también el otro canal. */
 class Panner extends Nodo {
-  constructor(g, id, o) { super(g, id, 1, 1, Object.assign({ channelCount: 2, channelCountMode: 'clamped-max' }, o)); this.params.pan = new Param(0, -1, 1); this.nsal[0] = 2; }
+  constructor(g, id, o) { super(g, id, 1, 1, Object.assign({ channelCount: 2, channelCountMode: 'clamped-max' }, o)); this.params.pan = new Param(0, -1, 1); this.nsal[0] = 2; this.propia = this.sal[0]; }
   procesar(f0, n) {
-    const b = this.bus[0], s = this.ponerSalida(0, 2, n), L = s[0], R = s[1];
-    if (b.mudo) { this.callada(); return; }            // (6c) también sin nada conectado
+    const b = this.bus[0];
+    if (b.mudo) { this.callaCero(2, n); return; }            // (6c) también sin nada conectado
+    this.sal[0] = this.propia; const s = this.salidaEntera(0, 2, n), L = s[0], R = s[1];
     const p = this.params.pan, cte = p.cte, pb = p.buf;
     /* (fase 6) Con el paneo constante, las ganancias una vez por bloque (son
        las mismas que muestra a muestra: el mismo coseno del mismo número). En
@@ -755,6 +827,7 @@ class Merger extends Nodo {
   }
 }
 
+for (const C of [Gain, Panner, Splitter, Merger]) C.prototype.soloLee = SIN_COPIAS;
 /* DelayNode de Chromium (delay.cc): el bloque entero se copia al anillo y
    después se lee. El anillo mide un bloque de 128 más el retardo máximo, y la
    posición de lectura sale en coma flotante de 32 bits (medido: el factor de
@@ -771,7 +844,7 @@ class Delay extends Nodo {
     /* (6y) con sitio para el bloque más grande que puede calcular este hilo (`Bmax`, los bloques grandes) */
     const Bg = Math.max(g.B, g.Bmax || 0);
     this.L = 128 + Math.round(max * g.sr) + (Bg > 128 ? Bg - 128 : 0);
-    this.anillos = []; this.w = 0; this.ncAnt = 1;
+    this.anillos = []; this.w = 0; this.ncAnt = 1; this.propia = this.sal[0];
     this.ceros = 0;          // (fase 6a) muestras a cero seguidas que han entrado en los anillos
   }
   procesar(f0, n) {
@@ -784,7 +857,8 @@ class Delay extends Nodo {
        últimas muestras que entraron eran ceros), la salida es cero; sólo se
        mueve la posición, como al calcularlo. Exacto. */
     const cero = this.g.dormir && (b.mudo || busCero(b, n));
-    if (cero && this.ceros >= L) { this.ponerSalida(0, nc, n); this.w = (this.w + n) % L; this.callada(); return; }
+    if (cero && this.ceros >= L) { this.w = (this.w + n) % L; this.callaCero(nc, n); return; }
+    this.sal[0] = this.propia;
     const s = this.salidaEntera(0, nc, n);
     const p = this.params.delayTime, sr = Math.fround(this.g.sr), fr = Math.fround, max = this.max;
     /* (19-dic-2026, proyecto grande) Retardo fijo a 0 (o por debajo, que se
@@ -807,7 +881,13 @@ class Delay extends Nodo {
       else for (let i = 0; i < n; i++) { a[w] = x ? x[i] : 0; if (++w === L) w = 0; }
       if (cero0) {
         const sig = a[w];           // la de después del bloque: la s2 de su última muestra
-        if (x) { const m = n - 1; for (let i = 0; i < m; i++) { const s1 = x[i]; d[i] = s1 + 0 * fr(x[i + 1] - s1); } const s1 = x[m]; d[m] = s1 + 0 * fr(sig - s1); }
+        /* (26-dic-2026) con números, s1 + 0 · (s2 − s1) es s1: copiada de un
+           golpe; con un infinito o un NaN por medio, la fórmula tal cual */
+        if (x) {
+          let z = sig - sig; for (let i = 0; i < n; i++) z += x[i] - x[i];
+          if (z === 0) d.set(x);
+          else { const m = n - 1; for (let i = 0; i < m; i++) { const s1 = x[i]; d[i] = s1 + 0 * fr(x[i + 1] - s1); } const s1 = x[m]; d[m] = s1 + 0 * fr(sig - s1); }
+        }
         else { d.fill(0, 0, n - 1); d[n - 1] = 0 + 0 * fr(sig); }   // 0 + (−0) = 0, como la fórmula
         continue;
       }
@@ -921,6 +1001,7 @@ class Biquad extends Nodo {
   }
 }
 
+Delay.prototype.soloLee = Biquad.prototype.soloLee = SIN_COPIAS;
 /* El sobremuestreo ×2 de Chromium (up_sampler.cc, down_sampler.cc): subir
    con un sinc de 128 puntos con ventana de Blackman (las muestras pares son la
    entrada retrasada 64) y bajar con el medio-banda de 256 puntos (los impares,
@@ -1914,10 +1995,23 @@ function nuevaRanura(B, R) {
   new Int32Array(sab, 0, 2)[1] = R;
   return sab;
 }
+const RANURA_LARGA = 40;
+/* Las vistas de los `nc` primeros canales del hueco p. */
+function vistasDe(r, p, nc) {
+  const v = r.vistas[p], B = r.B;
+  for (let c = nc - 1; c >= 0 && !v[c]; c--) { const o = (r.largo ? c * r.R + p : p * CAP_RANURA + c) * B; v[c] = r.datos.subarray(o, o + B); }
+  return v;
+}
 function abrirRanura(sab, B) {
   const R = new Int32Array(sab, 0, 2)[1] || 2, H = 2 + 2 * R;
   const r = { sab, B, R, hdr: new Int32Array(sab, 0, H), datos: new Float32Array(sab, 4 * H), vistas: [] };
-  for (let p = 0; p < R; p++) { const v = []; for (let c = 0; c < CAP_RANURA; c++) v.push(r.datos.subarray((p * CAP_RANURA + c) * B, (p * CAP_RANURA + c + 1) * B)); r.vistas.push(v); }
+  /* (26-dic-2026) CON EL ADELANTO DE MEZCLAR el anillo tiene cientos de huecos
+     (300 ms a 96 kHz/64: 453, con ocho canales cada uno, casi 1 MB por
+     conexión). Los canales van entonces uno detrás de otro, el anillo entero
+     de cada uno, para que los que nadie escribe no lleguen a ocupar memoria,
+     y las vistas se hacen la primera vez que se usan (vistasDe). */
+  r.largo = R > RANURA_LARGA;
+  for (let p = 0; p < R; p++) { const v = new Array(CAP_RANURA).fill(null); r.vistas.push(v); if (!r.largo) vistasDe(r, p, CAP_RANURA); }
   return r;
 }
 /* Espera a que la ranura tenga el bloque `k`: un poco dando vueltas y luego
@@ -1936,10 +2030,19 @@ function abrirRanura(sab, B) {
    341–343). DAWNING_GIRO_MS lo cambia (0: como antes). */
 const GIRO_ENV = typeof process !== 'undefined' && process.env ? process.env.DAWNING_GIRO_MS : undefined;
 const GIRO_MS = GIRO_ENV != null && GIRO_ENV !== '' ? Math.max(0, +GIRO_ENV || 0) : 0.1;
+function yaSono(g) { const c = Atomics.load(g.reloj, 0); return c < 0 || c > g.k; }
 function esperarRanura(g, r, k) {
   let v = Atomics.load(r.hdr, 0);
   if (v >= k) return true;
   const t0 = performance.now();
+  /* (26-dic-2026) SI EL HILO 0 YA HA SACADO ESTE BLOQUE, NO SE ESPERA NADA. Se
+     miraba después de dormir hasta 1 ms, y eso en cada ranura que faltaba: dos
+     hilos que se dan sonido el uno al otro (los buses repartidos) y se
+     retrasaban a la vez ya no se ponían al día nunca (proyecto de 200 pistas a
+     48 kHz con 64 y 128: el 99 % de los bloques, tarde, con los hilos al 13 %).
+     Y si el motor se está cerrando (su ctl a -1), tampoco: quien tenía que
+     escribirla puede haber acabado ya. */
+  if (g.reloj && !g.sinPlazo && yaSono(g)) return false;
   for (let i = 0; i < 4000 && v < k; i++) v = Atomics.load(r.hdr, 0);
   if (v < k && GIRO_MS && (g.limite || g.alPaso)) { while (v < k && performance.now() - t0 < GIRO_MS) v = Atomics.load(r.hdr, 0); }
   while (v < k) {
@@ -1950,7 +2053,7 @@ function esperarRanura(g, r, k) {
        se quedaban hasta el plazo de 250 ms (medido en tangerine, 3-dic-2026:
        72 bloques tarde seguidos). Sin plazo (las pruebas), el hilo 0 no pasa
        de un bloque que necesita, así que no salta antes de tiempo. */
-    if (v < k && g.reloj && Atomics.load(g.reloj, 0) > g.k) { g.espera += performance.now() - t0; return false; }
+    if (v < k && g.reloj && yaSono(g)) { g.espera += performance.now() - t0; return false; }
     if (v < k && !g.sinPlazo) { const t = performance.now(); if (t - t0 > 250 || (g.limite && t > g.limite)) { g.espera += t - t0; return false; } }
     if (v < k && g.sinPlazo && g.depurar && !g.depurado && performance.now() - t0 > 3000) { g.depurado = true; g.depurar('espera 3 s la ranura ' + r.idx + ' bloque ' + k + ' (tiene ' + v + ')'); }
   }
@@ -1962,7 +2065,7 @@ function exportar(nodo) {
   for (const x of nodo.exp) {
     const r = x.r, s = nodo.salida(x.o), nc = Math.min(CAP_RANURA, nodo.canalesSalida(x.o), s.length);
     if (nb === 1) {
-      const p = k % r.R, v = r.vistas[p];
+      const p = k % r.R, v = vistasDe(r, p, nc);
       for (let c = 0; c < nc; c++) v[c].set(s[c]);
       r.hdr[2 + p] = nc; r.hdr[2 + r.R + p] = k;
       Atomics.store(r.hdr, 0, k); Atomics.notify(r.hdr, 0);
@@ -1972,34 +2075,75 @@ function exportar(nodo) {
        y al final se dice que están todos. */
     const B = r.B;
     for (let q = 0; q < nb; q++) {
-      const kk = k + q, p = kk % r.R, v = r.vistas[p];
+      const kk = k + q, p = kk % r.R, v = vistasDe(r, p, nc);
       for (let c = 0; c < nc; c++) v[c].set(s[c].subarray(q * B, (q + 1) * B));
       r.hdr[2 + p] = nc; r.hdr[2 + r.R + p] = kk;
     }
     Atomics.store(r.hdr, 0, k + nb - 1); Atomics.notify(r.hdr, 0);
   }
 }
+/* LO QUE NO LLEGA, FUNDIDO (26-dic-2026, revisión del motor). Un bloque que
+   no llega a tiempo —de otro hilo, de un plugin— salía en silencio seco: un
+   escalón a la ida y otro a la vuelta, dos chasquidos. Ahora, en lo que dura
+   un fundido (FUNDIR_MS, o el bloque si es más corto), lo que venía sonando
+   se apaga leído hacia atrás desde su última muestra (empieza donde acabó:
+   sin escalón, y con su mismo color), y lo que vuelve, entra subiendo. Se
+   sigue notando el hueco, pero no chasquea. Lo mismo hace el addon con el
+   bloque entero (lib.rs, medio_bloque). Lo que llega a tiempo no se toca: ni
+   una muestra distinta. DAWNING_FUNDIR=0, como antes. */
+const FUNDIR = !(typeof process !== 'undefined' && process.env && process.env.DAWNING_FUNDIR === '0'), FUNDIR_MS = 5;
+const ESPEJO = new Float32Array(1024);
+const largoFundido = (sr, n) => Math.min(n, ESPEJO.length, Math.round(sr * FUNDIR_MS / 1000));
+/* `d`, los `m` primeros: lo que acaba en la muestra `fin` de `x`, hacia atrás y apagándose. */
+function apagarEspejo(d, x, fin, m) {
+  for (let i = 0; i < m; i++) { const j = fin - 1 - i; ESPEJO[i] = j >= 0 ? x[j] * (0.5 + 0.5 * Math.cos(Math.PI * (i + 1) / (m + 1))) : 0; }
+  for (let i = 0; i < m; i++) d[i] = ESPEJO[i];
+}
+function encender(x, m) { for (let i = 0; i < m; i++) x[i] *= 0.5 - 0.5 * Math.cos(Math.PI * (i + 1) / (m + 1)); }
 class Remoto extends Nodo {
-  constructor(g, id, o) { super(g, id, 0, 1, o); this.r = g.ranuras.get(o.ranura) || null; this.retrasado = !!o.retrasado; this.nsal[0] = 0; this.propia = this.sal[0]; }
+  constructor(g, id, o) { super(g, id, 0, 1, o); this.r = g.ranuras.get(o.ranura) || null; this.retrasado = !!o.retrasado; this.nsal[0] = 0; this.propia = this.sal[0]; this.kSono = -1; this.fundido = false; }
+  /* Este bloque no está. Si el anterior sonó, se apaga (LO QUE NO LLEGA,
+     FUNDIDO); si no, calla. El anterior sigue en su hueco del anillo, o en
+     el búfer propio si fue un bloque grande. */
+  falta(n) {
+    const r = this.r, k = this.kSono, nc = this.nsal[0], x = this.sal[0];
+    this.kSono = -1;
+    if (!FUNDIR || k < 0 || !nc || (x !== this.propia && r.hdr[2 + r.R + k % r.R] !== k)) { this.callar(n); return; }
+    const fin = x[0].length, m = largoFundido(this.g.sr, n);
+    const d = this.propia;
+    /* (el búfer propio puede ser el mismo que se lee, y de otro largo) */
+    const de = []; for (let c = 0; c < nc; c++) de.push(x[c]);
+    this.sal[0] = d; this.nsal[0] = nc; this.canales(d, nc, n);
+    for (let c = 0; c < nc; c++) { apagarEspejo(d[c], de[c], fin, m); d[c].fill(0, m); }
+    this.fundido = true;
+  }
+  /* Vuelve a estar tras un hueco: entra subiendo, en el búfer propio. */
+  vuelve(n) {
+    this.fundido = false;
+    const x = this.sal[0], nc = this.nsal[0], d = this.canales(this.propia, nc, n), m = largoFundido(this.g.sr, n);
+    for (let c = 0; c < nc; c++) { if (d[c] !== x[c]) d[c].set(x[c]); encender(d[c], m); }
+    this.sal[0] = d;
+  }
   /* Sin ranura (o sin llegar a tiempo), silencio en un búfer propio: los de
      la ranura son del otro hilo. */
   callar(n) { this.sal[0] = this.propia; this.ponerSalida(0, 1, n); }
   procesar(f0, n) {
     const r = this.r, k = this.g.k;
     if (r && n > r.B && !(n % r.B)) { this.grande(r, k, n); return; }    // (6y)
-    if (!r || r.B !== n) { this.callar(n); return; }
+    if (!r || r.B !== n) { this.kSono = -1; this.callar(n); return; }
     const kk = this.retrasado ? k - 1 : k;
     /* (6-dic-2026) Una ranura que llena este mismo hilo (dos unidades del
        mismo hilo, con el adelanto: ver RELOJ_UNIDAD en reparto.js) no se
        espera: si no tiene el bloque ya, no lo va a tener mientras este hilo
        espere. Calla y se cuenta (`propias`). */
-    if (!this.retrasado && r.propia) { if (Atomics.load(r.hdr, 0) < k) { this.callar(n); this.g.tardias++; this.g.propias++; return; } }
-    else if (!this.retrasado && !esperarRanura(this.g, r, k)) { this.callar(n); this.g.tardias++; this.g.avisar('un hilo no llega a tiempo'); return; }
+    if (!this.retrasado && r.propia) { if (Atomics.load(r.hdr, 0) < k) { this.falta(n); this.g.tardias++; this.g.propias++; return; } }
+    else if (!this.retrasado && !esperarRanura(this.g, r, k)) { this.falta(n); this.g.tardias++; this.g.avisar('un hilo no llega a tiempo'); return; }
     const p = kk % r.R;
     /* (6f) Con el anillo, el hueco tiene que guardar ese bloque: quien
        escribe pudo saltarse alguno (se quedó atrás) o empezar después. */
-    if (r.R > 2 && kk > 0 && r.hdr[2 + r.R + p] !== kk) { this.callar(n); this.g.huecos++; return; }   // (6f) contados: DAWNING_MEDIR los dice
-    this.sal[0] = r.vistas[p]; this.nsal[0] = r.hdr[2 + p];
+    if (r.R > 2 && kk > 0 && r.hdr[2 + r.R + p] !== kk) { this.falta(n); this.g.huecos++; return; }   // (6f) contados: DAWNING_MEDIR los dice
+    this.nsal[0] = r.hdr[2 + p]; this.sal[0] = vistasDe(r, p, this.nsal[0]); this.kSono = kk;
+    if (this.fundido) this.vuelve(n);
   }
   /* (6y) UN BLOQUE GRANDE: los nb bloques de la ranura, copiados seguidos en
      un búfer propio (los huecos del anillo no son contiguos). Quien calcula
@@ -2010,18 +2154,19 @@ class Remoto extends Nodo {
   grande(r, k, n) {
     const B = r.B, nb = n / B, k1 = k + nb - 1;
     if (this.retrasado) { this.callar(n); return; }
-    if (r.propia) { if (Atomics.load(r.hdr, 0) < k1) { this.callar(n); this.g.tardias++; this.g.propias++; return; } }
-    else if (!esperarRanura(this.g, r, k1)) { this.callar(n); this.g.tardias++; this.g.avisar('un hilo no llega a tiempo'); return; }
+    if (r.propia) { if (Atomics.load(r.hdr, 0) < k1) { this.falta(n); this.g.tardias++; this.g.propias++; return; } }
+    else if (!esperarRanura(this.g, r, k1)) { this.falta(n); this.g.tardias++; this.g.avisar('un hilo no llega a tiempo'); return; }
     let nc = 1;
     for (let q = 0; q < nb; q++) { const p = (k + q) % r.R; if (r.hdr[2 + r.R + p] === k + q && r.hdr[2 + p] > nc) nc = r.hdr[2 + p]; }
     const d = this.canales(this.propia, nc, n);
     for (let q = 0; q < nb; q++) {
       const kk = k + q, p = kk % r.R, o = q * B;
       if (r.R > 2 && kk > 0 && r.hdr[2 + r.R + p] !== kk) { for (let c = 0; c < nc; c++) d[c].fill(0, o, o + B); this.g.huecos++; continue; }
-      const v = r.vistas[p], m = r.hdr[2 + p];
+      const m = r.hdr[2 + p], v = vistasDe(r, p, m);
       for (let c = 0; c < nc; c++) { if (c < m) d[c].set(v[c], o); else if (m === 1) d[c].set(v[0], o); else d[c].fill(0, o, o + B); }
     }
-    this.sal[0] = d; this.nsal[0] = nc;
+    this.sal[0] = d; this.nsal[0] = nc; this.kSono = k1;
+    if (this.fundido) this.vuelve(n);
   }
   prop(k, v) { if (k === 'retrasado') this.retrasado = !!v; }
 }
@@ -2118,6 +2263,8 @@ class PluginNodo extends Nodo {
     this.ob = /\/Elektron\//i.test(String(o.r || '')) || /454C454B$/i.test(String(o.u || ''));
     this.inst = !!o.salidas; this.esAra = !!o.ara;
     this.vent = false; this.onAnt = -1; this.calla = 0; this.dormido = false;
+    /* LO QUE NO LLEGA, FUNDIDO: el final de lo último que sacó (salida 0), y si hay que entrar subiendo */
+    this.nFin = largoFundido(g.sr, ESPEJO.length); this.fin = [new Float32Array(this.nFin), new Float32Array(this.nFin)]; this.finDe = 0; this.fundido = false;
     /* (ARA 2, A2) `s`: el segundo de la canción en el ancla (lo manda la
        página); con él, `tr[2]` es la posición en la canción en muestras, que
        es lo que pide VST3 (`projectTimeSamples`) y lo que lee un plugin ARA
@@ -2285,9 +2432,12 @@ class PluginNodo extends Nodo {
        hilo sin nada al paso (`g.conPaso`, obrero.js), el plugin puede tardar
        hasta d − 1 periodos (como mucho 8) en vez del 60 % de uno: un bloque
        que se le atraganta no se pierde, ni el siguiente («el anterior seguía
-       en marcha»). Al paso, como siempre. */
+       en marcha»). Al paso, como siempre.
+       (26-dic-2026) Con el adelanto de mezclar (100 ms o más), hasta la cuarta
+       parte de lo que va por delante: con 8 periodos justos, el colchón de 300
+       ms no le servía de nada a un plugin a 96 kHz/64 (5 ms). */
     let pz = this.plazo; const G = this.g;
-    if (pz && !G.alPaso && !G.conPaso && G.reloj) { const per = G.B / G.sr * 1e6, ad = G.k - Atomics.load(G.reloj, 0); if (ad > 1) pz = Math.round(Math.min(Math.max(pz, (ad - 1) * per), 8 * per)); }
+    if (pz && !G.alPaso && !G.conPaso && G.reloj) { const per = G.B / G.sr * 1e6, ad = G.k - Atomics.load(G.reloj, 0); if (ad > 1) pz = Math.round(Math.min(Math.max(pz, (ad - 1) * per), Math.max(8 * per, ad * per / 4))); }
     if (lanzar) {
       /* (A4) los de detrás en la cadena, preparados antes de mandarle el
          bloque a éste (lo pasará al acabar) */
@@ -2352,6 +2502,7 @@ class PluginNodo extends Nodo {
       const q = G.plTardeQ || (G.plTardeQ = new Map()); q.set(this.nom, (q.get(this.nom) || 0) + 1);
     }
     if (r === 0 && A) this.repartir(n, s, A);
+    if (FUNDIR && !this.P.fuera) this.fundir(r, n, s);
     /* cargando: deja pasar; tarde, de otro nodo, caído o sin ir: calla. Si
        ha caído, el `fin` (con su código o su señal) lo trae leer(): el addon
        lo pone en la cola al ver que el ayudante ha salido. El MIDI del
@@ -2379,6 +2530,21 @@ class PluginNodo extends Nodo {
       else if ((this.calla += n) >= PL_DUERME_S * this.g.sr) this.dormido = true;
     }
     this.leer();
+  }
+  /* LO QUE NO LLEGA, FUNDIDO (ver su nota): con el bloque bueno se guarda su
+     final; al primero que falta, se apaga desde ahí; al volver, sube. */
+  fundir(r, n, s) {
+    if (r === 0) {
+      if (this.fundido) { this.fundido = false; const m = largoFundido(this.g.sr, n); encender(s[0], m); encender(s[1], m); }
+      const q = Math.min(n, this.nFin), o = this.nFin - q;
+      for (let c = 0; c < 2; c++) { const f = this.fin[c]; if (o) f.copyWithin(0, q); for (let i = 0; i < q; i++) f[o + i] = s[c][n - q + i]; }
+      this.finDe = 1;
+    } else if (r !== 1) {
+      if (!this.finDe) return;
+      this.finDe = 0; this.fundido = true;
+      const m = largoFundido(this.g.sr, n);
+      for (let c = 0; c < 2; c++) apagarEspejo(s[c], this.fin[c], this.nFin, m);
+    } else this.finDe = 0;
   }
   /* Las salidas de más, a cero (las 1…), y el búfer en que el addon deja sus canales seguidos. */
   salidasDeMas(n) {
@@ -2620,7 +2786,8 @@ class Grafo {
      otro hilo (un ciclo entre hilos). */
   grandeOk(U) {
     if (U.ciclo) return false;
-    if (U.noGrande.size) { for (const n of U.noGrande) if (n.muerto) U.noGrande.delete(n); if (U.noGrande.size) return false; }
+    /* (26-dic) y uno que la página ya no tiene y del que nadie ha tirado hace ocho bloques, tampoco cuenta (sin tirar de él no muere) */
+    if (U.noGrande.size) { for (const n of U.noGrande) if (n.muerto || (n.libre && n.f < (U.j - 8) * this.B)) U.noGrande.delete(n); if (U.noGrande.size) return false; }
     for (const n of U.remotos) if (n.retrasado && !n.muerto) return false;
     return true;
   }
@@ -2779,7 +2946,8 @@ class Grafo {
         { const U = this.unidades.get(n.u), kh = U && U.j != null ? U.j - 1 : this.k;
           if (kh > 0 && Atomics.load(r.hdr, 0) < kh) { Atomics.store(r.hdr, 0, kh); Atomics.notify(r.hdr, 0); } }
         break; }
-      case 'noexportar': { const n = this.nodos.get(m.id); if (!n || !n.exp) return; n.exp = n.exp.filter(x => x.r !== this.ranuras.get(m.ranura)); if (!n.exp.length) n.exp = null; break; }
+      case 'noexportar': { const r = this.ranuras.get(m.ranura), n = this.nodos.get(m.id); this.ranuras.delete(m.ranura);     // (26-dic) ya no la lee nadie: su memoria, fuera, aunque el nodo ya no esté
+        if (!n || !n.exp) return; n.exp = n.exp.filter(x => x.r !== r); if (!n.exp.length) n.exp = null; break; }
       case 'unidades': this.ordenU = m.l; for (const u of m.l) this.unidad(u); break;
       case 'con': { const a = this.nodos.get(m.de), b = this.nodos.get(m.a); if (!a || !b) return;
         const l = b.ent[m.ent || 0]; if (!l) return;
@@ -2828,6 +2996,20 @@ class Grafo {
          sonar, sus destinos lo sueltan (`muerto`, en Nodo.tirar). */
       case 'libre': { const n = this.nodos.get(m.id); if (!n) return; this.nodos.delete(m.id); this.tirones.delete(n); n.libre = true; if (n.alSoltar) n.alSoltar();
         const U = this.unidades.get(n.u); if (U) U.tirones.delete(n);
+        /* (26-dic-2026, el registro de su prueba con 200 pistas a 128) UN
+           REMOTO QUE SE VA DEJA DE CONTAR EN EL ACTO. Sólo se quitaba de lo
+           que su unidad espera (lista()) al morir, y para morir alguien tenía
+           que tirar de él; pero antes de soltarlo ya se le ha desconectado
+           (dejarRemoto() en reparto.js), así que no moría nunca. Una unidad
+           que sigue mientras las de detrás se rehacen (el máster, un grupo)
+           esperaba para siempre la ranura de una pista que ya no existe: por
+           delante no podía calcular nada y se quedaba al paso, a merced de lo
+           que tardaran los bloques grandes de su hilo (uno de cada cuatro
+           bloques, tarde). Y su ranura, que ya no llena nadie, fuera: si
+           alguien aún tirase de él, calla sin esperar. La memoria de la
+           ranura se suelta con él, salvo que la llene este mismo hilo
+           (`propia`: esa la suelta `noexportar`). */
+        if (n instanceof Remoto) { if (U) U.remotos.delete(n); const r = n.r; n.r = null; if (r && !r.propia && this.ranuras.get(r.idx) === r) this.ranuras.delete(r.idx); }
         break; }
       case 'ver': { const n = this.nodos.get(m.id); if (n && n.foto) this.enviar({ t: 'foto', id: m.id, d: n.foto() }); break; }
       /* Los plugins que siguen en el proyecto (fase 5): los demás ayudantes se cierran. */

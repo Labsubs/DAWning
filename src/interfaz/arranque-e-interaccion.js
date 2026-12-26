@@ -1,7 +1,7 @@
 /* ============================ ARRANQUE E INTERACCIÓN ============================ */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { makeDrag, ppbMin, zoomH, zoomV, zoomHEn, zoomAnclar, lzNodos, lzAsegurar, lzCompas0, lzNuevoMidi, lzPonerAudio, lzSeleccionar, lzPararPista, lzLanzarEscena, lzPararTodo, lzSobreConmutar, lzTomasModoConmutar, lzSobreBotones, lzSobreRep, lzSobreCerrarTodas, lzTomaPoner, lzTomasItems, lzTomasDialogo, lzSoltarHueco, lzSgReloj, lzSgDialogo, lzSgDialogoEscena, lzSgEncadenar, lzItemsLanzamiento, lzGrabandoEn, lzRecAbrirAudio, lzRecNatEmpezar, lzRecNatCerrar, lzRecNota, lzRecMeter, lzRecFin, lzRecDescartar, lzRecClip, lzRecPararTodo, lzRecCorrer, lzVolverAlArreglo, lzHayLanzador, lzInsertarEscena, lzBorrarEscena, lzBorrarSel, volcarDesde, lzHuecoLibre, volcarClip, lzGrabarEmpezar, lzGrabarFin, lzGrabarAviso, lzVolverTrasGrabar, lzGrabPlan, lzGrabCerrar, lzGrabVivo, lzSelClips, lzEscenaAlFinal, lzSeleccionarTodo, lzDuplicarSel, lzCopiar, lzPegar, lzRenombrar, lzMuestras, lzMenuClip, lzPonerTempoEscena, lzTempoAhora, lzCampoTempo, lzSoltar, renderLanzador, lzPintar, lzPintarUnaVez });
-Object.defineProperties(globalThis, { LZ_ARRASTRE: { get: () => LZ_ARRASTRE, set: v => { LZ_ARRASTRE = v; }, enumerable: true, configurable: true }, lzLanzar: { get: () => lzLanzar, set: v => { lzLanzar = v; }, enumerable: true, configurable: true }, LZSOB: { get: () => LZSOB, enumerable: true, configurable: true }, lzTomasModo: { get: () => lzTomasModo, enumerable: true, configurable: true }, LZREC: { get: () => LZREC, enumerable: true, configurable: true }, lzGrabable: { get: () => lzGrabable, enumerable: true, configurable: true }, lzGrabarHueco: { get: () => lzGrabarHueco, set: v => { lzGrabarHueco = v; }, enumerable: true, configurable: true }, lzRecComp: { get: () => lzRecComp, enumerable: true, configurable: true }, LZ_PORTA: { get: () => LZ_PORTA, set: v => { LZ_PORTA = v; }, enumerable: true, configurable: true }, lzClonar: { get: () => lzClonar, enumerable: true, configurable: true } });
+Object.assign(globalThis, { makeDrag, ppbMin, zoomH, zoomV, zoomHEn, zoomAnclar, lzNodos, lzAsegurar, lzCompas0, lzNuevoMidi, lzPonerAudio, lzSeleccionar, lzPararPista, lzLanzarEscena, lzPararTodo, lzSobreConmutar, lzTomasModoConmutar, lzSobreBotones, lzSobreRep, lzSobreCerrarTodas, lzTomaPoner, lzTomasItems, lzTomasDialogo, lzSoltarHueco, lzSgDialogo, lzSgDialogoEscena, lzSgEncadenar, lzItemsLanzamiento, lzGrabandoEn, lzRecNota, lzRecMeter, lzRecFin, lzRecPararTodo, lzRecCorrer, lzVolverAlArreglo, lzHayLanzador, lzInsertarEscena, lzBorrarEscena, lzBorrarSel, volcarDesde, lzHuecoLibre, volcarClip, lzGrabarEmpezar, lzGrabarFin, lzGrabarAviso, lzGrabPlan, lzGrabCerrar, lzGrabVivo, lzSelClips, lzEscenaAlFinal, lzSeleccionarTodo, lzDuplicarSel, lzCopiar, lzPegar, lzRenombrar, lzMuestras, lzMenuClip, lzPonerTempoEscena, lzSoltar, renderLanzador, lzPintar, lzPintarUnaVez });
+Object.defineProperties(globalThis, { LZ_ARRASTRE: { get: () => LZ_ARRASTRE, set: v => { LZ_ARRASTRE = v; }, enumerable: true, configurable: true }, lzLanzar: { get: () => lzLanzar, set: v => { lzLanzar = v; }, enumerable: true, configurable: true }, LZSOB: { get: () => LZSOB, enumerable: true, configurable: true }, lzTomasModo: { get: () => lzTomasModo, enumerable: true, configurable: true }, LZREC: { get: () => LZREC, enumerable: true, configurable: true }, lzGrabable: { get: () => lzGrabable, enumerable: true, configurable: true }, lzGrabarHueco: { get: () => lzGrabarHueco, set: v => { lzGrabarHueco = v; }, enumerable: true, configurable: true }, lzRecComp: { get: () => lzRecComp, enumerable: true, configurable: true }, LZ_PORTA: { get: () => LZ_PORTA, set: v => { LZ_PORTA = v; }, enumerable: true, configurable: true } });
 /* `alEmpezar` (15-dic-2026): se llama UNA vez, al primer movimiento de cada
    arrastre —donde va el H.push() de un campo del proyecto—, y el `change` que
    se manda al soltar lleva `deArrastre` para que su `onchange` no apile otra
@@ -274,7 +274,7 @@ function lzSobreTic() {
   if (!E || !E.playing || V.rec) { if (LZSOB.ses.size) lzSobreCerrarTodas(); return; }
   P.tracks.forEach(t => {
     const z = LZSOB.ses.get(t.id);
-    const r = lzGrabable(t) && !LZREC.has(t.id) && !congActiva(t) ? lzSobreRep(t) : null;
+    const r = lzGrabable(t) && !conEscucha(t) && !LZREC.has(t.id) && !congActiva(t) ? lzSobreRep(t) : null;
     if (z && (!r || r !== z.r)) lzSobreCerrar(z);
     if (r && (!z || z.r !== r) && !LZSOB.ses.has(t.id)) lzSobreAbrir(t, r);
   });
@@ -718,10 +718,15 @@ function lzMarcaLanzamiento(c) {
      sale con flux al tempo de cuando se grabó. Como el audio llega con la
      latencia, el clip se lanza en su punto cuando ya ha pasado: los primeros
      milisegundos de la primera vuelta no suenan.
+   · DRUM AUX Y GRUPOS (22-dic-2026, Labsubs): graban lo suyo —el pad, lo que
+     llega al grupo— con `grabadorInterno`, el mismo de grabar al arreglo. La
+     señal es de dentro: no hay ida y vuelta que compensar, sólo lo tarde que
+     llega por la latencia de lo de delante (`r.comp`, `E.tardeInterno`). Al empezar pasan a ENTRADA y,
+     con el clip hecho, a CLIPS, como al grabar al arreglo.
    Lo que se graba vive en `LZREC`, por pista. Un clip grabado es UN paso de
    deshacer. */
 const LZREC = new Map();
-const lzGrabable = t => !!(t && t.arm && (t.type === 'midi' || (t.type === 'audio' && !t.daux)));
+const lzGrabable = t => !!(t && t.arm && lzTipo(t));
 function lzGrabandoEn(t, s) { const r = t && LZREC.get(t.id); return r && r.s === s ? r : null; }
 async function lzGrabarHueco(ti, s, o) {
   const t = P.tracks[ti]; if (!t || !E) return;
@@ -741,7 +746,7 @@ async function lzGrabarHueco(ti, s, o) {
   if (!E.playing) play();
   r.u0 = E.lzReservar(t);
   r.trA = E.lzTrama(r.u0);
-  if (r.audio && r.audio.nativo) lzRecNatEmpezar(r, r.trA + lzRecComp());
+  if (r.audio && (r.audio.nativo || r.audio.interno)) lzRecNatEmpezar(r, r.trA + lzRecCompDe(r));
   r.bpm = tempoVigente(E.position());
   /* Con `o.compases` (FIXED LENGTH del Push), la toma acaba sola esos compases después. */
   if (o && o.compases) lzRecFin(t, { Q: r.u0 + o.compases * (barraEn(r.u0).n || 4) });
@@ -750,6 +755,14 @@ async function lzGrabarHueco(ti, s, o) {
 }
 async function lzRecAbrirAudio(r) {
   const t = r.t;
+  if (conEscucha(t)) {
+    const e = t.daux || grupoConPistas(t) ? grabadorInterno(t) : null;
+    if (!e) throw new Error(T(t.daux ? 'esta Drum Aux no tiene pad que grabar' : 'no le llega ninguna pista que grabar'));
+    e.f0 = null; r.audio = e;
+    r.comp = E.tardeInterno(t);
+    if (!escuchaEntrada(t)) dauxPonerEscucha(t, true);     // lo que se graba se oye
+    return;
+  }
   if (!t.input) t.input = { dev: '', ch: 0, stereo: false, mon: false };
   const inp = await openInput(t.input.dev || '');
   if (t.input.ch >= inp.chCount) t.input.ch = 0;
@@ -783,11 +796,12 @@ function lzRecSoltarAudio(r) {
 }
 /* La compensación de lo que se graba en el Lanzador, en tramas. */
 const lzRecComp = () => Math.round((latenciaGrabacion() + (AUD.recComp || 0) / 1000) * ctx.sampleRate);
+const lzRecCompDe = r => r.comp != null ? r.comp : lzRecComp();
 /* EL GRABADOR NATIVO en el Lanzador: el archivo empieza en la trama `F` de la
    entrada (su muestra 0 es `a.f0`, como la de `rec-proc`). Una trama que ya
    ha pasado sale del anillo del nodo; una anterior a él, en silencio. */
 function lzRecNatEmpezar(r, F) {
-  const a = r.audio; if (!a || !a.nativo) return;
+  const a = r.audio; if (!a || !(a.nativo || a.interno)) return;
   a.f0 = Math.round(F);
   try { a.node.port.postMessage({ on: true, f: a.f0 }); } catch (e) { globalThis.calla?.(e) }
 }
@@ -856,7 +870,7 @@ function lzRecFin(t, o) {
   }
   invalidar('lanz');
   const seg = Math.max(0, (Q - ahora) * 60 / (tempoVigente(E.position()) || 120));
-  const extra = r.modo === 'audio' ? latenciaGrabacion() + (AUD.recComp || 0) / 1000 + 0.15 : 0.03;
+  const extra = r.modo === 'audio' ? (r.comp != null ? r.comp / ctx.sampleRate : latenciaGrabacion() + (AUD.recComp || 0) / 1000) + 0.15 : 0.03;
   if (o.ya) lzRecCerrar(r); else r.reloj = setTimeout(() => lzRecCerrar(r), (seg + extra) * 1000);
 }
 function lzRecDescartar(r) {
@@ -891,7 +905,7 @@ async function lzRecCerrar(r) {
       toast(T('Grabado en el hueco') + ' · ' + t.name + ' · ' + r.notas.length + ' ' + T('notas'));
     } else {
       const a = r.audio;
-      const sr = ctx.sampleRate, comp = lzRecComp();
+      const sr = ctx.sampleRate, comp = lzRecCompDe(r);
       let id, seg, offset = 0;
       if (a.nativo) {
         /* EL GRABADOR NATIVO: el archivo va de la trama del principio (más la
@@ -927,6 +941,10 @@ async function lzRecCerrar(r) {
         bufId: id, offset, fin: 0, fout: 0, gain: 0, warp: true, algo: 'gr', clipBpm: r.bpm || P.bpm, transpose: 0,
         wp: { grain: 2048, cycle: 1024, xcorr: false, s950sr: 26040, s950cut: 12000, s950res: 0.9, plock: 0, ptrans: 0, formant: 0 }
       });
+      if (r.audio.interno) {
+        if (t.daux) r.clip.anticlic = false;               // se comería el ataque del primer golpe
+        ponerEscucha(t, false, r.lanzar && E.playing);     // desde aquí se oye el clip: lo que llega, encima, sonaría dos veces
+      }
       if (r.lanzar && E.playing) E.lzLanzar(t, r.s, r.uFin);
       toast(T('Grabado en el hueco') + ' · ' + t.name + ' · ' + seg.toFixed(1).replace('.', IDIOMA === 'en' ? '.' : ',') + ' s');
     }
@@ -1629,9 +1647,22 @@ function renderLanzador() {
       }
       rej.appendChild(d);
     }
-    // el ■ de la pista
+    // el pie de la pista: M, S, ● y ■
     const sp = el('div', 'lzpie');
     sp.style.gridColumn = ti + 1; sp.style.gridRow = nE + 2;
+    /* M y S son los de la tira y la cabecera: el mismo estado, con la
+       selección múltiple, ⇧ + S exclusivo y un paso de deshacer. Van en todas
+       las columnas, también en las que no llevan clips. */
+    const m = el('button', 'lzst lzm' + (t.mute ? ' on' : ''), 'M'), so = el('button', 'lzst lzso' + (t.solo ? ' on' : ''), 'S');
+    m.title = T('Silenciar'); so.title = T('Solo') + ' · ' + T(SOLO_EXCL_AYUDA);
+    [[m, 'Silenciar', t.mute], [so, 'Solo', t.solo]].forEach(([b, n, v]) => {
+      b.setAttribute('translate', 'no');
+      b.setAttribute('aria-label', T(n) + ' · ' + t.name); b.setAttribute('aria-pressed', v ? 'true' : 'false');
+    });
+    const conmutar = campo => { H.push(); t[campo] = !t[campo]; multiConmutar(t, campo, t[campo]); E.applyMix(); renderAll(); };
+    m.onclick = () => conmutar('mute');
+    so.onclick = ev => { if (ev.shiftKey) soloExclusivo(t); else conmutar('solo'); };
+    sp.append(m, so);
     if (tipo) {
       const a = el('button', 'lzst lzarm' + (t.arm ? ' on' : ''), '●');
       a.title = T(t.type === 'group' ? 'Armar: graba en clips lo que llega al grupo' : 'Armar para grabar');

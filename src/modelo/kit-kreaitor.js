@@ -31,8 +31,8 @@
      los que tienen altura: toms, timbales, congas y bongos.
    =================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { aioDestino, aioPonerEn, aioPeticion, aioPromptKit, aioMotorTexto, aioPulir, aioUnGolpe, aioGenerar, aioOir, aioPoner, aioKit, aioPanelPeticion, aioDibujarToma, aioPanelTomas, aioPanelKit });
-Object.defineProperties(globalThis, { AIO_TOMAS: { get: () => AIO_TOMAS, enumerable: true, configurable: true }, AIO_INTENTOS: { get: () => AIO_INTENTOS, enumerable: true, configurable: true }, AIO_INSTS: { get: () => AIO_INSTS, enumerable: true, configurable: true }, AIO: { get: () => AIO, enumerable: true, configurable: true }, aioCancelado: { get: () => aioCancelado, enumerable: true, configurable: true }, UTIL_RMB_Q: { get: () => UTIL_RMB_Q, enumerable: true, configurable: true } });
+Object.assign(globalThis, { aioDestino, aioPonerEn, aioPeticion, aioPromptKit, aioMotorTexto, aioPulir, aioGenerar, aioOir, aioPoner, aioKit, aioPanelPeticion, aioPanelTomas, aioPanelKit });
+Object.defineProperties(globalThis, { AIO_INSTS: { get: () => AIO_INSTS, enumerable: true, configurable: true }, AIO: { get: () => AIO, enumerable: true, configurable: true }, UTIL_RMB_Q: { get: () => UTIL_RMB_Q, enumerable: true, configurable: true } });
 const AIO_TOMAS = 4, AIO_INTENTOS = 3, AIO_MUDO = -30;
 const AIO_INSTS = ['drammar', 'chompler', 'sampler'];
 const AIO = { n: 0, res: new Map(), kit: new Map(), trabajo: new Map(), prefijo: new Map() };

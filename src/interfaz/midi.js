@@ -68,7 +68,7 @@ const midiGolpeDt = (golpe, ahora) => Math.max(MIDI_MARGEN_MINIMO, golpe + MIDI_
      la página. Una nota se suelta por donde sonó.
    · Con Chrome, o con un addon de antes, nada cambia.
    ========================================================================== */
-const MIDI_NAT_INSTS = new Set(['raids', 'surgeon', 'chompler', 'sampler', 'harmosc', 'texcel', 'mixtronium', 'tb303', 'ans58', 'fourms', 'elemental', 'modulor', 'bishop', 'obi', 'borg', 'padsoniq', 'choirucca', 'retrochips', 'cztop', 'oktowallet']);
+const MIDI_NAT_INSTS = new Set(['raids', 'surgeon', 'chompler', 'sampler', 'harmosc', 'texcel', 'mixtronium', 'tb303', 'ans58', 'fourms', 'elemental', 'modulor', 'bishop', 'obi', 'borg', 'padsoniq', 'choirucca', 'retrochips', 'cztop', 'oktowallet', 'morty']);
 const MIDI_NAT = { ctx: null, clave: null, ok: new Set(), reloj: null };
 function midiNatPuede() {
   return typeof ctx !== 'undefined' && !!ctx && !!ctx.__nativo && !!ctx.motorInfo && !!ctx.motorInfo.midiNativo && !ctx.motorInfo.offline

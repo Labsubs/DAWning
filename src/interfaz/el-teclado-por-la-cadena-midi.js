@@ -37,8 +37,8 @@
        sale de la cadena.
    Y lo tocado y lo de los clips recorren la cadena por separado. */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { vivoCadena, vivoS2b, vivoPaso, vivoPulsar, vivoCerrarTecla, vivoParar, vivoRelojParar });
-Object.defineProperties(globalThis, { VIVO_ABIERTA: { get: () => VIVO_ABIERTA, enumerable: true, configurable: true }, VIVO_ATRAS: { get: () => VIVO_ATRAS, enumerable: true, configurable: true }, VIVO: { get: () => VIVO, enumerable: true, configurable: true }, VIVO_N: { get: () => VIVO_N, set: v => { VIVO_N = v; }, enumerable: true, configurable: true }, vivoRelojArrancar: { get: () => vivoRelojArrancar, set: v => { vivoRelojArrancar = v; }, enumerable: true, configurable: true } });
+Object.assign(globalThis, { vivoCadena, vivoPaso, vivoPulsar, vivoCerrarTecla, vivoParar, vivoRelojParar });
+Object.defineProperties(globalThis, { VIVO: { get: () => VIVO, enumerable: true, configurable: true }, vivoRelojArrancar: { get: () => vivoRelojArrancar, set: v => { vivoRelojArrancar = v; }, enumerable: true, configurable: true } });
 const VIVO_VENTANA = 0.06;   // s de anticipación del reloj de las teclas
 const VIVO_TIC = 15;         // ms entre pasadas
 const VIVO_ABIERTA = 1e6;    // pulsos: lo que «dura» una tecla que sigue pulsada

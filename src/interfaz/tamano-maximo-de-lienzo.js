@@ -11,7 +11,8 @@
    Los clips del arreglo no llegan a él desde el 14-oct-2026: uno que no cabe
    pinta sólo lo que se ve (`clipVentana`, aquí debajo). */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { ajustarCanvas, clipVentana, clipVentanaCorta, clipTiradores, drawFades });
+Object.assign(globalThis, { ajustarCanvas, clipVentana, clipVentanaCorta, clipTiradores });
+CRUCES.cuna = curvaCuna; CRUCES.icono = curvaIcono;      // los pide también el editor de audio
 Object.defineProperties(globalThis, { CV_LADO: { get: () => CV_LADO, enumerable: true, configurable: true }, drawClipWave: { get: () => drawClipWave, set: v => { drawClipWave = v; }, enumerable: true, configurable: true }, drawMidiClip: { get: () => drawMidiClip, set: v => { drawMidiClip = v; }, enumerable: true, configurable: true } });
 const CV_LADO = 16384;                 // lado máximo, con margen sobre Chrome
 const CV_AREA = 16 * 1024 * 1024;      // ~16,7 Mpx: el tope de área más bajo que se ve por ahí
@@ -77,48 +78,27 @@ function clipVentanaCorta() {
   return false;
 }
 
-function drawClipWave(cv, c, w, h, t, vent) {
-  const P2 = PEAKS.get(c.bufId); if (!P2 || w < 2) return;
-  /* `vent`: la parte del clip que se pinta (`clipVentana`), en píxeles del
-     clip; sin ella, el clip entero. Se sigue dibujando en coordenadas del
-     clip: el lienzo empieza en `x0` y el `translate` lo pone en su sitio, así
-     que cada columna sale igual que pintando el clip entero. */
-  const x0 = vent ? vent.x0 : 0, xFin = vent ? Math.min(w, vent.x0 + vent.ww) : w;
-  const { g } = ajustarCanvas(cv, Math.max(2, xFin - x0), Math.max(2, h));
-  if (x0) g.translate(-x0, 0);
-  g.clearRect(x0, 0, xFin - x0, h);
-  const rep = repLen(c, t);
-  /* La onda es la misma con cualquier motor de Flux: el motor cambia cómo
-     suena, no lo que hay en el archivo. Hasta el 18-nov-2026 cada motor
-     pintaba su textura encima —rayas de grano, rayas horizontales, el
-     escalón del S950— y se leía como si el audio fuera otro. */
-  const step = 1;
+/* Las columnas de la onda de un clip, entre los píxeles `xI` y `xI + n·step` de
+   los suyos (`w`, su ancho entero), con su ganancia y sus fundidos: lo que
+   suena. La piden el dibujo del clip y el de un cruce, que lleva dos. */
+function columnasDe(c, t, w, xI, n, step, P2, conEx) {
   /* Nivel de detalle según cuántas muestras de la fuente caben en una columna.
      Alejado, una columna puede abarcar segundos: recorrerlos en el nivel más
      fino era leer decenas de miles de picos por columna. */
   const porColumna = Math.max(1, segFuente(c, 0, c.len / Math.max(1, w) * step) * P2.sr);
-  const N = P2.nivel ? P2.nivel(porColumna) : P2;
-  /* Un carril por canal: el estéreo enseña IZQUIERDA arriba y DERECHA abajo,
-     cada una con su propia línea de cero; el mono sigue con uno a toda altura.
-     `hC` es el alto de cada carril y `medio` su centro, y con eso el resto del
-     bucle es el mismo de siempre — la escala de amplitud sale del carril, no
-     del clip, así que una onda a fondo llega al borde de SU mitad. */
-  const nc = N.ch || 1, hC = h / nc;
+  const N = P2.nivel ? P2.nivel(porColumna) : P2, nc = N.ch || 1;
+  if (conEx && !N.ex) conEx = false;
   /* LA GANANCIA DEL CLIP, en el dibujo: la onda es la que suena, no la del
      archivo. Subir el Gain o Normalizar la agranda, y lo que pasa de fondo de
      escala se queda en el borde de su carril. La firma de `renderLanes` ya
      lleva `c.gain`, así que el clip se repinta al cambiarla. */
-  const gk = dbToGain(c.gain || 0);
-  /* Las columnas y, después, el pintor del ESTILO DE ONDAS: con LLENA, los
-     mismos rectángulos que siempre. */
-  const conEx = ondaConEnergia() && !!N.ex;
-  const xI = x0 - x0 % step, nCol = Math.max(0, Math.ceil((xFin - xI) / step));
-  const C = ondaColumnas(nCol, nc, conEx);
+  const gk0 = dbToGain(c.gain || 0);
+  const C = ondaColumnas(n, nc, conEx); C.nc = nc;
   const fm = clipFuenteMarcas(c);          // con marcadores, la fuente que suena
-  for (let j = 0, x = xI; j < nCol; j++, x += step) {
+  for (let j = 0, x = xI; j < n; j++, x += step) {
     // posición dentro de la repetición actual → segundos de la fuente
     const bA = (x / w) * c.len, bB = ((x + step) / w) * c.len;
-    const mA = bucMap(c, bA);
+    const mA = bucMap(c, bA), gk = gk0 * fundidoEn(c, (bA + bB) / 2);
     const s0 = fm ? fm(mA) : (c.offset || 0) + segFuente(c, 0, mA);
     if (P2.parcial && s0 * P2.sr >= P2.hasta) continue;      // aún no se ha leído (CLIPS DEL DISCO · la onda)
     C.ok[j] = 1;
@@ -137,6 +117,41 @@ function drawClipWave(cv, c, w, h, t, vent) {
       if (conEx) { C.rm[ch][j] = Math.min(1, Math.sqrt(cn ? se / cn : 0) * gk); C.br[ch][j] = ondaBrillo(se, sd, P2.sr); }
     }
   }
+  return C;
+}
+/* Lo que multiplican los fundidos de un clip en su pulso `b`: la cuenta del
+   worklet. */
+function fundidoEn(c, b) {
+  let k = 1;
+  if (c.fin > 0.001 && b < c.fin) k *= curvaFundido(c.curvaE | 0, clamp(b / c.fin, 0, 1));
+  if (c.fout > 0.001 && b > c.len - c.fout) k *= curvaFundido(c.curvaS | 0, clamp((c.len - b) / c.fout, 0, 1));
+  return k;
+}
+function drawClipWave(cv, c, w, h, t, vent, cruces) {
+  const P2 = PEAKS.get(c.bufId); if (!P2 || w < 2) return;
+  /* `vent`: la parte del clip que se pinta (`clipVentana`), en píxeles del
+     clip; sin ella, el clip entero. Se sigue dibujando en coordenadas del
+     clip: el lienzo empieza en `x0` y el `translate` lo pone en su sitio, así
+     que cada columna sale igual que pintando el clip entero. */
+  const x0 = vent ? vent.x0 : 0, xFin = vent ? Math.min(w, vent.x0 + vent.ww) : w;
+  const { g } = ajustarCanvas(cv, Math.max(2, xFin - x0), Math.max(2, h));
+  if (x0) g.translate(-x0, 0);
+  g.clearRect(x0, 0, xFin - x0, h);
+  const rep = repLen(c, t);
+  /* La onda es la misma con cualquier motor de Flux: el motor cambia cómo
+     suena, no lo que hay en el archivo. Hasta el 18-nov-2026 cada motor
+     pintaba su textura encima —rayas de grano, rayas horizontales, el
+     escalón del S950— y se leía como si el audio fuera otro. */
+  const step = 1;
+  /* Un carril por canal: el estéreo enseña IZQUIERDA arriba y DERECHA abajo,
+     cada una con su propia línea de cero; el mono sigue con uno a toda altura.
+     `hC` es el alto de cada carril y `medio` su centro, y con eso el resto del
+     bucle es el mismo de siempre — la escala de amplitud sale del carril, no
+     del clip, así que una onda a fondo llega al borde de SU mitad. */
+  /* Las columnas y, después, el pintor del ESTILO DE ONDAS: con LLENA, los
+     mismos rectángulos que siempre. */
+  const xI = x0 - x0 % step, nCol = Math.max(0, Math.ceil((xFin - xI) / step));
+  const C = columnasDe(c, t, w, xI, nCol, step, P2, ondaConEnergia()), nc = C.nc, hC = h / nc;
   ondaPintar(g, C, {
     n: nCol, x: j => xI + j * step, w: step, nc, q: 0,
     carril: ch => [hC * ch + hC / 2, (hC / 2) * .92],
@@ -150,6 +165,7 @@ function drawClipWave(cv, c, w, h, t, vent) {
      grande, que es justo lo contrario de lo que se quiere enseñar. */
   if (nc > 1) g.fillRect(x0, Math.round(hC) - .5, xFin - x0, 1);
   drawFades(g, c, w, h);
+  if (cruces) cruces.forEach(q => pintaCruce(g, c, w, h, t, q, x0, xFin));
 }
 
 /* Los tiradores de fundido de un clip de audio en el arreglo: cada uno, centrado
@@ -163,25 +179,74 @@ function clipTiradores(d, c, cw) {
   fi.style.left = lado((c.fin || 0) * V.ppb) + 'px';
   fo.style.left = lado(cw - (c.fout || 0) * V.ppb) + 'px';
   // la ayuda, aquí y no al crear el clip: el elemento se reaprovecha y el idioma puede cambiar
-  fi.title = T('Fundido de entrada: arrastra para alargarlo; doble clic lo quita');
-  fo.title = T('Fundido de salida: arrastra para alargarlo; doble clic lo quita');
+  fi.title = T('Fundido de entrada: arrastra para alargarlo; doble clic lo quita; botón derecho, su curva');
+  fo.title = T('Fundido de salida: arrastra para alargarlo; doble clic lo quita; botón derecho, su curva');
 }
 
-/* los fundidos se dibujan como cuñas oscuras, igual que se oyen */
+/* Los fundidos: la curva que suena, y en sombra lo que quita. La cuña va de
+   `xa`, donde calla, a `xb`, donde llega a su nivel. */
+function curvaTrazo(g, xa, xb, h, k) {
+  const n = k === 1 ? 1 : clamp(Math.ceil(Math.abs(xb - xa) / 3), 8, 48);
+  for (let i = 0; i <= n; i++) g.lineTo(xa + (xb - xa) * i / n, h * (1 - curvaFundido(k, i / n)));
+}
+function curvaCuna(g, xa, xb, h, k) {
+  g.fillStyle = TEMA.sombra2; g.beginPath(); g.moveTo(xa, 0); curvaTrazo(g, xa, xb, h, k); g.closePath(); g.fill();
+  g.strokeStyle = TEMA.glowMaxc; g.beginPath(); curvaTrazo(g, xa, xb, h, k); g.stroke();
+}
 function drawFades(g, c, w, h) {
   const px = b => b / c.len * w;
-  if (c.fin > 0.001) {
-    const x = Math.min(w, px(c.fin));
-    g.fillStyle = TEMA.sombra2; g.beginPath();
-    g.moveTo(0, 0); g.lineTo(x, 0); g.lineTo(0, h); g.closePath(); g.fill();
-    g.strokeStyle = TEMA.glowMaxc; g.beginPath(); g.moveTo(0, h); g.lineTo(x, 0); g.stroke();
+  if (c.fin > 0.001) curvaCuna(g, 0, Math.min(w, px(c.fin)), h, c.curvaE | 0);
+  if (c.fout > 0.001) curvaCuna(g, w, Math.max(0, w - px(c.fout)), h, c.curvaS | 0);
+}
+/* La curva `k` en un botón; la de salida, al revés. */
+function curvaIcono(k, sale) {
+  let d = '';
+  for (let i = 0; i <= 12; i++) d += (i ? 'L' : 'M') + (sale ? 13 - i : 1 + i) + ' ' + (9 - 8 * curvaFundido(k, i / 12)).toFixed(2);
+  return `<svg viewBox="0 0 14 10" width="14" height="10" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+/* LA ZONA DE UN CRUCE (FUNDIDOS CRUZADOS). El clip de encima tapaba al de
+   debajo, y de un cruce sólo se veía la mitad. La pintan los DOS clips, cada
+   uno en su lienzo y los dos igual, así que da lo mismo cuál quede encima —el
+   elegido sube—: fondo oscuro, la onda de cada uno con su color y su fundido,
+   las dos curvas y lo que dura, si cabe. */
+function pintaCruce(g, c, w, h, t, q, x0, xFin) {
+  const ppb = w / c.len, za = (q.ini - c.start) * ppb, zb = (q.fin - c.start) * ppb;
+  const a = Math.max(x0, Math.floor(za)), b = Math.min(xFin, Math.ceil(zb)), n = b - a;
+  if (n < 1) return;
+  g.save(); g.beginPath(); g.rect(za, 0, zb - za, h); g.clip();
+  g.fillStyle = `rgb(${TEMA.pantalla})`; g.fillRect(za, 0, zb - za, h);
+  /* La pantalla es oscura en todos los temas menos en uno, y `maxc` no va con
+     ella: en Crema es negro. El trazo se elige contra el fondo. */
+  const trazo = TEMA.pantalla.split(',').reduce((s, v) => s + +v, 0) > 420 ? '#000' : '#fff';
+  const cA = colClip(t, q.a), cB = colClip(t, q.b);
+  [q.a, q.b].forEach(o => {
+    const P2 = PEAKS.get(o.bufId); if (!P2) return;
+    const C = columnasDe(o, t, o.len * ppb, a - (o.start - c.start) * ppb, n, 1, P2, ondaConEnergia()), nc = C.nc, hC = h / nc;
+    /* Del mismo color, que es lo corriente en una pista, el que entra va más
+       claro: si no, las dos ondas se leen como una. */
+    const col = o === q.b && cA === cB ? `color-mix(in srgb, ${cB} 45%, ${trazo})` : colClip(t, o);
+    g.globalAlpha = 0.62;
+    ondaPintar(g, C, { n, x: j => a + j, w: 1, nc, q: 0, carril: ch => [hC * ch + hC / 2, (hC / 2) * .92],
+      rect: ch => nc > 1 ? [h / 2, (h / 2) * .92, ch ? -1 : 1] : [h - 1, (h - 2) * .94, 1],
+      col, rmsCol: TEMA.sobreClip, rmsA: .45, lin: col, linA: .9, esp: [col, .4, 1] });
+    g.globalAlpha = 1;
+  });
+  g.strokeStyle = trazo; g.lineWidth = 1.25;
+  [[q.a, 'fout'], [q.b, 'fin']].forEach(([o, cual]) => {
+    if (!(o[cual] > 0.001)) return;
+    const ini = (o.start - c.start) * ppb, sale = cual === 'fout', xa = sale ? ini + o.len * ppb : ini;
+    g.beginPath(); curvaTrazo(g, xa, xa + (sale ? -1 : 1) * o[cual] * ppb, h, sale ? o.curvaS | 0 : o.curvaE | 0); g.stroke();
+  });
+  g.fillStyle = TEMA.amber; g.fillRect(za, 0, 1, h); g.fillRect(zb - 1, 0, 1, h);
+  if (q.a.fout > 0.001 || q.b.fin > 0.001) {
+    const s = CRUCES.dura(q.ini, q.fin); g.font = '600 9px ' + TEMA.mono;
+    const W = g.measureText(s).width + 10, x = (za + zb) / 2;
+    if (zb - za > W + 8 && h > 34) {
+      g.fillStyle = TEMA.amber; g.beginPath(); rrPath(g, x - W / 2, h - 16, W, 13, 6.5); g.fill();
+      g.fillStyle = TEMA.sobreAcento; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x, h - 9);
+    }
   }
-  if (c.fout > 0.001) {
-    const x = Math.max(0, w - px(c.fout));
-    g.fillStyle = TEMA.sombra2; g.beginPath();
-    g.moveTo(w, 0); g.lineTo(x, 0); g.lineTo(w, h); g.closePath(); g.fill();
-    g.strokeStyle = TEMA.glowMaxc; g.beginPath(); g.moveTo(x, 0); g.lineTo(w, h); g.stroke();
-  }
+  g.restore();
 }
 
 function drawMidiClip(cv, c, w, h, t, vent) {

@@ -2,6 +2,55 @@
 
 All notable changes to DAWning are listed here. Versions follow `MAJOR.MINOR` (with a `.PATCH` for smaller releases); before 1.0, a minor version can change anything.
 
+## [0.9.5] — 2026-12-26
+
+### DUSKing, a mastering suite next to DAWning
+
+**Window ▸ DUSKing** opens a second program with its own window and audio engine, to turn finished songs into an album.
+
+- **The album**: songs in order, with their gaps, trims, fades and crossfades, joined sample by sample and saved as a `.dusking`. Double-clicking one opens DUSKing in the native apps.
+- **Effects and automation** on each song, on the master, or only on what you monitor. In the native apps, also your AU, VST3 and CLAP plugins. **Mono**, **Dim**, **No effects** and **Match level** change only what you hear.
+- **Meters**: eight views of the spectrum (curve, octaves, thirds, notes, FFT, segments, waterfall and spectrogram), stereo, level on five scales, true peak, and loudness for each song and for the album against a target. They can go in their own window, and a reference song can play through them.
+- **Round trip with DAWning**: a song can be a DAWning project (File ▸ Export ▸ Send to DUSKing…). Save a new mix and the album says so; one click brings it up to date and keeps its order, trims, level and effects.
+- **Publish…** writes the separate songs, the album in one file with its CUE, or both, in WAV, AIFF, FLAC or MP3, with titles, ISRC, UPC and cover inside, dither, level to a target, and a report you can print.
+- Softube's On-Screen Display, Console 1 and Console 1 Fader follow whichever window has the focus, and the new TouchDAWn (1.5) has a DUSKing tab for the iPad and the iPhone.
+
+### Instruments and devices
+
+- **Morty**, a new synth: the Oberheim Matrix-6 and Matrix-1000 with the engine of Matrix 6000, twelve voices, unison, MPE, the ten-slot matrix, a hundred factory sounds, and `.syx` sounds and banks in and out.
+- **Spektra** is now DUSKing's analyser, with its eight views; **VScope** has its vectorscope, and OSCope and LoudIX have larger screens. EQFour, EQLin, EQDyn, EQRes and Stripe can draw the spectrum in twelfths of an octave.
+- **A click on a device in the mixer opens its window**: the plugin's own, or a floating panel for DAWning's devices. Long interfaces open in two rows.
+- **CZ-Top**: with RING, line 1 keeps sounding, as in the chip. The nine PeakDrums kits and 29 other factory sounds have their volume corrected. Files with several sounds for Bishop, Obi, Borg and CZ-Top show their menu again.
+- **Delay**: with feedback, the echoes land in their place with any buffer size.
+
+### Arrangement, Launcher and recording
+
+- **Fades and crossfades with four curves** (equal power, linear, S and exponential), drawn on the clip with both waveforms in view. Right-click a crossfade to change its curve, hear it or remove it.
+- **Tempo detection listens to the beats** with a neural network, Beat This!, on your computer: from 75 to 88 % right on 167 songs of the GTZAN collection. The model is downloaded once, with the first audio; without it, the previous method answers.
+- **Group tracks and Drum Aux tracks record into Launcher slots**, and what is recorded in a group lands on the grid whatever latency its tracks have. Old takes are corrected when the project is opened.
+- **M and S** at the foot of every Launcher column.
+
+### Ableton Live
+
+- **Export**: DAWning's instruments and effects leave as Live's own devices with their settings (Surgeon as Operator, Raids as Analog or Wavetable, Elemental as Collision or Tension, Trashpler as Simpler, Drammar as a Drum Rack…). Instruments Live has nothing to play with are recorded note by note into a Sampler, or hit by hit into a Drum Rack.
+- **Import**: many more devices with an equivalent (Echo, Beat Repeat, Chorus-Ensemble, Phaser-Flanger, Auto Pan, Shifter, Roar, Amp, Hybrid Reverb, Resonators, Impulse, Tension, Meld…), and sets with Live 12 note expression no longer stop the import.
+- Reinstall *Ableton for Mac*, *Linux* or *Windows* from DAWning to get version 1.18 of the helper.
+
+### Engine
+
+- **Large projects at 64 and 128 samples**: groups and returns are spread over several threads and the master is computed ahead, simple nodes read without copying (around 20 % less work with 120 tracks), and a deleted track no longer holds the master back.
+- **The audio device is watched**: if it disappears, the engine reopens by itself when it can, and a block that arrives late fades instead of clicking. Closing the engine with a stuck thread no longer makes macOS stop it.
+- **Mac**: reopening the engine no longer plays at double speed when the device changes its sample rate late.
+- **Look-ahead** has three Mixing settings, 100, 200 and 300 ms; buses add in 64 bits; and the scheduler keeps a longer queue if the page stalls.
+
+### Interface
+
+- **Relief** also on mixer strips and track headers; the mixer loses the peak figure and gains a longer fader.
+- **A control changed with the mouse gives the keyboard back**, so Space and the shortcuts work at once.
+- The mixer and Launcher windows move from View to the new **Window** menu.
+- A MIDI track with no instrument or effects is no longer a channel on TouchDAWn, Console 1 Fader or Mackie Control.
+- **A notice in browsers that cannot run DAWning** (Safari, Firefox or an old one) says what is missing.
+
 ## [0.9.4.1] — 2026-12-20
 
 ### Ableton Live import

@@ -359,7 +359,24 @@ function dwpPluginDe(d, x) {
 
 /* (Ableton para Mac 1.10, 20-dic-2026) Los instrumentos que pueden llegar de
    Live con su equivalente: sólo éstos, para que un archivo no cree cualquiera. */
-const INSTS_LIVE = new Set(['drammar', 'sampler', 'surgeon', 'raids', 'elemental']);
+const INSTS_LIVE = new Set(['drammar','sampler','surgeon','raids','elemental'])
+/* Los de DAWning que salen a Live como uno suyo (`VUELTA` de als_plugins.py).
+   VariPitch no (1.16): el Shifter es de Live 12 y el set, de Live 11. */
+const VUELTA_LIVE = new Set(['eqlibrum', 'util', 'sat', 'filter', 'delay', 'reverb', 'dublay', 'bflux', 'chorus', 'desphas',
+  'flangelico', 'apan', 'otter', 'mycrush', 'vamp', 'tapelab', 'cloudverb', 'resonix', 'eq4', 'comp', 'limiter']);
+/* (1.15) Los instrumentos de DAWning que salen a Live como uno suyo: Surgeon
+   → Operator, Raids → Analog o Wavetable, Elemental → Collision o Tension,
+   Trashpler → Simpler y Drammar → Drum Rack, con sus muestras. */
+const INST_A_LIVE = new Set(['surgeon', 'raids', 'elemental', 'sampler', 'drammar']);
+/* (1.17) Bassic, 3O3 y Obi, a Analog con sus mandos. */
+const INST_A_LIVE_2 = new Set(['synth', 'tb303', 'obi']);
+/* (1.17) Los que Live no tiene con qué hacer: se GRABAN. Los sintes, una nota
+   por cada altura que suena en los clips, en un Sampler con una zona por nota;
+   las baterías sintetizadas, un golpe por pad, en un Drum Rack. Suenan como
+   aquí, sin sus mandos. */
+const INST_GRABAR = new Set(['harmosc', 'texcel', 'mixtronium', 'ans58', 'fourms', 'choirucca', 'bishop', 'retrochips', 'cztop',
+  'oktowallet', 'padsoniq', 'borg', 'morty', 'modulor', 'chompler', 'romplakt', 'granulizer']);
+const INST_BATERIA = new Set(['drums', 'fmdrums', 'peakdrums', 'spsdrums', 'lxrdrums']);
 
 /* Lo que dice importar de Live desde la 1.9 (20-dic-2026): la barra y los dispositivos de Live. */
 (() => {
@@ -385,9 +402,49 @@ const INSTS_LIVE = new Set(['drammar', 'sampler', 'surgeon', 'raids', 'elemental
     'Sampler de varias muestras: entra la del do central': 'Sampler with several samples: the one on middle C comes in',
     'Filtro de Simpler de tipo notch o morph: no entra': 'Simpler notch or morph filter: it does not come in',
     'Pads de Drum Rack sin muestra (sintes o racks dentro): no entran': 'Drum Rack pads without a sample (synths or racks inside): they do not come in',
-    'Sintes de Live (Operator, Analog, Drift, Wavetable, Collision): el sonido es aproximado': 'Live synths (Operator, Analog, Drift, Wavetable, Collision): the sound is approximate',
+    'Sintes de Live (Operator, Analog, Drift, Wavetable, Collision, Tension, Meld): el sonido es aproximado': 'Live synths (Operator, Analog, Drift, Wavetable, Collision, Tension, Meld): the sound is approximate',
     'Algoritmo de Operator: Surgeon usa el suyo': 'Operator algorithm: Surgeon uses its own',
-    'Collision con dos resonadores: entra el primero': 'Collision with two resonators: the first one comes in'
+    'Collision con dos resonadores: entra el primero': 'Collision with two resonators: the first one comes in',
+    'Echo en ping pong o medio/lados: entra en estéreo': 'Echo in ping-pong or mid/side mode: it comes in as stereo',
+    'Beat Repeat con una rejilla de más de media redonda o de menos de 1/32: entra la más cercana': 'Beat Repeat with a grid longer than a half note or shorter than 1/32: the closest one comes in',
+    'Grain Delay: entra como repetidor con su tono, sin los granos': 'Grain Delay: it comes in as a repeater with its pitch, without the grains',
+    'LFO al tempo de Phaser, Flanger o Auto Pan: entra en Hz': 'Tempo-synced LFO of Phaser, Flanger or Auto Pan: it comes in as Hz',
+    'Auto Pan en trémolo: entra como paneo': 'Auto Pan in tremolo mode: it comes in as panning',
+    'Forma del LFO de Auto Pan: entra como seno': 'Auto Pan LFO shape: it comes in as a sine',
+    'Shifter en frecuencia o anillo: entra como cambio de tono': 'Shifter in frequency or ring mode: it comes in as a pitch shift',
+    'Roar: entra la primera etapa, como saturación': 'Roar: its first stage comes in, as saturation',
+    'Chasquidos de Vinyl Distortion: no entran': 'Vinyl Distortion crackle: it does not come in',
+    'Hybrid Reverb: la convolución no entra; entra la parte de algoritmo': 'Hybrid Reverb: the convolution does not come in; the algorithmic part does',
+    'Corpus afinado por MIDI: entra a su frecuencia fija': 'Corpus tuned by MIDI: it comes in at its fixed frequency',
+    'EQ Three: una banda cortada del todo queda en −15 dB': 'EQ Three: a fully cut band stays at −15 dB',
+    'Efecto de Drum Sampler (punch, sub, FM…): no entra': 'Drum Sampler effect (punch, sub, FM…): it does not come in',
+    'Dispositivos de DAWning con su equivalente de Live': 'DAWning devices with their Live equivalent',
+    'EQLibrum con bandas de un solo canal o de medio/lados: salen en estéreo': 'EQLibrum with single-channel or mid/side bands: they go out as stereo',
+    'Filtro de DAWning de un tipo que Auto Filter no tiene: sale como paso bajo': 'DAWning filter of a type Auto Filter does not have: it goes out as low-pass',
+    'Graves o agudos de Dublay hacia arriba: en Echo no suben': 'Dublay bass or treble boost: Echo does not boost them',
+    'Dublay de varios cabezales: sale con uno': 'Dublay with several heads: it goes out with one',
+    'Tono de BeatFlux: en Beat Repeat sólo baja': 'BeatFlux pitch: in Beat Repeat it only goes down',
+    'Doppler de AutoPan: no sale': 'AutoPan Doppler: it does not go out',
+    'Formantes de VariPitch: no salen': 'VariPitch formants: they do not go out',
+    'Mezcla de OTTer: Multiband Dynamics no la tiene': 'OTTer mix: Multiband Dynamics does not have it',
+    'TapeLab: sale como la saturación de cinta de Saturator': 'TapeLab: it goes out as Saturator\'s tape saturation',
+    'Sexta voz de Resonix: Resonators tiene cinco': 'Resonix sixth voice: Resonators has five',
+    'Compress en FET u ÓPTICO: sale como el Compressor de Live': 'Compress in FET or OPTICAL mode: it goes out as Live\'s Compressor',
+    'Instrumentos de DAWning con su equivalente de Live': 'DAWning instruments with their Live equivalent',
+    'Trashpler sin muestra: sale sin instrumento': 'Trashpler without a sample: it goes out without an instrument',
+    'Pads de Drammar sintetizados: no salen a Live': 'Synthesized Drammar pads: they do not go out to Live',
+    'Sintes de DAWning (Surgeon, Raids, Elemental): en Live el sonido es aproximado': 'DAWning synths (Surgeon, Raids, Elemental): in Live the sound is approximate',
+    'Algoritmo de Surgeon: Operator sale en el suyo de serie': 'Surgeon algorithm: Operator goes out with its serial one',
+    'Modelos de oscilador de Raids que Analog no tiene: salen en diente de sierra': 'Raids oscillator models that Analog does not have: they go out as sawtooth',
+    'Elemental en OMINOUS: sale como resonador de Collision': 'Elemental in OMINOUS mode: it goes out as a Collision resonator',
+    'Trashpler en TEXTURA: sale en el modo clásico de Simpler': 'Trashpler in TEXTURE mode: it goes out in Simpler\'s classic mode',
+    'Pads de Drammar sintetizados o sin muestra: no salen': 'Synthesized or sampleless Drammar pads: they do not go out',
+    'Surgeon, Raids, Elemental, Trashpler y Drammar salen como instrumentos de Live.': 'Surgeon, Raids, Elemental, Trashpler and Drammar go out as Live instruments.',
+    'Grabando el instrumento de': 'Recording the instrument of',
+    'Instrumentos que no suenan al grabarlos: salen sin instrumento': 'Instruments that are silent when recorded: they go out without an instrument',
+    'Instrumentos de DAWning grabados en un Sampler o un Drum Rack de Live': 'DAWning instruments recorded into a Live Sampler or Drum Rack',
+    'Los instrumentos de DAWning salen como instrumentos de Live: con sus mandos o grabados.': 'DAWning instruments go out as Live instruments: with their controls or recorded.',
+    'Secuenciador de 3O3: no sale; salen las notas de los clips': '3O3 sequencer: it does not go out; the clip notes do'
   };
   Object.keys(en).forEach(k => { if (EN[k] === undefined) EN[k] = en[k]; });
   Object.assign(CATALA, {
@@ -412,9 +469,49 @@ const INSTS_LIVE = new Set(['drammar', 'sampler', 'surgeon', 'raids', 'elemental
     'Sampler de varias muestras: entra la del do central': 'Sampler de diverses mostres: hi entra la del do central',
     'Filtro de Simpler de tipo notch o morph: no entra': 'Filtre de Simpler de tipus notch o morph: no hi entra',
     'Pads de Drum Rack sin muestra (sintes o racks dentro): no entran': 'Pads de Drum Rack sense mostra (sintes o racks a dins): no hi entren',
-    'Sintes de Live (Operator, Analog, Drift, Wavetable, Collision): el sonido es aproximado': 'Sintes de Live (Operator, Analog, Drift, Wavetable, Collision): el so és aproximat',
+    'Sintes de Live (Operator, Analog, Drift, Wavetable, Collision, Tension, Meld): el sonido es aproximado': 'Sintes de Live (Operator, Analog, Drift, Wavetable, Collision, Tension, Meld): el so és aproximat',
     'Algoritmo de Operator: Surgeon usa el suyo': 'Algorisme d\'Operator: Surgeon fa servir el seu',
-    'Collision con dos resonadores: entra el primero': 'Collision amb dos ressonadors: hi entra el primer'
+    'Collision con dos resonadores: entra el primero': 'Collision amb dos ressonadors: hi entra el primer',
+    'Echo en ping pong o medio/lados: entra en estéreo': 'Echo en ping-pong o mig/costats: hi entra en estèreo',
+    'Beat Repeat con una rejilla de más de media redonda o de menos de 1/32: entra la más cercana': 'Beat Repeat amb una graella de més d\'una blanca o de menys d\'1/32: hi entra la més propera',
+    'Grain Delay: entra como repetidor con su tono, sin los granos': 'Grain Delay: hi entra com a repetidor amb el seu to, sense els grans',
+    'LFO al tempo de Phaser, Flanger o Auto Pan: entra en Hz': 'LFO al tempo de Phaser, Flanger o Auto Pan: hi entra en Hz',
+    'Auto Pan en trémolo: entra como paneo': 'Auto Pan en trèmolo: hi entra com a panoramització',
+    'Forma del LFO de Auto Pan: entra como seno': 'Forma de l\'LFO d\'Auto Pan: hi entra com a sinus',
+    'Shifter en frecuencia o anillo: entra como cambio de tono': 'Shifter en freqüència o anell: hi entra com a canvi de to',
+    'Roar: entra la primera etapa, como saturación': 'Roar: hi entra la primera etapa, com a saturació',
+    'Chasquidos de Vinyl Distortion: no entran': 'Espetecs de Vinyl Distortion: no hi entren',
+    'Hybrid Reverb: la convolución no entra; entra la parte de algoritmo': 'Hybrid Reverb: la convolució no hi entra; hi entra la part d\'algorisme',
+    'Corpus afinado por MIDI: entra a su frecuencia fija': 'Corpus afinat per MIDI: hi entra a la seva freqüència fixa',
+    'EQ Three: una banda cortada del todo queda en −15 dB': 'EQ Three: una banda tallada del tot queda a −15 dB',
+    'Efecto de Drum Sampler (punch, sub, FM…): no entra': 'Efecte de Drum Sampler (punch, sub, FM…): no hi entra',
+    'Dispositivos de DAWning con su equivalente de Live': 'Dispositius de DAWning amb el seu equivalent de Live',
+    'EQLibrum con bandas de un solo canal o de medio/lados: salen en estéreo': 'EQLibrum amb bandes d\'un sol canal o de mig/costats: surten en estèreo',
+    'Filtro de DAWning de un tipo que Auto Filter no tiene: sale como paso bajo': 'Filtre de DAWning d\'un tipus que Auto Filter no té: surt com a pas baix',
+    'Graves o agudos de Dublay hacia arriba: en Echo no suben': 'Greus o aguts de Dublay cap amunt: a Echo no pugen',
+    'Dublay de varios cabezales: sale con uno': 'Dublay de diversos capçals: surt amb un',
+    'Tono de BeatFlux: en Beat Repeat sólo baja': 'To de BeatFlux: a Beat Repeat només baixa',
+    'Doppler de AutoPan: no sale': 'Doppler d\'AutoPan: no surt',
+    'Formantes de VariPitch: no salen': 'Formants de VariPitch: no surten',
+    'Mezcla de OTTer: Multiband Dynamics no la tiene': 'Mescla d\'OTTer: Multiband Dynamics no en té',
+    'TapeLab: sale como la saturación de cinta de Saturator': 'TapeLab: surt com la saturació de cinta de Saturator',
+    'Sexta voz de Resonix: Resonators tiene cinco': 'Sisena veu de Resonix: Resonators en té cinc',
+    'Compress en FET u ÓPTICO: sale como el Compressor de Live': 'Compress en FET o ÒPTIC: surt com el Compressor de Live',
+    'Instrumentos de DAWning con su equivalente de Live': 'Instruments de DAWning amb el seu equivalent de Live',
+    'Trashpler sin muestra: sale sin instrumento': 'Trashpler sense mostra: surt sense instrument',
+    'Pads de Drammar sintetizados: no salen a Live': 'Pads de Drammar sintetitzats: no surten a Live',
+    'Sintes de DAWning (Surgeon, Raids, Elemental): en Live el sonido es aproximado': 'Sintes de DAWning (Surgeon, Raids, Elemental): a Live el so és aproximat',
+    'Algoritmo de Surgeon: Operator sale en el suyo de serie': 'Algorisme de Surgeon: Operator surt amb el seu en sèrie',
+    'Modelos de oscilador de Raids que Analog no tiene: salen en diente de sierra': 'Models d\'oscil·lador de Raids que Analog no té: surten en dent de serra',
+    'Elemental en OMINOUS: sale como resonador de Collision': 'Elemental en OMINOUS: surt com a ressonador de Collision',
+    'Trashpler en TEXTURA: sale en el modo clásico de Simpler': 'Trashpler en TEXTURA: surt en el mode clàssic de Simpler',
+    'Pads de Drammar sintetizados o sin muestra: no salen': 'Pads de Drammar sintetitzats o sense mostra: no surten',
+    'Surgeon, Raids, Elemental, Trashpler y Drammar salen como instrumentos de Live.': 'Surgeon, Raids, Elemental, Trashpler i Drammar surten com a instruments de Live.',
+    'Grabando el instrumento de': 'Gravant l\'instrument de',
+    'Instrumentos que no suenan al grabarlos: salen sin instrumento': 'Instruments que no sonen en gravar-los: surten sense instrument',
+    'Instrumentos de DAWning grabados en un Sampler o un Drum Rack de Live': 'Instruments de DAWning gravats en un Sampler o un Drum Rack de Live',
+    'Los instrumentos de DAWning salen como instrumentos de Live: con sus mandos o grabados.': 'Els instruments de DAWning surten com a instruments de Live: amb els seus controls o gravats.',
+    'Secuenciador de 3O3: no sale; salen las notas de los clips': 'Seqüenciador de 3O3: no surt; surten les notes dels clips'
   });
 })();
 
@@ -465,7 +562,11 @@ async function dawprojectConstruir(op) {
      `op.sinPlugins` (a Ableton Live, por DawVert, que se cae con ellos) no
      viajan: se cuentan, y su instrumento se renderiza, como antes. */
   const conPl = !op.sinPlugins;
-  const sinClips = t => dwpSinClips(t) || (!conPl && t.type === 'midi' && dwpInstPlug(t));
+  /* (1.15) un instrumento con su equivalente de Live suena allí: no se renderiza */
+  const instLive = t => !!op.instLive && !!t && t.type === 'midi' && !!t.inst && (INST_A_LIVE.has(t.inst.type)
+    || (!!op.grabarLive && (INST_A_LIVE_2.has(t.inst.type) || INST_GRABAR.has(t.inst.type) || INST_BATERIA.has(t.inst.type))));
+  const sinClips = t => (dwpSinClips(t) && !instLive(t)) || (!conPl && t.type === 'midi' && dwpInstPlug(t));
+  const instXml = new Map();                // pista → su instrumento, como BuiltinDevice «dawning:<tipo>»
   if (conPl && dwpPlugins(P).length) { estado(T('Pidiendo su estado a los plugins…')); await plEstadosFrescos(2500); }
   const Tm = dwpTiempo(P);
   let nId = 0;
@@ -527,13 +628,25 @@ async function dawprojectConstruir(op) {
        (también en la pista de audio de un render, que ya lo lleva dentro) */
     const c1 = conPl ? dwpC1(c) : null, xp = { nid, apunta, archivos, nombreLibre, ids, canal: c, c1: null };
     if (conPl && conDisp && c.type === 'midi' && dwpInstPlug(c)) { const e = dwpPluginXml(c.inst, xp); if (e) disp.push(e); }
+    if (conDisp && instXml.has(c)) disp.push(instXml.get(c));
     if (conDisp) dwpAplanar(c.chain, apunta).forEach(d => {       // una Cadena de una rama, en fila
       if (dwpEsPlugin(d)) {
         if (!conPl) { ajenos.add(d.params.pn || 'Plugin'); return; }
         const e = dwpPluginXml(d, Object.assign({}, xp, { c1: c1 && c1.d === d ? c1.k : null })); if (e) disp.push(e); return;
       }
-      const g = DWP_GEN[d.type] && DWP_GEN[d.type](d, nid);
       const meta = DEVICES[d.type];
+      /* LA VUELTA A LIVE (Ableton para Mac 1.14, 20-dic-2026): un dispositivo
+         con equivalente de Live sale con sus mandos en un JSON; el programa
+         escribe el de Live (`als_plugins.py poner`). */
+      if (op.nativosLive && VUELTA_LIVE.has(d.type)) {
+        const ruta = 'dawning/' + nombreLibre(d.type + '.json');
+        archivos.push({ name: ruta, data: new TextEncoder().encode(JSON.stringify({ type: d.type, on: d.on !== false, params: d.params })) });
+        apunta('Dispositivos de DAWning con su equivalente de Live');
+        disp.push(dwpX('BuiltinDevice', { id: nid(), deviceID: 'dawning:' + d.type, deviceName: meta ? meta.n : d.type, deviceRole: 'audioFX' },
+          [dwpX('Enabled', { id: nid(), value: d.on !== false }), dwpX('State', { path: ruta })]));
+        return;
+      }
+      const g = DWP_GEN[d.type] && DWP_GEN[d.type](d, nid);
       if (!g) {
         ajenos.add(meta ? meta.n : d.type);
         if (d.type === 'comp') apunta('Compress en FET u ÓPTICO');
@@ -667,7 +780,7 @@ async function dawprojectConstruir(op) {
 
   /* ---- lo que no viaja, contado ---- */
   P.tracks.forEach(t => {
-    if (t.inst && !(conPl && dwpInstPlug(t))) ajenos.add(dwpInstPlug(t) ? t.inst.params.pn || 'Plugin' : dwpNomInst(t.inst));
+    if (t.inst && !(conPl && dwpInstPlug(t)) && !instLive(t)) ajenos.add(dwpInstPlug(t) ? t.inst.params.pn || 'Plugin' : dwpNomInst(t.inst));
     (t.midiChain || []).forEach(d => { if (d.on !== false) { apunta('Dispositivos MIDI de la cadena: van las notas de los clips'); ajenos.add(MIDIFX[d.type] ? MIDIFX[d.type].n : d.type); } });
   });
   if (grooveDesv(P) && P.tracks.some(t => t.type === 'midi' && t.clips.length))
@@ -697,6 +810,129 @@ async function dawprojectConstruir(op) {
     }
     if (renders.size) apunta('Pistas de instrumento con su audio renderizado', renders.size);
   } else if (P.tracks.some(sinClips)) apunta('Pistas de instrumento sin audio: llegan con sus notas', P.tracks.filter(sinClips).length);
+
+  /* ---- LOS INSTRUMENTOS A LIVE (Ableton para Mac 1.15, 20-dic-2026). Él:
+     «Pues impleméntalo también». Cada uno sale con sus mandos en un JSON y
+     sus muestras en audio/ (el programa escribe el de Live: `als_plugins.py
+     poner`). Un pad de Drammar que no se ha tocado es el de fábrica de su
+     nota: salen los tocados y los que suenan en los clips; los de los kits
+     internos, como WAV. ---- */
+  if (op.instLive) {
+    let kit = null;
+    const kitWav = new Map();
+    const muestra = async src => {
+      if (!src) return null;
+      if (src.k === 'buf' && src.id) {
+        const i = await audioDe(src.id);
+        return i ? { ruta: i.path, frames: Math.max(1, Math.round(i.dur * i.sr)), sr: i.sr } : null;
+      }
+      if (src.k === 'kit' && src.id) {
+        if (kitWav.has(src.id)) return kitWav.get(src.id);
+        kit = kit || drammarKit(E.ctx);
+        const b = kit[src.id];
+        let m = null;
+        if (b) {
+          const ch = [];
+          for (let c = 0; c < b.numberOfChannels; c++) ch.push(b.getChannelData(c));
+          const ruta = 'audio/' + nombreLibre(dwpNombreArchivo('Drammar ' + src.id) + '.wav');
+          archivos.push({ name: ruta, data: new Uint8Array(await encodeWAV(ch, b.sampleRate, 24, false).arrayBuffer()) });
+          m = { ruta, frames: b.length, sr: b.sampleRate };
+        }
+        kitWav.set(src.id, m);
+        return m;
+      }
+      return null;
+    };
+    /* (1.17) GRABAR: las alturas de los clips (y lo que dura la nota más
+       larga de cada una), seguidas en un clip, en un solo render del
+       instrumento a secas; cada una, su trozo del archivo. */
+    const grabar = async (t, bat) => {
+      const largo = new Map();
+      t.clips.concat(t.slots || []).forEach(cl => {
+        if (!cl || cl.mute) return;
+        const bpm = (typeof tempoEn === 'function' ? tempoEn(cl.start || 0) : P.bpm) || 120;
+        (cl.notes || []).forEach(n => {
+          const p = Math.round(+n.p);
+          if (p >= 0 && p <= 127) largo.set(p, Math.max(largo.get(p) || 0, (+n.l || 0.25) * 60 / bpm));
+        });
+      });
+      let alturas = [...largo.keys()].sort((a, z) => a - z);
+      while (alturas.length > 64) alturas = alturas.filter((_, i) => i % 2 === 0);
+      if (!alturas.length) return null;
+      const cola = bat ? 2.5 : 1.5, s0 = tempoB2S(0), notas = [], trozos = [];
+      let b = 0;
+      for (const p of alturas) {
+        const dura = bat ? 0.1 : Math.min(8, Math.max(0.3, largo.get(p)));
+        const sA = tempoB2S(b);
+        notas.push({ p, s: b, l: Math.max(0.01, tempoS2B(sA + dura) - b), v: 100 });
+        const bSig = tempoS2B(sA + dura + cola);
+        trozos.push({ nota: p, a: sA - s0, z: tempoB2S(bSig) - s0 });
+        b = bSig;
+      }
+      const clip = { id: uid('c'), start: 0, len: b, name: t.name, notes: notas };
+      if (cancelado()) throw new Error('cancelado');
+      estado(`${T('Grabando el instrumento de')} ${t.name}…`);
+      const r = await renderRango(E.ctx.sampleRate, 0, b, 0.2, t, null, cancelado, { chain: [], midiChain: [], clips: [clip], slots: [], auto: {} });
+      const chans = [];
+      for (let c = 0; c < r.numberOfChannels; c++) chans.push(r.getChannelData(c));
+      if (picoDe(chans) < 1e-5) { apunta('Instrumentos que no suenan al grabarlos: salen sin instrumento'); return null; }
+      const ruta = 'audio/' + nombreLibre(dwpNombreArchivo(t.name + ' (' + dwpNomInst(t.inst) + ')') + '.wav');
+      archivos.push({ name: ruta, data: new Uint8Array(await encodeWAV(chans, r.sampleRate, 24, false).arrayBuffer()) });
+      const sr = r.sampleRate;
+      return { ruta, sr, frames: r.length, zonas: trozos.map(x => ({ nota: x.nota, ini: Math.round(x.a * sr), fin: Math.min(r.length, Math.round(x.z * sr)) })) };
+    };
+    for (const t of P.tracks.filter(instLive)) {
+      const d = t.inst, params = JSON.parse(JSON.stringify(d.params || {}));
+      const j = { type: d.type, on: d.on !== false, params };
+      if (INST_GRABAR.has(d.type) || INST_BATERIA.has(d.type)) {
+        const bat = INST_BATERIA.has(d.type), g = await grabar(t, bat);
+        if (!g) continue;
+        if (bat) {
+          j.type = 'drammar';
+          j.params = { pads: {} };
+          g.zonas.forEach(z => { j.params.pads[z.nota] = { nom: drammarPad(z.nota).nom, mode: 0, src: { k: 'zip', ruta: g.ruta, frames: g.frames, sr: g.sr, ini: z.ini, fin: z.fin } }; });
+        } else {
+          j.type = 'grabado';
+          j.params = { zonas: g.zonas };
+          j.muestras = { sampleBufId: { ruta: g.ruta, frames: g.frames, sr: g.sr } };
+        }
+        const ruta = 'dawning/' + nombreLibre(d.type + '.json');
+        archivos.push({ name: ruta, data: new TextEncoder().encode(JSON.stringify(j)) });
+        apunta('Instrumentos de DAWning grabados en un Sampler o un Drum Rack de Live');
+        instXml.set(t, dwpX('BuiltinDevice', { id: nid(), deviceID: 'dawning:' + j.type, deviceName: dwpNomInst(d), deviceRole: 'instrument' },
+          [dwpX('Enabled', { id: nid(), value: d.on !== false }), dwpX('State', { path: ruta })]));
+        continue;
+      }
+      if (d.type === 'sampler') {
+        const m = d.sampleBufId ? await muestra({ k: 'buf', id: d.sampleBufId }) : null;
+        if (!m) { apunta('Trashpler sin muestra: sale sin instrumento'); continue; }
+        j.muestras = { sampleBufId: m };
+      }
+      if (d.type === 'drammar') {
+        const suyos = (d.params && d.params.pads) || {}, notas = new Set(Object.keys(suyos).map(Number));
+        t.clips.concat(t.slots || []).forEach(cl => { if (cl) (cl.notes || []).forEach(n => notas.add(Math.round(+n.p))); });
+        const pads = {};
+        let sinMuestra = 0;
+        for (const n of [...notas].sort((a, z) => a - z)) {
+          if (!(n >= 0 && n <= 127)) continue;
+          const pd = Object.assign(drammarPad(n), JSON.parse(JSON.stringify(suyos[n] || {})));
+          const m = await muestra(pd.src);
+          if (!m) { sinMuestra++; continue; }
+          pd.src = Object.assign({ k: 'zip' }, m);
+          pd.capas = null;
+          pads[n] = pd;
+        }
+        if (sinMuestra) apunta('Pads de Drammar sintetizados: no salen a Live', sinMuestra);
+        if (!Object.keys(pads).length) continue;
+        params.pads = pads;
+      }
+      const ruta = 'dawning/' + nombreLibre(d.type + '.json');
+      archivos.push({ name: ruta, data: new TextEncoder().encode(JSON.stringify(j)) });
+      apunta('Instrumentos de DAWning con su equivalente de Live');
+      instXml.set(t, dwpX('BuiltinDevice', { id: nid(), deviceID: 'dawning:' + d.type, deviceName: dwpNomInst(d), deviceRole: 'instrument' },
+        [dwpX('Enabled', { id: nid(), value: d.on !== false }), dwpX('State', { path: ruta })]));
+    }
+  }
   estado(T('Escribiendo el proyecto…'));
 
   /* ---- la estructura: pistas, con los grupos anidando a las suyas ---- */
@@ -710,8 +946,8 @@ async function dawprojectConstruir(op) {
   const lanes = [];                          // Lanes por pista del arreglo
   const comentario = t => {
     const ns = [];
-    if (t.inst && !(conPl && dwpInstPlug(t))) ns.push(dwpInstPlug(t) ? t.inst.params.pn || 'Plugin' : dwpNomInst(t.inst));
-    dwpAplanar(t.chain, () => { }).forEach(d => { if (!(conPl && dwpEsPlugin(d)) && (!DWP_GEN[d.type] || (d.type === 'comp' && Math.round(+d.params.model || 0) !== 0))) ns.push(dwpEsPlugin(d) ? d.params.pn || 'Plugin' : DEVICES[d.type] ? DEVICES[d.type].n : d.type); });
+    if (t.inst && !(conPl && dwpInstPlug(t)) && !instXml.has(t)) ns.push(dwpInstPlug(t) ? t.inst.params.pn || 'Plugin' : dwpNomInst(t.inst));
+    dwpAplanar(t.chain, () => { }).forEach(d => { if (!(conPl && dwpEsPlugin(d)) && !(op.nativosLive && VUELTA_LIVE.has(d.type)) && (!DWP_GEN[d.type] || (d.type === 'comp' && Math.round(+d.params.model || 0) !== 0))) ns.push(dwpEsPlugin(d) ? d.params.pn || 'Plugin' : DEVICES[d.type] ? DEVICES[d.type].n : d.type); });
     return ns.length ? 'DAWning · ' + ns.join(' · ') : null;
   };
   const color = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : null;
@@ -909,6 +1145,9 @@ async function exportarDAWproject(op) {
   const limpio = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   if (e) e.innerHTML = `<b>${T('Exportado')} «<span translate="no">${limpio(donde)}</span>»</b> · ${r.pistas} ${T('pistas')}, ${r.clips} clips, ${r.audios} ${T('audios')}`
     + (r.informe.length ? '<ul style="margin:6px 0 0 16px;padding:0">' + r.informe.map(([k, v]) => `<li>${T(k)}: <span translate="no">${limpio(v)}</span></li>`).join('') + '</ul>' : '');
+  /* AL TERMINAR, Exportar pasa a Hecho y cierra la ventana: el informe ya
+     está a la vista y no hay nada más que exportar. */
+  { const be = $('#expLanzar'); if (be) { be.textContent = T('Hecho'); be.onclick = closeModal; try { be.focus({ preventScroll: true }); } catch (e) { globalThis.calla?.(e) } } }
   toast(`${T('Exportado')} «${donde}»`, 5000);
 }
 

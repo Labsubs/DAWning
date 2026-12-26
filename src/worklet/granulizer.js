@@ -35,7 +35,6 @@ const GR_R = 0.046;                 // radio de una esfera, en unidades de la me
 const GR_SONIDO = 1.5;              // la «velocidad del sonido» de la mesa
 const GR_PASO = 1 / 60;             // la mesa avanza a pasos fijos: los del original
 const GR_CELDA = 128;               // la rejilla de lo que se decide por bloque (ver `celda`)
-const GR_INI = [[0.24, 0.24], [0.76, 0.24], [0.24, 0.76], [0.76, 0.76]];
 /* Las constelaciones: los grados (en semitonos) por los que se reparten los
    granos de una esfera. El orden es el de los mandos; uno nuevo va AL FINAL. */
 const GR_CONSTEL = [

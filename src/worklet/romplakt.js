@@ -77,7 +77,7 @@ const RMP_ALMACEN = new Map();
    manejadores de mensajes, salvo el `postMessage` de pedir, que sale de
    `process()` como sale el `est` de siempre: un mensaje cuando hay algo nuevo
    que pedir, no uno por muestra. */
-const RMP_PAG = 16384, RMP_SH = 14, RMP_MASK = 16383;
+const RMP_SH = 14, RMP_MASK = 16383;   // de RMP_PAG = 16384 (src/comun/compartido.js)
 let RMP_TOPE = 768;               // páginas en la caché, sin la precarga: 96 MB en estéreo (`{t:'tope'}` lo cambia: las pruebas)
 const RMP_ADELANTE = 1;           // segundos que cada voz pide por delante
 const RMP_BUCLE = 4 * RMP_PAG;    // un bucle hasta este largo se pide entero

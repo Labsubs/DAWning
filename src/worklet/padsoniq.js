@@ -25,9 +25,7 @@
        mismo;
      · DORMIR: sin voces y sin nada en la cola no hace nada, y sale cero.
    ========================================================================== */
-/* PADS_TRIM: lo que baja la salida para que un acorde de cuatro con el
-   sonido de partida quede cerca de −20 LUFS (el mismo en la página). */
-const PADS_NV = 16, PADS_SUB = 32, PADS_TRIM = 0.25;
+const PADS_NV = 16, PADS_SUB = 32;
 class PadsoniqProcessor extends AudioWorkletProcessor {
   constructor() {
     super();

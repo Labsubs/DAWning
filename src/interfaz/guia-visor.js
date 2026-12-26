@@ -519,9 +519,9 @@ async function audioSettings() {
       <select class="num" id="sMotorHilos" style="width:130px">
         ${natOpcionesHilos().map(v => `<option value="${v}"${(AUD.motorHilos || 0) === v ? ' selected' : ''}>${v ? v : T('Automático')}</option>`).join('')}
       </select></div>
-    <div class="frow natFila"><label>Adelanto de las pistas<div class="hint">Con varios hilos, lo que no tocas se calcula por delante y aguanta buffers más cortos. Las pistas armadas, las que escuchan su entrada y la seleccionada van al momento; en las demás, un mando se oye con este retraso. Con buffers de 256 o menos, el motor no baja de unas 2.000 muestras (43 ms a 48 kHz)</div></label>
+    <div class="frow natFila"><label>Adelanto de las pistas<div class="hint">Con varios hilos, lo que no tocas se calcula por delante y aguanta buffers más cortos. Las pistas armadas, las que escuchan su entrada y la seleccionada van al momento; en las demás, un mando se oye con este retraso. Con buffers de 256 o menos, el motor no baja de unas 2.000 muestras (43 ms a 48 kHz). De 100 ms en adelante es para mezclar proyectos muy cargados: aguanta mucho más, y los mandos, el Play y la parada responden con ese retraso</div></label>
       <select class="num" id="sMotorAdel" style="width:130px">
-        ${[0, 10, 20, 40].map(v => `<option value="${v}"${(AUD.motorAdelanto || 0) === v ? ' selected' : ''}>${v ? v + ' ms' : T('Apagado')}${v === 20 ? ' · ' + T('por omisión') : ''}</option>`).join('')}
+        ${[0, 10, 20, 40, 100, 200, 300].map(v => `<option value="${v}"${(AUD.motorAdelanto || 0) === v ? ' selected' : ''}>${v ? v + ' ms' : T('Apagado')}${v === 20 ? ' · ' + T('por omisión') : v >= 100 ? ' · ' + T('Mezclar') : ''}</option>`).join('')}
       </select></div>
     <div class="frow natFila"><label>Plugins nuevos<div class="hint">Cómo se ejecuta un plugin al ponerlo. Cada uno se cambia después en su menú contextual ▸ Ejecutar como</div></label>
       <select class="num" id="sPlEjec" style="width:190px">

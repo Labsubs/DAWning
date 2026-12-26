@@ -461,12 +461,12 @@ async function toggleRec(lz) {
   E.lzGrabar();             // y lo que se lance en el Lanzador, al arreglo
   /* Una Drum Aux o un grupo arrancan en la muestra del primer pulso: su señal
      es interna y no hay ida y vuelta que compensar, así que el clip cae en
-     `r.start` y el golpe grabado, en la muestra en que sonó. */
+     `r.start` y el golpe grabado, en su sitio de la rejilla. */
   const f0 = Math.round(E.t0 * ctx.sampleRate);
-  /* (fase 6l) la de una Drum Aux que sale de un plugin de instrumento, lo que tarda el plugin después: su golpe llega así de tarde */
+  /* Más lo tarde que llega: la latencia del plugin del que sale una Drum Aux (fase 6l) o la de las pistas de un grupo. */
   REC.audio.forEach(e => {
     if (!e.interno) return;
-    const d = e.daux ? latDev(dauxLatDe(e.t), ctx.sampleRate) : 0;
+    const d = E.tardeInterno(e.t);
     e.node.port.postMessage({ on: true, f: f0 + d }); e.t0rec = (f0 + d) / ctx.sampleRate; e.vivoComp = d / ctx.sampleRate;
   });
   /* Las del disco (EL GRABADOR NATIVO): desde el arranque más la compensación de su entrada. */

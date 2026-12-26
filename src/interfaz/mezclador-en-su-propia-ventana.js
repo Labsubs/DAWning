@@ -18,7 +18,7 @@
    recuerda que estaba fuera para marcarlo en el menú, y se abre de un clic.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { mezcladorFuera, mixSeQuedoFuera, mixVolverACasa, ventanasHijas, docsTodos, ventanaEsFlotante, ventanaSincronizarRaiz, ventanaTextos, ventanaHijaMontar, abrirMezcladorFlotante, abrirMezcladorEnVentana, cerrarMenusSiFuera });
+Object.assign(globalThis, { mezcladorFuera, mixSeQuedoFuera, mixVolverACasa, ventanasHijas, docsTodos, ventanaEsFlotante, ventanaSincronizarRaiz, ventanaTextos, ventanaHijaMontar, abrirMezcladorFlotante, abrirMezcladorEnVentana });
 Object.defineProperties(globalThis, { MIX_WIN: { get: () => MIX_WIN, set: v => { MIX_WIN = v; }, enumerable: true, configurable: true } });
 /* `var` y una función declarada, a propósito: `aplicarTema()` e `irA()` los
    consultan y pueden ejecutarse durante el arranque, antes de que este bloque
@@ -57,6 +57,7 @@ function ventanasHijas() {
   const l = [];
   if (MIX_WIN) l.push(MIX_WIN);
   if (LZ_WIN) l.push(LZ_WIN);
+  { const w = DUSK && globalThis.DK && DK.ventanaMedidores && DK.ventanaMedidores(); if (w) l.push(w); }   // LOS MEDIDORES de DUSKing
   /* las del visor de Pd (ver Pd · EL VISOR) */
   if (typeof PDV !== 'undefined' && PDV) PDV.forEach(v => { if (v.w && !v.w.closed) l.push(v.w); });
   return l;
@@ -138,6 +139,7 @@ function ventanaHijaMontar(w, o) {
   d.addEventListener('mousedown', cerrarMenusSiFuera);
   vigilarEstados(d);
   autoVerOyentes(d);
+  restaurable.soltar(d);
   pistaElegidaOyente(d);
   enlaceOyente(d);
   devElegidoOyente(d);

@@ -27,8 +27,8 @@
    último de este AutoMid se sustituye si sigue allí y salió del mismo clip.
    ================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { amdTiempo, amdNotas, amdModelo, amdVozModelo, amdVozNotas, amdCurvaMover, amdBiquad, amdBateriaAnalisis, amdAfinar, amdGolpes });
-Object.defineProperties(globalThis, { AMD: { get: () => AMD, enumerable: true, configurable: true }, AMDV: { get: () => AMDV, enumerable: true, configurable: true }, amdP: { get: () => amdP, enumerable: true, configurable: true }, amdVozUmbral: { get: () => amdVozUmbral, enumerable: true, configurable: true }, amdVozTol: { get: () => amdVozTol, enumerable: true, configurable: true }, amdVozAtaque: { get: () => amdVozAtaque, enumerable: true, configurable: true }, AMD_INSTR: { get: () => AMD_INSTR, enumerable: true, configurable: true }, AMD_V: { get: () => AMD_V, enumerable: true, configurable: true } });
+Object.assign(globalThis, { amdTiempo, amdNotas, amdModelo, amdVozModelo, amdVozNotas, amdCurvaMover, amdBiquad, amdBateriaAnalisis, amdGolpes });
+Object.defineProperties(globalThis, { AMD: { get: () => AMD, enumerable: true, configurable: true }, AMDV: { get: () => AMDV, enumerable: true, configurable: true }, amdP: { get: () => amdP, enumerable: true, configurable: true }, amdVozUmbral: { get: () => amdVozUmbral, enumerable: true, configurable: true }, amdVozTol: { get: () => amdVozTol, enumerable: true, configurable: true }, amdVozAtaque: { get: () => amdVozAtaque, enumerable: true, configurable: true } });
 /* ---- Basic Pitch, alrededor del modelo ----
    Transcrito de `basic_pitch/inference.py` y `note_creation.py` de Spotify
    (Apache-2.0): las ventanas con su solape, la costura de lo que devuelve el

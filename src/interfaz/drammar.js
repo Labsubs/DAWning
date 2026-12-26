@@ -63,8 +63,8 @@ function soltarObservadores() {
    estrellaba al pedirle `sampleFor`, que allí no existe. Pasa de verdad: entre
    cambiar el instrumento y repintar el panel hay un fotograma en el que el
    panel viejo sigue en pantalla. Un panel sólo habla con SU instrumento. */
-function instConPads(tipo) {
-  const ch = curChannel();
+function instConPads(tipo, dev) {          // `dev`: el del panel, que puede estar en una ventana de efecto
+  const ch = curChannel.de(dev);
   if (!ch || ch.kind !== 'trk') return null;
   const t = ch.t;
   if (tipo && (!t.inst || t.inst.type !== tipo)) return null;
@@ -120,7 +120,7 @@ function drammarPanel(dev, apply) {
   /* La única puerta para poner una muestra propia en un pad es
      `drPonerMuestra`, que es también la de un clip soltado. */
   const ponerMuestra = drPonerMuestra;
-  const oirSel = () => { const inst = instConPads('drammar'); if (inst) inst.preview(sel); };
+  const oirSel = () => { const inst = instConPads('drammar', dev); if (inst) inst.preview(sel); };
   const arbol = () => drSynArbol(padOf(sel),
     (caja, id) => { push(); drSynPoner(padOf(sel), caja, id); commit(); drawGrid(); drawEditor(); oirSel(); },
     () => { push(); drSynQuitar(padOf(sel), sel); commit(); drawGrid(); drawEditor(); oirSel(); });
@@ -176,7 +176,7 @@ function drammarPanel(dev, apply) {
       if (note <= 81) {
         p.onclick = () => {
           sel = note; V.drPad = note; drawGrid(); drawEditor();
-          const inst = instConPads('drammar'); if (inst) inst.preview(note);
+          const inst = instConPads('drammar', dev); if (inst) inst.preview(note);
         };
         p.ondragover = e => { e.preventDefault(); e.stopPropagation(); p.classList.add('drop'); };
         p.ondragleave = () => p.classList.remove('drop');
@@ -289,7 +289,7 @@ function drammarPanel(dev, apply) {
   };
 
   function drawWave() {
-    const inst = instConPads('drammar');
+    const inst = instConPads('drammar', dev);
     const buf = inst ? inst.sampleFor(sel) : null;
     const w = cv.clientWidth || 210, h = cv.clientHeight || 52;
     cv.width = w * devicePixelRatio; cv.height = h * devicePixelRatio;

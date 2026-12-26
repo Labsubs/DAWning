@@ -324,15 +324,23 @@ async function servir() {
    se da a la página como una dirección `dawning-archivo://f/<n>/<nombre>`, que
    sirve ese archivo y nada más. */
 const pendientes = [];
+const pendientesD = [];                    // los .dusking, para la ventana de DUSKing
 const ARCHIVOS = new Map();
-let nArch = 0, paginaLista = false;
+let nArch = 0, paginaLista = false, duskLista = false;
+/* Aquí arriba, y no con las ventanas: fuera del Mac el archivo llega en los
+   argumentos, y `abrirRuta` corre antes de que se lea lo de abajo. */
+let ventana = null, dusking = null;
+let PAGINA = null;                         // la dirección de dawning.html, ya servida
 protocol.registerSchemesAsPrivileged([{ scheme: 'dawning-archivo', privileges: { supportFetchAPI: true, stream: true, corsEnabled: true } }]);
-function esProyecto(p) { return /\.(dawning|dawnpack)$/i.test(p || ''); }
+function esDisco(p) { return /\.dusking$/i.test(p || ''); }
+function esProyecto(p) { return /\.(dawning|dawnpack)$/i.test(p || '') || esDisco(p); }
 function abrirRuta(p) {
   if (!esProyecto(p)) return;
   log('abrir', p);
-  pendientes.push(p);
   try { app.addRecentDocument(p); } catch (e) { globalThis.calla?.(e) }
+  if (esDisco(p)) { pendientesD.push(p); if (PAGINA) abrirDusking(); return entregarDisco(); }
+  pendientes.push(p);
+  if (PAGINA && !ventana) crearVentana(PAGINA);      // sólo estaba abierta la de DUSKing
   entregar();
 }
 function entregar() {
@@ -345,14 +353,29 @@ function entregar() {
   if (ventana.isMinimized()) ventana.restore();
   ventana.focus();
 }
+/* Un disco (.dusking), a la ventana de DUSKing. Lleva además `mezclas`: de dónde
+   leer los audios de al lado, los de su carpeta Mezclas y sólo ésos, por si la
+   página no tiene permiso para esa carpeta. */
+function entregarDisco() {
+  if (!duskLista || !dusking || dusking.isDestroyed()) return;
+  while (pendientesD.length) {
+    const p = pendientesD.shift();
+    const n = ++nArch; ARCHIVOS.set(String(n), p);
+    dusking.webContents.send('abrir-archivo', { nombre: path.basename(p), ruta: p, url: 'dawning-archivo://f/' + n + '/' + encodeURIComponent(path.basename(p)),
+      mezclas: 'dawning-archivo://m/' + n + '/' });
+  }
+  delante(dusking);
+}
 app.on('open-file', (e, p) => { e.preventDefault(); abrirRuta(p); });
 process.argv.slice(1).forEach(a => { if (esProyecto(a) && fs.existsSync(a)) abrirRuta(path.resolve(a)); });
 
 const UNICA = app.requestSingleInstanceLock();
 if (!UNICA) app.quit();
 app.on('second-instance', (e, argv) => {
-  argv.slice(1).forEach(a => { if (esProyecto(a) && fs.existsSync(a)) abrirRuta(path.resolve(a)); });
-  if (ventana) { if (ventana.isMinimized()) ventana.restore(); ventana.focus(); }
+  const l = argv.slice(1).filter(a => esProyecto(a) && fs.existsSync(a));
+  l.forEach(a => abrirRuta(path.resolve(a)));
+  if (l.length && l.every(esDisco)) return;                       // ya ha salido la de DUSKing
+  if (ventana) delante(ventana); else if (PAGINA) crearVentana(PAGINA);
 });
 
 /* ------------------------------------------------------------ permisos ------ */
@@ -392,13 +415,17 @@ function permisos(ses) {
 }
 
 /* ------------------------------------------------------------- ventanas ----- */
-let ventana = null;
+/* Dos programas y una sola página (23-dic-2026): DAWning (`ventana`) y DUSKing
+   (`dusking`), que es el mismo dawning.html abierto con `?dusking`. Cada uno
+   recuerda dónde estaba su ventana. */
 const ESTADO = path.join(app.getPath('userData'), 'ventana.json');
-function leerEstado() { try { return JSON.parse(fs.readFileSync(ESTADO, 'utf8')); } catch (e) { return null; } }
-function guardarEstado() {
-  if (!ventana || ventana.isDestroyed()) return;
-  try { fs.writeFileSync(ESTADO, JSON.stringify(Object.assign(ventana.getNormalBounds(), { max: ventana.isMaximized(), pantalla: ventana.isFullScreen() }))); } catch (e) { globalThis.calla?.(e) }
+const ESTADO_D = path.join(app.getPath('userData'), 'ventana-dusking.json');
+function leerEstado(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
+function guardarEstado(w, f) {
+  if (!w || w.isDestroyed()) return;
+  try { fs.writeFileSync(f, JSON.stringify(Object.assign(w.getNormalBounds(), { max: w.isMaximized(), pantalla: w.isFullScreen() }))); } catch (e) { globalThis.calla?.(e) }
 }
+function delante(w) { if (w.isMinimized()) w.restore(); w.show(); w.focus(); }
 
 /* Lo de cualquier ventana de la página (la principal y las que abre, como el
    Lanzador suelto): lo de fuera, al navegador del sistema; cerrar con cambios,
@@ -429,38 +456,76 @@ function vigilar(wc) {
   });
 }
 
-function crearVentana(url) {
-  const st = leerEstado();
-  ventana = new BrowserWindow({
+const PREFERENCIAS = () => ({
+  preload: path.join(__dirname, 'preload.js'),
+  contextIsolation: true, nodeIntegration: false, sandbox: true,
+  /* Qué paquete es (Linux, fase 6): la marca `paquete` que deja
+     _mac/linux/empaquetar.sh (appimage o deb), o «carpeta». La página lo
+     lee (dawningNativo.paquete) para bajar lo suyo al avisar de una
+     versión nueva. */
+  additionalArguments: ['--dawning-paquete=' + PAQUETE],
+  /* Que la página no se frene con la ventana detrás de otra: el
+     planificador de DAWning va con temporizadores. */
+  backgroundThrottling: false,
+  spellcheck: false
+});
+function nuevaVentana(url, estado, titulo, icono) {
+  const st = leerEstado(estado);
+  const w = new BrowserWindow(Object.assign({
     width: (st && st.width) || 1600, height: (st && st.height) || 1000,
     x: st && st.x, y: st && st.y, minWidth: 900, minHeight: 560,
-    title: 'DAWning', backgroundColor: '#14161a', show: false,
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
-      contextIsolation: true, nodeIntegration: false, sandbox: true,
-      /* Qué paquete es (Linux, fase 6): la marca `paquete` que deja
-         _mac/linux/empaquetar.sh (appimage o deb), o «carpeta». La página lo
-         lee (dawningNativo.paquete) para bajar lo suyo al avisar de una
-         versión nueva. */
-      additionalArguments: ['--dawning-paquete=' + PAQUETE],
-      /* Que la página no se frene con la ventana detrás de otra: el
-         planificador de DAWning va con temporizadores. */
-      backgroundThrottling: false,
-      spellcheck: false
-    }
-  });
-  if (st && st.max) ventana.maximize();
-  if (st && st.pantalla) ventana.setFullScreen(true);
-  vigilar(ventana.webContents);
-  ventana.once('ready-to-show', () => ventana.show());
-  ['resize', 'move'].forEach(ev => ventana.on(ev, () => { clearTimeout(ventana._g); ventana._g = setTimeout(guardarEstado, 500); }));
-  ventana.on('close', guardarEstado);
+    title: titulo, backgroundColor: '#14161a', show: false,
+    webPreferences: PREFERENCIAS()
+  }, icono && !ES_MAC && fs.existsSync(icono) ? { icon: icono } : {}));
+  if (st && st.max) w.maximize();
+  if (st && st.pantalla) w.setFullScreen(true);
+  vigilar(w.webContents);
+  w.once('ready-to-show', () => w.show());
+  ['resize', 'move'].forEach(ev => w.on(ev, () => { clearTimeout(w._g); w._g = setTimeout(() => guardarEstado(w, estado), 500); }));
+  w.on('close', () => guardarEstado(w, estado));
+  w.loadURL(url);
+  return w;
+}
+function crearVentana(url) {
+  ventana = nuevaVentana(url, ESTADO, 'DAWning');
   ventana.on('closed', () => { ventana = null; paginaLista = false; });
   ventana.webContents.on('did-navigate', () => { paginaLista = false; });
-  ventana.loadURL(url);
 }
+/* Ventana ▸ DUSKing (el de la página y el de la barra de macOS), y un .dusking
+   abierto con doble clic. Una sola: si ya está, sale delante. */
+function abrirDusking() {
+  if (dusking && !dusking.isDestroyed()) return delante(dusking);
+  if (!PAGINA) return;
+  dusking = nuevaVentana(PAGINA + '?dusking', ESTADO_D, 'DUSKing', path.join(__dirname, 'dusking.png'));
+  dusking.on('closed', () => { dusking = null; duskLista = false; });
+  dusking.webContents.on('did-navigate', () => { duskLista = false; });
+}
+function abrirDawning() {
+  if (ventana && !ventana.isDestroyed()) return delante(ventana);
+  if (PAGINA) crearVentana(PAGINA);
+}
+ipcMain.on('programa-abrir', (e, cual) => { if (cual === 'dusking') abrirDusking(); else if (cual === 'dawning') abrirDawning(); });
+
+/* EL TALLER (24-dic-2026): la misma página, en una ventana que no se enseña, para
+   mezclar un proyecto de DAWning sin abrirlo (`dawningNativo.taller`). Es de
+   quien la pide: se cierra con él, o cuando acaba. Un proceso aparte, y su
+   motor de exportar también se va con ella. */
+const TALLERES = new Map();                // ficha → su ventana
+function cerrarTaller(f) { const w = TALLERES.get(f); TALLERES.delete(f); if (w && !w.isDestroyed()) w.destroy(); }
+ipcMain.on('taller-abrir', (e, f) => {
+  if (!PAGINA || !/^[\w-]{6,40}$/.test(f) || TALLERES.size > 3) return;
+  const w = new BrowserWindow({ width: 900, height: 600, show: false, skipTaskbar: true, title: 'DUSKing', webPreferences: PREFERENCIAS() });
+  TALLERES.set(f, w);
+  vigilar(w.webContents);
+  w.on('closed', () => { if (TALLERES.get(f) === w) TALLERES.delete(f); });
+  e.sender.once('destroyed', () => cerrarTaller(f));
+  e.sender.once('did-navigate', () => cerrarTaller(f));
+  w.loadURL(PAGINA + '?taller=' + f);
+});
+ipcMain.on('taller-cerrar', (e, f) => cerrarTaller(f));
 
 ipcMain.on('pagina-lista', e => {
+  if (dusking && e.sender === dusking.webContents) { duskLista = true; entregarDisco(); return; }
   if (!ventana || e.sender !== ventana.webContents) return;
   if (!paginaLista) log('página lista:', e.sender.getURL());
   paginaLista = true; entregar();
@@ -473,16 +538,18 @@ ipcMain.on('editar', (e, que) => { if (EDITAR.has(que)) e.sender[que](); });
 /* ------------------------------------------------- el motor nativo (fase 3) - */
 /* La página lo pide (`dawningNativo.abrirMotor`) al elegir el motor nativo.
    Va en su propio proceso (si cae, la página sigue) y habla con ella por un
-   MessagePort directo, sin pasar por aquí. Uno cada vez: el de antes se cierra
-   (deja el aparato como estaba) antes de abrir otro. Salvo los que se piden
+   MessagePort directo, sin pasar por aquí. Uno por VENTANA (23-dic-2026: DAWning
+   y DUSKing abiertos a la vez tienen cada uno el suyo; en Core Audio el buffer
+   es de cada proceso y el aparato lo comparten): el de antes de esa ventana se
+   cierra (deja el aparato como estaba) antes de abrir otro, y con la ventana. Salvo los que se piden
    APARTE ({ aparte: true }, 3-dic-2026): los de exportar, sin aparato, no
    cierran al que suena (antes lo cerraban y, al acabar, DAWning no sonaba);
    se cierran solos al acabar, o al salir. */
-let motor = null;
+const MOTORES = new Map();                 // id del webContents → su motor
 const APARTE = new Set();
 const DIR_MOTOR = [path.join(__dirname, 'motor'), path.join(__dirname, '..', 'motor')].find(d => fs.existsSync(path.join(d, 'motor.js'))) || path.join(__dirname, 'motor');
-function cerrarMotor() {
-  const m = motor; motor = null;
+function cerrarMotor(id) {
+  const m = MOTORES.get(id); MOTORES.delete(id);
   if (!m) return Promise.resolve();
   return new Promise(r => {
     const t = setTimeout(() => { try { m.kill(); } catch (e) { globalThis.calla?.(e) } r(); }, 2500);
@@ -491,17 +558,29 @@ function cerrarMotor() {
   });
 }
 ipcMain.on('motor-abrir', async (e, o) => {
-  const wc = e.sender, aparte = !!(o && o.aparte);
-  if (!aparte) await cerrarMotor();
+  const wc = e.sender, id = wc.id, aparte = !!(o && o.aparte);
+  if (!aparte) await cerrarMotor(id);
+  if (wc.isDestroyed()) return;
   const addon = process.env.DAWNING_ADDON || path.join(DIR_MOTOR, 'motor1.node');
   const m = utilityProcess.fork(path.join(DIR_MOTOR, 'motor.js'), [], {
     serviceName: 'DAWning · motor', stdio: 'pipe', env: Object.assign({}, process.env, { DAWNING_ADDON: addon, DAWNING_GRABACIONES: GRABACIONES })
   });
-  if (aparte) APARTE.add(m); else motor = m;
+  if (aparte) APARTE.add(m);
+  else {
+    MOTORES.set(id, m);
+    if (!wc._cierraMotor) { wc._cierraMotor = true; wc.once('destroyed', () => { cerrarMotor(id); }); }
+  }
   m.on('message', x => { if (x && x.log) log(x.log); });
   if (m.stdout) m.stdout.on('data', d => log('motor:', String(d).trim()));
   if (m.stderr) m.stderr.on('data', d => log('motor (error):', String(d).trim()));
-  m.on('exit', c => { log('motor' + (aparte ? ' aparte' : '') + ': ha salido (' + c + ')'); if (motor === m) motor = null; APARTE.delete(m); });
+  m.on('exit', c => { log('motor' + (aparte ? ' aparte' : '') + ': ha salido (' + c + ')');
+    if (MOTORES.get(id) === m) {
+      MOTORES.delete(id);
+      /* (26-dic-2026) Se ha muerto solo: la página no se enteraba y seguía
+         muda. `c` 0 es que lo ha cerrado ella. */
+      if (c !== 0 && !wc.isDestroyed()) try { wc.send('motor-caido', { c }); } catch (x) { globalThis.calla?.(x) }
+    }
+    APARTE.delete(m); });
   const { port1, port2 } = new MessageChannelMain();
   m.postMessage({ puerto: 1 }, [port2]);
   wc.postMessage('motor-puerto', { aparte }, [port1]);
@@ -517,9 +596,9 @@ ipcMain.on('motor-abrir', async (e, o) => {
 let motorSaliendo = false;
 app.on('before-quit', () => { for (const m of APARTE) try { m.kill(); } catch (e) { globalThis.calla?.(e) } });
 app.on('will-quit', e => {
-  if (motorSaliendo || !motor) return;
+  if (motorSaliendo || !MOTORES.size) return;
   motorSaliendo = true; e.preventDefault();
-  cerrarMotor().then(() => app.quit(), () => app.quit());
+  Promise.all([...MOTORES.keys()].map(cerrarMotor)).then(() => app.quit(), () => app.quit());
 });
 
 /* ---------------------------------- el medidor de la barra (6-dic-2026) ---- */
@@ -781,7 +860,7 @@ function menu() {
      que suena y lo que dice Vigía. Sin ventana delante, la primera. */
   if (ES_MAC) t.push({
     label: app.name, submenu: [
-      { label: tx('acerca'), click: (m, w) => { w = w || BrowserWindow.getAllWindows()[0]; if (w) { w.show(); orden('acerca')(m, w); } } },
+      { label: tx('acerca'), click: (m, w) => { w = w || BrowserWindow.getAllWindows().find(x => ![...TALLERES.values()].includes(x)); if (w) { w.show(); orden('acerca')(m, w); } } },
       { type: 'separator' }, { role: 'services' },
       { type: 'separator' }, { role: 'hide' }, { role: 'hideOthers' }, { role: 'unhide' },
       { type: 'separator' }, { role: 'quit' }
@@ -809,7 +888,8 @@ function menu() {
       { type: 'separator' }, { role: 'togglefullscreen' }
     ]
   });
-  t.push({ label: tx('ventana'), submenu: [{ role: 'minimize' }, { role: 'zoom' }, { role: 'close' }, { type: 'separator' }, { role: 'front' }] });
+  t.push({ label: tx('ventana'), submenu: [{ label: 'DAWning', click: abrirDawning }, { label: 'DUSKing', click: abrirDusking }, { type: 'separator' },
+    { role: 'minimize' }, { role: 'zoom' }, { role: 'close' }, { type: 'separator' }, { role: 'front' }] });
   t.push({
     label: tx('ayuda'), role: 'help', submenu: [
       { label: tx('registro'), click: () => logF && shell.openPath(logF) },
@@ -832,8 +912,13 @@ app.whenReady().then(async () => {
   protocol.handle('dawning-archivo', q => {
     const g = /^dawning-archivo:\/\/g\/([^/?#]+)/.exec(q.url);
     if (g) { let n = null; try { n = decodeURIComponent(g[1]); } catch (e) { globalThis.calla?.(e) } return grabServir(q, n); }
-    const m = /^dawning-archivo:\/\/f\/(\d+)\//.exec(q.url);
-    const p = m && ARCHIVOS.get(m[1]);
+    const m = /^dawning-archivo:\/\/([fm])\/(\d+)\/([^/?#]*)/.exec(q.url);
+    let p = m && ARCHIVOS.get(m[2]);
+    if (p && m[1] === 'm') {                 // un audio de la carpeta Mezclas de un disco, o su portada
+      let n = ''; try { n = path.basename(decodeURIComponent(m[3])); } catch (e) { globalThis.calla?.(e) }
+      p = n && esDisco(p) ? path.join(path.dirname(p), /^Portada\.(jpg|png)$/.test(n) ? '' : 'Mezclas', n) : null;
+      if (p && !fs.existsSync(p)) p = null;
+    }
     if (!p) return new Response('No encontrado', { status: 404 });
     return net.fetch(pathToFileURL(p).toString()).then(r => new Response(r.body, {
       status: r.status, headers: { 'Content-Type': 'application/octet-stream', 'Access-Control-Allow-Origin': ORIGEN }
@@ -850,7 +935,9 @@ app.whenReady().then(async () => {
     dialog.showMessageBoxSync({ type: 'warning', message: tx('puerto', { p: PUERTO }), detail: tx('puertoD'), buttons: [tx('vale')] });
     url = pathToFileURL(HTML).toString();
   }
-  crearVentana(url);
+  PAGINA = url;
+  if (pendientesD.length) abrirDusking();                    // un .dusking con doble clic abre sólo DUSKing
+  if (pendientes.length || !dusking) crearVentana(url);
   avisoSinSandbox();
 });
 /* SIN SANDBOX EN LINUX (19-dic-2026, auditoría de los ports, punto 1). El
@@ -886,5 +973,5 @@ function reparto() {
 }
 app.whenReady().then(() => { setTimeout(reparto, 60000); setInterval(reparto, 600000); });
 
-app.on('activate', () => { if (!ventana && app.isReady() && HTML) crearVentana(ORIGEN + '/' + encodeURIComponent(path.basename(HTML))); });
+app.on('activate', (e, hay) => { if (!hay && !ventana && !dusking && PAGINA) crearVentana(PAGINA); });
 app.on('window-all-closed', () => app.quit());

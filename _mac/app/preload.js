@@ -10,8 +10,10 @@
        Grabaciones (fase 6g, el grabador nativo).
      · carpeta: la carpeta de DAWning (6-dic-2026). La página la crea; aquí
        se averigua su ruta para el motor.
+     · programa(cual): la ventana de DAWning o la de DUSKing.
      · alAbrirArchivo(fn): fn({ nombre, url }) con cada .dawning o .dawnpack
-       abierto con doble clic (o arrastrado al icono). `url` sirve el archivo
+       —en la ventana de DUSKing, cada .dusking— abierto con doble clic (o
+       arrastrado al icono). `url` sirve el archivo
        con fetch. Llamarla es también decir «la página está lista»: los que
        llegaron antes esperaban.
 
@@ -27,13 +29,14 @@ let alAbrir = null, alMenu = null;
 const cola = [];
 ipcRenderer.on('menu', (e, que) => { if (alMenu) try { alMenu(String(que)); } catch (err) { globalThis.calla?.(err) } });
 ipcRenderer.on('motor-puerto', (e, x) => window.postMessage({ dawningMotor: 1, aparte: !!(x && x.aparte) }, '*', e.ports));
+ipcRenderer.on('motor-caido', (e, x) => window.postMessage({ dawningMotorCaido: 1, c: x && x.c }, '*'));   // (26-dic-2026) el motor se ha muerto solo
 ipcRenderer.on('abrir-archivo', (e, x) => { if (alAbrir) alAbrir(x); else cola.push(x); });
 const alPdGui = new Set();
 ipcRenderer.on('pdgui', (e, x) => { for (const f of alPdGui) try { f(x); } catch (err) { globalThis.calla?.(err) } });
 
 contextBridge.exposeInMainWorld('dawningNativo', {
   app: 'mac',
-  version: '2026.12.04',
+  version: '2026.12.23',
   /* El sistema, la arquitectura y el paquete (Linux: appimage, deb o
      carpeta), para que Archivo ▸ Versión baje lo que toca (fase 6 de Linux). */
   so: process.platform === 'darwin' ? 'mac' : process.platform === 'win32' ? 'windows' : 'linux',
@@ -100,6 +103,13 @@ contextBridge.exposeInMainWorld('dawningNativo', {
      DAWning (main.js; las teclas van por la
      página, no por aquí). */
   alMenu(fn) { if (typeof fn === 'function') alMenu = fn; },
+  /* DUSKING (23-dic-2026): programa('dusking' | 'dawning') saca delante la
+     ventana de ese programa, y la abre si no lo está. */
+  programa: cual => ipcRenderer.send('programa-abrir', String(cual)),
+  /* EL TALLER (24-dic-2026): una ventana escondida de la misma página que mezcla
+     un proyecto sin abrirlo (src/interfaz/dusking-el-taller.js). `ficha`, su
+     nombre: la página y ella se hablan por un canal que lo lleva. */
+  taller: { abrir: f => ipcRenderer.send('taller-abrir', String(f)), cerrar: f => ipcRenderer.send('taller-cerrar', String(f)) },
   alAbrirArchivo(fn) {
     if (typeof fn !== 'function') return;
     alAbrir = fn;

@@ -29,4 +29,15 @@
 <meta name="theme-color" content="#1B1E22">
 <title>DAWning by Labsubs</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%23E86A33'/><circle cx='9' cy='11' r='12' fill='%231B1E22'/></svg>">
+<!-- DUSKING: la misma página, abierta con `?dusking`, es la suite de mastering.
+     Se sabe aquí, antes de pintar nada, para que no se vea DAWning un momento. -->
+<script id="arranque">
+if (/[?&]dusking\b/.test(location.search)) (function () {
+  var icono = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='48 48 416 416'><defs><linearGradient id='f' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%232a2640'/><stop offset='.55' stop-color='%231d1b2b'/><stop offset='1' stop-color='%23121018'/></linearGradient><linearGradient id='s' gradientUnits='userSpaceOnUse' x1='0' y1='140' x2='0' y2='372'><stop offset='0' stop-color='%23F58A4B'/><stop offset='.5' stop-color='%23E0587A'/><stop offset='1' stop-color='%238B54C9'/></linearGradient></defs><path d='M168 48H344C428 48 464 84 464 168V344C464 428 428 464 344 464H168C84 464 48 428 48 344V168C48 84 84 48 168 48Z' fill='url(%23f)'/><path d='M142 268a114 114 0 0 1 228 0Z' fill='url(%23s)'/><g fill='url(%23s)'><rect x='118' y='286' width='276' height='16' rx='8'/><rect x='154' y='318' width='204' height='14' rx='7'/><rect x='190' y='348' width='132' height='12' rx='6'/><rect x='222' y='375' width='68' height='10' rx='5' fill='%238B54C9'/></g></svg>";
+  document.documentElement.classList.add('dusk');
+  document.title = 'DUSKing by Labsubs';
+  document.querySelector('link[rel=icon]').href = icono;
+  document.documentElement.style.setProperty('--dk-icono', 'url("' + icono + '")');
+})();
+</script>
 <style>

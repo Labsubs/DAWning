@@ -6,7 +6,7 @@
    contra el overflow:hidden del contenedor.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { ajustarPanel, crecerDock, chBarra, ajustarPaneles, refreshDeviceLeds, applyDev });
+Object.assign(globalThis, { ajustarPanel, crecerDock, ajustarPaneles, refreshDeviceLeds, applyDev });
 Object.defineProperties(globalThis, { FILA_H: { get: () => FILA_H, enumerable: true, configurable: true }, FILAS_GENERICO: { get: () => FILAS_GENERICO, enumerable: true, configurable: true }, altoRaids: { get: () => altoRaids, set: v => { altoRaids = v; }, enumerable: true, configurable: true } });
 const PANEL_SEL = '.rd2, .hpan, .dr, .sg, .c1, .osc';
 const FILA_H = 62;                   // alto de un mando
@@ -62,7 +62,7 @@ function abrirSect(cont, sects, idx) {
    cabe —ventana muy baja—, la sección abierta recibe scroll propio y VISIBLE:
    sigue siendo un fallo, pero deja de ser silencioso. */
 function crecerDock(px) {
-  const d = $('#detail'); if (!d) return;
+  const d = $(DUSK ? '#dkAbajo' : '#detail'); if (!d) return;
   /* En Dispositivos el alto es FIJO, el de Raids (11-dic-2026, a petición de
      Lord Labsubs): lo que no quepa lo resuelve el acordeón, no el dock. */
   if (d.classList.contains('altoraids')) return;
@@ -102,7 +102,7 @@ function chBarra() {
    último medido. */
 const RAIDS_SECCION = 234;
 function altoRaids() {
-  const d = $('#detail'), cb = $('#chBody');
+  const d = $(DUSK ? '#dkAbajo' : '#detail'), cb = $('#chBody');
   const pan = cb && cb.querySelector('.dpanel'), cab = pan && pan.querySelector(':scope > .dhead');
   if (d && pan && cab && cb.clientHeight > 0) {
     const cs = getComputedStyle(cb);
@@ -112,14 +112,14 @@ function altoRaids() {
   return V.altoRaids || 345;
 }
 function fijarAltoRaids() {
-  const d = $('#detail'); if (!d || !d.classList.contains('altoraids') || d.classList.contains('plegado')) return;
+  const d = $(DUSK ? '#dkAbajo' : '#detail'); if (!d || !d.classList.contains('altoraids') || d.classList.contains('plegado')) return;
   const h = Math.min(altoRaids(), Math.max(180, innerHeight - 200)) + 'px';
   if (d.style.height !== h) d.style.height = h;
 }
 function ajustarPaneles() {
   chBarra();
   fijarAltoRaids();
-  const paneles = $$(PANEL_SEL);
+  const paneles = $$(PANEL_SEL).filter(x => !x.closest('.dkvent'));      // las ventanas de efecto se ajustan solas
   if (!paneles.length) return;
   let deficit = 0;
   paneles.forEach(cont => {
@@ -156,6 +156,7 @@ document.addEventListener('keydown', e => {
 });
 /* Actualiza solo los pilotos de los dispositivos en el mezclador */
 function refreshDeviceLeds() {
+  if (DUSK) { invalidar('lanes'); return; }      // allí las fichas son las de la columna de los efectos
   const all = [];
   // los dispositivos MIDI también tienen ficha en la tira desde que se listan ahí
   devCanales(P).forEach(c => devsRecorrer(c, (d, l) => { if (l) all.push(d); }));
@@ -171,15 +172,17 @@ function applyDev(dev, k, v, isInst) {
   const ch = curChannel(); if (!ch) return;
   if (isInst) {
     const h = E.nodes.get(ch.t.id);
-    /* El de la pista, o uno de dentro de su Cadena de instrumentos. */
-    if (h && h.inst) { const b = h.inst._dev === dev ? h.inst : asaDe([h.inst], dev); if (b) b.set(k, v); }
+    /* El de la pista, o uno de dentro de su Cadena de instrumentos; el de una
+       ventana de efecto puede ser de otra pista. */
+    const b = (h && h.inst ? h.inst._dev === dev ? h.inst : asaDe([h.inst], dev) : null) || manejadorDe(dev);
+    if (b) b.set(k, v);
     return;
   }
   const hN = ch.t && E.nodes && E.nodes.get(ch.t.id);
   const list = hN ? asasCanal(hN) : (ch.devs() || []);
   /* `asaDe` baja por las ramas de una Cadena: un mando de dentro suena sin
      reconstruir el grafo. */
-  const b = asaDe(list, dev);
+  const b = asaDe(list, dev) || manejadorDe(dev);      // el de una ventana de efecto puede ser de otro canal
   if (b) b.set(k, v); else E.rebuild();
 }
 

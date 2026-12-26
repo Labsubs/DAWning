@@ -13,7 +13,7 @@
 #     el sistema lo deja y, si no, va sin sandbox y lo avisa (hacer.sh).
 #   · dawning_<versión>_<amd64|arm64>.deb: para Debian y Ubuntu (sudo apt
 #     install ./dawning_….deb). Se instala en /opt/DAWning, con /usr/bin/dawning,
-#     el menú de aplicaciones, el icono y los tipos .dawning y .dawnpack (doble
+#     el menú de aplicaciones, el icono y los tipos .dawning, .dawnpack y .dusking (doble
 #     clic abre el proyecto); chrome-sandbox con setuid, así que con sandbox.
 # La versión es la de resources/app/package.json (la de _mac/app). Cada
 # paquete deja una marca (resources/app/paquete: appimage o deb) para que la
@@ -55,7 +55,7 @@ Exec=$1 %F
 Icon=dawning
 Terminal=false
 Categories=AudioVideo;Audio;Midi;Music;Sequencer;
-MimeType=application/x-dawning;application/x-dawnpack;
+MimeType=application/x-dawning;application/x-dawnpack;application/x-dusking;
 Keywords=DAW;music;audio;MIDI;sequencer;synthesizer;
 StartupWMClass=DAWning
 DESK
@@ -72,6 +72,10 @@ tipos() {
     <comment>DAWning package</comment><comment xml:lang="es">Paquete de DAWning</comment><comment xml:lang="ca">Paquet de DAWning</comment>
     <icon name="application-x-dawning"/><glob pattern="*.dawnpack"/>
   </mime-type>
+  <mime-type type="application/x-dusking">
+    <comment>DUSKing album</comment><comment xml:lang="es">Disco de DUSKing</comment><comment xml:lang="ca">Disc de DUSKing</comment>
+    <icon name="application-x-dusking"/><glob pattern="*.dusking"/>
+  </mime-type>
 </mime-info>
 XML
 }
@@ -80,6 +84,7 @@ iconos() {   # $1 = .../share
     mkdir -p "$1/icons/hicolor/${s}x${s}/apps" "$1/icons/hicolor/${s}x${s}/mimetypes"
     cp "$ICONOS/dawning-$s.png" "$1/icons/hicolor/${s}x${s}/apps/dawning.png"
     cp "$ICONOS/dawning-proyecto-$s.png" "$1/icons/hicolor/${s}x${s}/mimetypes/application-x-dawning.png"
+    cp "$ICONOS/dawning-disco-$s.png" "$1/icons/hicolor/${s}x${s}/mimetypes/application-x-dusking.png"
   done
   mkdir -p "$1/mime/packages"; tipos > "$1/mime/packages/dawning.xml"
 }

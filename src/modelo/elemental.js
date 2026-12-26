@@ -99,7 +99,6 @@ const GR_LETRAS = ['A', 'B', 'C', 'D'];
 /* Los colores de las esferas son cuatro de la paleta de las pistas, que
    `colPista` traduce en Atari y Amiga: ámbar, cian, morado y verde. */
 const GR_COLOR_I = [0, 1, 3, 4];
-const GR_INI_UI = [[0.24, 0.24], [0.76, 0.24], [0.24, 0.76], [0.76, 0.76]];
 const GR_ENV_NOM = ['Gauss', 'Hann', 'Triángulo', 'Percusiva', 'Creciente', 'Tukey'];
 const GR_CON_NOM = ['Unísono', 'Octavas', 'Quintas', 'Cuartas', 'Tríada menor', 'Tríada mayor',
   'Frigio', 'Serie armónica', 'Pentatónica', 'Racimo'];
@@ -145,8 +144,8 @@ function grParamsEsfera(s) {
     { k: 'fija' + s, n: 'Fija ' + L, min: 0, max: 1, d: 0, step: 1, sw: ['SUELTA', 'FIJA'], sinApagado: 1, sec },
     /* Dónde sale la esfera cada vez que DAWning arranca. Se pone arrastrándola
        en el visor con el transporte parado. */
-    { k: 'px' + s, n: 'Posición X ' + L, min: 0, max: 1, d: GR_INI_UI[s - 1][0], hidden: 1, noauto: 1, sec },
-    { k: 'py' + s, n: 'Posición Y ' + L, min: 0, max: 1, d: GR_INI_UI[s - 1][1], hidden: 1, noauto: 1, sec }
+    { k: 'px' + s, n: 'Posición X ' + L, min: 0, max: 1, d: GR_INI[s - 1][0], hidden: 1, noauto: 1, sec },
+    { k: 'py' + s, n: 'Posición Y ' + L, min: 0, max: 1, d: GR_INI[s - 1][1], hidden: 1, noauto: 1, sec }
   ];
 }
 function grParams() {

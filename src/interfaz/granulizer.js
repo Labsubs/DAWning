@@ -11,7 +11,7 @@
    puntero.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { despertarPintado, despertarHasta, grVisor, grMuestra, lefoVisores, mixBucleMedidores, autoScroll });
+Object.assign(globalThis, { despertarPintado, despertarHasta, grVisor, grMuestra, lefoVisores, mixBucleMedidores, metersUnaVez, autoScroll });
 Object.defineProperties(globalThis, { MTR_SUENA_T: { get: () => MTR_SUENA_T, set: v => { MTR_SUENA_T = v; }, enumerable: true, configurable: true }, TICK_T: { get: () => TICK_T, set: v => { TICK_T = v; }, enumerable: true, configurable: true }, tick: { get: () => tick, set: v => { tick = v; }, enumerable: true, configurable: true } });
 const GR_VIS = 186;               // lado del visor, en px de CSS
 function grEstDe(dev) { const h = ansManejador(dev); return h && h.est ? h : null; }

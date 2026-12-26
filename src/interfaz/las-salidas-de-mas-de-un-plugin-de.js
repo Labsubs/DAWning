@@ -205,7 +205,7 @@ function plConstruir(ctx, host, dev, inst) {
     node.port.postMessage({ t: 'tr', f: Math.round((+a.t || 0) * ctx.sampleRate), ppq: +a.b || 0, tempo: plTempo(host), on: a.on ? 1 : 0,
       s: tempoB2S(+a.b || 0, tb), la: bucle ? tempoB2S(Lp.a, tb) : null, lb: bucle ? tempoB2S(Lp.b, tb) : null });
   };
-  h.ventana = v => node.port.postMessage({ o: 'ventana', v: !!v, titulo: (D().params.pn || 'Plugin') + ' · DAWning' });
+  h.ventana = v => node.port.postMessage({ o: 'ventana', v: !!v, titulo: (D().params.pn || 'Plugin') + ' · ' + DK.vent.canal(D().id) + (DUSK ? 'DUSKing' : 'DAWning') });
   node.port.onmessage = e => plLlega(h, D(), e.data, ctx);
   if (ctx.__plVivos) ctx.__plVivos.add(clave);
   if (inst) plNotas(h, node, ctx, D);
@@ -403,6 +403,7 @@ function plLlega(h, dev, m, cx) {
   switch (m.t) {
     case 'listo':
       v.estado = 'listo'; v.error = null; plLatencia(h, dev, m.lat, cx);
+      if (v.abrirLuego) { v.abrirLuego = false; if (h && h.ventana) h.ventana(true); }      // se pidió mientras cargaba (VENTANAS DE EFECTO)
       araListo(h, dev, m, cx);                    // (ARA 2) si tiene ARA, su modelo
       /* (fase 5c) cuántos canales tiene su entrada lateral (0: ninguna; el
          panel enseña CADENA LATERAL si tiene) y, si es MPE, la zona */
@@ -520,7 +521,7 @@ function plLatencia(h, dev, n, cx) {
 let PL_PINTAR = 0;
 function plRepintar() {
   if (PL_PINTAR) return;
-  PL_PINTAR = requestAnimationFrame(() => { PL_PINTAR = 0; if (typeof renderChain === 'function' && document.querySelector('.dpanel')) renderChain(); });
+  PL_PINTAR = requestAnimationFrame(() => { PL_PINTAR = 0; DK.vent.avisar(); if (typeof renderChain === 'function' && document.querySelector('.dpanel')) renderChain(); });
 }
 /* EL CANAL DE CADA PLUGIN (4-dic-2026, Lord Labsubs: «usando el plugin Console 1,
    los nombres y colores de las pistas no se trasladan al OSD de Softube […] si
@@ -545,6 +546,10 @@ function plCanalInfo(dev) {
   const m = /^#?([0-9a-f]{6})$/i.exec(String(canal.color || ''));
   const color = (0xFF000000 | (m ? parseInt(m[1], 16) : 0x808080)) >>> 0;
   const n = canal === P.master ? 'Master' : String(canal.name || '').trim() || (ti >= 0 ? 'Track ' + (ti + 1) : 'Return ' + String.fromCharCode(65 + Math.max(0, ri)));
+  /* Un Console 1 se llama como su tira en el On-Screen Display. Y con el OSD en
+     la otra ventana (DE QUIÉN ES EL OSD), lejos de los números de sus pistas y
+     con el nombre de la suya delante: así no se cuela en ellas. */
+  if (c1pEs(dev)) { const s = DDC.nombre(canal, i), f = DDC.fuera(); return { n: f ? DK.NOMBRE[DK.yo] + ' · ' + s : s, uid: ddcId(canal), color, i: f ? i + 500 : i, es: 'DAWning', eo: 0 }; }
   return { n, uid: String(canal === P.master ? 'mst' : canal.id), color, i, es: 'DAWning', eo: 0 };
 }
 function plCanalMandar(a, dev, siempre) {

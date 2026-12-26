@@ -24,14 +24,9 @@
    de cada salida— llegan ya resueltos para el modo puesto (`cal`).
    ========================================================================== */
 const CV_N = 10, CV_RELOJ = 8, CV_REINICIO = 9;
-const CV_BEAT_NOTAS = [36, 38, 39, 42, 46, 45, 50, 49];
 const CV_RELOJ_PPQ = [24, 4, 2, 1, 0];          // 0: uno por compás
 const CV_DIVS = [32, 16, 8, 4, 2, 1, 0.5, 0.25, 0.125];   // LFO al tempo, en pulsos por vuelta
-function cvHash(a, b) {
-  let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
+const cvHash = tmHash;            // src/comun/compartido.js
 class CVolturaProcessor extends AudioWorkletProcessor {
   constructor(o) {
     super();

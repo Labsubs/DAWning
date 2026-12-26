@@ -1,5 +1,5 @@
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { vampFab, vampRemuestrear, vampNivel, vampPreparar, vampCanales, vampFuente, vampIr, vampCompAB, vampTodos });
+Object.assign(globalThis, { vampFab, vampCanales, vampFuente, vampIr, vampCompAB, vampTodos });
 Object.defineProperties(globalThis, { VAMPI: { get: () => VAMPI, enumerable: true, configurable: true } });
 const VAMPI = { fab: null, cache: new Map(), kern: null };
 function vampFab(i) {

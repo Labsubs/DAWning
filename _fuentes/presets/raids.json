@@ -320,7 +320,8 @@
    "l1s": 1,
    "l1r": 0.6,
    "m1d": 5,
-   "m1a": 0.4
+   "m1a": 0.4,
+   "vol": -15.3
   },
   "d": "Cuadrada con el ancho de pulso movido por un LFO lento y un diente desafinado: el pad del Juno",
   "den": "A square whose pulse width a slow LFO moves, plus a detuned saw: the Juno pad"
@@ -417,7 +418,7 @@
    "m3s": 6,
    "m3d": 3,
    "m3a": 0.002,
-   "vol": -11
+   "vol": -14.1
   },
   "d": "Dos sierras con el filtro abriéndose despacio y la velocidad abriéndolo más: los metales de Vangelis",
   "den": "Two saws with a slowly opening filter that velocity opens further: Vangelis-style brass"

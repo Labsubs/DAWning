@@ -28,6 +28,9 @@
    de un pad, el clip vuelve a su sitio: lo que va a un pad no se mueve, y el
    arrastre no deja paso de deshacer —el del pad es el único—.
    ========================================================================== */
+(() => { // ── nombres propios (21-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
+Object.assign(globalThis, { drPonerMuestra, drPonerEnPad, drMuestraDeClip, drSoltarClip, drDianaEn, drMarcarDiana, drDianasALaVista, fmdPanel });
+Object.defineProperties(globalThis, { drNombreGM: { get: () => drNombreGM, enumerable: true, configurable: true }, FMD_PARAMS: { get: () => FMD_PARAMS, enumerable: true, configurable: true }, FMD_MACROS: { get: () => FMD_MACROS, enumerable: true, configurable: true }, fmdAcorde: { get: () => fmdAcorde, enumerable: true, configurable: true } });
 /* LA ÚNICA PUERTA para poner una muestra propia en un pad —soltarla encima,
    el botón de cargar o un clip—. La afinación vuelve a 0: la que trae el pad
    es la del KIT, que usa el mismo tom en seis pads y los distingue
@@ -208,7 +211,7 @@ function fmdPanel(dev, apply) {
       dauxMarcarPad(p, auxes.get(fmdIndice(note)));
       p.onclick = () => {
         sel = note; V.fmdPad = note; drawGrid(); drawEditor();
-        const inst = instConPads('fmdrums'); if (inst && inst.preview) inst.preview(note);
+        const inst = instConPads('fmdrums', dev); if (inst && inst.preview) inst.preview(note);
       };
       grid.appendChild(p);
     }
@@ -332,3 +335,4 @@ function fmdPanel(dev, apply) {
   return wrap;
 }
 
+})(); // ── fin de los nombres propios

@@ -5,7 +5,7 @@
 ;
 ; Para el usuario, sin pedir permisos de administrador: la app va a
 ; %LOCALAPPDATA%\Programs\DAWning, con su acceso en el menú Inicio (y en el
-; escritorio si se quiere), los .dawning y .dawnpack se abren con DAWning (con
+; escritorio si se quiere), los .dawning, .dawnpack y .dusking se abren con DAWning (con
 ; sus iconos) y se desinstala desde Configuración ▸ Aplicaciones.
 ; En castellano, inglés o catalán, según Windows.
 ; ============================================================================
@@ -65,6 +65,9 @@ LangString TipoProyecto ${LANG_CATALAN} "Projecte de DAWning"
 LangString TipoPaquete ${LANG_SPANISH} "Paquete de DAWning"
 LangString TipoPaquete ${LANG_ENGLISH} "DAWning package"
 LangString TipoPaquete ${LANG_CATALAN} "Paquet de DAWning"
+LangString TipoDisco ${LANG_SPANISH} "Disco de DUSKing"
+LangString TipoDisco ${LANG_ENGLISH} "DUSKing album"
+LangString TipoDisco ${LANG_CATALAN} "Disc de DUSKing"
 LangString Abierta ${LANG_SPANISH} "DAWning está abierta. Ciérrala y vuelve a intentarlo."
 LangString Abierta ${LANG_ENGLISH} "DAWning is running. Close it and try again."
 LangString Abierta ${LANG_CATALAN} "DAWning és oberta. Tanca-la i torna-ho a provar."
@@ -99,6 +102,7 @@ Section "!$(SecApp)" SecPrincipal
 
   !insertmacro Tipo ".dawning" "DAWning.Proyecto" "$(TipoProyecto)" "Proyecto.ico"
   !insertmacro Tipo ".dawnpack" "DAWning.Paquete" "$(TipoPaquete)" "Paquete.ico"
+  !insertmacro Tipo ".dusking" "DUSKing.Disco" "$(TipoDisco)" "Disco.ico"
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 
   WriteRegStr HKCU "${DESINST}" "DisplayName" "DAWning"
@@ -126,8 +130,12 @@ Section "Uninstall"
   ReadRegStr $0 HKCU "Software\Classes\.dawnpack" ""
   StrCmp $0 "DAWning.Paquete" 0 +2
     DeleteRegKey HKCU "Software\Classes\.dawnpack"
+  ReadRegStr $0 HKCU "Software\Classes\.dusking" ""
+  StrCmp $0 "DUSKing.Disco" 0 +2
+    DeleteRegKey HKCU "Software\Classes\.dusking"
   DeleteRegKey HKCU "Software\Classes\DAWning.Proyecto"
   DeleteRegKey HKCU "Software\Classes\DAWning.Paquete"
+  DeleteRegKey HKCU "Software\Classes\DUSKing.Disco"
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
   DeleteRegKey HKCU "${DESINST}"
   DeleteRegKey HKCU "Software\DAWning"

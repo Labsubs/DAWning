@@ -495,7 +495,7 @@ function bshCargar(dev, apply, btn) {
     if (!voces.length) { toast(T('Ese archivo no tiene voces de seis operadores')); return; }
     if (voces.length === 1) { bshPonerVoz(dev, apply, voces[0].v); return; }
     const items = voces.map((o, k) => [(k + 1) + ' · ' + (o.nombre || '—'), () => bshPonerVoz(dev, apply, o.v), null, null, true]);
-    items.unshift([T('Añadir el banco a mis presets'), () => bshBancoAPresets(voces, f.name)], null);
+    items.unshift([T('Añadir el banco a mis presets'), () => bshBancoAPresets(voces, f.name)], '-');
     menuBajoBoton(btn, items);
   };
   i.click();

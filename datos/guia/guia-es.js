@@ -14,7 +14,7 @@
       Sin eso, una guía a mano se queda obsoleta en tres versiones.
    ========================================================================== */
 
-const GUIA_ORDEN = ['inicio', 'arreglo', 'midi', 'audio', 'auto', 'mezcla', 'cadena', 'ana', 'fx', 'inst', 'drum', 'mfx', 'mod', 'gen', 'racks', 'salida', 'superficies', 'refs'];
+const GUIA_ORDEN = ['inicio', 'arreglo', 'midi', 'audio', 'auto', 'mezcla', 'cadena', 'ana', 'fx', 'inst', 'drum', 'mfx', 'mod', 'gen', 'racks', 'salida', 'dusking', 'superficies', 'refs'];
 
 /* Formatea el rango de un parámetro tal y como lo entiende el mando */
 function guiaRango(p) {

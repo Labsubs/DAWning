@@ -72,8 +72,8 @@
    los encoders sólo lo confirma Lord Labsubs con la superficie delante.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { mcuDetectar, mcuEsSuya, mcuMandar, mcuSysex, mcuSoltar, mcuBuscar, mcuUsar, mcuElegir, mcuCanales, mcuEnBanco, mcuDispositivos, mcuMandos, mcuPot, mcuCerrarGesto, mcuEntrada, mcuCorto, mcuTextoValor, mcuLineas, mcuReloj, mcuPintar });
-Object.defineProperties(globalThis, { MCU_NO: { get: () => MCU_NO, enumerable: true, configurable: true }, MCU_AJ: { get: () => MCU_AJ, set: v => { MCU_AJ = v; }, enumerable: true, configurable: true }, MCU: { get: () => MCU, enumerable: true, configurable: true }, mcuConectada: { get: () => mcuConectada, enumerable: true, configurable: true }, MCU_BUSCANDO: { get: () => MCU_BUSCANDO, set: v => { MCU_BUSCANDO = v; }, enumerable: true, configurable: true }, mcuValor: { get: () => mcuValor, set: v => { mcuValor = v; }, enumerable: true, configurable: true }, mcuN01: { get: () => mcuN01, enumerable: true, configurable: true }, mcuPoner: { get: () => mcuPoner, set: v => { mcuPoner = v; }, enumerable: true, configurable: true }, mcuBoton: { get: () => mcuBoton, set: v => { mcuBoton = v; }, enumerable: true, configurable: true } });
+Object.assign(globalThis, { mcuDetectar, mcuEsSuya, mcuSoltar, mcuBuscar, mcuUsar, mcuElegir, mcuCanales, mcuEnBanco, mcuDispositivos, mcuMandos, mcuCerrarGesto, mcuEntrada, mcuCorto, mcuTextoValor, mcuLineas, mcuPintar });
+Object.defineProperties(globalThis, { MCU_AJ: { get: () => MCU_AJ, set: v => { MCU_AJ = v; }, enumerable: true, configurable: true }, MCU: { get: () => MCU, enumerable: true, configurable: true }, mcuConectada: { get: () => mcuConectada, enumerable: true, configurable: true }, mcuValor: { get: () => mcuValor, set: v => { mcuValor = v; }, enumerable: true, configurable: true }, mcuN01: { get: () => mcuN01, enumerable: true, configurable: true }, mcuPoner: { get: () => mcuPoner, set: v => { mcuPoner = v; }, enumerable: true, configurable: true }, mcuBoton: { get: () => mcuBoton, set: v => { mcuBoton = v; }, enumerable: true, configurable: true } });
 const MCU_SX = [0xF0, 0x00, 0x00, 0x66, 0x14];
 const MCU_NOTA = {
   rec: 0x00, solo: 0x08, mute: 0x10, sel: 0x18, vsel: 0x20,
@@ -197,8 +197,9 @@ addEventListener('beforeunload', () => mcuSoltar(true));
 
 /* ---------- qué hay en la superficie ---------- */
 /* Los VCA van con los retornos, en la vista AUX: los ocho faders de la
-   MCU no dan para tenerlos mezclados con las pistas. */
-function mcuCanales() { return MCU.vista === 'retornos' ? (P.returns || []).concat(P.vcas || []) : (P.tracks || []); }
+   MCU no dan para tenerlos mezclados con las pistas. Las pistas MIDI sin
+   audio no están: no hay nada que mezclar (`pistasConAudio`). */
+function mcuCanales() { return MCU.vista === 'retornos' ? (P.returns || []).concat(P.vcas || []) : pistasConAudio(); }
 function mcuBanco() {
   const cs = mcuCanales();
   MCU.b0 = clamp(MCU.b0, 0, Math.max(0, cs.length - MCU_N));

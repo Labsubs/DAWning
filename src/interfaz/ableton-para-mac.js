@@ -17,10 +17,10 @@
    Mac—, las dos entradas del menú, soltar un .als y el diálogo que fabrica el
    instalador (`ablInstalador`). */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { ablConocido, ablConectar, ablMensaje, ablTextoFallo, ablPedir, ablListo, ablConPlugins, exportarAAbletonDialogo, exportarAAbleton, ablFinder, ablInstalador, ablPintar, ablDialogo });
+Object.assign(globalThis, { ablConocido, ablConectar, ablTextoFallo, ablPedir, ablListo, ablConPlugins, exportarAAbletonDialogo, exportarAAbleton, ablInstalador, ablPintar, ablDialogo });
 Object.defineProperties(globalThis, { ABL: { get: () => ABL, enumerable: true, configurable: true }, ABL_VISTO: { get: () => ABL_VISTO, enumerable: true, configurable: true }, ablVivo: { get: () => ablVivo, enumerable: true, configurable: true }, importarDeAbleton: { get: () => importarDeAbleton, set: v => { importarDeAbleton = v; }, enumerable: true, configurable: true } });
 const ABL = {
-  PUERTO: 9913, VERSION: '1.12', COMMIT: 'c6c8be9e0660d9e75a3acecce43a13b0dbe0029c',
+  PUERTO: 9913, VERSION: '1.18', COMMIT: 'c6c8be9e0660d9e75a3acecce43a13b0dbe0029c',
   ws: null, est: null, conectando: null, esperas: new Map(), n: 0, binario: null, mirado: 0, sec: 'instalar'
 };
 const ABL_VISTO = 'dawning.abletonMac';
@@ -279,7 +279,11 @@ async function exportarAAbletonDialogo() {
   /* (PLUGINS A LIVE) con el programa de la 1.5 un instrumento de plugin
      suena en Live y no se renderiza; con uno anterior, sí. */
   const conPl = ablConPlugins(), nPl = dwpPlugins(P).length;
-  const nInst = P.tracks.filter(t => dwpSinClips(t) || (!conPl && t.type === 'midi' && dwpInstPlug(t))).length;
+  /* (1.15) Surgeon, Raids, Elemental, Trashpler y Drammar salen como instrumentos de Live: no se renderizan */
+  const instLive = ablDesde(1, 15), grabar = ablDesde(1, 17);
+  const suyo = t => instLive && t.type === 'midi' && t.inst && (['surgeon', 'raids', 'elemental', 'sampler', 'drammar'].includes(t.inst.type)
+    || (grabar && t.inst.type !== 'plugininst' && t.inst.type !== 'rackinst' && t.inst.type !== 'cvoltura'));
+  const nInst = P.tracks.filter(t => (dwpSinClips(t) && !suyo(t)) || (!conPl && t.type === 'midi' && dwpInstPlug(t))).length;
   const m = modal('Exportar a Ableton Live', `
     <div class="frow"><label>Audio de los instrumentos<div class="hint">Los instrumentos y efectos de DAWning no existen en Live</div></label>
       <select class="num" id="xdAudio" style="width:260px">
@@ -295,6 +299,7 @@ async function exportarAAbletonDialogo() {
       <input class="num" id="xdNombre" style="width:260px" value="${String(P.name || 'DAWning').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></div>
     <div class="note-box" id="expEstado">${nInst} ${T(nInst === 1 ? 'pista suena sin clips —una MIDI con instrumento o una Drum Aux—.' : 'pistas suenan sin clips —MIDI con instrumento o Drum Aux—.')}
       ${nPl ? T(conPl ? 'Los plugins VST3 y AU van con su estado; los CLAP no, porque Live no los carga.' : 'Los plugins no van: para llevarlos, vuelve a pasar el instalador de Ableton para Mac.') : ''}
+      ${P.tracks.some(suyo) ? T(grabar ? 'Los instrumentos de DAWning salen como instrumentos de Live: con sus mandos o grabados.' : 'Surgeon, Raids, Elemental, Trashpler y Drammar salen como instrumentos de Live.') : ''}
       ${T('El Mac pregunta después dónde guardar el proyecto de Live.')}</div>
     <div style="height:6px;background:var(--n1);border:1px solid var(--line);border-radius:2px;overflow:hidden;margin-top:-6px">
       <div id="expBarra" style="height:100%;width:0;background:var(--amber);transition:width .12s linear"></div>
@@ -326,7 +331,7 @@ async function exportarAAbleton(op) {
   };
   let r, x;
   try {
-    r = await dawprojectConstruir(Object.assign({ estado: t => estado(T(t)), barra, cancelado, sinPlugins: !ablConPlugins() }, op));   // (PLUGINS A LIVE) un programa anterior a la 1.5, no: DawVert se cae con ellos
+    r = await dawprojectConstruir(Object.assign({ estado: t => estado(T(t)), barra, cancelado, sinPlugins: !ablConPlugins(), nativosLive: ablDesde(1, 14), instLive: ablDesde(1, 15), grabarLive: ablDesde(1, 17) }, op));   // (PLUGINS A LIVE) un programa anterior a la 1.5, no: DawVert se cae con ellos
     if (!(await ablConectar(1500))) throw new Error(laiTL('Ableton para Mac no está funcionando en este ordenador'));
     const datos = await zipWrite(r.archivos).arrayBuffer();
     estado(T('Elige la carpeta en la ventana del Mac…'));
@@ -351,12 +356,17 @@ async function exportarAAbleton(op) {
     if (x.pluginsFuera) r.informe.push(['Plugins que no van a Live', x.pluginsFuera]);
     if (x.carriles) r.informe.push(['Carriles de parámetros de plugin que no van a Live', x.carriles]);
   }
+  /* (1.14) lo que sale aproximado al pasar los de DAWning a los de Live */
+  (x.avisos || []).forEach(a => r.informe.push([String(a), '']));
   if (e) {
     e.innerHTML = `<b>${T('Exportado')} «<span translate="no">${ablLimpio(donde)}</span>»</b> · ${r.pistas} ${T('pistas')}, ${r.clips} clips, ${x.muestras} ${T('muestras')}`
-      + (r.informe.length ? '<ul style="margin:6px 0 0 16px;padding:0">' + r.informe.map(([k, v]) => `<li>${T(k)}: <span translate="no">${ablLimpio(v)}</span></li>`).join('') + '</ul>' : '')
+      + (r.informe.length ? '<ul style="margin:6px 0 0 16px;padding:0">' + r.informe.map(([k, v]) => `<li>${ablLimpio(T(k))}${v === '' ? '' : `: <span translate="no">${ablLimpio(v)}</span>`}</li>`).join('') + '</ul>' : '')
       + `<div style="margin-top:8px"><button class="pill" data-ablfinder>${ABL_SO === 'windows' ? T('Mostrar en el Explorador') : ABL_FUERA ? T('Mostrar en el gestor de archivos') : T('Mostrar en el Finder')}</button></div>`;
     e.querySelector('[data-ablfinder]').onclick = () => ablFinder(x.ruta);
   }
+  /* AL TERMINAR, Exportar pasa a Hecho y cierra la ventana: el informe ya
+     está a la vista y no hay nada más que exportar. */
+  { const be = $('#expLanzar'); if (be) { be.textContent = T('Hecho'); be.onclick = closeModal; try { be.focus({ preventScroll: true }); } catch (e) { globalThis.calla?.(e) } } }
   toast(`${T('Exportado')} «${donde}»`, 5000);
 }
 /* (PLUGINS A LIVE) los textos nuevos, en inglés y en catalán. */

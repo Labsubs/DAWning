@@ -182,9 +182,27 @@ function engancharPico(ctx, fuente) {
   try {
     const n = nuevoWorklet(ctx, 'pico-proc',
       { numberOfInputs: 1, numberOfOutputs: 0, channelCount: 2, channelCountMode: 'explicit' });
-    const est = { l: 0, r: 0, nodo: n, ult: [0, 0], hueco: 0 };
+    const est = { l: 0, r: 0, nodo: n, ult: [0, 0], hueco: 0 }, pista = ctx.__nativo ? ctx._pista : null;
+    /* CON BLOQUES LARGOS (22-dic-2026) las lecturas llegan a ráfagas: a 4.096 y
+       48 kHz, las cinco de un bloque juntas cada 85 ms, y la barra se
+       encendía y caía a cero entre una y otra. Se ponen en fila, una cada
+       sesentavo de segundo, y `leerPico` las va sacando; si la fila se
+       acaba, la última se sostiene hasta `pausa` ms.
+       (26-dic-2026) Y CON EL ADELANTO DE MEZCLAR (100 ms o más), también: lo
+       de una pista que va por delante se enseña cuando suena, no antes. */
+    const blo = ctx.__nativo ? ctx.renderQuantumSize / ctx.sampleRate * 1000 : 0;
+    if (blo > 18) { est.fila = []; est.sale = 0; est.pausa = blo * 0.5 + 60; }
     n.port.onmessage = e => {
       const d = e.data; if (!d || d.length < 2) return;
+      const ad = pista != null && ctx.adelSeg > 0.06 ? ctx.adelantoDe(pista) * 1000 : 0;
+      if (ad && !est.fila) { est.fila = []; est.sale = 0; est.pausa = 80; }
+      if (est.fila) {
+        const ya = performance.now();
+        if (est.fila.length > 60) est.fila.splice(0, 40);          // sin repintar (ventana tapada) no crece
+        est.sale = Math.min(Math.max(ya, est.sale + 1000 / 60), ya + 2 * blo);
+        est.fila.push([d[0], d[1], est.sale + ad]);
+        return;
+      }
       if (d[0] > est.l) est.l = d[0];
       if (d[1] > est.r) est.r = d[1];
     };
@@ -565,7 +583,7 @@ class ContextoNativo {
          con lo siguiente que se guarde. Sólo de las pistas que siguen. */
       case 'costesPistas': {
         if (!P) break;
-        const vivas = new Set(); for (const t of (P.tracks || [])) vivas.add(String(t.id)); for (const t of (P.returns || [])) vivas.add(String(t.id));
+        const vivas = new Set(); for (const t of (P.tracks || [])) vivas.add(String(t.id)); for (const t of (P.returns || [])) vivas.add(String(t.id)); vivas.add('#maestro');
         /* (20-dic-2026) `v`: cómo lo mide el motor (2, con lo que tardan los
            plugins de la pista). Lo guardado de otra manera se tira. */
         const o = {}, ant = P.costesMotor || {}, v = m.v | 0;
@@ -607,7 +625,7 @@ class ContextoNativo {
      la tarjeta y el del sistema (−1,6 ppm, medido) lo sigue el mínimo solo.
      Si el motor salta (un bloque perdido), en medio segundo se adopta lo
      nuevo; la hora nunca vuelve atrás (`_ctUlt`). Y si el motor se para, el
-     tiempo también: como mucho una décima por delante de la última trama
+     tiempo también: como mucho un bloque y una décima por delante de la última trama
      que llegó. Parado, cerrado o al cambiar de estado, se vuelve a empezar
      (`_relojOlvida`). Sin «tiempo» todavía, como antes. */
   _relojAnota(f, p) {
@@ -621,7 +639,7 @@ class ContextoNativo {
   _ahora(p) {
     if (this._manual || this._estado !== 'running') return this._f / this.sampleRate;
     let t;
-    if (this._rd != null) t = Math.min((p - this._rd) / 1000, this._f / this.sampleRate + 0.1);
+    if (this._rd != null) t = Math.min((p - this._rd) / 1000, (this._f + this.renderQuantumSize) / this.sampleRate + 0.1);
     else t = (this._f + Math.max(0, Math.min((p - this._ft) / 1000 * this.sampleRate, 1.5 * this.renderQuantumSize))) / this.sampleRate;
     if (t < this._ctUlt) t = this._ctUlt;
     return (this._ctUlt = t);
@@ -648,7 +666,8 @@ class ContextoNativo {
     this._directas = k;
     this._enviar({ o: 'directas', l });
   }
-  adelantoDe(id) { return this.adelSeg && this.adelantadas.has(id) ? this.adelSeg : 0; }
+  /* El canal del máster no tiene id: su cadena es `#maestro` (reparto.js). */
+  adelantoDe(id) { if (id == null) id = '#maestro'; return this.adelSeg && this.adelantadas.has(id) ? this.adelSeg : 0; }
   /* (19-dic-2026) LA SALIDA CALLADA del motor (hilo.js), para EL PLAY DE
      CALENTAR (reloj-del-planificador.js): con `on`, el aparato en silencio;
      sin él, ya, o con `max` (ms) cuando se apague lo que sale. `callado`,
@@ -838,7 +857,11 @@ async function abrirContextoNativo() {
   c.motorInfo = ab;
   if (ab.nucleos) NAT_NUCLEOS = ab.nucleos;
   const fallo = c._llega.bind(c);
-  c._llega = m => { if (m && m.t === 'fallo') { toast(T('Motor nativo: ') + m.e, 8000); return; } fallo(m); };
+  c._llega = m => {
+    if (m && m.t === 'fallo') { toast(T('Motor nativo: ') + m.e, 8000); if (m.caido) reabrirAudio('caido', c); return; }
+    if (m && m.t === 'aparatoPerdido') { reabrirAudio(m.por, c, m.aparato); return; }      // (26-dic-2026) ver EL AUDIO, OTRA VEZ
+    fallo(m);
+  };
   return c;
 }
 /* (6f) LAS PISTAS EN DIRECTO, para el procesado anticipado: las armadas y

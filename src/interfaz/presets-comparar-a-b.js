@@ -1,6 +1,6 @@
 /* ============================ PRESETS · COMPARAR A/B ============================ */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { abSinInstancia, abParamsPara, abVolcar, abCambiar, abCopiar, abQuedar, abItems, abBoton });
+Object.assign(globalThis, { abSinInstancia, abParamsPara, abCambiar, abCopiar, abQuedar, abItems, abBoton });
 Object.defineProperties(globalThis, { abCabe: { get: () => abCabe, enumerable: true, configurable: true } });
 /* ============================================================================
    PRESETS · COMPARAR A/B

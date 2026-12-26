@@ -79,7 +79,22 @@
    <p>Cada clip de audio tiene fundido de entrada y de salida, y se editan en el <b>propio clip</b>, en el arreglo: al pasar por encima o con el clip seleccionado salen dos <b>tiradores</b> en las esquinas de arriba de la onda. El de la izquierda alarga el fundido de entrada y el de la derecha el de salida; mientras se arrastran dicen cuánto duran, en milisegundos, y van sin rejilla, para poder hacer uno de pocos milisegundos. Un <b>doble clic</b> en un tirador quita su fundido. Cada fundido cabe en lo que deja el otro. También se editan en el editor de audio, con las cifras o arrastrando sobre la onda.</p>
    <p><b>Auto</b> crea un fundido cruzado cuando dos clips se solapan y lo quita cuando dejan de solaparse; los fundidos puestos a mano se quedan como están al mover los clips, salvo en los bordes que se solapan, donde manda el cruzado. <b>Fundir</b> enlaza el clip con los contiguos.</p>
    <p>Si los dos clips sólo se tocan, <b>Fundir</b> los solapa medio compás sin mover el audio de su sitio: cada uno crece hacia el otro con lo que tenía escondido —el primero, el audio que sigue a su final; el segundo, el que precede a su principio—. Si a uno no le queda audio por ese lado, pone el solape el otro. Un clip en bucle no crece hacia atrás, porque correría todas sus vueltas.</p>
-   <p>Los fundidos son del <b>clip</b>, no del momento en que empieza a sonar: si arrancas a mitad de un fundido cruzado, oyes cada clip al nivel que le toca en ese punto, y pasado el fundido el segundo suena entero. Una pista reproduce hasta <b>ocho</b> fragmentos a la vez, así que tres clips solapados suenan los tres. El fundido es de igual potencia, pensado para dos materiales distintos: entre dos trozos del MISMO audio, bien alineados, el centro del fundido suena algo más fuerte.</p>
+   <p>Los fundidos son del <b>clip</b>, no del momento en que empieza a sonar: si arrancas a mitad de un fundido cruzado, oyes cada clip al nivel que le toca en ese punto, y pasado el fundido el segundo suena entero. Una pista reproduce hasta <b>ocho</b> fragmentos a la vez, así que tres clips solapados suenan los tres.</p>
+   <h3>Las curvas</h3>
+   <p>La onda se dibuja con sus fundidos puestos, y encima va la <b>curva</b> de cada uno, la misma que suena. Hay cuatro, y se eligen con el <b>botón derecho</b> sobre el tirador, dentro del fundido o en el cruce, o con el botón que hay delante de cada cifra en el editor de audio:</p>
+   <ul>
+     <li><b>Igual potencia</b> — la de fábrica. Es la que mantiene el nivel entre dos materiales distintos. Entre dos trozos del MISMO audio, bien alineados, el centro del cruce suena algo más fuerte.</li>
+     <li><b>Lineal</b> — una recta. Entre dos trozos del mismo audio, o dos tomas casi iguales, el nivel no se mueve.</li>
+     <li><b>En S</b> — como la lineal, pero empieza y acaba despacio.</li>
+     <li><b>Exponencial</b> — baja deprisa y deja una cola larga. Va bien en un final; en un cruce, el centro queda más bajo.</li>
+   </ul>
+   <h3>El cruce</h3>
+   <p>Donde dos clips de audio de una pista se pisan se ven <b>las dos ondas</b>, cada una con el color de su clip —si es el mismo, la del que entra va más clara—, las dos curvas y, si cabe, lo que dura el cruce. El <b>botón derecho</b> ahí añade al menú del clip:</p>
+   <ul>
+     <li><b>Curva del cruce</b> — la misma para el clip que se va y para el que entra. Se conserva al mover los clips mientras sigan cruzados.</li>
+     <li><b>Escuchar el cruce</b> — suena desde un compás antes hasta un compás después, con toda la mezcla, y el cabezal vuelve a donde estaba. Si el bucle del transporte acaba en medio, se aparta mientras dura.</li>
+     <li><b>Quitar el cruce</b> — el primer clip acaba donde empieza el segundo. Ninguno de los dos se mueve.</li>
+   </ul>
    <h3>Menú contextual</h3>
    <p>Clic derecho sobre un clip: cortar, copiar, pegar en el cursor, dividir en el cursor, silenciar, duplicar, <b>consolidar</b>, renombrar, <b>color</b>, activar o desactivar el bucle del clip, <b>Repetición = longitud actual</b>, <b>Definir bucle de transporte aquí</b>, agrupar o desagrupar, sus <b>tomas</b> si las tiene, y eliminar. Con varios clips seleccionados, las acciones se aplican a todos.</p>
    <p>Un clip lleva el <b>color de su pista</b> y lo sigue: si cambias el de la pista, cambian con él. <b>Color</b> le da uno propio, que se queda aunque la pista cambie; <b>El de la pista</b> se lo devuelve. Vale igual para los clips del Lanzador, y el editor MIDI lo lleva también.</p>
@@ -237,10 +252,12 @@
    </ul>
    <h3>Grabar en un hueco</h3>
    <p>Cada columna lleva al pie, junto a su ■, el <b>●</b> que <b>arma</b> la pista para grabar. Es el mismo botón que el de la cabecera del arreglo y el de la tira del mezclador —armarla en un sitio la arma en los tres— y, armada, se enciende en rojo. Con varias pistas elegidas, arma o desarma todas.</p>
+   <p>A su izquierda están <b>M</b>, que silencia la pista, y <b>S</b>, que la pone en solo: también son los mismos botones de la cabecera y de la tira, y se encienden en los tres sitios a la vez. <kbd>⇧</kbd>-clic en <b>S</b> deja sólo ese solo, o los quita todos. Silenciar una pista no para sus clips: siguen corriendo y vuelven a oírse en su sitio al quitar el silencio.</p>
    <p>En una pista <b>armada</b>, los huecos vacíos llevan un <b>●</b> en vez del ■: pulsarlo graba en ese hueco. La toma empieza en el punto siguiente de la rejilla de lanzamiento —con el transporte parado, lo arranca— y desde ahí la pista es del Lanzador, con su arreglo callado. El hueco se pone en rojo mientras graba. Pulsar el ● otra vez acaba la toma en el punto siguiente de la rejilla, y el clip, en bucle, <b>sigue sonando</b> desde ahí; lanzar otro clip de la pista, pararla, lanzar una escena o parar el transporte también la acaban, y entonces no suena.</p>
    <ul>
      <li>En una pista <b>MIDI</b> se graba lo que le llega —un teclado, los pads del Push—, sin cuantizar. Un golpe un poco antes del principio cuenta desde el principio.</li>
      <li>En una pista de <b>audio</b> se graba su entrada, con la misma compensación de latencia que al grabar al arreglo; el clip sale con flux, al tempo de cuando se grabó. Los primeros milisegundos de la primera vuelta no suenan: el audio llega con la latencia.</li>
+     <li>En una <b>Drum Aux</b> se graba su pad, y en un <b>grupo</b>, lo que le llega de sus pistas. Al empezar la toma, la escucha pasa a <b>ENTRADA</b>; al acabarla, a <b>CLIPS</b>, para que suene el clip y no las dos cosas a la vez.</li>
      <li>El clip dura lo que se grabó, de punto a punto de la rejilla. Grabar al arreglo y grabar en un hueco no van a la vez. Un clip grabado se deshace con <kbd>⌘Z</kbd>.</li>
    </ul>
    <h3>Sobregrabar y tomas por vuelta</h3>
@@ -258,7 +275,7 @@
    <div class="gnota">Lo que <b>suena</b> no se guarda: al abrir un proyecto, todo empieza en el arreglo. Se guardan los clips, las escenas y la cuantización. La exportación renderiza el <b>arreglo</b>: lo que quieras exportar del Lanzador, grábalo antes en él.</div>
    <div class="gnota">Con la cuantización en <b>Ninguna</b> o en una figura corta, el clip que sale puede dejar sonar las notas MIDI que ya iban de camino, un tercio de segundo como mucho. El audio se corta en su punto.</div>
    <h3>El Lanzador en su propia ventana</h3>
-   <p>Desde el menú <b>Ver</b>, el Lanzador se puede sacar a una ventana suelta, como el mezclador: <b>Lanzador en ventana propia…</b> —una ventana del sistema, que se maximiza, se lleva al segundo monitor y tiene <b>PANTALLA COMPLETA</b> en su barrita— o <b>Lanzador en ventana flotante…</b>, pequeña y siempre encima. La misma entrada del menú lo devuelve, y también el botón <b>DEVOLVER</b> o cerrar la ventana.</p>
+   <p>Desde el menú <b>Ventana</b>, el Lanzador se puede sacar a una ventana suelta, como el mezclador: <b>Lanzador en ventana propia…</b> —una ventana del sistema, que se maximiza, se lleva al segundo monitor y tiene <b>PANTALLA COMPLETA</b> en su barrita— o <b>Lanzador en ventana flotante…</b>, pequeña y siempre encima. La misma entrada del menú lo devuelve, y también el botón <b>DEVOLVER</b> o cerrar la ventana.</p>
    <p>Es <b>el mismo Lanzador</b> mudado de ventana: lanzar, arrastrar clips y audios, el botón derecho y el teclado funcionan allí igual. Mientras está fuera, la ventana principal se queda en el arreglo y <kbd>Tab</kbd> se lo salta; pedir el Lanzador lleva el foco a su ventana.</p>
    <ul>
      <li><b>Lo que hace un gesto depende de dónde lo hiciste.</b> Con el Lanzador fuera, lo que pasa «con el Lanzador delante» —<kbd>⌘C</kbd>, <kbd>⌘X</kbd>, <kbd>⌘V</kbd>, <kbd>⌘D</kbd> y <kbd>⌘A</kbd> sobre sus clips, grabar al arreglo con ● sin pistas armadas, y Volcar a clip, que va a un hueco— vale si lo último que tocaste fue su ventana. Un clic en el arreglo de la ventana principal lo devuelve todo al arreglo.</li>

@@ -42,7 +42,7 @@ function spsPanel(dev, apply) {
   const sect = title => { const s = el('div', 'sect'); s.appendChild(el('div', 'stitle', title)); return s; };
   const push = () => H.push();
   const commit = () => { apply('pads', pads); };
-  const tocar = n => { const inst = instConPads('spsdrums'); if (inst && inst.preview) inst.preview(n); };
+  const tocar = n => { const inst = instConPads('spsdrums', dev); if (inst && inst.preview) inst.preview(n); };
 
   // ---- rejilla de pads: la pista 1 abajo a la izquierda, la 16 arriba a la derecha ----
   const s1 = sect('PADS');

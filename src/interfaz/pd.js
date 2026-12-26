@@ -1144,7 +1144,7 @@ function eqlVisor(dev, apply) {
     poner('q' + i, Math.round(q * Math.pow(2, -Math.sign(ev.deltaY) / 6) * 100) / 100);
   };
   caja.appendChild(cv);
-  return caja;
+  return ESPBANDAS.poner(caja, cv, dev);
 }
 /* LOS COLORES DE LAS BANDAS: uno por banda, como en los ecualizadores de
    FabFilter, para saber de un vistazo qué curva es de quién. Salen de tokens

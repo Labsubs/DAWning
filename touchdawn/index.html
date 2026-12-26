@@ -63,13 +63,15 @@ input{font:inherit}
 .marca svg{width:24px;height:24px}
 .marca b{font:600 15px/1 var(--sans);letter-spacing:.01em}
 .marca b i{font-style:normal;color:var(--amber-tx)}
-.tbtn{width:44px;height:36px;border:1px solid var(--line);border-radius:4px;
-  background:linear-gradient(180deg,var(--n4),var(--n2));display:grid;place-items:center;color:var(--ink-dim);
-  box-shadow:0 1px 2px var(--sombra-2);padding:0;touch-action:manipulation}
-.tbtn:active{transform:translateY(1px)}
+.tbtn{width:44px;height:38px;border:1px solid var(--n4);border-radius:999px;background:transparent;
+  color:var(--ink-dim);display:grid;place-items:center;flex:none;padding:0;touch-action:manipulation;transition:color .15s,border-color .15s,background-color .15s}
+/* El transporte, como el de DAWning: píldoras de filete, sin relieve ni halo, con
+   Reproducir en ámbar; encendidas, relleno plano (22-dic-2026). */
+.tbtn:active{color:var(--ink);border-color:var(--ink-dim)}
 .tbtn svg{width:15px;height:15px;fill:currentColor}
-.tbtn.on{color:var(--sobre-acento);background:linear-gradient(180deg,var(--amber-hi),var(--amber));border-color:var(--amber-lo);box-shadow:0 0 12px var(--glow-amber)}
-.tbtn.rec.on{background:linear-gradient(180deg,var(--red-hi),var(--red));border-color:var(--red-lo);box-shadow:0 0 12px var(--glow-red)}
+#bPlay:not(.on){color:var(--amber-tx);border-color:var(--amber)}
+.tbtn.on{color:var(--sobre-acento);background:var(--amber);border-color:var(--amber)}
+.tbtn.rec.on{background:var(--red);border-color:var(--red)}
 #pos{font:600 21px/1 var(--mono);letter-spacing:.06em;color:var(--amber-tx);text-shadow:0 0 9px var(--glow-amber);
   background:var(--panel-lo);border:1px solid var(--bisel);border-radius:3px;padding:7px 10px;min-width:118px;text-align:center}
 #bpm{font:600 15px/1 var(--mono);color:var(--ink);background:var(--panel-lo);border:1px solid var(--bisel);
@@ -112,9 +114,9 @@ main{flex:1;min-height:0;position:relative}
   font:600 11px/1 var(--sans);color:var(--n9);border-bottom:1px solid var(--line-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tira.sel .nm{box-shadow:inset 0 -2px 0 var(--amber)}
 .tira.mst .nm{color:var(--amber);letter-spacing:.08em}
-.tira .panz{flex:none;display:flex;flex-direction:column;align-items:center;padding:6px 0 2px}
+.tira .panz{flex:none;display:flex;flex-direction:column;align-items:center;padding:6px 0 2px;border-top:1px solid var(--line-soft)}
 .tira .val{font:500 10px/1 var(--mono);color:var(--ink-faint);height:12px;margin-top:2px;white-space:nowrap}
-.tira .bots{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 6px}
+.tira .bots{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px 6px 8px}
 .mb{height:30px;border:1px solid var(--line);border-radius:4px;background:linear-gradient(180deg,var(--n4),var(--n2));
   color:var(--ink-dim);font:700 11px/1 var(--sans);padding:0;touch-action:manipulation}
 .mb.m.on{background:var(--amber);color:var(--sobre-acento);border-color:var(--amber-lo)}
@@ -348,6 +350,65 @@ main{flex:1;min-height:0;position:relative}
 #vTocar.conpads #teclado{display:none}
 #vTocar.conpads #pads{display:grid}
 
+/* ---------- DUSKING ----------
+   El disco que está abierto en DUSKing: los temas, la línea de tiempo y los
+   medidores. En el iPad, los tres a la vez; en el iPhone, de uno en uno. */
+.solo-dusk{display:none}
+body.endusk .solo-dusk{display:grid}
+body.endusk .sin-dusk{display:none}
+#vDusk{flex-direction:column}
+.dkcab{display:flex;align-items:center;gap:8px;padding:6px 10px;flex:none;background:var(--n1);border-bottom:1px solid var(--line-soft);min-height:46px}
+.dktit{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 14px/1.2 var(--sans);color:var(--n9)}
+.dktit span{font-weight:400;color:var(--ink-dim);margin-left:8px}
+.dktema{font:500 12px/1 var(--mono);color:var(--ink-dim);white-space:nowrap;flex:none}
+.dksub{display:none}
+.dkcab .pill,.dkbarra .pill,.dksub .pill{padding:9px 11px}
+.dkoir{display:flex;gap:5px;flex:none}
+.dkcuerpo{flex:1;min-height:0;display:grid;grid-template:"temas med" minmax(0,1fr) "linea linea" minmax(170px,29%) / minmax(150px,20%) minmax(0,1fr);gap:1px;background:var(--bisel)}
+.dkp{background:var(--panel);min-width:0;min-height:0;display:flex;flex-direction:column;position:relative}
+.dkp.temas{grid-area:temas}
+.dkp.med{grid-area:med}
+.dkp.linea{grid-area:linea}
+.dkf{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:9px;padding:7px 10px 7px 9px}
+#dkTemas{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.dkf{position:relative;width:100%;min-height:50px;border:0;border-bottom:1px solid var(--line-soft);background:none;text-align:left;touch-action:manipulation;overflow:hidden}
+.dkf>*{position:relative}
+.dkf .av{position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:left;transform:scaleX(0);background:var(--c);opacity:.2;pointer-events:none}
+.dkf.on{background:var(--n4);box-shadow:inset 3px 0 0 var(--amber)}
+.dkf .nu{width:32px;height:32px;margin:auto;display:grid;place-items:center;border-radius:50%;border:1px solid var(--c);color:var(--ink);font:600 12px/1 var(--mono)}
+.dkf.suena .nu{background:var(--c);color:var(--sobre-pista)}
+.dkf .no{min-width:0}
+.dkf .no b{font:600 13.5px/1.25 var(--sans);color:var(--n9);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.dkf .no small{display:block;margin-top:2px;font:400 10.5px/1.25 var(--sans);color:var(--red-hi)}
+.dkf .no small[hidden]{display:none}
+.dkbarra{display:flex;align-items:center;gap:5px;padding:5px 8px;flex:none;background:var(--n1);border-bottom:1px solid var(--line-soft)}
+.dkbarra .der{margin-left:auto;display:flex;gap:5px;align-items:center}
+.dkbarra .rot{white-space:nowrap}
+.dkref{font:500 11px/1 var(--sans);color:var(--ink-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.dkg{flex:1;min-height:0;display:grid;gap:1px;background:var(--bisel);
+  grid-template:"esp est" minmax(0,1fr) "esp son" minmax(0,1fr) "niv niv" 108px "num num" 48px / minmax(0,5fr) minmax(0,3fr)}
+.dkm.esp{display:flex;flex-direction:column}
+.dkm.esp .liz{flex:1;position:relative;min-height:0}
+.dkvis{border-top:1px solid var(--line-soft)}
+.dkvis[hidden]{display:none}
+@media (orientation:portrait){.dkg{grid-template:"esp esp" minmax(0,1.5fr) "niv niv" 112px "est son" minmax(0,1fr) "num num" 50px / minmax(0,2fr) minmax(0,3fr)}}
+.dkm{position:relative;background:var(--n0);min-width:0;min-height:0;overflow:hidden}
+.dkm canvas,#dkLin canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.dkm>.rot{position:absolute;left:8px;top:7px;pointer-events:none}
+.dkm.esp{grid-area:esp}.dkm.est{grid-area:est}.dkm.son{grid-area:son}
+.dkm.niv{grid-area:niv;display:flex;flex-direction:column}
+.dkm.niv .liz{flex:1;position:relative;min-height:0}
+.dkesc{display:flex;flex:none;background:var(--n1)}
+.dkesc button{flex:1;height:30px;border:0;border-bottom:2px solid transparent;background:none;font:500 11px/1 var(--sans);color:var(--ink-dim);padding:0;touch-action:manipulation;white-space:nowrap}
+.dkesc button.on{color:var(--n9);border-bottom-color:var(--amber)}
+.dknum{grid-area:num;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px}
+.dknum div{background:var(--n1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0}
+.dknum b{font:600 16px/1 var(--mono);color:var(--n9)}
+.dknum .rot{letter-spacing:.06em;white-space:nowrap}
+.dknum b[data-c=bien]{color:var(--verde)}.dknum b[data-c=pasa]{color:var(--aviso)}.dknum b[data-c=mal]{color:var(--red-hi)}
+#dkLin{flex:1;min-height:0;position:relative;overflow:hidden;background:var(--n0);touch-action:none}
+#dkLin i{position:absolute;left:0;top:0;width:2px;margin-left:-1px;background:var(--n9);pointer-events:none;will-change:transform;box-shadow:0 0 4px var(--n0)}
+
 /* ---------- AJUSTES ---------- */
 #vAjustes{overflow:auto;-webkit-overflow-scrolling:touch}
 .ajustes{max-width:760px;margin:0 auto;padding:14px 14px 40px;width:100%}
@@ -384,13 +445,58 @@ kbd{font:500 11px/1 var(--mono);background:var(--n3);border:1px solid var(--line
   #bpmSec{display:none}
   body{flex-direction:column}
   #tabs{order:3;border-top:1px solid var(--bisel);border-bottom:none;padding-bottom:calc(8px + var(--seg-b));justify-content:space-between}
-  #tabs .pill{min-width:0;flex:1;padding:10px 4px;font-size:11px}
+  #tabs{gap:4px;padding-left:calc(6px + var(--seg-l));padding-right:calc(6px + var(--seg-r))}
+  #tabs .pill{min-width:0;flex:1 1 auto;padding:10px 2px;font-size:10.5px}
   main{order:2}
   .mando{width:38px;height:38px}
   .celda .mando{width:46px;height:46px}
 }
 @media (max-width:760px) and (orientation:landscape){
   #top{min-height:44px} .sec{min-height:44px}
+}
+/* Con poca altura (un iPhone tumbado) los botones de debajo del fader no se cortan: encoge el fader. */
+@media (max-height:460px){
+  .tira .fadz{min-height:60px;padding-top:4px}
+  .tira .vol{padding:0 0 4px}
+  .tira .panz{padding:3px 0 0;height:36px!important}
+  .tira .panz .mando{width:32px;height:32px}
+  .tira .panz .val{display:none}
+  .tira .bots{padding:3px 6px 5px}
+}
+/* DUSKing en el iPhone: un panel cada vez, y lo que se oye debajo del título. */
+@media (max-width:760px),(max-height:460px){
+  .dksub{display:flex;gap:5px;padding:6px 8px;flex:none;background:var(--n1);border-bottom:1px solid var(--line-soft)}
+  .dksub .pill{flex:1;min-width:0}
+  .dkcuerpo{display:flex;flex-direction:column}
+  .dkp{display:none;flex:1}
+  .dkcuerpo[data-p=temas] .temas,.dkcuerpo[data-p=linea] .linea,.dkcuerpo[data-p=med] .med{display:flex}
+}
+@media (max-width:760px){
+  body.endusk .marca,body.endusk #estadoTxt{display:none}
+  body.endusk #bLoop{display:grid}
+  body.endusk .tbtn{width:40px}
+  body.endusk #top .sec{padding:0 8px}
+  body.endusk #pos{font-size:16px;min-width:88px;padding:7px 6px}
+  .dkcab{flex-wrap:wrap;gap:6px 8px}
+  .dkoir{width:100%}
+  .dkvis{overflow-x:auto;scrollbar-width:none}
+  .dkvis::-webkit-scrollbar{height:0}
+  .dkvis button{flex:1 0 auto;padding:0 8px}
+  .dkoir .pill{flex:1;min-width:0;padding:9px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media (max-height:460px){
+  /* Lo que se oye y los tres paneles, en una sola fila: el alto es para los dibujos. */
+  #vDusk.on{display:grid;grid-template:auto minmax(0,1fr) / minmax(0,1fr) auto}
+  .dkcab{grid-area:1/2;min-height:0;padding:4px 8px 4px 3px}
+  .dktit,.dktema{display:none}
+  .dksub{grid-area:1/1;padding:4px 2px 4px 8px}
+  .dkcuerpo{grid-area:2/1/3/3}
+  .dkvis{overflow-x:auto;scrollbar-width:none}
+  .dkvis::-webkit-scrollbar{height:0}
+  .dkvis button{flex:1 0 auto;padding:0 8px}
+  .dkesc button{height:26px}
+  .dkg{grid-template:"esp est son" minmax(0,1fr) "esp niv niv" 86px "esp num num" 34px / minmax(0,9fr) minmax(0,3fr) minmax(0,6fr)}
+  .dknum b{font-size:13px}.dknum .rot{font-size:7px;letter-spacing:0}
 }
 </style>
 </head>
@@ -413,14 +519,16 @@ kbd{font:500 11px/1 var(--mono);background:var(--n3);border:1px solid var(--line
     <b>Touch<i>DAWn</i></b>
   </div>
   <div class="sec">
+    <button class="tbtn solo-dusk" data-a="ant" aria-label="Al tema anterior"><svg viewBox="0 0 24 24"><path d="M6 5h3v14H6zM20 5v14L9 12z"/></svg></button>
     <button class="tbtn" data-a="stop" aria-label="Parar"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/></svg></button>
     <button class="tbtn" data-a="play" id="bPlay" aria-label="Reproducir"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg></button>
-    <button class="tbtn rec" data-a="rec" id="bRec" aria-label="Grabar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg></button>
+    <button class="tbtn solo-dusk" data-a="sig" aria-label="Al tema siguiente"><svg viewBox="0 0 24 24"><path d="M15 5h3v14h-3zM4 5v14l11-7z"/></svg></button>
+    <button class="tbtn rec sin-dusk" data-a="rec" id="bRec" aria-label="Grabar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg></button>
     <button class="tbtn solo-ancho" data-a="loop" id="bLoop" aria-label="Bucle"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
-    <button class="tbtn solo-ancho" data-a="metro" id="bMet" aria-label="Metrónomo"><svg viewBox="0 0 24 24"><path d="M12 2l5 18H7zM4 21h16v2H4z"/></svg></button>
+    <button class="tbtn solo-ancho sin-dusk" data-a="metro" id="bMet" aria-label="Metrónomo"><svg viewBox="0 0 24 24"><path d="M12 2l5 18H7zM4 21h16v2H4z"/></svg></button>
   </div>
   <div class="sec"><div id="pos">1.1.1</div></div>
-  <div class="sec" id="bpmSec"><span class="rot">BPM</span><div id="bpm">—</div></div>
+  <div class="sec sin-dusk" id="bpmSec"><span class="rot">BPM</span><div id="bpm">—</div></div>
   <div class="sec hueco"></div>
   <div class="sec" id="estado" role="button" tabindex="0"><span class="luz"></span><span id="estadoTxt">Sin conectar</span></div>
 </header>
@@ -430,6 +538,7 @@ kbd{font:500 11px/1 var(--mono);background:var(--n3);border:1px solid var(--line
   <button class="pill" data-v="vLanz" data-i="Lanzador">Lanzador</button>
   <button class="pill" data-v="vDev" data-i="Dispositivo">Dispositivo</button>
   <button class="pill" data-v="vTocar" data-i="Tocar">Tocar</button>
+  <button class="pill" data-v="vDusk" disabled>DUSKing</button>
   <button class="pill" data-v="vAjustes" data-i="Conexión">Conexión</button>
 </nav>
 
@@ -469,6 +578,50 @@ kbd{font:500 11px/1 var(--mono);background:var(--n3);border:1px solid var(--line
     <div id="pads"></div>
   </section>
 
+  <section class="vista" id="vDusk">
+    <div class="dkcab">
+      <div class="dktit"><b id="dkTit"></b><span id="dkArt"></span></div>
+      <div class="dktema" id="dkTema"></div>
+      <div class="dkoir">
+        <button class="pill" data-oir="mono" data-i="Mono">Mono</button>
+        <button class="pill" data-oir="atenuar" data-i="Atenuar">Atenuar</button>
+        <button class="pill" data-oir="sinEfectos" data-i="Sin efectos">Sin efectos</button>
+        <button class="pill" data-oir="igualar" data-i="Igualar nivel">Igualar nivel</button>
+      </div>
+    </div>
+    <div class="dksub">
+      <button class="pill" data-panel="temas" data-i="Temas">Temas</button>
+      <button class="pill" data-panel="linea" data-i="Línea de tiempo">Línea de tiempo</button>
+      <button class="pill" data-panel="med" data-i="Medidores">Medidores</button>
+    </div>
+    <div class="dkcuerpo" id="dkCuerpo" data-p="temas">
+      <div class="dkp temas">
+        <div id="dkTemas"></div>
+      </div>
+      <div class="dkp med">
+        <div class="dkbarra">
+          <button class="pill" data-fuente="master" data-i="Máster">Máster</button>
+          <button class="pill" data-fuente="tema" data-i="Tema">Tema</button>
+          <button class="pill" data-fuente="ref" data-i="Referencia">Referencia</button>
+          <span class="dkref" id="dkRef"></span>
+          <div class="der"><button class="pill" id="dkReini" data-i="Reiniciar">Reiniciar</button></div>
+        </div>
+        <div class="dkg">
+          <div class="dkm esp"><div class="liz"><canvas id="dkEsp"></canvas></div><div class="dkesc dkvis" id="dkVis"></div><span class="rot" id="dkEspRot"></span></div>
+          <div class="dkm niv"><div class="dkesc" id="dkEsc"></div><div class="liz"><canvas id="dkNiv"></canvas></div></div>
+          <div class="dkm est"><canvas id="dkEst"></canvas><span class="rot" data-i="Estéreo">Estéreo</span></div>
+          <div class="dkm son"><canvas id="dkSon"></canvas><span class="rot" data-i="Sonoridad · 60 s">Sonoridad · 60 s</span></div>
+          <div class="dknum" id="dkNum"></div>
+        </div>
+      </div>
+      <div class="dkp linea">
+        <div class="dkbarra"><span class="rot" data-i="Línea de tiempo">Línea de tiempo</span>
+          <div class="der"><button class="pill" id="dkVerTema" data-i="Ver el tema">Ver el tema</button><button class="pill" id="dkVerTodo" data-i="Todo el disco">Todo el disco</button></div></div>
+        <div id="dkLin"><canvas id="dkCv"></canvas><i id="dkCab"></i><i id="dkCab2"></i></div>
+      </div>
+    </div>
+  </section>
+
   <section class="vista" id="vAjustes"><div class="ajustes" id="ajustes"></div></section>
 </main>
 <div id="aviso" role="status" aria-live="polite"></div>
@@ -484,7 +637,7 @@ kbd{font:500 11px/1 var(--mono);background:var(--n3);border:1px solid var(--line
      2. LAS CONEXIONES: WIFI (WebRTC, directo por la red de casa; la señal de
         arranque pasa por /api/senal) y MIDI (Web MIDI, hablando Mackie Control,
         que DAWning ya entiende).
-     3. LAS VISTAS: Mezclador, Lanzador, Dispositivo, Tocar y Conexión.
+     3. LAS VISTAS: Mezclador, Lanzador, Dispositivo, Tocar, DUSKing y Conexión.
    Lo que se toca va por `enviar(orden)`, que traduce a lo que hable la conexión.
    ============================================================================= */
 
@@ -545,6 +698,7 @@ function aplicarIdioma(i) {
   if (i && i !== IDIOMA) { IDIOMA = i; try { localStorage.setItem('touchdawn.idioma', i); } catch (e) { } }
   document.documentElement.lang = IDIOMA;
   document.querySelectorAll('[data-i]').forEach(e => { e.textContent = T(e.dataset.i); });
+  document.querySelectorAll('.solo-dusk').forEach(e => { e.setAttribute('aria-label', T(e.dataset.a === 'ant' ? 'Al tema anterior' : 'Al tema siguiente')); });
   pintarAjustes(); pintarTodo();
 }
 
@@ -563,7 +717,8 @@ const S = {
   transp: { play: 0, rec: 0, loop: 0, met: 0, pos: '1.1.1', bpm: '' },
   lanz: null,            // {escenas: [n], pistas: [{id, n, col, slots: [{n, col, e, f} | null]}]}
   dev: null,             // {canal, lista: [{id, n, on, fam}], sel, mandos: [{k, n, sec, v, txt, bip}]}
-  tocar: ''              // la pista que toca el teclado
+  tocar: '',             // la pista que toca el teclado
+  dusk: null             // el disco de DUSKing (ver DUSKING); null, no se sabe
 };
 const TOCANDO = new Set();      // lo que tiene un dedo encima: no se pinta lo que llega
 
@@ -572,7 +727,7 @@ function estado(e, txt) {
   const x = $('#estado');
   x.classList.toggle('ok', e === 'ok'); x.classList.toggle('busca', e === 'busca');
   $('#estadoTxt').textContent = txt || (e === 'ok' ? T('Conectado') : e === 'busca' ? T('Buscando a DAWning…') : T('Sin conectar'));
-  pintarAjustes(); pintarTodo();
+  DUSK.pestanas(); pintarAjustes(); pintarTodo();
   luzPantalla();
 }
 
@@ -738,6 +893,7 @@ function wifiCanal(dc) {
     W.dc = dc; W.vivo = performance.now();
     estado('ok', T('Conectado a DAWning'));
     dc.send(JSON.stringify({ t: 'hola', app: 'TouchDAWn', v: 1, ancho: innerWidth, alto: innerHeight }));
+    dc.send(JSON.stringify({ t: 'ver', v: VISTA }));
   };
   dc.onmessage = e => { W.vivo = performance.now(); try { recibir(JSON.parse(e.data)); } catch (er) { } };
   dc.onclose = () => { if (W.dc === dc) wifiPerdida(); };
@@ -782,6 +938,7 @@ function recibir(m) {
       break;
     case 'tema':
       Object.entries(m.vars || {}).forEach(([k, v]) => { if (/^--[a-z0-9-]+$/.test(k)) document.documentElement.style.setProperty(k, String(v)); });
+      DUSK.tema();
       break;
     case 'apar':
       aplicarApariencia(m); break;
@@ -799,6 +956,8 @@ function recibir(m) {
       S.lanz = m; pintarLanzador(); break;
     case 'dev':
       S.dev = m; pintarDispositivo(); break;
+    case 'dusk': case 'onda': case 'dke': case 'dkn': case 'dkh':
+      DUSK.llega(m); break;
     case 'aviso':
       aviso(m.txt || ''); break;
     case 'pareja':
@@ -842,7 +1001,7 @@ async function midiConectar(idSal, idEnt) {
   try { localStorage.setItem('touchdawn.modo', 'midi'); localStorage.setItem('touchdawn.midi', JSON.stringify([M.out.name, M.inp ? M.inp.name : ''])); } catch (e) { }
   if (M.inp) M.inp.onmidimessage = e => midiLlega(e.data);
   S.modo = 'midi';
-  S.lanz = null; S.dev = null; S.tocar = '';
+  S.lanz = null; S.dev = null; S.tocar = ''; DUSK.olvida();
   midiCanales();
   estado('ok', T('Conectado por MIDI'));
 }
@@ -905,15 +1064,17 @@ function midiEnviar(o) {
 
 /* ---------- el transporte ---------- */
 document.querySelectorAll('#top [data-a]').forEach(b => {
-  b.addEventListener('pointerdown', e => { e.preventDefault(); enviar({ t: 'a', que: b.dataset.a }); });
+  b.addEventListener('pointerdown', e => { e.preventDefault(); if (VISTA === 'vDusk') DUSK.accion(b.dataset.a); else enviar({ t: 'a', que: b.dataset.a }); });
 });
 function pintarTransporte() {
+  if (VISTA === 'vDusk') { DUSK.transporte(); return; }
   const t = S.transp;
   $('#bPlay').classList.toggle('on', !!t.play); $('#bRec').classList.toggle('on', !!t.rec);
   $('#bLoop').classList.toggle('on', !!t.loop); $('#bMet').classList.toggle('on', !!t.met);
   pintarReloj();
 }
 function pintarReloj() {
+  if (VISTA === 'vDusk') return;            // ahí el reloj es el del disco
   const p = $('#pos'), b = $('#bpm');
   const tp = S.modo === 'midi' ? '—' : (S.transp.pos || '1.1.1');
   if (p.textContent !== tp) p.textContent = tp;
@@ -923,13 +1084,14 @@ function pintarReloj() {
 
 /* ---------- las pestañas ---------- */
 let VISTA = 'vMez';
-document.querySelectorAll('#tabs .pill').forEach(b => b.addEventListener('click', () => irA(b.dataset.v)));
+document.querySelectorAll('#tabs .pill').forEach(b => b.addEventListener('click', () => { DUSK.querer(false); irA(b.dataset.v); }));
 function irA(v) {
   VISTA = v;
   document.querySelectorAll('#tabs .pill').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   document.querySelectorAll('.vista').forEach(x => x.classList.toggle('on', x.id === v));
   try { localStorage.setItem('touchdawn.vista', v); } catch (e) { }
   if (v === 'vTocar') pintarTeclado();
+  DUSK.entra();
   pintarTodo();
 }
 $('#estado').addEventListener('click', () => irA('vAjustes'));
@@ -1048,6 +1210,7 @@ function pintarMezcla() {
 }
 function vacia() {
   const v = el('div', 'vacia');
+  if (S.dusk && S.dusk.solo) { v.append(el('h2', '', T('Sólo está abierto DUSKing')), el('p', '', T('En cuanto haya temas en el disco se podrá elegir su pestaña. El Mezclador y lo demás son de DAWning.'))); return v; }
   v.append(el('h2', '', T('Conecta TouchDAWn con DAWning')), el('p', '', T('Ve a Conexión y escribe el código que enseña DAWning.')));
   const b = el('button', 'pill on', T('Ir a Conexión')); b.onclick = () => irA('vAjustes');
   v.append(b); return v;
@@ -1073,7 +1236,7 @@ function tira(c0) {
     /* Doble toque: al centro. */
     let ult = 0;
     kn.addEventListener('pointerup', () => { const a = performance.now(); if (a - ult < 320) { kn.poner(.5); enviar({ t: 'p', canal: id, k: 'pan', v: .5 }); enviar({ t: 'fin' }); } ult = a; });
-  } else panz.append(el('div', '', '')), panz.style.height = '64px';
+  } else panz.append(el('div', '', '')), panz.style.height = '64px';   // el hueco, para que los faders midan lo mismo en todas
   const bots = el('div', 'bots');
   const boton = (cls, txt, que) => {
     const b = el('button', 'mb ' + cls, txt);
@@ -1096,7 +1259,7 @@ function tira(c0) {
   const medL = barra(), medR = barra();
   fadz.append(fad, med);
   const vol = el('div', 'vol');
-  e.append(col, nm, panz, bots, fadz, vol);
+  e.append(col, nm, fadz, vol, panz, bots);        // panorama y botones, debajo del fader (22-dic-2026)
   let vv = 0;
   const colocar = v => {
     pomo.style.transform = 'translateY(' + ((1 - v) * (fad.clientHeight - 20) + 10) + 'px)';
@@ -1313,6 +1476,431 @@ function pintarDestino() {
   d.append(document.createTextNode(T('Toca en') + ': '), el('b', '', S.tocar || T('ninguna pista MIDI')));
 }
 
+/* ---------- DUSKING ----------
+   El disco abierto en DUSKing, la suite de mastering de DAWning: sus temas, la
+   línea de tiempo y los medidores. Lo manda DUSKing, por DAWning o él mismo si
+   está solo (ver el banner DUSKING · EN TOUCHDAWN de DAWning, con los mensajes).
+   La pestaña sólo se puede elegir con un disco cargado; si no, sale apagada.
+   Se mira, se escucha y se elige; el disco se cambia en DUSKing.
+
+   Los números llegan quince veces por segundo y aquí se dibuja en cada
+   fotograma, yendo de lo que había a lo que ha llegado. */
+Object.assign(DIC.en, {
+  'Temas': 'Songs', 'Tema': 'Song', 'Línea de tiempo': 'Timeline', 'Medidores': 'Meters', 
+  'Atenuar': 'Dim', 'Sin efectos': 'No effects', 'Igualar nivel': 'Match level', 'Referencia': 'Reference', 'Reiniciar': 'Reset', 'Estéreo': 'Stereo', 'Sonoridad · 60 s': 'Loudness · 60 s',
+  'Ver el tema': 'Show song', 'Todo el disco': 'Whole album', 'Disco sin título': 'Untitled album', 'Falta el audio': 'Audio missing', 'Cruce': 'Cross', 
+  'Espectro': 'Spectrum', 'Curva': 'Curve', 'Octavas': 'Octaves', 'Tercios': 'Thirds', 'Notas': 'Notes', 'FFT': 'FFT', 'Segmentos': 'Segments', 'Cascada': 'Waterfall', 'Sonograma': 'Sonogram', 'Se dibuja mientras suena': 'It draws as it plays', 'Espectro · media del tema {n}': 'Spectrum · average of song {n}', 'Espectro · media de la referencia': 'Spectrum · average of the reference', 'media del disco': 'album average',
+  'Pico/RMS': 'Peak/RMS', 'PICO MÁX': 'MAX PEAK', 'MÁXIMA': 'MAX', 'AHORA': 'NOW', 'Integrada': 'Integrated', 'Pico real': 'True peak', 'Corto plazo': 'Short-term', 'Rango': 'Range', 'Pico/media': 'Peak/loudness',
+  'Nivel de todo el disco': 'Level of the whole album', 'Sólo está abierto DUSKing': 'Only DUSKing is open',
+  'En cuanto haya temas en el disco se podrá elegir su pestaña. El Mezclador y lo demás son de DAWning.': 'As soon as the album has songs you can choose its tab. The Mixer and the rest belong to DAWning.',
+  'Al tema anterior': 'To the previous song', 'Al tema siguiente': 'To the next song'
+});
+Object.assign(DIC.ca, {
+  'Temas': 'Temes', 'Tema': 'Tema', 'Línea de tiempo': 'Línia de temps', 'Medidores': 'Mesuradors', 
+  'Atenuar': 'Atenuar', 'Sin efectos': 'Sense efectes', 'Igualar nivel': 'Igualar nivell', 'Referencia': 'Referència', 'Reiniciar': 'Reiniciar', 'Estéreo': 'Estèreo', 'Sonoridad · 60 s': 'Sonoritat · 60 s',
+  'Ver el tema': 'Veure el tema', 'Todo el disco': 'Tot el disc', 'Disco sin título': 'Disc sense títol', 'Falta el audio': "Falta l'àudio", 'Cruce': 'Creua', 
+  'Espectro': 'Espectre', 'Curva': 'Corba', 'Octavas': 'Octaves', 'Tercios': 'Terços', 'Notas': 'Notes', 'FFT': 'FFT', 'Segmentos': 'Segments', 'Cascada': 'Cascada', 'Sonograma': 'Sonograma', 'Se dibuja mientras suena': 'Es dibuixa mentre sona', 'Espectro · media del tema {n}': 'Espectre · mitjana del tema {n}', 'Espectro · media de la referencia': 'Espectre · mitjana de la referència', 'media del disco': 'mitjana del disc',
+  'Pico/RMS': 'Pic/RMS', 'PICO MÁX': 'PIC MÀX', 'MÁXIMA': 'MÀXIMA', 'AHORA': 'ARA', 'Integrada': 'Integrada', 'Pico real': 'Pic real', 'Corto plazo': 'Curt termini', 'Rango': 'Rang', 'Pico/media': 'Pic/mitjana',
+  'Nivel de todo el disco': 'Nivell de tot el disc', 'Sólo está abierto DUSKing': 'Només hi ha DUSKing obert',
+  'En cuanto haya temas en el disco se podrá elegir su pestaña. El Mezclador y lo demás son de DAWning.': 'Tan bon punt hi hagi temes al disc es podrà triar la seva pestanya. El Mesclador i la resta són de DAWning.',
+  'Al tema anterior': 'Al tema anterior', 'Al tema siguiente': 'Al tema següent'
+});
+const DUSK = (() => {
+  const hay = () => S.modo === 'wifi' && !!(S.dusk && S.dusk.hay);
+  const temas = () => (S.dusk && S.dusk.temas) || [];
+  const ondas = new Map();                      // id → {w, pk, nv}
+  let N = { b: 0, on: 0, q: -1, t: 0 }, MED = { sel: null, disco: null, rango: 72, cuesta: 0 }, HIST = [], quiere = false, sucio = true, bucle = 0, colores = {};
+  const num = (x, d) => (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : x).toFixed(d).replace('.', IDIOMA === 'en' ? '.' : ',').replace('-', '−');
+  const cif = x => x == null ? '—' : num(x, 1);
+  const reloj = (s, d) => {
+    const n = s < 0; s = Math.floor(Math.abs(s) * Math.pow(10, d || 0) + 1e-6) / Math.pow(10, d || 0);
+    const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, r = s - Math.floor(s / 60) * 60;
+    return (n ? '−' : '') + (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + r.toFixed(d || 0).padStart(d ? 3 + d : 2, '0').replace('.', IDIOMA === 'en' ? '.' : ',');
+  };
+  const C = k => colores[k] || (colores[k] = getComputedStyle(document.documentElement).getPropertyValue(k).trim() || '#888');
+  const bytes = s => Uint8Array.from(atob(s || ''), c => c.charCodeAt(0));
+  const dk = (q, o) => enviar(Object.assign({ t: 'dk', q }, o));
+  /* Por dónde va: entre un mensaje y el siguiente, el cabezal sigue andando. */
+  const ahora = () => N.b + (N.on ? Math.min(0.6, (performance.now() - N.t) / 1000) : 0);
+
+  /* ---- la pestaña ---- */
+  function pestanas() {
+    const D = S.modo === 'wifi' ? S.dusk : null, si = hay(), solo = !!(D && D.solo), aqui = VISTA === 'vDusk';
+    document.querySelectorAll('#tabs .pill').forEach(b => { const v = b.dataset.v; b.disabled = v === 'vDusk' ? !(si && (aqui || S.estado === 'ok')) : v !== 'vAjustes' && solo; });
+    /* Se cierra el disco con su vista delante: fuera, y de vuelta si se abre otro. */
+    if (aqui && !si && (D || S.modo !== 'wifi')) { quiere = true; ir('vMez'); return pestanas(); }
+    else if (si && !aqui && (quiere || solo && VISTA !== 'vAjustes')) { quiere = false; ir('vDusk'); }
+  }
+  /* Lo que abre la aplicación si lo último que se miró fue el disco: aún no se
+     sabe si hay alguno, así que se recuerda. */
+  function ir(v) { irA(v); if (quiere) try { localStorage.setItem('touchdawn.vista', 'vDusk'); } catch (e) { } }
+
+  function llega(m) {
+    if (m.t === 'dusk') {
+      const era = S.dusk; S.dusk = m;
+      if (!!m.solo !== !!(era && era.solo)) {
+        if (m.solo) { S.canales = []; S.lanz = null; S.dev = null; S.tocar = ''; }
+        document.querySelectorAll('.vista .vacia').forEach(x => x.remove()); pintarTodo();
+      }
+      if (!era) enviar({ t: 'ver', v: VISTA });
+      const ids = new Set(temas().map(t => t.id)); ondas.forEach((_, k) => { if (!ids.has(k)) ondas.delete(k); });
+      sucio = true; pestanas(); pintar();
+    }
+    else if (m.t === 'onda') { if (m.pk) ondas.set(m.id, { w: m.w, pk: bytes(m.pk), nv: bytes(m.nv) }); else ondas.delete(m.id); sucio = true; }
+    else if (m.t === 'dke') MED = m;
+    else if (m.t === 'dkh') { HIST = m.todo ? m.v : HIST.concat(m.v); if (HIST.length > 1200) HIST = HIST.slice(-1200); V.son = true; }
+    else if (m.t === 'dkn') {
+      const q = N.q, on = N.on; N = m; N.t = performance.now();
+      espLlega(m); if (m.v) { V.nube = bytes(m.v); V.nubeT = N.t; }
+      if (q !== m.q || on !== m.on) pintar();
+      medir(m);
+    }
+  }
+
+  /* ---- lo que no es un dibujo ---- */
+  const FILAS = new Map();
+  const pon = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+  function fila(id) {
+    const f = el('button', 'dkf'), av = el('i', 'av'), nu = el('span', 'nu'), no = el('span', 'no'), b = el('b'), s = el('small');
+    no.append(b, s); f.append(nu, no, av); f.type = 'button';
+    /* Un toque lo elige; en su número, o dos seguidos, suena desde su principio. */
+    let ult = 0;
+    f.addEventListener('click', e => { const a = performance.now(), dos = a - ult < 380; ult = dos ? 0 : a; dk(dos || nu.contains(e.target) ? 'toca' : 'elige', { id }); });
+    f.poner = (t, i) => {
+      f.style.setProperty('--c', t.col); f.classList.toggle('on', S.dusk.sel === id); f.classList.toggle('falta', !!t.no); f.classList.toggle('suena', !!N.on && N.q === i);
+      if (S.dusk.sel === id) f.setAttribute('aria-current', 'true'); else f.removeAttribute('aria-current');
+      pon(nu, String(i + 1)); pon(b, t.n); pon(s, t.no ? T('Falta el audio') : ''); s.hidden = !t.no;
+    };
+    f.avance = x => { const k = 'scaleX(' + x.toFixed(4) + ')'; if (av.style.transform !== k) av.style.transform = k; };
+    return f;
+  }
+  function pintar() {
+    if (VISTA !== 'vDusk' || !S.dusk || !S.dusk.hay) return;
+    const D = S.dusk, ts = temas(), caja = $('#dkTemas');
+    pon($('#dkTit'), D.tit || T('Disco sin título')); pon($('#dkArt'), D.art || '');
+    document.querySelectorAll('[data-oir]').forEach(b => { const si = !!(D.oir && D.oir[b.dataset.oir]); b.classList.toggle('on', si); b.setAttribute('aria-pressed', si); });
+    document.querySelectorAll('[data-fuente]').forEach(b => { const si = D.fuente === b.dataset.fuente; b.classList.toggle('on', si); b.setAttribute('aria-pressed', si); if (b.dataset.fuente === 'ref') b.disabled = D.ref == null; });
+    $('#dkVis').hidden = !D.vistas;
+    pon($('#dkRef'), D.fuente === 'ref' && D.ref || '');
+    FILAS.forEach((f, id) => { if (!ts.some(t => t.id === id)) { f.remove(); FILAS.delete(id); } });
+    ts.forEach((t, i) => { let f = FILAS.get(t.id); if (!f) FILAS.set(t.id, f = fila(t.id)); if (caja.children[i] !== f) caja.insertBefore(f, caja.children[i] || null); f.poner(t, i); });
+    pintarTransporte(); arranca();
+  }
+  function transporte() {
+    const D = S.dusk || {}, i = N.q, t = temas()[i], b = ahora();
+    $('#bPlay').classList.toggle('on', !!N.on); $('#bLoop').classList.toggle('on', !!D.rep);
+    pon($('#pos'), reloj(b, 1)); pon($('#dkTema'), t ? (i + 1) + ' · ' + reloj(b - t.s) + ' / ' + reloj(t.d) : '');
+  }
+
+  /* ---- las cifras y lo que sube y baja ---- */
+  const V = { esp: null, espQ: null, pk: [-99, -99], hold: [[-99, 0], [-99, 0]], rm: [-99, -99], lu: [-99, -99], nube: null, nubeT: 0, gan: 1, cor: 0, son: true, nuevos: [-99, -99] };
+  const NUMS = [['i', 'Integrada'], ['tp', 'Pico real'], ['s', 'Corto plazo'], ['lra', 'Rango'], ['plr', 'Pico/media']].map(([k, n]) => {
+    const d = el('div'), b = el('b', '', '—'), r = el('span', 'rot', T(n)); r.dataset.i = n; d.append(b, r); $('#dkNum').append(d); return [k, b];
+  });
+  function medir(m) {
+    const o = S.dusk ? S.dusk.obj : -14, x = { i: m.i, tp: m.tp, s: m.s, lra: m.lra, plr: m.tp != null && m.i != null ? m.tp - m.i : null };
+    const col = { i: m.i == null ? '' : Math.abs(m.i - o) < 1.0001 ? 'bien' : m.i > o ? 'pasa' : '', tp: m.tp == null ? '' : m.tp > 0 ? 'mal' : m.tp > -0.95 ? 'pasa' : '' };
+    NUMS.forEach(([k, b]) => { pon(b, cif(x[k])); b.dataset.c = col[k] || ''; });
+    [0, 1].forEach(i => { V.nuevos[i] = Math.max(V.nuevos[i], m.p && m.p[i] != null ? m.p[i] : -99); });
+  }
+
+  /* ---- los lienzos ---- */
+  function lienzo(id) {
+    const v = $(id), w = v.clientWidth, h = v.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w || !h) return null;
+    const otro = v.width !== Math.round(w * d) || v.height !== Math.round(h * d); if (otro) { v.width = Math.round(w * d); v.height = Math.round(h * d); }
+    const g = v.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return { g, w, h, otro };
+  }
+  const letra = (g, s, x, y, c, al) => { g.fillStyle = c; g.textAlign = al || 'left'; g.fillText(s, x, y); };
+  const FM = '10px ui-monospace,Menlo,Consolas,monospace', FS = 'Archivo,"Helvetica Neue",system-ui,sans-serif';
+  const REJ = [[20], [30], [50, '50'], [100, '100'], [200, '200'], [500, '500'], [1000, '1k'], [2000, '2k'], [5000, '5k'], [10000, '10k'], [20000]];
+  /* ---- el espectro ----
+     Las ocho vistas de DUSKing. La cuenta viene hecha: por cada vista, sus bandas
+     (`e`, en medios decibelios desde −120); FFT, en 512 puntos repartidos como la
+     pantalla, y el sonograma en 300 columnas. Aquí se dibuja, y se junta lo de
+     antes para la cascada y el sonograma. La vista es de esta pantalla: se pide, y
+     se vuelve a pedir si llega otra (otra conexión, u otro iPad). */
+  const bandas = (po, a, b, ref) => ({ po, f: Array.from({ length: b - a + 1 }, (_, i) => (ref || 1000) * Math.pow(2, (a + i) / po)) });
+  const NOTA0 = 16, FILAS_SON = 150, COL_SON = 300, CURVAS_CAS = 46;
+  const BAN = { curva: bandas(12, -68, 52), oct: bandas(1, -5, 4), ter: bandas(3, -17, 13), not: bandas(12, NOTA0 - 69, 135 - 69, 440), seg: bandas(6, -34, 26), fft: { po: 0, f: Array.from({ length: 512 }, (_, i) => 20 * Math.pow(1000, (i + 0.5) / 512)) } };
+  BAN.cas = BAN.curva;
+  const VIS = [['curva', 'Curva'], ['oct', 'Octavas'], ['ter', 'Tercios'], ['not', 'Notas'], ['fft', 'FFT'], ['seg', 'Segmentos'], ['cas', 'Cascada'], ['son', 'Sonograma']];
+  let vis = 'curva', pedida = 0; try { vis = localStorage.getItem('touchdawn.espectro') || vis; } catch (e) { } if (!VIS.some(x => x[0] === vis)) vis = 'curva';
+  const PAS = { cas: [], son: new Uint8Array(FILAS_SON * COL_SON), p: 0, n: 0, t: 0 };
+  function limpia() { V.esp = V.espQ = null; PAS.cas = []; PAS.n = PAS.p = PAS.t = 0; }
+  VIS.forEach(([k, n]) => {
+    const b = el('button', k === vis ? 'on' : '', T(n)); b.type = 'button'; b.dataset.i = n; b.dataset.vis = k; $('#dkVis').append(b);
+    b.onclick = () => {
+      if (vis === k) return; vis = k; limpia(); pide(); try { localStorage.setItem('touchdawn.espectro', k); } catch (e) { }
+      [...$('#dkVis').children].forEach(x => x.classList.toggle('on', x === b)); b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
+  });
+  /* Un DAWning de antes sólo sabe la curva, y no dice `vistas`. */
+  const vista = () => S.dusk && S.dusk.vistas ? vis : 'curva';
+  function pide() { if (S.dusk && S.dusk.vistas) { pedida = performance.now(); dk('vista', { v: vis }); } }
+  function espLlega(m) {
+    const v = vista(); if ((m.vi || 'curva') !== v) { if (performance.now() - pedida > 1000) pide(); return; }
+    if (!m.e) return; const e = V.espQ = bytes(m.e); if (!m.on) return;
+    if (v === 'cas') { PAS.cas.push(Array.from(e, x => x / 2 - 120)); if (PAS.cas.length > CURVAS_CAS) PAS.cas.shift(); }
+    /* Una fila cada 66 ms; si la wifi se atasca, las que falten repiten la última. */
+    if (v === 'son') {
+      const t = performance.now(); if (!PAS.t || t - PAS.t > 600) PAS.t = t - 66;
+      for (; t - PAS.t >= 60; PAS.t += 66) { PAS.son.set(e.subarray(0, COL_SON), PAS.p * COL_SON); PAS.p = (PAS.p + 1) % FILAS_SON; if (PAS.n < FILAS_SON) PAS.n++; }
+    }
+  }
+  /* Una media guardada, en doceavos, en las bandas de otra vista: la suma de lo que
+     cae en cada una. En FFT, lo de cada banda entre las líneas que le tocan. */
+  const JUNTAS = new WeakMap(), aDB = x => x > 1e-15 ? 10 * Math.log10(x) : -150;
+  function enBandas(l, v) {
+    if (BAN[v] === BAN.curva) return { f: BAN.curva.f, d: l };
+    let m = JUNTAS.get(l); if (!m) JUNTAS.set(l, m = {}); if (m[v]) return m[v]; const F = BAN.curva.f, n = F.length;
+    if (v === 'fft') { const an = Math.pow(2, 1 / 24) - Math.pow(2, -1 / 24), li = (MED.sr || 48000) / 16384 * 1.7268; return m[v] = { f: F, d: l.map((x, i) => x - 10 * Math.log10(Math.max(1, F[i] * an / li))) }; }
+    const p = l.map(x => Math.pow(10, x / 10)), a = [0]; p.forEach((x, i) => a.push(a[i] + x));
+    const en = x => { x = clamp(x, 0, n); const i = Math.min(n - 1, Math.floor(x)); return a[i] + (x - i) * p[i]; }, B = BAN[v];
+    return m[v] = { f: B.f, d: B.f.map(f => { const x = 12 * Math.log2(f / F[0]) + 0.5, k = 6 / B.po; return aDB(en(x + k) - en(x - k)); }) };
+  }
+  const NOTAS = Array.from({ length: 9 }, (_, i) => [440 * Math.pow(2, (12 * (i + 2) - 69) / 12), 'C' + (i + 1)]);
+  function espectro(dt) {
+    const L = lienzo('#dkEsp'); if (!L) return; const { g, w, h } = L, v = vista(), h1 = h - 14, R = MED.rango || 72, OCT = Math.log2(1000), X = f => Math.log2(f / 20) / OCT * w, Y = d => -d / R * h1, cu = f => (MED.cuesta || 0) * Math.log2(f / 1000);
+    g.fillStyle = C('--n0'); g.fillRect(0, 0, w, h); g.font = FM;
+    const eje = (XX, raya) => (v === 'not' ? NOTAS : REJ).forEach(([f, s]) => { if (raya) { g.globalAlpha = 0.5; g.fillStyle = C('--n3'); g.fillRect(Math.round(XX(f)), 0, 1, h1); g.globalAlpha = 1; } if (s) letra(g, s, XX(f), h - 3, C('--ink-dim'), 'center'); });
+    const i = temas().findIndex(t => t.id === S.dusk.sel), rotulo = (med, dis) => pon($('#dkEspRot'), (med ? S.dusk.fuente === 'ref' ? T('Espectro · media de la referencia') : T('Espectro · media del tema {n}').replace('{n}', i + 1) : T('Espectro')) + (dis ? '  ┄ ' + T('media del disco') : ''));
+    if (v === 'cas') { rotulo(); return cascada(g, w, h1, R, OCT, eje); }
+    if (v === 'son') { rotulo(); return sonograma(g, w, h1, R, X, eje); }
+    eje(X, true);
+    const paso = h1 / R * 12 < 18 ? 24 : 12; for (let d = -paso; d > -R; d -= paso) { g.globalAlpha = 0.5; g.fillStyle = C('--n3'); g.fillRect(0, Math.round(Y(d)), w, 1); g.globalAlpha = 1; }
+    /* Lo que suena, o la media del tema elegido si está parado. */
+    const q = V.espQ && Array.from(V.espQ, x => x / 2 - 120), vivo = q && (N.on || Math.max(...q) > -R + 6), med = !vivo && MED.sel && enBandas(MED.sel, v), dis = MED.disco && enBandas(MED.disco, v);
+    if (vivo) { if (!V.esp || V.esp.length !== q.length) V.esp = q; else { const k = 1 - Math.exp(-dt / 0.05); V.esp = V.esp.map((x, i) => x + (q[i] - x) * k); } } else V.esp = null;
+    const l = vivo ? { f: BAN[v].f, d: V.esp } : med;
+    g.save(); g.beginPath(); g.rect(0, 0, w, h1); g.clip(); g.lineJoin = 'round';
+    const gr = g.createLinearGradient(0, 0, 0, h1); gr.addColorStop(0, C('--amber')); gr.addColorStop(1, 'transparent');
+    const puntos = () => { g.setLineDash([5, 4]); g.strokeStyle = C('--n9'); g.lineWidth = 1.3; g.stroke(); g.setLineDash([]); };
+    if (v === 'curva' || v === 'fft') {
+      const de = o => { g.beginPath(); o.d.forEach((d, i) => g.lineTo(X(o.f[i]), Math.min(h1 + 2, Y(d + cu(o.f[i]))))); };
+      if (l) { de(l); g.lineTo(w + 9, h1 + 9); g.lineTo(-9, h1 + 9); g.closePath(); g.globalAlpha = med ? 0.35 : 0.6; g.fillStyle = gr; g.fill(); g.globalAlpha = 1; de(l); g.strokeStyle = C('--amber-tx'); g.lineWidth = v === 'fft' && vivo ? 1 : 1.4; g.stroke(); }
+      if (dis) { de(dis); puntos(); }
+    } else {
+      const { f, po } = BAN[v], r = Math.pow(2, 0.5 / po), seg = v === 'seg', x0 = i => Math.max(0, Math.round(X(f[i] / r))), x1 = i => Math.min(w, Math.round(X(f[i] * r)) - (seg ? 2 : 1)), alto = i => l ? clamp(Y(l.d[i] + cu(f[i])), 0, h1) : h1, negra = i => v === 'not' && [1, 3, 6, 8, 10].includes((NOTA0 + i) % 12);
+      if (seg) { g.globalAlpha = 0.35; g.fillStyle = C('--n2'); f.forEach((_, i) => g.fillRect(x0(i), 0, x1(i) - x0(i), alto(i))); g.globalAlpha = 1; }
+      f.forEach((_, i) => {
+        const y = alto(i), a = x0(i), an = x1(i) - a, k = (med ? 0.6 : 1), n = negra(i); if (y >= h1) return;
+        g.fillStyle = C('--amber'); g.globalAlpha = k * (seg ? 1 : n ? 0.16 : 0.3); g.fillRect(a, y, an, h1 - y);
+        if (!seg) { g.fillStyle = gr; g.globalAlpha = k * (n ? 0.42 : 0.75); g.fillRect(a, y, an, h1 - y); g.globalAlpha = 1; g.fillStyle = C('--amber-tx'); g.fillRect(a, y, an, 1.5); }
+        g.globalAlpha = 1;
+      });
+      /* Las luces: la columna entera, y encima las rayas que la parten. */
+      if (seg) { const k = ([1, 1.5, 2, 3, 6].find(d => d / R * h1 >= 4) || 6) / R * h1; g.fillStyle = C('--n0'); for (let y = 0; y < h1; y += k) g.fillRect(0, y, w, 1.2); }
+      if (dis) { g.beginPath(); f.forEach((q, i) => { const y = Y(dis.d[i] + cu(q)); g.lineTo(X(q / r), y); g.lineTo(X(q * r), y); }); puntos(); }
+    }
+    g.restore();
+    for (let d = -paso; d > -R; d -= paso) letra(g, num(d, 0), w - 4, Y(d) + 11, C('--ink-dim'), 'right');
+    rotulo(med, dis);
+  }
+  const espera = (g, w, h1) => { g.font = '12px ' + FS; letra(g, T('Se dibuja mientras suena'), w / 2, h1 / 2, C('--ink-dim'), 'center'); };
+  /* La de ahora, delante; las de antes se van hacia arriba y a la derecha, y cada
+     una tapa lo que tiene detrás. */
+  function cascada(g, w, h1, R, OCT, eje) {
+    const W = w * 0.86, alto = h1 * 0.5, dx = w - W - 6, dy = h1 - alto - 20, X = f => Math.log2(f / 20) / OCT * W, F = BAN.curva.f.slice(0, -1), K = PAS.cas.length, y = d => alto * clamp((d + R) / R, 0, 1);
+    eje(X); g.lineWidth = 1; g.strokeStyle = C('--n3'); g.globalAlpha = 0.6; g.beginPath(); REJ.forEach(([f, s]) => { if (s) { g.moveTo(X(f), h1); g.lineTo(X(f) + dx, h1 - dy); } }); g.stroke(); g.globalAlpha = 1;
+    if (!K) return espera(g, w, h1);
+    PAS.cas.forEach((c, k) => {
+      const e = (K - 1 - k) / (CURVAS_CAS - 1), x0 = dx * e, y0 = h1 - dy * e, linea = () => { g.beginPath(); for (let i = 0; i < F.length; i++) g.lineTo(x0 + X(F[i]), y0 - y(c[i])); };
+      linea(); g.lineTo(x0 + W, y0); g.lineTo(x0, y0); g.closePath(); g.fillStyle = C('--n0'); g.fill(); g.globalAlpha = 0.3 * (1 - e) + 0.04; g.fillStyle = C('--amber'); g.fill();
+      linea(); g.globalAlpha = k === K - 1 ? 1 : 0.62 * (1 - e) + 0.1; g.strokeStyle = C('--amber-tx'); g.lineWidth = k === K - 1 ? 1.6 : 1; g.stroke(); g.globalAlpha = 1;
+    });
+  }
+  /* El tiempo hacia abajo, casi diez segundos, y el nivel en el color: del fondo al
+     acento y del acento a la tinta. */
+  let IMG = null, PAL = null;
+  function paleta() {
+    const k = C('--n0') + C('--amber') + C('--n9'); if (PAL && PAL.k === k) return PAL.d;
+    const c = document.createElement('canvas'); c.width = 256; c.height = 1; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = C('--n0'); g.fillRect(0, 0, 256, 1);
+    for (let i = 0; i < 256; i++) { const x = i / 255; g.globalAlpha = Math.min(1, Math.pow(x / 0.8, 2)); g.fillStyle = C('--amber'); g.fillRect(i, 0, 1, 1); if (x > 0.8) { g.globalAlpha = (x - 0.8) / 0.2; g.fillStyle = C('--n9'); g.fillRect(i, 0, 1, 1); } }
+    PAL = { k, d: new Uint32Array(g.getImageData(0, 0, 256, 1).data.buffer) }; return PAL.d;
+  }
+  function sonograma(g, w, h1, R, X, eje) {
+    if (!PAS.n) { eje(X, true); return espera(g, w, h1); }
+    if (!IMG) { const c = document.createElement('canvas'); c.width = COL_SON; c.height = FILAS_SON; const cg = c.getContext('2d'), d = cg.createImageData(COL_SON, FILAS_SON); IMG = { c, cg, d, p: new Uint32Array(d.data.buffer) }; }
+    const pal = paleta(), tabla = Uint32Array.from({ length: 256 }, (_, i) => pal[clamp(Math.round((i / 2 - 120 + R) * 255 / R), 0, 255)]);
+    for (let r = 0; r < FILAS_SON; r++) { const a = ((PAS.p - 1 - r + 2 * FILAS_SON) % FILAS_SON) * COL_SON, b = r * COL_SON; for (let i = 0; i < COL_SON; i++) IMG.p[b + i] = tabla[r < PAS.n ? PAS.son[a + i] : 0]; }
+    IMG.cg.putImageData(IMG.d, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(IMG.c, 0, 0, w, h1); eje(X, true);
+    for (let s = 2; s < FILAS_SON * 0.066; s += 2) { const y = Math.round(s / 0.066 / FILAS_SON * h1); g.globalAlpha = 0.5; g.fillStyle = C('--n3'); g.fillRect(0, y, w, 1); g.globalAlpha = 1; letra(g, '−' + s + ' s', w - 4, y - 4, C('--ink-dim'), 'right'); }
+  }
+
+  /* Las cinco escalas del nivel, las de DUSKing. */
+  const ESC = [['rms', 'Pico/RMS', -60, 6, 0], ['k20', 'K-20', -60, 0, -20], ['k14', 'K-14', -60, 0, -14], ['k12', 'K-12', -60, 0, -12], ['ebu', 'EBU R128', -59, -5, -23]];
+  let esc = 'rms'; try { esc = localStorage.getItem('touchdawn.nivel') || esc; } catch (e) { } if (!ESC.some(x => x[0] === esc)) esc = 'rms';
+  ESC.forEach(([k, n]) => {
+    const b = el('button', k === esc ? 'on' : '', T(n)); b.type = 'button'; b.dataset.i = n; $('#dkEsc').append(b);
+    b.onclick = () => { esc = k; try { localStorage.setItem('touchdawn.nivel', k); } catch (e) { } [...$('#dkEsc').children].forEach(x => x.classList.toggle('on', x === b)); };
+  });
+  function nivel(dt, t) {
+    const [, , a, b, cero] = ESC.find(x => x[0] === esc), ebu = esc === 'ebu', k = esc[0] === 'k', baja = (v, q, r) => q > v ? q : Math.max(-99, v - r * dt);
+    [0, 1].forEach(i => {
+      const p = V.nuevos[i]; V.nuevos[i] = -99; V.pk[i] = baja(V.pk[i], p, 12);
+      if (V.pk[i] >= V.hold[i][0]) V.hold[i] = [V.pk[i], t]; else if (t - V.hold[i][1] > 2000) V.hold[i][0] = V.pk[i];
+      const r = (k ? N.k : N.r) || [], q = r[i] == null ? -99 : r[i], e = 1 - Math.exp(-dt / 0.05); V.rm[i] = q > -99 ? V.rm[i] < -90 ? q : V.rm[i] + (q - V.rm[i]) * e : baja(V.rm[i], -99, 40);
+      const l = i ? N.s : N.m, y = l == null || l < -99 ? -99 : l; V.lu[i] += (y - V.lu[i]) * Math.min(1, dt / 0.06 + 0.02);
+    });
+    const L = lienzo('#dkNiv'); if (!L) return; const { g, w, h } = L, iz = 22, der = 116, W = w - iz - der, y0 = 18, H = Math.max(5, (h - y0 - 18) / 2), X = v => iz + clamp((v - a) / (b - a), 0, 1) * W, rel = ebu || !k ? 0 : cero;
+    g.fillStyle = C('--n0'); g.fillRect(0, 0, w, h); g.font = FM;
+    const tramos = esc === 'rms' ? [[0, '--amber'], [b, '--red-hi']] : ebu ? [[S.dusk.obj + 1, '--amber'], [b, '--aviso']] : [[cero, '--verde'], [cero + 4, '--aviso'], [b, '--red-hi']];
+    const barra = (i, v, al) => { let z = a; g.globalAlpha = al; tramos.forEach(([q, c]) => { const x = Math.min(v, q); if (x > z) { g.fillStyle = C(c); g.fillRect(X(z), y0 + i * (H + 3), X(x) - X(z), H); z = x; } }); g.globalAlpha = 1; };
+    const max = ebu ? N.ml || [] : N.mx || [], raya = (i, v, c) => { if (v > a) { g.fillStyle = C(c); g.fillRect(Math.round(X(v)) - 1, y0 + i * (H + 3), 2, H); } };
+    [0, 1].forEach(i => {
+      const y = y0 + i * (H + 3); g.fillStyle = C('--n2'); g.globalAlpha = 0.7; g.fillRect(iz, y, W, H); g.globalAlpha = 1;
+      if (ebu) { barra(i, V.lu[i], 0.9); raya(i, max[i] == null ? -99 : max[i], '--n9'); } else { barra(i, V.pk[i], 0.38); barra(i, V.rm[i], 0.92); raya(i, V.hold[i][0], V.hold[i][0] > 0 ? '--red-hi' : '--n9'); }
+      letra(g, ebu ? 'MS'[i] : IDIOMA === 'en' ? 'LR'[i] : IDIOMA === 'ca' ? 'ED'[i] : 'ID'[i], 8, y + H / 2 + 3.5, C('--ink-dim'));
+    });
+    const paso = (k ? [4, 8, 12, 20] : [3, 6, 12]).find(s => s / (b - a) * W >= 28) || 12, signo = v => k && v > 0 ? '+' : '';
+    for (let v = Math.ceil((a - rel) / paso) * paso; v <= b - rel + 1e-6; v += paso) { const x = Math.round(X(v + rel)), z = v + rel === cero; g.globalAlpha = z ? 0.9 : 0.5; g.fillStyle = C(z ? '--n8' : '--n0'); g.fillRect(x, y0, 1, 2 * H + 3); g.globalAlpha = 1; letra(g, signo(v) + num(v, 0), x, h - 3, C(z ? '--ink' : '--ink-dim'), 'center'); }
+    if (ebu) { g.fillStyle = C('--verde'); g.fillRect(Math.round(X(S.dusk.obj)) - 1, y0 - 3, 2, 2 * H + 9); }
+    const c1 = w - der + 58, c2 = w - 8, n = v => v == null || v < (ebu ? -69 : -98) ? '—' : signo(v - rel) + num(v - rel, 1);
+    letra(g, T(ebu ? 'MÁXIMA' : 'PICO MÁX'), c1, 12, C('--ink-dim'), 'right'); letra(g, ebu ? T('AHORA') : 'RMS', c2, 12, C('--ink-dim'), 'right'); g.font = '600 12' + FM.slice(2);
+    [0, 1].forEach(i => { const y = y0 + i * (H + 3) + H / 2 + 4; letra(g, n(max[i]), c1, y, C(!ebu && max[i] > 0 ? '--red-hi' : '--ink-med'), 'right'); letra(g, n(ebu ? (i ? N.s : N.m) : V.rm[i]), c2, y, C('--ink'), 'right'); });
+  }
+
+  /* El izquierdo contra el derecho, girado: lo mono, en la vertical. */
+  function estereo(dt, t) {
+    const L = lienzo('#dkEst'); if (!L) return; const { g, w, h } = L, cx = w / 2, cy = 18 + (h - 48) / 2, R = Math.max(10, Math.min(w / 2 - 10, (h - 54) / 2));
+    const rombo = () => { g.moveTo(cx, cy - R); g.lineTo(cx + R, cy); g.lineTo(cx, cy + R); g.lineTo(cx - R, cy); g.closePath(); };
+    g.fillStyle = C('--n0'); g.fillRect(0, 0, w, h); g.globalAlpha = 0.6; g.strokeStyle = C('--n4'); g.lineWidth = 1; g.beginPath(); rombo(); g.moveTo(cx, cy - R); g.lineTo(cx, cy + R); g.moveTo(cx - R, cy); g.lineTo(cx + R, cy); g.stroke(); g.globalAlpha = 1;
+    const vivo = V.nube && t - V.nubeT < 300 && N.c != null;
+    if (vivo) {
+      const m = N.vm || 0.02, q = clamp(0.92 / Math.max(m, 0.02), 1, 20); V.gan += (q - V.gan) * (q < V.gan ? 0.5 : 0.06);
+      const k = R * V.gan * m / 2 / 127; g.save(); g.beginPath(); rombo(); g.clip(); g.fillStyle = C('--amber-tx'); g.globalAlpha = 0.75; g.beginPath();
+      for (let i = 0; i < V.nube.length; i += 2) { const a = V.nube[i] - 128, b = V.nube[i + 1] - 128; g.rect(cx + (b - a) * k - 0.8, cy - (a + b) * k - 0.8, 1.7, 1.7); } g.fill(); g.restore(); g.globalAlpha = 1;
+      V.cor += (N.c - V.cor) * Math.min(1, dt / 0.25 + 0.02);
+    }
+    const bx = 12, bw = w - 24, by = h - 24, col = C(V.cor < 0 ? '--red-hi' : V.cor < 0.2 ? '--aviso' : '--verde'); g.font = FM;
+    g.fillStyle = C('--n2'); g.fillRect(bx, by, bw, 5); g.fillStyle = C('--n4'); g.fillRect(cx - 0.5, by - 2, 1, 9);
+    if (vivo) { g.fillStyle = col; g.fillRect(bx + (V.cor + 1) / 2 * bw - 1.5, by - 4, 3, 13); }
+    letra(g, '−1', bx, h - 5, C('--ink-dim')); letra(g, vivo ? (V.cor >= 0 ? '+' : '') + num(V.cor, 2) : '+1', bx + bw, h - 5, vivo ? col : C('--ink-dim'), 'right');
+  }
+  function sonoridad() {
+    const L = lienzo('#dkSon'); if (!L || !(V.son || L.otro)) return; V.son = false;
+    const { g, w, h } = L, o = S.dusk.obj, mas = HIST.reduce((a, b) => Math.max(a, b), -999) / 10, s6 = Math.max(0, Math.ceil((Math.min(mas, 6) + 1 - o - 9) / 6)), a = o + 9 + 6 * s6, Y = v => clamp((a - v) / 30, -0.1, 1.1) * h, n = HIST.length / 2, X = i => (w - 36) * (1 - i / 599);
+    g.fillStyle = C('--n0'); g.fillRect(0, 0, w, h); g.font = FM;
+    for (let s = 10; s < 60; s += 10) { g.globalAlpha = 0.3; g.fillStyle = C('--n3'); g.fillRect(Math.round(X(s * 10)), 0, 1, h); g.globalAlpha = 1; }
+    [6, 0, -6, -12, -18].forEach(d => { d += 6 * s6; const y = Math.round(Y(o + d)); g.globalAlpha = d ? 0.55 : 0.9; g.fillStyle = C(d ? '--n3' : '--verde'); g.fillRect(0, y, w, 1); g.globalAlpha = 1; letra(g, num(o + d, o % 1 ? 1 : 0), w - 4, y - 4, C(d ? '--ink-dim' : '--verde'), 'right'); });
+    [[0, '--n6', 1], [1, '--amber-tx', 2]].forEach(([k, c, gr]) => { let va = false; g.beginPath(); for (let i = 0; i < n; i++) { const v = HIST[(n - 1 - i) * 2 + k] / 10; if (!(v > -55)) { va = false; continue; } va ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); va = true; } g.lineJoin = 'round'; g.strokeStyle = C(c); g.lineWidth = gr; g.stroke(); });
+  }
+
+  /* ---- la línea de tiempo ----
+     Los temas en dos carriles, uno sí y otro no, y debajo el nivel de todo el
+     disco. Un toque lleva allí el cabezal; con dos dedos se acerca, y con uno
+     se corre. Tirar del mapa de abajo mueve lo que se ve. */
+  const REGLA = 24, MAPA = 44, LADO = 14, Z = { ini: 0, esc: 1, todo: true, w: 0, h: 0, ve: false };
+  const total = () => Math.max(1, (S.dusk && S.dusk.total) || 1), min = () => (Z.w - 2 * LADO) / total(), XX = s => (s - Z.ini) * Z.esc, SS = x => Z.ini + x / Z.esc, XM = s => LADO + s / total() * (Z.w - 2 * LADO), SM = x => clamp((x - LADO) / (Z.w - 2 * LADO), 0, 1) * total();
+  function encaja() {
+    Z.esc = clamp(Z.esc, min(), Math.max(min(), Z.w / 15)); Z.todo = Z.todo || Z.esc <= min() * 1.001;
+    if (Z.todo) { Z.esc = min(); Z.ini = -LADO / Z.esc; } else Z.ini = clamp(Z.ini, -LADO / Z.esc, total() - (Z.w - LADO) / Z.esc);
+    sucio = true;
+  }
+  function verTema() {
+    const t = temas().find(x => x.id === S.dusk.sel) || temas()[Math.max(0, N.q)]; if (!t || !Z.w) return;
+    Z.todo = false; Z.esc = (Z.w - 60) / Math.max(1, t.d); Z.ini = t.s - 30 / Z.esc; encaja();
+  }
+  function linea() {
+    const L = lienzo('#dkCv'); if (!L) return;
+    if (L.w !== Z.w || L.h !== Z.h) { Z.w = L.w; Z.h = L.h; encaja(); }
+    if (!sucio) return; sucio = false; if (Z.todo) { Z.esc = min(); Z.ini = -LADO / Z.esc; }
+    const { g, w, h } = L, H = (h - REGLA - MAPA - 18) / 2, yc = i => REGLA + 6 + (i % 2) * (H + 6), ts = temas(), texto = (s, x, y, c, f, al) => { g.font = f; letra(g, s, x, y, c, al); };
+    g.fillStyle = C('--n0'); g.fillRect(0, 0, w, h); g.fillStyle = C('--n2'); g.fillRect(0, 0, w, REGLA);
+    const paso = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1200].find(p => p * Z.esc >= 70) || 3600;
+    for (let s = Math.max(0, Math.floor(SS(0) / paso) * paso); XX(s) < w; s += paso) { const x = Math.round(XX(s)); g.fillStyle = C('--n1'); g.fillRect(x, REGLA, 1, h - REGLA - MAPA); g.fillStyle = C('--n5'); g.fillRect(x, REGLA - 8, 1, 8); texto(reloj(s), x + 4, 15, C('--ink-med'), FM); }
+    ts.forEach((t, i) => {
+      const a = XX(t.s), z = XX(t.s + t.d); if (z < 0 || a > w) return; const y = yc(i), W = Math.max(1.5, z - a), mio = S.dusk.sel === t.id, r = Math.min(6, W / 2), cab = Math.min(17, H / 2), o = ondas.get(t.id), m = y + cab + (H - cab) / 2, A = (H - cab) / 2 - 2;
+      g.save(); g.beginPath(); g.roundRect(a, y, W, H, r); g.clip(); g.fillStyle = C('--n1'); g.fillRect(a, y, W, H); g.globalAlpha = mio ? 0.42 : 0.3; g.fillStyle = t.col; g.fillRect(a, y, W, H); g.globalAlpha = 1;
+      if (o) {
+        const n = o.pk.length / 2, por = n / W; g.globalAlpha = 0.82; g.fillStyle = C('--n0'); g.beginPath();
+        for (let x = Math.max(0, Math.floor(a)); x < Math.min(w, z); x++) { const k0 = clamp(Math.floor((x - a) * por), 0, n - 1), k1 = clamp(Math.ceil((x + 1 - a) * por) - 1, k0, n - 1); let mn = 128, mx = 128; for (let k = k0; k <= k1; k++) { if (o.pk[2 * k] < mn) mn = o.pk[2 * k]; if (o.pk[2 * k + 1] > mx) mx = o.pk[2 * k + 1]; } const y1 = m - (mx - 128) / 127 * A, y2 = m + (128 - mn) / 127 * A; g.rect(x, y1 - 0.4, 1, y2 - y1 + 0.8); }
+        g.fill(); g.globalAlpha = 1;
+      } else if (t.no) { g.strokeStyle = C('--red-hi'); g.globalAlpha = 0.35; g.beginPath(); for (let x = a - H; x < z; x += 9) { g.moveTo(x, y + H); g.lineTo(x + H, y); } g.stroke(); g.globalAlpha = 1; }
+      g.fillStyle = t.col; g.fillRect(a, y, W, cab); if (W > 24) texto((i + 1) + ' · ' + t.n, Math.max(a, 0) + 7, y + cab / 2 + 4, C('--sobre-pista'), '600 11px ' + FS);
+      g.strokeStyle = C('--n9'); g.lineWidth = 1.3; g.globalAlpha = 0.9; const curva = (f, X0) => { if (!f) return; g.beginPath(); f.c.forEach((v, k) => g.lineTo(X0(k / (f.c.length - 1) * f.s * Z.esc), y + H - v * (H - cab - 2))); g.stroke(); }; curva(t.fe, d => a + d); curva(t.fs, d => z - d);
+      g.restore(); g.beginPath(); g.roundRect(a + 0.5, y + 0.5, Math.max(0.5, W - 1), H - 1, r); g.strokeStyle = mio ? C('--amber-hi') : t.col; g.lineWidth = mio ? 2 : 1; g.stroke();
+    });
+    /* Los cruces y las pausas que quepan. */
+    let ocupa = -99;
+    ts.forEach((t, i) => {
+      if (!i) return; const a = XX(t.s), y = yc(i);
+      if (t.x > 0) {
+        const b = XX(t.s + t.x); g.fillStyle = C('--amber'); g.globalAlpha = 0.16; g.fillRect(a, REGLA, b - a, h - REGLA - MAPA); g.globalAlpha = 1;
+        const s = T('Cruce') + ' ' + num(t.x, 1) + ' s'; g.font = '600 11px ' + FS; const W = g.measureText(s).width + 16, cx = (a + b) / 2, cy = REGLA + 6 + H + 3; if (cx - W / 2 < ocupa || H < 26) return; ocupa = cx + W / 2 + 4;
+        g.fillStyle = C('--amber'); g.beginPath(); g.roundRect(cx - W / 2, cy - 9, W, 18, 9); g.fill(); letra(g, s, cx, cy + 4, C('--sobre-acento'), 'center');
+      } else { const s = num(t.p, 1) + ' s'; g.font = '11px ' + FS; const W = g.measureText(s).width, prev = i > 1 ? XX(ts[i - 2].s + ts[i - 2].d) : -1e9; if (a - 6 - W > prev + 4) letra(g, s, a - 6, y + H / 2 + 4, C('--ink-med'), 'right'); }
+    });
+    /* El nivel de todo el disco. */
+    const y = h - MAPA, al = d => clamp((d + 48) / 48, 0, 1) * (MAPA - 4); g.fillStyle = C('--n0'); g.fillRect(0, y, w, MAPA); g.fillStyle = C('--n3'); g.fillRect(0, y, w, 1);
+    ts.forEach(t => { const o = ondas.get(t.id), a = XM(t.s), z = XM(t.s + t.d); g.fillStyle = t.col; g.globalAlpha = 0.75; if (!o) g.fillRect(a, h - 3, z - a, 3); else for (let x = Math.floor(a); x < z; x++) { const q = al(o.nv[clamp(Math.floor((x + 0.5 - a) / (z - a) * o.nv.length), 0, o.nv.length - 1)] / 3 - 70); if (q > 0) g.fillRect(x, h - q, 1, q); } g.globalAlpha = 1; });
+    g.strokeStyle = C('--verde'); g.lineWidth = 1; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(0, h - al(S.dusk.obj)); g.lineTo(w, h - al(S.dusk.obj)); g.stroke(); g.setLineDash([]);
+    const rot = T('Nivel de todo el disco') + (S.dusk.lufs != null ? '  ·  ' + cif(S.dusk.lufs) + ' LUFS' : ''); g.font = '10px ' + FS; g.fillStyle = C('--n0'); g.globalAlpha = 0.72; g.fillRect(LADO - 5, y + 3, g.measureText(rot).width + 10, 14); g.globalAlpha = 1; letra(g, rot, LADO, y + 13, C('--ink-med'));
+    if (!Z.todo) { const a = XM(Math.max(0, SS(0))), z = XM(Math.min(total(), SS(w))); g.fillStyle = C('--n0'); g.globalAlpha = 0.55; g.fillRect(0, y + 1, a, MAPA); g.fillRect(z, y + 1, w - z, MAPA); g.globalAlpha = 1; g.strokeStyle = C('--ink-dim'); g.strokeRect(a + 0.5, y + 1.5, Math.max(2, z - a - 1), MAPA - 3); }
+    $('#dkCab').style.height = (h - MAPA) + 'px'; $('#dkCab2').style.top = y + 'px'; $('#dkCab2').style.height = MAPA + 'px'; $('#dkVerTodo').disabled = Z.todo;
+  }
+  function cabezal() {
+    if (!Z.w) return; const b = ahora(); let x = XX(b);
+    /* Acercada, pasa de página con el cabezal; si se mira otro sitio, se deja. */
+    if (N.on && Z.ve && !Z.todo && !DEDOS.size && x > Z.w - 16) { Z.ini = b - 40 / Z.esc; encaja(); x = XX(b); }
+    Z.ve = x >= 0 && x <= Z.w;
+    $('#dkCab').style.transform = 'translateX(' + x.toFixed(1) + 'px)'; $('#dkCab2').style.transform = 'translateX(' + XM(Math.min(b, total())).toFixed(1) + 'px)';
+  }
+  const DEDOS = new Map(), lin = $('#dkLin'); let gesto = null;
+  lin.addEventListener('pointerdown', e => {
+    e.preventDefault(); try { lin.setPointerCapture(e.pointerId); } catch (er) { }
+    const r = lin.getBoundingClientRect(), x = e.clientX - r.left; DEDOS.set(e.pointerId, x);
+    const mapa = e.clientY - r.top > Z.h - MAPA;
+    if (DEDOS.size === 1) gesto = { x0: x, ini: Z.ini, mapa, mueve: false };
+    else if (DEDOS.size === 2) { const [a, b] = [...DEDOS.values()]; gesto = { dos: true, d: Math.max(20, Math.abs(a - b)), s: SS((a + b) / 2), esc: Z.esc, mueve: true }; }
+  });
+  lin.addEventListener('pointermove', e => {
+    if (!DEDOS.has(e.pointerId) || !gesto) return; const x = e.clientX - lin.getBoundingClientRect().left; DEDOS.set(e.pointerId, x);
+    if (gesto.dos) { if (DEDOS.size < 2) return; const [a, b] = [...DEDOS.values()], d = Math.max(20, Math.abs(a - b)); Z.todo = false; Z.esc = clamp(gesto.esc * d / gesto.d, min(), Math.max(min(), Z.w / 15)); Z.ini = gesto.s - (a + b) / 2 / Z.esc; encaja(); return; }
+    if (Math.abs(x - gesto.x0) > 8) gesto.mueve = true;
+    if (!gesto.mueve || Z.todo) return;
+    if (gesto.mapa) Z.ini = SM(x) - Z.w / Z.esc / 2; else Z.ini = gesto.ini - (x - gesto.x0) / Z.esc; encaja();
+  });
+  const suelta = e => {
+    if (!DEDOS.has(e.pointerId)) return; const x = DEDOS.get(e.pointerId); DEDOS.delete(e.pointerId);
+    if (gesto && !gesto.mueve && e.type === 'pointerup') { const s = clamp(gesto.mapa ? SM(x) : SS(x), 0, total()); dk('ir', { s }); if (gesto.mapa && !Z.todo) { Z.ini = s - Z.w / Z.esc / 2; encaja(); } }
+    if (!DEDOS.size) gesto = null; else gesto = { mueve: true, x0: [...DEDOS.values()][0], ini: Z.ini };
+  };
+  lin.addEventListener('pointerup', suelta); lin.addEventListener('pointercancel', suelta);
+
+  /* ---- el bucle: sólo con la vista delante ---- */
+  let antes = 0;
+  function paso(t) {
+    if (VISTA !== 'vDusk' || !S.dusk || !S.dusk.hay) { bucle = 0; return; }
+    bucle = requestAnimationFrame(paso);
+    const dt = clamp((t - antes) / 1000, 0, 0.2); if (dt < 0.015) return; antes = t;
+    transporte(); linea(); cabezal();
+    const b = ahora(); temas().forEach((q, i) => { const f = FILAS.get(q.id); if (f) f.avance(N.on && i === N.q ? clamp((b - q.s) / q.d, 0, 1) : 0); });
+    if ($('#dkEsp').offsetParent) { espectro(dt); nivel(dt, performance.now()); estereo(dt, performance.now()); sonoridad(); }
+  }
+  const arranca = () => { if (!bucle) { antes = performance.now(); bucle = requestAnimationFrame(paso); } };
+
+  /* ---- los botones ---- */
+  document.querySelectorAll('[data-oir]').forEach(b => b.addEventListener('click', () => dk('oir', { k: b.dataset.oir })));
+  document.querySelectorAll('[data-fuente]').forEach(b => b.addEventListener('click', () => dk('fuente', { k: b.dataset.fuente })));
+  $('#dkReini').onclick = () => dk('reini'); $('#dkVerTema').onclick = verTema; $('#dkVerTodo').onclick = () => { Z.todo = true; encaja(); };
+  const panel = p => { $('#dkCuerpo').dataset.p = p; document.querySelectorAll('[data-panel]').forEach(b => b.classList.toggle('on', b.dataset.panel === p)); sucio = V.son = true; };
+  document.querySelectorAll('[data-panel]').forEach(b => b.addEventListener('click', () => { panel(b.dataset.panel); try { localStorage.setItem('touchdawn.dusking', b.dataset.panel); } catch (e) { } }));
+  let p0 = 'temas'; try { p0 = localStorage.getItem('touchdawn.dusking') || p0; } catch (e) { } panel(['temas', 'linea', 'med'].includes(p0) ? p0 : 'temas');
+  /* La barra de arriba, con esta vista delante, es la de DUSKing. */
+  const BARRA = { play: 'play', stop: 'stop', loop: 'rep', ant: 'ant', sig: 'sig' };
+  return {
+    llega, pestanas, pintar, transporte, hay,
+    accion: que => { if (BARRA[que]) dk(BARRA[que]); },
+    entra: () => { document.body.classList.toggle('endusk', VISTA === 'vDusk'); enviar({ t: 'ver', v: VISTA }); sucio = V.son = true; if (VISTA === 'vDusk') pintar(); else pintarTransporte(); },
+    querer: v => { quiere = v; },
+    /* Para las pruebas: la vista, cuánto hay y dónde está lo más alto. */
+    mira: () => { const v = vista(), e = V.espQ || []; let k = 0; e.forEach((x, i) => { if (x > e[k]) k = i; }); return { vis: v, n: v === 'cas' ? PAS.cas.length : v === 'son' ? PAS.n : e.length, f: BAN[v] ? BAN[v].f[k] : null }; },
+    tema: () => { colores = {}; sucio = V.son = true; },
+    olvida: () => { S.dusk = null; ondas.clear(); HIST = []; N = { b: 0, on: 0, q: -1, t: 0 }; V.nube = null; limpia(); pestanas(); }
+  };
+})();
+
 /* ---------- CONEXIÓN ---------- */
 let AJ_ABIERTA = 'wifi';
 function pintarAjustes() {
@@ -1386,7 +1974,7 @@ function pintarAjustes() {
 function desconectar() {
   if (S.modo === 'wifi') { wifiCerrar(); W.pausa = false; }
   midiCerrar();
-  S.modo = 'nada'; S.canales = []; S.lanz = null; S.dev = null; S.tocar = '';
+  S.modo = 'nada'; S.canales = []; S.lanz = null; S.dev = null; S.tocar = ''; DUSK.olvida();
   try { localStorage.setItem('touchdawn.modo', ''); } catch (e) { }
   estado('nada');
 }
@@ -1401,7 +1989,7 @@ async function luzPantalla() {
 }
 
 function pintarTodo() {
-  pintarTransporte(); pintarMezcla(); pintarLanzador(); pintarDispositivo(); pintarDestino();
+  pintarTransporte(); pintarMezcla(); pintarLanzador(); pintarDispositivo(); pintarDestino(); DUSK.pintar();
 }
 
 /* ---------- el arranque ---------- */
@@ -1412,6 +2000,7 @@ function pintarTodo() {
   const qs = (q.get('sala') || '').toUpperCase();
   let v = 'vMez'; try { v = localStorage.getItem('touchdawn.vista') || v; } catch (e) { }
   if (!document.getElementById(v)) v = 'vMez';
+  if (v === 'vDusk') { DUSK.querer(true); v = 'vMez'; }          // en cuanto se sepa que hay disco
   aplicarIdioma();
   irA(v);
   if (salaValida(qs)) { wifiConectar(qs); history.replaceState(null, '', location.pathname); return; }

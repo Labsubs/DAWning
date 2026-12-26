@@ -15,7 +15,7 @@
    la deja compartiendo arrays con la copia.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { renderExpr, prCurvasMpe, notaCondCorta, notaEtiqueta, notaCondLista, pasosPaso, pasosEn, pasosCursor, pasosCursorPintar, pasosMidi, pasosTecla, prAerosol, renderVel, previewNote });
+Object.assign(globalThis, { prCurvasMpe, notaCondCorta, notaEtiqueta, notaCondLista, pasosPaso, pasosEn, pasosCursor, pasosCursorPintar, pasosMidi, pasosTecla, prAerosol, renderVel, previewNote });
 Object.defineProperties(globalThis, { MPE_CARRIL: { get: () => MPE_CARRIL, enumerable: true, configurable: true }, PR_CARRIL_NOTA: { get: () => PR_CARRIL_NOTA, enumerable: true, configurable: true }, PASOS: { get: () => PASOS, enumerable: true, configurable: true } });
 const MPE_CARRIL = { mpb: 'b', msl: 's', mpr: 'p' };
 const MPE_CARRIL_ROT = { mpb: 'Inflex.', msl: 'Desliz.', mpr: 'Presión' };

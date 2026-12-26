@@ -6,7 +6,7 @@
    veces.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { rangoExport, marcoDeRender, bufferDePagina, renderRangoA, exportarSinMudas, expQueda, renderRangoEn, codificarExport, aplicarGanancia, expHojaCentrada, exportarDestino, exportModal });
+Object.assign(globalThis, { rangoExport, marcoDeRender, bufferDePagina, remDisenar, remBuffer, renderRangoA, exportarSinMudas, expQueda, renderRangoEn, codificarExport, aplicarGanancia, expHojaCentrada, exportarDestino, exportModal });
 Object.defineProperties(globalThis, { renderRango: { get: () => renderRango, set: v => { renderRango = v; }, enumerable: true, configurable: true }, picoDe: { get: () => picoDe, set: v => { picoDe = v; }, enumerable: true, configurable: true }, EXP_KBPS: { get: () => EXP_KBPS, enumerable: true, configurable: true }, expFmt: { get: () => expFmt, enumerable: true, configurable: true }, expExt: { get: () => expExt, enumerable: true, configurable: true }, EXPORTANDO: { get: () => EXPORTANDO, set: v => { EXPORTANDO = v; }, enumerable: true, configurable: true }, EXP_CANCELAR: { get: () => EXP_CANCELAR, set: v => { EXP_CANCELAR = v; }, enumerable: true, configurable: true }, EXP_ID: { get: () => EXP_ID, enumerable: true, configurable: true }, exportar: { get: () => exportar, set: v => { exportar = v; }, enumerable: true, configurable: true } });
 function rangoExport(modo) {
   if (modo === 'loop' && P.loop.b > P.loop.a) return { a: P.loop.a, b: P.loop.b };
@@ -386,6 +386,10 @@ async function renderRangoEn(OAC, sr, a, b, cola, soloPista, onProg, cancelado, 
      del Limitor: el clip consolidado salía 5 ms adelantado. Con S sale donde
      estaba. Un stem no pasa por la cadena del máster y su S es la entrada del
      máster, así que los stems siguen sumando la mezcla muestra a muestra. */
+  /* DUSKING: un tema suelto con el máster, para medirlo; y lo que se publica no
+     lleva la Escucha. */
+  if (crudo && crudo.proyecto) Pr = crudo.proyecto;
+  if (DUSK) Pr = Object.assign({}, Pr, { returns: [] });
   Pr = exportarSinMudas(Pr);
   /* El render no toca el proyecto vivo (15-dic-2026, de una auditoría de
      fuera). Antes apagaba `P.loop.on` durante todo el render y lo devolvía en

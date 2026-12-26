@@ -24,7 +24,7 @@
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { lxrPadsLista, lxrListaVel, lxrListaLfo, lxrParams, lxrLayout, lxrConstruir, lxrNotasGuia });
-Object.defineProperties(globalThis, { LXR_LISTAS: { get: () => LXR_LISTAS, enumerable: true, configurable: true }, LXR_SIN_APAGADO: { get: () => LXR_SIN_APAGADO, enumerable: true, configurable: true }, LXR_DEF: { get: () => LXR_DEF, enumerable: true, configurable: true }, LXR_K2N: { get: () => LXR_K2N, enumerable: true, configurable: true }, LXR_N2D: { get: () => LXR_N2D, enumerable: true, configurable: true }, lxrPad: { get: () => lxrPad, set: v => { lxrPad = v; }, enumerable: true, configurable: true } });
+Object.defineProperties(globalThis, { LXR_LISTAS: { get: () => LXR_LISTAS, enumerable: true, configurable: true }, LXR_SIN_APAGADO: { get: () => LXR_SIN_APAGADO, enumerable: true, configurable: true }, LXR_K2N: { get: () => LXR_K2N, enumerable: true, configurable: true }, lxrPad: { get: () => lxrPad, set: v => { lxrPad = v; }, enumerable: true, configurable: true } });
 const LXR_VOCES = ['Bombo', 'Tom grave', 'Tom agudo', 'Caja', 'Platillo', 'Charles'];
 const LXR_PADS_NOM = ['Bombo', 'Tom grave', 'Tom agudo', 'Caja', 'Platillo', 'Charles cerrado', 'Charles abierto'];
 const LXR_SECS = LXR_VOCES.concat(['Efecto', 'Global']);
@@ -188,7 +188,7 @@ function lxrPanelPads(dev, apply) {
     dauxMarcarPad(p, auxes.get(lxrVoz(n)));
     p.onclick = () => {
       V.lxrPad = n;
-      const inst = instConPads('lxrdrums'); if (inst && inst.preview) inst.preview(n);
+      const inst = instConPads('lxrdrums', dev); if (inst && inst.preview) inst.preview(n);
       renderChain();
     };
     grid.appendChild(p);

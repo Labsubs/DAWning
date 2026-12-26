@@ -287,7 +287,7 @@ const EN = {
   'Acercar horizontal': 'Zoom in horizontally', 'Alejar horizontal': 'Zoom out horizontally',
   'Pistas más altas': 'Taller tracks', 'Pistas más bajas': 'Shorter tracks',
   'Ajustar al contenido': 'Fit to content',
-  'Editar parámetros': 'Edit parameters', 'Color': 'Color', 'Salida': 'Output',
+  'Color': 'Color', 'Salida': 'Output',
   'Grabar': 'Record', 'Metrónomo': 'Metronome', 'Arreglo': 'Arrangement', 'Mezclador': 'Mixer',
 
   /* ---- barra superior y esqueleto ---- */
@@ -350,7 +350,6 @@ const EN = {
   'Un grupo no tiene entrada propia: lo alimentan las pistas que salen a él':
     'A group has no input of its own: it is fed by the tracks that output to it',
   'Volumen · doble clic para 0 dB': 'Volume · double click for 0 dB',
-  'Pico máximo alcanzado · doble clic para reiniciarlo': 'Peak hold · double click to reset',
   'Salida de la pista · clic para elegir máster, grupo o salida física':
     'Track output · click to choose master, group or physical output',
   'Cuantizar el inicio de las notas seleccionadas (Q)': 'Quantize the start of the selected notes (Q)',
@@ -1653,8 +1652,8 @@ const EN = {
   'notas': 'notes', 'Escala plegada · sólo las filas de': 'Scale folded · only the rows of',
   'pistas exportadas a': 'tracks exported to', 'Exportado': 'Exported', 'pico': 'peak',
   'pista(s) exportadas a': 'track(s) exported to',
-  'Fundido de entrada: arrastra para alargarlo; doble clic lo quita': 'Fade in: drag to lengthen it; double-click removes it',
-  'Fundido de salida: arrastra para alargarlo; doble clic lo quita': 'Fade out: drag to lengthen it; double-click removes it',
+  'Fundido de entrada: arrastra para alargarlo; doble clic lo quita; botón derecho, su curva': 'Fade in: drag to lengthen it; double-click removes it; right-click for its curve',
+  'Fundido de salida: arrastra para alargarlo; doble clic lo quita; botón derecho, su curva': 'Fade out: drag to lengthen it; double-click removes it; right-click for its curve',
   'Exportar MIDI': 'Export MIDI',
   'Como suenan, con la transposición': 'As they sound, with the transpose',
   'Como están escritas en los clips': 'As written in the clips',
@@ -2476,7 +2475,6 @@ RAIDS_MODELS.forEach(m => { if (EN[m] === undefined) EN[m] = m; });
     'Congela la lista para poder leerla sin que siga corriendo.': 'Freezes the list so you can read it without it scrolling on.',
     'Las repeticiones alternan de lado: la primera a la izquierda, la siguiente a la derecha, cada una un intervalo después. La entrada se suma a mono, como en cualquier ping pong clásico.':
       'The repeats alternate sides: the first on the left, the next on the right, each one an interval later. The input is summed to mono, as in any classic ping pong.',
-    'Clic en el piloto: activar o puentear\nClic en el nombre: editar\n': 'Click the light: switch on or bypass\nClick the name: edit\n',
     'Arrastra: cambiar el orden o llevarlo a otro canal (⌥: copiar)\nClic derecho: más opciones': 'Drag: change the order or take it to another channel (⌥: copy)\nRight click: more options',
     'copia': 'copy',
     'Arrastra a una pista, a su canal del mezclador o a un carril': 'Drag onto a track, its mixer channel or a lane',

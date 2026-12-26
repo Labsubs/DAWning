@@ -19,7 +19,7 @@
    Los clips del Lanzador no entran: el render es el del arreglo.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { congEsSuyo, congClips, congNoPuede, congFin, congFirma, congVieja, congRenderizar, congFuentes, congSinEnvios, congHacer, congDescongelar, congItems, congBoton, olvidarPista });
+Object.assign(globalThis, { congEsSuyo, congClips, congNoPuede, congFin, congVieja, congRenderizar, congFuentes, congSinEnvios, congHacer, congDescongelar, congItems, congBoton, olvidarPista });
 const CONG_COLA = 10;          // segundos de cola detrás del último clip
 const CONG_UMBRAL = 1e-5;      // −100 dBFS: lo que queda por debajo, delante y detrás, se recorta
 const CONG_BUFS = new Set();   // los audios de los congelados de esta sesión: fuera del navegador

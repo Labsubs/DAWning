@@ -50,11 +50,14 @@ impl Backend for Nulo {
             let _ = plataforma::tiempo_real(plataforma::ns_a_abs(periodo_ns, tb));
             let mut muestra = 0.0f64;
             let b_tramas = b_f;
+            // (las pruebas) DAWNING_NULO_PARA=s: se para a los s segundos, como un driver que se cuelga
+            let para = std::env::var("DAWNING_NULO_PARA").ok().and_then(|v| v.parse::<f64>().ok()).filter(|v| *v > 0.0).map(|v| std::time::Instant::now() + std::time::Duration::from_secs_f64(v));
             let mut sig = plataforma::abs_a_ns(plataforma::ahora(), tb) + periodo_ns;
             while !parar.load(Ordering::Acquire) {
                 let ahora = plataforma::abs_a_ns(plataforma::ahora(), tb);
                 if sig > ahora { std::thread::sleep(std::time::Duration::from_nanos(sig - ahora)); }
                 if parar.load(Ordering::Acquire) { break; }
+                if para.map(|p| std::time::Instant::now() > p).unwrap_or(false) { std::thread::sleep(std::time::Duration::from_millis(20)); continue; }
                 unsafe {
                     let e = &mut *(p as *mut Estado);
                     let t0 = crate::inicio_bloque(e);

@@ -1,7 +1,7 @@
 /* ============================ DISPOSITIVOS ============================ */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { congelarEn, curveFor, hashSemilla, revEscala, makeIR, modMultDe, modMultParam, lefoSemilla, lefoValor, lefoAplicar, modCrudo, modCrudoOffline, lefoHz, lefoParams });
-Object.defineProperties(globalThis, { LEFO_FORMAS: { get: () => LEFO_FORMAS, enumerable: true, configurable: true }, LEFO_DIV: { get: () => LEFO_DIV, enumerable: true, configurable: true }, LEFO_DIVN: { get: () => LEFO_DIVN, enumerable: true, configurable: true }, LEFO_RUTAS: { get: () => LEFO_RUTAS, enumerable: true, configurable: true }, LEFO_MULTN: { get: () => LEFO_MULTN, enumerable: true, configurable: true } });
+Object.defineProperties(globalThis, { LEFO_FORMAS: { get: () => LEFO_FORMAS, enumerable: true, configurable: true }, LEFO_DIVN: { get: () => LEFO_DIVN, enumerable: true, configurable: true }, LEFO_RUTAS: { get: () => LEFO_RUTAS, enumerable: true, configurable: true }, LEFO_MULTN: { get: () => LEFO_MULTN, enumerable: true, configurable: true } });
 /* Cada uno declara sus parámetros y sabe construirse sobre cualquier
    AudioContext (sirve igual para reproducir en vivo y para exportar). */
 
@@ -139,11 +139,9 @@ function makeIR(ctx, seconds, decay, predelay, bright, seed) {
 const LEFO_FORMAS = ['SENO', 'TRIÁNGULO', 'SIERRA ↑', 'SIERRA ↓', 'CUADRADA',
   'ESCALERA', 'ALEATORIO', 'DERIVA'];
 /* Las mismas diez divisiones que Raids, Surgeon, HarmOSC y Modulor, en PULSOS
-   por ciclo. Los valores viven en el worklet (`RD_DIV`) y aqui no hay worklet,
-   asi que hay que escribirlos otra vez; `probar_lefo` comprueba que la lista y
-   los rotulos siguen teniendo el mismo largo y el mismo orden que los de
-   Raids, que es lo unico que puede desalinearse sin que se note. */
-const LEFO_DIV = [16, 8, 4, 2, 1, 0.5, 1 / 3, 0.25, 1 / 6, 0.125];
+   por ciclo: los valores (`LEFO_DIV`), en src/comun/compartido.js, los mismos
+   para la página y el worklet. Aquí, los rótulos; `probar_lefo` comprueba que
+   siguen teniendo el mismo largo que los de Raids. */
 const LEFO_DIVN = ['4 comp.', '2 comp.', '1 comp.', '1/2', '1/4', '1/8',
   '1/8T', '1/16', '1/16T', '1/32'];
 const LEFO_RUTAS = 8;
@@ -156,7 +154,6 @@ const LEFO_REJ = 16;                 // casillas de glitch por ciclo
    —un proyecto de antes—, la ruta lee el valor de siempre y no pasa por ahí.
    Los rótulos viven aquí y no en la interfaz porque la ficha se arma dentro de
    `DEVICES`, que va antes: `RAIDS_MULT` es esta misma lista. */
-const LEFO_MULT = [0.125, 0.25, 0.5, 1, 2, 4, 8];
 const LEFO_MULTN = ['÷8', '÷4', '÷2', '×1', '×2', '×4', '×8'];
 function modMultDe(p, i) {
   const xi = Math.round(+p['r' + i + 'x']);

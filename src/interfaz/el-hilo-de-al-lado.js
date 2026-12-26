@@ -37,7 +37,7 @@ onmessage = async e => {
       const bufs = r.chans.map(c => c.buffer);
       postMessage({ t: 'fin', id: m.id, ok: true, chans: bufs, sr: r.sr, nc: r.nc, frames: r.frames }, bufs);
     } else if (m.t === 'bpm') {
-      const r = await nucleoBPM(new Float32Array(m.d), m.sr, prog, null);
+      const r = await nucleoBPM(new Float32Array(m.d), m.sr, prog, null, m.previo);
       postMessage({ t: 'fin', id: m.id, ok: true, r });
     }
   } catch (err) {

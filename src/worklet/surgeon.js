@@ -85,7 +85,7 @@ const SG_D_TONO = 1, SG_D_RC = 2, SG_D_RA = 3, SG_D_RB1 = 4, SG_D_RB2 = 5,
   SG_D_ADEC = 21, SG_D_BDEC = 22, SG_D_VOL = 23,
   SG_D_L1R = 24, SG_D_L2R = 25, SG_D_L3R = 26;
 /* Divisiones rítmicas del LFO, las mismas que en Raids */
-const SG_DIV = [16, 8, 4, 2, 1, 0.5, 1 / 3, 0.25, 1 / 6, 0.125];
+const SG_DIV = LEFO_DIV;   // src/comun/compartido.js
 
 /* Tablas base, calculadas una sola vez al cargar el worklet.
    La onda de Surgeon es una mezcla lineal entre seno puro y una serie armónica

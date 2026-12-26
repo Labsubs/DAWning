@@ -300,7 +300,7 @@
    "l2r": 0.8,
    "l2dst": 10,
    "l2amt": 15,
-   "vol": -20
+   "vol": -23.4
   },
   "d": "Sierra y pulso con PWM, filtro que se abre lento y capa con vibrato que entra tarde: Vangelis",
   "den": "Saw and PWM pulse, a slowly opening filter and a late vibrato layer: Vangelis"

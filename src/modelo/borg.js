@@ -198,7 +198,7 @@ function borgCargar(dev, apply, btn) {
     if (!l.length) { toast(T('Ese archivo no tiene registros de setBfree')); return; }
     if (l.length === 1) { borgPonerRegistro(dev, apply, l[0].p); return; }
     const items = l.map(o => [o.num + ' · ' + (o.n || '—'), () => borgPonerRegistro(dev, apply, o.p), null, null, true]);
-    items.unshift([T('Añadir los registros a mis presets'), () => borgAPresets(l, f.name)], null);
+    items.unshift([T('Añadir los registros a mis presets'), () => borgAPresets(l, f.name)], '-');
     menuBajoBoton(btn, items);
   };
   i.click();

@@ -90,6 +90,29 @@ const VIVO_MS = (() => { const v = typeof process !== 'undefined' && process.env
 const EXPORTAR_ESPARCIR = !(typeof process !== 'undefined' && process.env && process.env.DAWNING_EXPORTAR_ESPARCIR === '0');
 const PICO = !(typeof process !== 'undefined' && process.env && process.env.DAWNING_PICO === '0'), VIDA_PICO = 30;
 
+/* (26-dic-2026) LOS RETORNOS Y GRUPOS, EN MÁS DE UN HILO, Y EL HILO 1, TAMBIÉN
+   PARA PISTAS. Todos los retornos y grupos iban al hilo 1 aunque no cupieran,
+   y las pistas, sólo del 2 en adelante aunque el 1 estuviera casi parado:
+   con ocho cadenas de plugins y ocho hilos quedaban seis para las cadenas, y
+   dos hilos llevaban dos (su registro a 96 kHz/64: los 390 bloques de plugin
+   perdidos, todos de uno de esos dos). Ahora los buses abren otro hilo cuando
+   el suyo pasa de BUS_LLENO del periodo (hasta un tercio de los hilos), y las
+   pistas sin plugins pueden ir con ellos si están holgados. Las que llevan
+   plugins, no: un bus se queda al paso en cuanto se toca una pista que manda
+   en él, y un hilo con algo al paso no les da más plazo (PluginNodo,
+   `conPaso`). DAWNING_BUSES=0, como antes. */
+const REPARTIR_BUSES = !(typeof process !== 'undefined' && process.env && process.env.DAWNING_BUSES === '0'), BUS_LLENO = typeof process !== 'undefined' && process.env && +process.env.DAWNING_BUS_LLENO || 0.35;
+/* (26-dic-2026) EL MÁSTER, POR DELANTE. La cadena de efectos del máster se
+   calculaba en el hilo 0, dentro de la llamada del aparato y con el tiempo de
+   un solo búfer. Ahora la página le pone pista propia (`#maestro`:
+   `masterIn`, sus dispositivos y el metrónomo) y va en el hilo de los buses,
+   por delante como ellos; en el hilo 0 quedan el paneo, el fader y los
+   medidores del máster, que así responden igual que antes. Al tocar una pista
+   en directo pasa al paso, como todo lo que cuelga de ella.
+   DAWNING_MAESTRO=0, como antes. */
+const MAESTRO = '#maestro', SALIDA = '#salida';     // `#salida`: lo de detrás, siempre en la unidad 0
+const MAESTRO_ANTES = !(typeof process !== 'undefined' && process.env && process.env.DAWNING_MAESTRO === '0');
+
 class Reparto {
   /* o: { N (hilos), B, sr, aHilo(h, m), costes (Float64Array compartido), nuevaRanura(B, R), log, adelanto (bloques, 6f) } */
   constructor(o) {
@@ -100,7 +123,7 @@ class Reparto {
        los ocho hilos. Sin él, una por hilo: 53 s de canción en 7,3 s en vez
        de 12,2 (banco/multinucleo.js, igual bit a bit). DAWNING_EXPORTAR_ESPARCIR=0,
        como antes. */
-    this.N = o.N; this.B = o.B; this.CASTIGO = o.fuera && !ENV_CASTIGO && EXPORTAR_ESPARCIR ? 0 : castigo(o.B, o.sr); this.aHilo = o.aHilo;
+    this.N = o.N; this.B = o.B; this.sr = o.sr || 48000; this.CASTIGO = o.fuera && !ENV_CASTIGO && EXPORTAR_ESPARCIR ? 0 : castigo(o.B, o.sr); this.aHilo = o.aHilo;
     /* (6f) Con el adelanto (L bloques), las pistas van por delante en los
        hilos de trabajo y el hilo 0 lleva el máster (lo que no es de ninguna
        pista): ninguna pista se coloca en él. Desde el paso 2, los retornos y
@@ -175,8 +198,11 @@ class Reparto {
   colocar(l) {
     const nuevos = [], porPista = new Map();
     let reparto = false;
+    const maestro = this.L && this.N >= 3 && MAESTRO_ANTES && RELOJ_UNIDAD;
     for (const m of l) {
       if (!m) continue;
+      if (m.o === 'nodo' && m.p === MAESTRO && !maestro) m.p = SALIDA;      // sin adelanto, con lo del destino, como siempre
+      if (m.o === 'nodo' && m.p === SALIDA) { m.p = null; m.u = 0; }
       if (m.o === 'reparto') { reparto = true; if (m.costes && typeof m.costes === 'object') this.ponerGuardados(m.costes); }
       else if (m.o === 'nodo') { nuevos.push(m); if (m.p != null) { let a = porPista.get(m.p); if (!a) porPista.set(m.p, a = []); a.push(m); } }
     }
@@ -191,7 +217,7 @@ class Reparto {
     const aColocar = [];
     for (const [p, ms] of porPista) {
       const u = this.pistaU.get(p);
-      if (!reparto && u != null && this.unidades.has(u)) continue;
+      if ((!reparto || p === MAESTRO) && u != null && this.unidades.has(u)) continue;     // el máster no cambia de hilo: su primer nodo no se rehace
       aColocar.push([p, this.estimar(p, ms)]);
     }
     if (aColocar.length) {
@@ -219,14 +245,63 @@ class Reparto {
          Con menos de tres hilos no hay hilo que reservar: al 0. Se mira en las
          conexiones del lote (al reconstruir están todas); lo que no se ve ahí,
          como siempre. */
+      /* (26-dic-2026) Y MÁS DE UNO, SI PESAN: ver REPARTIR_BUSES. */
       const colector = this.L ? this.colectores(l, nuevos) : null, HC = this.N >= 3 ? 1 : 0;
-      for (const [p, c] of aColocar) {
+      const nuevo = this.L && this.N >= 3 && REPARTIR_BUSES && RELOJ_UNIDAD, donde = new Map();
+      const poner = (p, c, h) => { carga[h] += c; usado[h] = true; donde.set(p, h); };
+      const deBus = new Set(this.L ? [HC] : []);
+      if (nuevo) {
+        for (const [p, u] of this.pistaU) { const U = this.unidades.get(u); if (!fuera.has(p) && U && U.bus) deBus.add(U.h); }
+        const PER = this.B / this.sr * 1000, MAXBUS = Math.max(1, Math.floor((this.N - 1) / 3));
+        const conPl = new Set(); for (const [p, ms] of porPista) if (ms.some(m => m.tipo === 'plugin')) conPl.add(p);
+        const esBus = p => colector.has(p) || p === MAESTRO, buses = aColocar.filter(([p]) => esBus(p)), pistas = aColocar.filter(([p]) => !esBus(p));
+        const F = colector.fuentes, van = new Map();       // van: de cada pista, a quién manda
+        for (const [b, s] of F) for (const a of s) { let q = van.get(a); if (!q) van.set(a, q = new Set()); q.add(b); }
+        /* (26-dic-2026) EN CADENA, SIN VUELTAS. Los buses se ponían en el hilo que
+           menos llevaba, y un grupo del 2 mandaba a un retorno del 1 que
+           mandaba al 2: cada ida y vuelta entre hilos pide hasta un bloque
+           grande más de adelanto, y si se retrasaban los dos se esperaban el uno al
+           otro (ver esperarRanura). Ahora, por orden de señal y en tramos
+           seguidos: los primeros (los grupos), en el hilo de arriba; los últimos
+           (los retornos y el máster), en el 1. El sonido entre ellos sólo va
+           hacia el 1. Los tramos, los que dejan más ligero al más cargado. */
+        const enHilo = p => { const u = this.pistaU.get(p), U = u != null && !fuera.has(p) ? this.unidades.get(u) : null; return U ? U.h : donde.get(p); };
+        const orden = [], visto = new Set(), porP = new Map(buses);
+        const visitar = p => { if (visto.has(p)) return; visto.add(p); for (const a of F.get(p) || []) if (porP.has(a) && a !== MAESTRO) visitar(a); orden.push(p); };
+        for (const [p] of buses) if (p !== MAESTRO) visitar(p);
+        if (porP.has(MAESTRO)) orden.push(MAESTRO);
+        if (deBus.size === 1 && orden.length > 1 && MAXBUS > 1 && ![...this.pistaU].some(([p, u]) => !fuera.has(p) && this.unidades.has(u) && this.unidades.get(u).bus)) {
+          const total = orden.reduce((a, p) => a + porP.get(p), 0), n = Math.min(MAXBUS, orden.length, Math.max(1, Math.ceil(total / (BUS_LLENO * PER))));
+          const tramos = tope => { const t = [[]]; let s = 0; for (const p of orden) { const c = porP.get(p); if (t[t.length - 1].length && s + c > tope) { t.push([]); s = 0; } t[t.length - 1].push(p); s += c; } return t; };
+          let a = 0, b = total + 1e-9; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (tramos(m).length <= n) b = m; else a = m; }
+          const t = tramos(b); t.forEach((l, i) => { const h = HC + t.length - 1 - i; deBus.add(h); for (const p of l) poner(p, porP.get(p), h); });
+        } else for (const p of orden) {
+          /* Uno que llega cuando los demás ya están: con el de más arriba de los que recibe de él, o al 1. */
+          let h = HC; for (const b of van.get(p) || []) if (esBus(b) || deBus.has(enHilo(b))) { const x = enHilo(b); if (x != null && deBus.has(x) && x > h) h = x; }
+          poner(p, porP.get(p), h);
+        }
+        /* En un hilo de buses, sólo en el de más arriba, y sólo pistas que no manden
+           nada a otra pista (una cadena lateral): así tampoco hay vueltas. */
+        const arriba = Math.max(...deBus), suelta = p => { for (const b of van.get(p) || []) if (!esBus(b)) { const x = enHilo(b); if (x == null || !deBus.has(x)) return false; } return true; };
+        /* Las pistas: cada una al hilo que menos lleva. En uno de buses, sólo
+           las que no tienen plugins, y contando de más. */
+        const cuenta = (i, p) => deBus.has(i) ? (conPl.has(p) || i !== arriba || !suelta(p) ? Infinity : carga[i] * 1.25 + 0.1 * PER) : carga[i] + (usado[i] || ESPARCIR ? 0 : this.CASTIGO);
+        for (const [p, c] of pistas) {
+          let h = 1, mejor = Infinity;
+          for (let i = 1; i < this.N; i++) { const x = cuenta(i, p); if (x < mejor) { mejor = x; h = i; } }
+          poner(p, c, h);
+        }
+        this.afinar(pistas, donde, carga, deBus);
+      } else for (const [p, c] of aColocar) {
         let h = 0, mejor = Infinity;
-        if (colector && colector.has(p)) { carga[HC] += c; usado[HC] = true; const u = this.nuevaUnidad(HC, p); this.pistaU.set(p, u); this.costePista.set(p, c); continue; }
+        if (colector && colector.has(p)) { poner(p, c, HC); continue; }
         const cas = this.L && ESPARCIR ? 0 : this.CASTIGO;
         for (let i = this.L ? (this.N >= 3 ? 2 : 1) : 0; i < this.N; i++) { const x = carga[i] + (usado[i] ? 0 : cas); if (x < mejor) { mejor = x; h = i; } }
-        carga[h] += c; usado[h] = true;
-        const u = this.nuevaUnidad(h, p);
+        poner(p, c, h);
+      }
+      for (const [p, c] of aColocar) {
+        const u = this.nuevaUnidad(donde.get(p), p);
+        if (p === MAESTRO || (colector && colector.has(p))) this.unidades.get(u).bus = true;
         this.pistaU.set(p, u); this.costePista.set(p, c);
       }
       this.sucio = true;
@@ -237,13 +312,13 @@ class Reparto {
        que se conecta, en el orden del lote: la cadena del máster, con el
        destino; el bus de un retorno, con su cadena; una voz, con su
        instrumento. Si no toca nada, a la unidad 0. */
-    const sin = new Set(nuevos.filter(m => m.p == null).map(m => m.id));
+    const sin = new Set(nuevos.filter(m => m.p == null && m.u == null).map(m => m.id));
     if (sin.size) {
       const padre = new Map([...sin].map(id => [id, id]));
       const raiz = x => { while (padre.get(x) !== x) { const p = padre.get(padre.get(x)); padre.set(x, p); x = p; } return x; };
       const aristas = l.filter(m => m && (m.o === 'con' || m.o === 'conP'));
       for (const m of aristas) if (sin.has(m.de) && sin.has(m.a)) { const a = raiz(m.de), b = raiz(m.a); if (a !== b) padre.set(a, b); }
-      const uFijo = id => { const n = this.nodos.get(id); if (n) return n.u; const m = nuevos.find(x => x.id === id && x.p != null); return m ? m.u : null; };
+      const uFijo = id => { const n = this.nodos.get(id); if (n) return n.u; const m = nuevos.find(x => x.id === id && (x.p != null || x.u != null)); return m ? m.u : null; };
       const grupo = new Map();
       for (const m of aristas) {
         const da = sin.has(m.de), db = sin.has(m.a);
@@ -253,7 +328,34 @@ class Reparto {
         const u = uFijo(da ? m.a : m.de);
         if (u != null) grupo.set(r, u);
       }
-      for (const m of nuevos) if (m.p == null) { const r = raiz(m.id); m.u = grupo.has(r) ? grupo.get(r) : 0; }
+      for (const m of nuevos) if (m.p == null && m.u == null) { const r = raiz(m.id); m.u = grupo.has(r) ? grupo.get(r) : 0; }
+    }
+  }
+  /* (26-dic-2026) AFINAR EL REPARTO: cada pista al hilo que menos lleva, de
+     más a menos, deja a veces dos cadenas pesadas juntas pudiendo no estarlo.
+     Mientras el hilo más cargado baje moviendo una pista suya a otro, o
+     cambiándola por una más ligera, se hace. Los hilos de buses no entran. */
+  afinar(pistas, donde, carga, deBus) {
+    const hs = []; for (let i = 1; i < this.N; i++) if (!deBus.has(i)) hs.push(i);
+    if (hs.length < 2) return;
+    for (let vez = 0; vez < 200; vez++) {
+      let hm = hs[0]; for (const i of hs) if (carga[i] > carga[hm]) hm = i;
+      const suyas = pistas.filter(([p]) => donde.get(p) === hm);
+      let mejor = carga[hm] - 1e-6, q = null;
+      for (const [p, c] of suyas) for (const h of hs) {
+        if (h === hm) continue;
+        const x = Math.max(carga[hm] - c, carga[h] + c);
+        if (x < mejor) { mejor = x; q = [p, c, h, null, 0]; }
+        for (const [p2, c2] of pistas) {
+          if (c2 >= c || donde.get(p2) !== h) continue;
+          const y = Math.max(carga[hm] - c + c2, carga[h] + c - c2);
+          if (y < mejor) { mejor = y; q = [p, c, h, p2, c2]; }
+        }
+      }
+      if (!q) return;
+      const [p, c, h, p2, c2] = q;
+      donde.set(p, h); carga[hm] += c2 - c; carga[h] += c - c2;
+      if (p2 != null) donde.set(p2, hm);
     }
   }
   /* (6f) Las pistas del lote que reciben de dos pistas o más, por las
@@ -266,7 +368,7 @@ class Reparto {
     const pDe = new Map();
     for (const m of nuevos) if (m.p != null) pDe.set(m.id, m.p);
     const cons = l.filter(m => m && (m.o === 'con' || m.o === 'conP'));
-    const sin = new Set(nuevos.filter(m => m.p == null).map(m => m.id));
+    const sin = new Set(nuevos.filter(m => m.p == null && m.u == null).map(m => m.id));
     const padre = new Map([...sin].map(id => [id, id]));
     const raiz = x => { while (padre.get(x) !== x) { const p = padre.get(padre.get(x)); padre.set(x, p); x = p; } return x; };
     for (const m of cons) if (sin.has(m.de) && sin.has(m.a)) { const a = raiz(m.de), b = raiz(m.a); if (a !== b) padre.set(a, b); }
@@ -289,6 +391,7 @@ class Reparto {
     }
     const r = new Set();
     for (const [p, s] of fuentes) if (s.size >= 2) r.add(p);
+    r.fuentes = fuentes;
     return r;
   }
   /* (6-dic) Cada 64 bloques (hilo.js): lo de cada pista, a `picos`. Las
@@ -445,7 +548,7 @@ class Reparto {
   soltar(e, avisar) {
     if (e.rem != null) {
       if (avisar) { const d = { o: 'des', de: e.rem, a: e.a }; if (e.p != null) d.p = e.p; else d.ent = e.ent; this.a(e.hA, d); }
-      this.dejarRemoto(e.de, e.sal, e.hA);
+      this.dejarRemoto(e.de, e.sal, e.hA, e.uA);
     }
     if (this.nodos.has(e.de)) this.raiz(e.de, -1);
   }
@@ -456,7 +559,14 @@ class Reparto {
     else this.raices.set(id, c);
   }
   /* El nodo remoto de (de, sal) en el hilo h: lo crea (con su ranura) la
-     primera vez y cuenta cuántas conexiones lo usan. */
+     primera vez y cuenta cuántas conexiones lo usan.
+     (26-dic-2026) CON EL ADELANTO, UNO POR UNIDAD, no por hilo: cada unidad
+     lleva su reloj y sólo espera a sus remotos (lista() en grafo.js). Si dos
+     pistas de un hilo escuchaban lo mismo (dos cadenas laterales del mismo
+     bombo), el remoto era de la primera, y la segunda se calculaba sin mirar
+     si el bombo ya estaba: esperaba parada por delante o, si el bombo era de
+     su mismo hilo, ese trozo de cadena lateral le llegaba en silencio. */
+  claveRem(h, u) { return this.L && RELOJ_UNIDAD ? h + ':' + u : h; }
   remoto(de, sal, h, u) {
     const k = de + ':' + sal;
     let R = this.ranuras.get(k);
@@ -465,25 +575,26 @@ class Reparto {
       this.ranuras.set(k, R);
       this.a(R.h, { o: 'exportar', id: de, sal, ranura: R.idx, sab: R.sab });
     }
-    let X = R.rem.get(h);
+    const q = this.claveRem(h, u);
+    let X = R.rem.get(q);
     if (!X) {
       X = { id: this.sigRemoto--, usos: 0, retrasado: false };
-      R.rem.set(h, X);
+      R.rem.set(q, X);
       this.a(h, { o: 'ranura', ranura: R.idx, sab: R.sab });
       this.a(h, { o: 'nodo', id: X.id, tipo: 'remoto', opts: { ranura: R.idx }, u });
     }
     X.usos++;
     return X.id;
   }
-  dejarRemoto(de, sal, h) {
+  dejarRemoto(de, sal, h, u) {
     const k = de + ':' + sal, R = this.ranuras.get(k); if (!R) return;
-    const X = R.rem.get(h); if (!X) return;
+    const q = this.claveRem(h, u), X = R.rem.get(q); if (!X) return;
     if (--X.usos > 0) return;
-    R.rem.delete(h);
+    R.rem.delete(q);
     this.a(h, { o: 'libre', id: X.id });
     if (!R.rem.size) {
       this.ranuras.delete(k);
-      if (this.nodos.has(de)) this.a(R.h, { o: 'noexportar', id: de, ranura: R.idx });
+      this.a(R.h, { o: 'noexportar', id: de, ranura: R.idx });     // (26-dic) también si el nodo ya no está: suelta la memoria de la ranura
     }
   }
   /* ------------------------------------------------ al acabar las órdenes -- */
@@ -582,7 +693,7 @@ class Reparto {
       if (e.rem == null) continue;
       const a = idx.get(e.uDe), b = idx.get(e.uA);
       const cic = a != null && b != null && comp[a] === comp[b];
-      const R = this.ranuras.get(e.de + ':' + e.sal), X = R && R.rem.get(e.hA);
+      const R = this.ranuras.get(e.de + ':' + e.sal), X = R && R.rem.get(this.claveRem(e.hA, e.uA));
       if (X && cic && !X.retrasado) { X.retrasado = true; ciclo = true; this.a(e.hA, { o: 'prop', id: X.id, k: 'retrasado', v: true }); }
     }
     if (ciclo && !this.avisoCiclo) { this.avisoCiclo = true; this.log('reparto: un ciclo entre pistas de hilos distintos; se corta con un bloque de retardo'); }

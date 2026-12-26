@@ -116,7 +116,7 @@ function trozoEnRango(t, c, a, b) {
 function trozoNuevo(t, c0, o, i, a, b) {
   const m = JSON.parse(JSON.stringify(c0));
   m.id = uid('c'); m.start = a; m.len = b - a; m.fin = 0; m.fout = 0; m.mute = false;
-  delete m.finA; delete m.foutA; delete m.ini; delete m.marks;
+  delete m.finA; delete m.foutA; delete m.curvaE; delete m.curvaS; delete m.ini; delete m.marks;
   m.loop = false; m.loopA = 0; m.loopLen = m.len; m.toma = i;
   if (clipsDeAudio(t)) {
     const tk = m.tomas[i];
@@ -138,6 +138,7 @@ function unirTrozos(t, g, o) {
     if (Math.abs(tomaDesdeTrozo(t, x) + x.len - tomaDesdeTrozo(t, y)) > 1e-4) continue;
     x.len += y.len; x.fout = y.fout || 0;
     if (y.foutA) x.foutA = 1; else delete x.foutA;
+    CRUCES.escribe(x, 'fout', y.curvaS | 0);
     if (!audio) { x.loopLen = x.len; tomaEnTrozo(t, x, x.toma || 0); }
     if (V.sel.has(y.id)) { V.sel.delete(y.id); V.sel.add(x.id); if (V.selClipId === y.id) V.selClipId = x.id; }
     t.clips.splice(t.clips.indexOf(y), 1);
@@ -639,6 +640,9 @@ function renderLanes() {
     const nT = filasDeTomas(t);
     if (nT) construirCarrilTomas(lanes, t, trackY(i) + th + (t.autoView ? AUTO_H : 0), nT);
     const fueraV = trackY(i) + th < y0V || trackY(i) > y1V;   // la pista, fuera de la vista
+    /* FUNDIDOS CRUZADOS: qué cruces toca cada clip de los que se ven. */
+    const crz = new Map();
+    if (!fueraV) CRUCES.lista(t, b0, b1).forEach(q => [q.a, q.b].forEach(c => { const l = crz.get(c.id); if (l) l.push(q); else crz.set(c.id, [q]); }));
     t.clips.forEach(c => {
       if (fueraV || c.start + c.len < b0 || c.start > b1) return;      // fuera de la vista
       vivos.add(c.id);
@@ -700,19 +704,23 @@ function renderLanes() {
          ventana va en la firma; uno que cabe, entero, como siempre. */
       const vent = clipVentana(d._vent, c.start * V.ppb, cw, chh);
       d._vent = vent;
-      const firma = [Math.round(cw), Math.round(chh), c.bufId || '', (PEAKS.get(c.bufId) || {}).v || 0, c.notes ? c.notes.length : 0,
+      /* Y EL OTRO CLIP DE UN CRUCE: cada uno pinta la zona entera, con las dos
+         ondas (`pintaCruce`), así que lo que cambia en uno repinta a los dos. */
+      const suya = c => [c.bufId || '', (PEAKS.get(c.bufId) || {}).v || 0,
         c.offset || 0, c.warp ? 1 : 0, c.algo || '', c.transpose || 0, c.clipBpm || 0,
-        c.gain || 0, c.fin || 0, c.fout || 0, colClip(t, c),
-        marcasFirma(c), TEMA_ACTUAL, ONDA_ACTUAL,
+        c.gain || 0, c.fin || 0, c.fout || 0, c.curvaE || 0, c.curvaS || 0, colClip(t, c), marcasFirma(c),
         c.loop ? 1 : 0, c.loopLen || 0, c.loopA || 0, c.ini || 0,
-        c.warp ? '' : c.start + '@' + tempoFirma(P.tempo) + '@' + (P.bpm || 0),
-        vent ? vent.x0 + '+' + vent.ww : 'todo', acFirma(c), t.autoView || ''].join('|');
+        c.warp ? '' : c.start + '@' + tempoFirma(P.tempo) + '@' + (P.bpm || 0)].join('|');
+      const cruces = crz.get(c.id) || null;
+      const firma = [Math.round(cw), Math.round(chh), suya(c), c.notes ? c.notes.length : 0, TEMA_ACTUAL, ONDA_ACTUAL,
+        vent ? vent.x0 + '+' + vent.ww : 'todo', acFirma(c), t.autoView || '',
+        cruces ? cruces.map(q => { const o = q.a === c ? q.b : q.a; return o.id + '@' + (o.start - c.start) + '+' + o.len + '|' + suya(o) + (P.tempo.length > 1 ? tempoFirma(P.tempo) + c.start : P.bpm) + IDIOMA; }).join('¦') : ''].join('|');
       if (d._firma !== firma) {
         d._firma = firma;
         const cv = d.querySelector('canvas');
         cv.style.left = vent ? vent.x0 + 'px' : '';
         cv.style.width = vent ? vent.ww + 'px' : '';
-        if (clipsDeAudio(t)) drawClipWave(cv, c, cw, chh, t, vent);
+        if (clipsDeAudio(t)) drawClipWave(cv, c, cw, chh, t, vent, cruces);
         else drawMidiClip(cv, c, cw, chh, t, vent);
         acPintarClip(d, t, c);             // su automatización, tenue (AUTOMATIZACIÓN DENTRO DE LOS CLIPS)
         [...d.querySelectorAll('.lp')].forEach(n => n.remove());

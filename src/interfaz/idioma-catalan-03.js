@@ -599,7 +599,6 @@ Object.assign(CATALA, {
   "Programa, reloj, transporte y sistema. Apagado por defecto porque el reloj llega 24 veces por negra.": "Programa, rellotge, transport i sistema. Apagat per defecte perquè el rellotge arriba 24 vegades per negra.",
   "Congela la lista para poder leerla sin que siga corriendo.": "Congela la llista per poder-la llegir sense que continuï corrent.",
   "Las repeticiones alternan de lado: la primera a la izquierda, la siguiente a la derecha, cada una un intervalo después. La entrada se suma a mono, como en cualquier ping pong clásico.": "Les repeticions alternen de costat: la primera a l'esquerra, la següent a la dreta, cadascuna un interval després. L'entrada se suma a mono, com en qualsevol ping pong clàssic.",
-  "Clic en el piloto: activar o puentear\nClic en el nombre: editar\n": "Clic al pilot: activar o pontejar\nClic al nom: editar\n",
   "Arrastra: cambiar el orden o llevarlo a otro canal (⌥: copiar)\nClic derecho: más opciones": "Arrossega: canviar l'ordre o portar-lo a un altre canal (⌥: copiar)\nClic dret: més opcions",
   "copia": "còpia",
   "Arrastra a una pista, a su canal del mezclador o a un carril": "Arrossega a una pista, al seu canal del mesclador o a un carril",

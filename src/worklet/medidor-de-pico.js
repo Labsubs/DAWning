@@ -70,6 +70,9 @@ registerProcessor('pico-proc', PicoProcessor);
    pico real nunca sale por debajo del pico de muestra. La norma no fija el
    filtro, fija lo que tiene que medir; `probar_loudix` lo mide con el seno
    a fs/4 desfasado 45°, cuyo pico real está 3 dB por encima de sus muestras.
+   Con doce, lo de encima de 18 kHz se queda corto: en una mezcla muy limitada
+   el pico sale hasta medio dB bajo. `processorOptions.fino` pide más —DUSKing,
+   cuarenta y ocho por fase—; sin él, doce y la cuenta de siempre.
 
    Nada se aloja en `process()`: el mensaje es siempre el mismo Float64Array
    —postMessage lo clona—.
@@ -80,7 +83,7 @@ function lufsI0(x) {
   return s;
 }
 class LufsProcessor extends AudioWorkletProcessor {
-  constructor() {
+  constructor(o) {
     super();
     this.k = lufsCoefs(sampleRate);
     this.z = new Float64Array(8);          // cuatro estados del filtro K por canal
@@ -94,9 +97,10 @@ class LufsProcessor extends AudioWorkletProcessor {
     this.accC = new Float64Array(2);
     const L = sampleRate >= 176400 ? 1 : sampleRate >= 88200 ? 2 : 4;
     this.L = L;
-    /* El interpolador: 12·L + 1 coeficientes con el centro en 6·L. Las fases
-       1..L−1 son `fase[p][k] = h[p + L·k]`, doce cada una. */
-    const N = 12 * L + 1, c = 6 * L, beta = 6, i0b = lufsI0(beta);
+    /* El interpolador: T·L + 1 coeficientes —T, doce de fábrica— con el centro
+       en la mitad. Las fases 1..L−1 son `fase[p][k] = h[p + L·k]`, T cada una. */
+    const T = this.T = (o && o.processorOptions && o.processorOptions.fino) || 12;
+    const N = T * L + 1, c = T / 2 * L, beta = 6, i0b = lufsI0(beta);
     const h = new Float64Array(N);
     for (let n = 0; n < N; n++) {
       const x = (n - c) / L;
@@ -106,11 +110,12 @@ class LufsProcessor extends AudioWorkletProcessor {
     }
     this.fase = [];
     for (let p = 1; p < L; p++) {
-      const f = new Float64Array(12);
-      for (let k = 0; k < 12; k++) f[k] = h[p + L * k];
+      const f = new Float64Array(T);
+      for (let k = 0; k < T; k++) f[k] = h[p + L * k];
       this.fase.push(f);
     }
-    this.buf = [new Float64Array(16), new Float64Array(16)];   // las últimas muestras, para el interpolador
+    const R = T > 16 ? 64 : 16; this.mas = R - 1;
+    this.buf = [new Float64Array(R), new Float64Array(R)];     // las últimas muestras, para el interpolador
     this.pos = [0, 0];
     this.msg = new Float64Array(2);
   }
@@ -120,7 +125,7 @@ class LufsProcessor extends AudioWorkletProcessor {
     let z0 = z[o], z1 = z[o + 1], z2 = z[o + 2], z3 = z[o + 3];
     const b0 = k[0], b1 = k[1], b2 = k[2], a1 = k[3], a2 = k[4];
     const c0 = k[5], c1 = k[6], c2 = k[7], d1 = k[8], d2 = k[9];
-    const buf = this.buf[ch], fase = this.fase, nf = fase.length;
+    const buf = this.buf[ch], fase = this.fase, nf = fase.length, T = this.T, mas = this.mas;
     let pos = this.pos[ch], acc = this.accC[ch], tp = this.tp;
     for (let i = a; i < b; i++) {
       const x = d ? d[i] : 0;
@@ -129,12 +134,12 @@ class LufsProcessor extends AudioWorkletProcessor {
       const y2 = c0 * y1 + z2; z2 = c1 * y1 - d1 * y2 + z3; z3 = c2 * y1 - d2 * y2;
       acc += y2 * y2;
       // pico real
-      pos = (pos + 1) & 15; buf[pos] = x;
+      pos = (pos + 1) & mas; buf[pos] = x;
       const ax = x < 0 ? -x : x; if (ax > tp) tp = ax;
       for (let p = 0; p < nf; p++) {
         const f = fase[p];
         let y = 0;
-        for (let q = 0; q < 12; q++) y += f[q] * buf[(pos - q) & 15];
+        for (let q = 0; q < T; q++) y += f[q] * buf[(pos - q) & mas];
         if (y < 0) y = -y;
         if (y > tp) tp = y;
       }

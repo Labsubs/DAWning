@@ -20,6 +20,9 @@
    Sus instrumentos y los efectos de sus ramas van en `hijos`, así que todo lo
    que busca asas los encuentra (`asasCanal`).
    ========================================================================== */
+(() => { // ── nombres propios (21-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
+Object.assign(globalThis, { asasCanal, firmaDev, firmaForma, firmaResto, firmaRet, firmaPartes, firmaPistas, cadenaCaliente, cadCreciente, plRelleno, cadRampa, instLatDe, rackInstDe, rackZona, rackInstToca, instMontar, rackSinSelector });
+Object.defineProperties(globalThis, { CADENA_CALIENTE: { get: () => CADENA_CALIENTE, enumerable: true, configurable: true }, ENV_PRE_FUNDE: { get: () => ENV_PRE_FUNDE, enumerable: true, configurable: true }, PDC_HOLGURA_S: { get: () => PDC_HOLGURA_S, enumerable: true, configurable: true } });
 /* Las asas de un canal del motor, con la Cadena de instrumentos y lo suyo
    delante de la cadena: lo que BUSCA un asa por dispositivo pasa por aquí. */
 function asasCanal(h) {
@@ -185,3 +188,4 @@ function rackSinSelector(proj) {
     if (Array.isArray(ri.asig)) ri.asig = ri.asig.filter(a => a.d !== k);
   });
 }
+})(); // ── fin de los nombres propios

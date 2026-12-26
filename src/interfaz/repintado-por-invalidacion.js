@@ -55,6 +55,12 @@ function repintar(ya) {
   const s = {};
   for (const k in SUCIO) if (SUCIO[k] && (ya && k !== 'lanz' || aLaVista(k))) { s[k] = true; SUCIO[k] = false; }
   try {
+    if (DUSK) {                          // LA VENTANA de DUSKing: lo suyo y el navegador
+      if (s.browser) renderBrowser();
+      if (s.heads || s.lanes || s.detail) DK.pintar(); else if (s.playhead) DK.cabezal();
+      if (s.detail && (V.pane === 'ch' || DK.vent.hay())) renderChain();
+      return;
+    }
     if (s.heads) renderHeads();
     if (s.lanes) renderLanes();
     if (s.mixer) renderMixer();
@@ -64,6 +70,7 @@ function repintar(ya) {
       if (V.pane === 'pr') renderPR();
       else if (V.pane === 'ae') renderAE();
       else renderChain();
+      if (V.pane !== 'ch' && DK.vent.hay()) renderChain.sueltas();      // VENTANAS DE EFECTO, con otra pestaña delante
     }
     if (s.playhead) setPlayhead();
   } catch (e) { console.error('DAWning: fallo al repintar', e); }
@@ -110,6 +117,7 @@ function plegarNavegador(v) {
 }
 
 function showDetail(p) {
+  if (DUSK) { DK.abajo('disp'); return; }          // su panel de abajo es otro (DUSKING · LOS EFECTOS)
   /* Quedan tres pestañas. Quien pida otra —la de Entradas y salidas, que ya
      no existe— recibe la Cadena en vez de un panel en blanco. */
   if (!['pr', 'ae', 'ch'].includes(p)) p = 'ch';
@@ -974,6 +982,12 @@ function wire() {
   $('#aeFin').onchange = () => setFade('fin', parseFloat($('#aeFin').value) || 0);
   $('#aeFout').onchange = () => setFade('fout', parseFloat($('#aeFout').value) || 0);
   makeDrag($('#aeFin'), null, 0); makeDrag($('#aeFout'), null, 0);
+  /* La curva de cada fundido: el botón enseña la que hay y abre las cuatro. */
+  [['aeFinC', 'fin'], ['aeFoutC', 'fout']].forEach(([id, cual]) => {
+    const pon = k => { const s = selClip(); if (s && clipsDeAudio(s.t) && CRUCES.curva(s.c, cual) !== k) CRUCES.ponCurva(s.t, s.c, cual, k); };
+    $('#' + id).onclick = () => { const s = selClip(); if (s && clipsDeAudio(s.t)) menuBajoBoton($('#' + id), CRUCES.itemsCurva(s.t, s.c, cual)); };
+    restaurable($('#' + id), 0, k => { cerrarMenus(); pon(k); });
+  });
   $('#aeAuto').onclick = () => {
     V.autoFade = !V.autoFade;
     $('#aeAuto').classList.toggle('on', V.autoFade);
@@ -1060,7 +1074,8 @@ function wire() {
         ov = hA + hB - hueco;
       }
       ov = Math.min(ov, a.len, b.len);
-      a.fout = ov; b.fin = ov; done++;
+      const k = CRUCES.comun(a, b);
+      a.fout = ov; b.fin = ov; CRUCES.escribe(a, 'fout', k); CRUCES.escribe(b, 'fin', k); done++;
       tocados.push(a.id, b.id);
     };
     const tocados = [];
@@ -1147,6 +1162,7 @@ function wire() {
   pistaElegidaOyente(document);       // ⌫ sobre la pista elegida
   enlaceOyente(document);             // ⌥ suspende el grupo de mezcla
   devElegidoOyente(document);         // ⌫ sobre el dispositivo elegido de la Cadena
+  restaurable.soltar(document);       // un control modificado con el ratón devuelve el foco
   autoVerOyentes(document);           // la mano, para que la automatización no se pelee con ella
   // renderAll() ya solo marca: el repintado lo resuelve tick() una vez por
   // fotograma, así que un resize continuo no dispara cien reconstrucciones.

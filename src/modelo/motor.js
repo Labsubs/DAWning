@@ -386,12 +386,21 @@ class Engine {
     /* Antes del primer grafo: la latencia de Saturn hay que saberla para
        construirlo y para compensarlo. */
     await medirLatWS(ctx.sampleRate);
+    /* (26-dic-2026) la entrada del máster, sus efectos y el metrónomo, en una
+       unidad suya que el motor nativo calcula por delante (reparto.js, EL
+       MÁSTER, POR DELANTE); el paneo, el fader y los medidores, con la
+       salida (`#salida`), al momento */
+    if (ctx.__nativo) ctx._pista = '#maestro';
     this.masterIn = ctx.createGain();
+    if (ctx.__nativo) ctx._pista = '#salida';
     this.bit = nuevoWorklet(ctx, 'bit-proc', { outputChannelCount: [2] });
     this.masterPan = ctx.createStereoPanner();
     this.masterPanLey = ctx.createGain(); this.masterPanLey.gain.value = 1;
     this.masterGain = ctx.createGain();
     this.masterIn.connect(this.masterPan).connect(this.masterPanLey).connect(this.bit).connect(this.masterGain);
+    /* DUSKING · LA ESCUCHA: entre el máster y los altavoces, los cuatro
+       botones y la cadena que no se publica. */
+    if (DUSK && !this.offline) OIR.montar(this);
     this.abrirSalidas();
     if (!this.offline) {
       // el máster tenía el mismo problema: medía la suma mono, no L y R
@@ -408,6 +417,7 @@ class Engine {
       this.masterAn = ctx.createAnalyser(); this.masterAn.fftSize = 1024;
       this.masterGain.connect(this.masterAn);
     }
+    if (ctx.__nativo) ctx._pista = null;
     this.rebuild();
   }
 
@@ -465,8 +475,10 @@ class Engine {
        en el medidor del máster y se saltaba cualquier proceso. Ahora tiene su
        bus, como el volumen de previsualización de Live, y se enruta con el
        resto en enrutarSalidas(). */
+    if (ctx.__nativo) ctx._pista = '#maestro';           // con el máster (ver init)
     this.clickBus = ctx.createGain();
     this.clickGain = ctx.createGain();
+    if (ctx.__nativo) ctx._pista = '#salida';
     this.clickBus.connect(this.clickGain);
     this.clickPorMaster = true;
     this.enrutarSalidas();
@@ -505,10 +517,12 @@ class Engine {
     try { this.cueGain.disconnect(); } catch (e) { globalThis.calla?.(e) }
     this.soltarPar(this.spMaster);
     this.soltarPar(this.spCue);
-    this.spMaster = this.aPar(this.masterGain, O.master || 0);
+    if (this.oir) { this.spMaster = null; OIR.salida(this, O.master || 0); }
+    else this.spMaster = this.aPar(this.masterGain, O.master || 0);
     // masterGain.disconnect() de arriba también soltó los analizadores
     if (this.masterAn) this.masterGain.connect(this.masterAn);
     if (this.masterSpl) this.masterGain.connect(this.masterSpl);
+    if (this.masterPico) this.masterGain.connect(this.masterPico.nodo);   // y el medidor: cambiar de salida lo dejaba a cero
     // el cue solo se cablea si hay un par distinto al del máster; con una salida
     // estéreo sola, mandarlo a destination lo mezclaría encima de la mezcla
     const parCue = O.cue == null ? 1 : O.cue;
@@ -609,6 +623,7 @@ class Engine {
         if (h.inst) { h.inst.panic(); h.inst.out.disconnect(); }
         if (h.spOut) this.soltarPar(h.spOut);
         if (h.cueTap) { try { h.cueTap.disconnect(); } catch (e) { globalThis.calla?.(e) } }
+        if (h.crudo) { try { h.crudo.disconnect(); } catch (e) { globalThis.calla?.(e) } }
         if (h.preTap) { try { h.preTap.disconnect(); } catch (e) { globalThis.calla?.(e) } }
         h.devs.forEach(d => { try { d.out.disconnect(); d.in.disconnect(); d._in && d._in.disconnect(); d._out && d._out.disconnect(); } catch (e) { globalThis.calla?.(e) } });
       } catch (e) { globalThis.calla?.(e) }
@@ -635,6 +650,7 @@ class Engine {
     this.conectarSalidas();
     this.conectarDrumAux();
     this.wireMaster();
+    if (this.oir) OIR.enganchar(this);
     this.conectarCadenasLaterales();
     this.pdcAplicar();
     this._pdcListo = true;
@@ -738,7 +754,7 @@ class Engine {
     this.scheduled.clear();
     this.lzEnc.clear();
     this.schedLB = 0;
-    this.schedule(0.35);
+    this.schedule(this.ventanaMotor());
   }
 
   wireTrack(t, inputNode, isReturn) {
@@ -778,7 +794,8 @@ class Engine {
           const esc = escuchaEntrada(t);
           h.padIn.gain.value = esc ? 1 : 0; h.clipIn.gain.value = esc ? 0 : 1;
           h.padTap.connect(h.padIn).connect(h.in);
-          h.warp.connect(h.clipIn).connect(h.in);
+          this.clipsTarde(t, h);
+          h.clipIn.connect(h.in);
         } else h.warp.connect(h.in);
         this.bufsDePista(t).forEach(id => this.asegurarBuf(h.warp, id));
       } else if (t.type === 'group') {
@@ -813,6 +830,7 @@ class Engine {
       h.cadPre = true;
     }
     h.cadIni = last;          // CADENAS EN CALIENTE: de aquí cuelga la cadena (rehacerCadenas)
+    if (this.oir && !isReturn) { h.crudo = ctx.createGain(); h.crudo.gain.value = 0; last.connect(h.crudo).connect(this.oir.crudo); }   // DUSKING · LA ESCUCHA
     // un dispositivo que esta versión no conoce se salta: sigue en el modelo y
     // se vuelve a guardar tal cual, pero no se intenta construir
     if (!h.cong) t.chain.forEach(d => { if (!DEVICES[d.type]) return; last = this.insertDevice(d, last, h.devs); });
@@ -856,6 +874,7 @@ class Engine {
          (`envioPreAlDia`). `h.toma` y `h.tomas`, para la toma que falte. */
       h.toma = toma; h.tomas = tomas; h.envSel = [];
       this.P.returns.forEach((r, i) => {
+        if (r.escucha) return;                       // DUSKING: a la Escucha no se envía, le llega el máster
         const g = ctx.createGain(); g.gain.value = 0;
         const sel = ctx.createGain(); sel.gain.value = 1;
         // el modo lo decide el retorno: afecta a todos los envíos que recibe
@@ -1014,6 +1033,7 @@ class Engine {
     const todas = solo || this.P.tracks.concat(this.P.returns);
     todas.forEach(t => {
       const h = this.nodes.get(t.id); if (!h) return;
+      if (t.escucha) { if (this.oir) OIR.salir(this, h); return; }        // DUSKING: a los altavoces y a ninguna parte más
       /* Salida directa a un par físico: saca la pista del bus, como en
          cualquier consola. Fuera de línea no existe, para que la exportación
          no pierda pistas. */
@@ -1091,20 +1111,49 @@ class Engine {
   warpDe(t, h) {
     if (h.warp) return h.warp;
     if (!h.clipIn || t.type !== 'group') return null;
-    const antes = WK_DUENO;
-    WK_DUENO = h._wk;
-    try { h.warp = nuevoWorklet(this.ctx, 'warp-proc', { numberOfInputs: 0, outputChannelCount: [2] }); }
-    finally { WK_DUENO = antes; }
+    /* De la pista, como lo que nace en wireTrack: el worklet, su retardo y el
+       hilo del motor nativo. */
+    const ctx = this.ctx, antes = WK_DUENO, pdcAntes = this._pdcDueno, pistaAntes = ctx._pista;
+    WK_DUENO = h._wk; this._pdcDueno = h._pdcN; if (ctx.__nativo) ctx._pista = t.id;
+    try {
+      h.warp = nuevoWorklet(ctx, 'warp-proc', { numberOfInputs: 0, outputChannelCount: [2] });
+      this.clipsTarde(t, h);
+    } finally { WK_DUENO = antes; this._pdcDueno = pdcAntes; if (ctx.__nativo) ctx._pista = pistaAntes; }
     this.bufsDePista(t).forEach(id => this.asegurarBuf(h.warp, id));
-    h.warp.connect(h.clipIn);
     return h.warp;
   }
+  /* LOS CLIPS DE UN GRUPO O DE UNA DRUM AUX, A LA HORA DE LO QUE LES LLEGA
+     (22-dic-2026, Labsubs: «en la pista de grupo, la señal [va] algo
+     retrasada»). Lo que mandan las pistas llega al grupo con la latencia de la
+     que más tiene (`in`: con un EQLin dentro, 4.095 muestras), y todo lo de
+     detrás cuenta con ella. Los clips salían del lector sin ese retardo: lo
+     grabado, que lo llevaba dentro, sonaba en su sitio pero se veía tarde en
+     la rejilla, y un clip traído de otra pista sonaba antes de tiempo. Ahora
+     se graba compensado (`E.tardeInterno`) y el lector espera lo mismo que lo
+     que llega. En una Drum Aux es la latencia del plugin de donde sale. */
+  clipsTarde(t, h) {
+    if (!(this._pdcDim || this.pdc).activo) { h.warp.connect(h.clipIn); return; }
+    const n = this.pdcNodo(p => this.tardeInterno(t, p));
+    n.delayTime.value = Math.min(this.tardeInterno(t, this.pdc) / this.ctx.sampleRate, n.delayTime.maxValue);
+    h.warp.connect(n).connect(h.clipIn);
+  }
+  /* Con cuánto retardo, en muestras, llega a un grupo o a una Drum Aux lo que graba. */
+  tardeInterno(t, p) {
+    p = p || this.pdc;
+    if (!p) return 0;
+    if (t.daux) { const d = dauxLatDe(t, this.P); return d ? p.lat.get(d.id) || 0 : 0; }
+    const c = t.type === 'group' && p.canal.get(t.id);
+    return c ? c.in : 0;
+  }
   /* La escucha de una Drum Aux o de un grupo sin reconstruir: cruzar las dos
-     llaves. */
-  escuchaDrumAux(t) {
+     llaves. Tras una toma (`tras`) el transporte sigue y el clip acaba de
+     lanzarse: tarda en oírse lo que el motor lleva calculado por delante y lo
+     que retrasa `clipsTarde`, y hasta entonces sigue lo que llega. */
+  escuchaDrumAux(t, tras) {
     const h = this.nodes.get(t.id);
     if (!h || !h.padIn) return;
-    const esc = escuchaEntrada(t), now = this.ctx.currentTime;
+    const esc = escuchaEntrada(t), c = this.ctx,
+      now = c.currentTime + (tras ? this.tardeInterno(t) / c.sampleRate + ((c.__nativo && c.adelSeg) || 0) + 0.04 : 0);
     h.padIn.gain.setTargetAtTime(esc ? 1 : 0, now, 0.005);
     h.clipIn.gain.setTargetAtTime(esc ? 0 : 1, now, 0.005);
   }
@@ -1123,7 +1172,7 @@ class Engine {
         if (!b.scIn || !d || !d.sc) return;
         if (nuevas && !nuevas.has(b)) return;          // CADENAS EN CALIENTE: sólo las asas recién montadas
         const f = this.P.tracks.find(x => x.id === d.sc) || this.P.returns.find(x => x.id === d.sc);
-        const hf = f && this.nodes.get(f.id);
+        const hf = f && !f.escucha && this.nodes.get(f.id);
         if (!hf || !hf.preTap) return;
         if (canal && f === canal) return;               // una pista no se dispara a sí misma
         // entrada 1 del nodo: la 0 es la señal que se comprime
@@ -1172,11 +1221,12 @@ class Engine {
     (this.masterDevs || []).forEach(d => { try { d.out.disconnect(); d.in.disconnect(); d._in && d._in.disconnect(); d._out && d._out.disconnect(); } catch (e) { globalThis.calla?.(e) } });
     finWorklets(this._wkMaster);         // el Limitor anterior seguía vivo: ver WK_DUENO
     let last = this.masterIn;
+    const pistaAntes = this.ctx._pista;
     this.masterDevs = [];
-    WK_DUENO = this._wkMaster = [];
+    WK_DUENO = this._wkMaster = []; if (this.ctx.__nativo) this.ctx._pista = '#maestro';
     try {
       this.P.master.chain.forEach(d => { if (!DEVICES[d.type]) return; last = this.insertDevice(d, last, this.masterDevs); });
-    } finally { WK_DUENO = null; }
+    } finally { WK_DUENO = null; if (this.ctx.__nativo) this.ctx._pista = pistaAntes; }
     last.connect(this.masterPan);
   }
 
@@ -1379,7 +1429,7 @@ class Engine {
       canales.push({ modelo: t.chain, lista: h.devs, ini: h.cadIni, fin: h.mute, wk: h._wk, pista: t.id });
     }
     if (!this.masterIn || !this.masterPan) return todo('el máster sin montar');
-    canales.push({ modelo: this.P.master.chain, lista: this.masterDevs || (this.masterDevs = []), ini: this.masterIn, fin: this.masterPan, wk: this._wkMaster || (this._wkMaster = []), pista: null });
+    canales.push({ modelo: this.P.master.chain, lista: this.masterDevs || (this.masterDevs = []), ini: this.masterIn, fin: this.masterPan, wk: this._wkMaster || (this._wkMaster = []), pista: '#maestro' });
 
     /* 1 · EL PLAN, sin tocar el grafo: qué asa sigue, qué es nuevo, qué se va. */
     const planes = [], idsNuevos = new Set();
@@ -2039,6 +2089,7 @@ class Engine {
       if (h.inst) { if (h.inst.panic) h.inst.panic(); h.inst.out.disconnect(); }
       if (h.spOut) this.soltarPar(h.spOut);
       if (h.cueTap) { try { h.cueTap.disconnect(); } catch (e) { globalThis.calla?.(e) } }
+      if (h.crudo) { try { h.crudo.disconnect(); } catch (e) { globalThis.calla?.(e) } }
       if (h.preTap) { try { h.preTap.disconnect(); } catch (e) { globalThis.calla?.(e) } }
       asasCanal(h).forEach(b => this.soltarAsa(b, null));     // con las de dentro de una Cadena de instrumentos
     } catch (e) { globalThis.calla?.(e) }
@@ -2196,6 +2247,7 @@ class Engine {
       // el activador va en su propio nodo, antes del tap de envíos: así el solo
       // también silencia lo que la pista manda a los retornos en modo PRE
       if (h.mute) set(h.mute.gain, audible ? 1 : 0);
+      if (h.crudo && !this.autoActivo(t, 'vol')) set(h.crudo.gain, audible ? dbToGain(t.vol) : 0);
       // el corte del solo de retorno, después del fader: la pista deja de sumar
       // al bus pero sus envíos siguen llegando al retorno que está en solo
       /* `soloDisparo`: la fuente de una cadena lateral en un render CRUDO
@@ -2241,6 +2293,7 @@ class Engine {
     if (solo && !solo.has('master')) return;
     const c1m = c1pAplicar(this, this.P.master, this.masterGain.gain, this.masterPan && this.masterPan.pan, this.masterPanLey && this.masterPanLey.gain, set);   // CONSOLE 1 UNIDO
     if (!c1m && !this.autoActivo(this.P.master, 'vol')) set(this.masterGain.gain, dbToGain(this.P.master.vol));
+    if (this.oir && !this.autoActivo(this.P.master, 'vol')) set(this.oir.crudoVol.gain, dbToGain(this.P.master.vol));
     /* Los VCA, por su id en el proyecto de AHORA: deshacer trae objetos nuevos. */
     (this.P.vcas || []).forEach(v => { const x = this.vcaNodos && this.vcaNodos.get(v.id); if (x && !this.autoActivo(v, 'vol')) set(x.src.offset, dbToGain(v.vol)); });
     if (!c1m && this.masterPan && !this.autoActivo(this.P.master, 'pan')) {
@@ -2255,7 +2308,9 @@ class Engine {
     return panLeyFactor(pan, PAN_LEYES[Math.round((this.P && this.P.panLaw) || 0)] || 0);
   }
 
-  setBitDepth(b) { this.bit.port.postMessage({ bits: b >= 32 ? 0 : b }); }
+  /* En DUSKing, siempre en coma flotante: cuantizar corta en 0 dBFS, y sus
+     medidores tienen que ver lo que pasa de ahí, que es lo que se publicaría. */
+  setBitDepth(b) { this.bit.port.postMessage({ bits: b >= 32 || DUSK ? 0 : b }); }
 
   pushBuf(node, id, buf) {
     /* Las muestras de Romplakt no las lee ningún clip: copiarlas a cada pista
@@ -2381,7 +2436,7 @@ class Engine {
     this.limpiarAutomatizacion();
     this.applyMix();          // vuelve a los valores estáticos del mezclador
     this.nodes.forEach(h => {
-      if (h.warp) h.warp.port.postMessage({ t: 'clear' });
+      if (h.warp) this.callarWarp(h.warp);
       if (h.inst) h.inst.panic();
       /* Un aparato externo con el pedal de un clip pisado se quedaría sosteniendo. */
       if (h._sosToco && h.inst && h.inst._midiOut) { h._sosToco = false; try { h.inst.set('sus', 0); } catch (e) { globalThis.calla?.(e) } }
@@ -2389,6 +2444,10 @@ class Engine {
     this.activeNotes.length = 0;
     monLimpiarPendientes();   // los note off encolados ya no van a llegar
   }
+  /* Lo que suena y lo que está encolado de una pista de audio, fuera. En seco;
+     en DUSKing, donde lo que suena es una mezcla entera y saltar por ella es lo
+     normal, con una caída de 256 tramas: en seco es un chasquido. */
+  callarWarp(n) { n.port.postMessage(typeof DUSK !== 'undefined' && DUSK ? { t: 'quitar', cid: null, f: 256 } : { t: 'clear' }); }
   /* Re-ancla el reloj al cambiar el tempo en marcha.
      linearBeat() es (currentTime − t0)·bpm/60, así que cambiar bpm sin tocar t0
      reescala TODA la historia: pasar de 120 a 121 hacía saltar el cabezal por el
@@ -2439,7 +2498,7 @@ class Engine {
     this.pass++;
     // los eventos de audio ya encolados llevan tiempos y velocidades del tempo
     // anterior: se descartan y se vuelven a planificar desde la posición nueva
-    this.nodes.forEach(h => { if (h.warp) h.warp.port.postMessage({ t: 'clear' }); });
+    this.nodes.forEach(h => { if (h.warp) this.callarWarp(h.warp); });
     this.devsSoltarFuturo();
     /* Y lo mismo con lo que ya estaba en la cola de los puertos MIDI —notas y
        ticks con marca en el futuro—: sin esto se mandaría dos veces. */
@@ -2462,7 +2521,7 @@ class Engine {
     }
     this.activeNotes.length = 0;
     this.limpiarAutomatizacion();
-    this.schedule(0.35);
+    this.schedule(this.ventanaMotor());
   }
 
   /* Vuelve a empujar al grafo los parámetros del modelo, sin reconstruirlo.
@@ -2786,7 +2845,7 @@ class Engine {
     this.activeNotes.length = 0;
     this.lzOlvidar(setIds, tocadas);
     this.schedLB = 0;          // rebobina sólo el reloj de planificación
-    this.schedule(0.35);
+    this.schedule(this.ventanaMotor());
   }
 
   /* Re-planifica sólo el MIDI tras editar notas en marcha.
@@ -2812,7 +2871,7 @@ class Engine {
     // que el audio no se re-envía ni se corta. Sólo el MIDI, que se recoge por
     // ventana sin caché, se vuelve a leer del modelo ya editado.
     this.schedLB = 0;
-    this.schedule(0.35);
+    this.schedule(this.ventanaMotor());
   }
 
   /* Envía los continuos de los clips de una pista dentro de un segmento.
@@ -2935,6 +2994,16 @@ class Engine {
   }
   ctxTimeOf(lb) { return this.t0 + (tempoB2S(this.startBeat + lb, this.tab) - this.sAncla); }
 
+  /* LA VENTANA DEL PLANIFICADOR CON BÚFERES GRANDES (22-dic-2026). Los 350 ms
+     de siempre se cuentan desde lo que suena, pero el motor nativo calcula las
+     pistas por delante: su adelanto más el bloque en curso. Con 128 muestras
+     son 40 ms; con 4.096 a 48 kHz, 256, y de los 350 no quedaba margen para
+     un repintado largo (Labsubs, el proyecto de 200 pistas a 4.096: cortes sin
+     un solo bloque lento del motor). Lo que el motor se come de más se suma. */
+  ventanaMotor() {
+    const c = this.ctx;
+    return 0.35 + (c && c.__nativo ? Math.max(0, (c.adelSeg || 0) + c.renderQuantumSize / c.sampleRate - 0.06) : 0);
+  }
   /* Planifica una ventana de tiempo, partiéndola en los saltos del bucle */
   schedule(aheadSec) {
     if (!this.playing) return;
@@ -2989,7 +3058,7 @@ class Engine {
        PLUGIN, UNIDO AL MEZCLADOR») */
     if (lane === 'vol' || lane === 'pan') { const c1 = c1pDestino(this, canal, lane); if (c1) return c1; }
     if (canal === this.P.master) {
-      if (lane === 'vol') return { p: this.masterGain.gain, f: dbToGain };
+      if (lane === 'vol') return { p: this.masterGain.gain, f: dbToGain, extra: this.oir ? { p: this.oir.crudoVol.gain, f: dbToGain } : null };   // DUSKING · LA ESCUCHA: lo de sin efectos lleva los mismos niveles
       if (lane === 'pan' && this.masterPan) return this.destinoPan(this.masterPan, this.masterPanLey);
       return null;
     }
@@ -2999,7 +3068,7 @@ class Engine {
     const xv = this.vcaNodos && this.vcaNodos.get(canal.id);
     if (xv) return lane === 'vol' ? { p: xv.src.offset, f: dbToGain } : null;
     if (!h) return null;
-    if (lane === 'vol') return { p: h.gain.gain, f: dbToGain };
+    if (lane === 'vol') return { p: h.gain.gain, f: dbToGain, extra: h.crudo ? { p: h.crudo.gain, f: dbToGain } : null };
     if (lane === 'pan') return this.destinoPan(h.pan, h.panLey);
     if (lane.startsWith('send')) {
       const i = +lane.slice(4);
@@ -4316,7 +4385,7 @@ class Engine {
       const lb = Math.max(4, Math.min(tlF >> 1, Math.round(0.12 * bsr)));
       const ev = {
         s: s0, e: e0, b: cl.bufId, o: Math.round(tz.s0 * bsr), sp: r, pi: r,
-        g, a: 'pc', p, fi, fo, cs, ce, cfi, cfo, cid: cl.id,
+        g, a: 'pc', p, fi, fo, cs, ce, cfi, cfo, cei: cl.curvaE | 0, ces: cl.curvaS | 0, cid: cl.id,
         tl: tlF, pt: falta ? 1 : 0, lb, lx: Math.max(1, Math.min(Math.round(xf), lb >> 1))
       };
       lote.push(ev);
@@ -4492,10 +4561,13 @@ class Engine {
                  primer golpe de una batería. Las juntas internas del warp
                  siguen con el suyo: ahí la señal no empieza, continúa. */
               const sinAnti = cl.anticlic === false;
+              /* Un disco de DUSKing dice borde a borde si hay rampa
+                 (`anticlicIni`, `anticlicFin`): sin ella, el archivo entra y
+                 sale tal cual, y arrancado a la mitad sigue llevándola. */
               const fi = entraInterna ? corta(minJ)
                 : primero && enPrincipio && cfi > 0 ? 1
-                  : sinAnti ? 0 : corta(minF);
-              let fo = ultimo ? (enFinal && cfo > 0 ? 1 : corta(minF))
+                  : sinAnti || (enPrincipio && primero && cl.anticlicIni === false) ? 0 : corta(minF);
+              let fo = ultimo ? (enFinal && (cfo > 0 || cl.anticlicFin === false) ? 1 : corta(minF))
                 : corta(saleInterna ? minJ : minF);
               /* VINILO lee la fuente seguida a través de sus juntas —la
                  posición no salta y no hay ventana que reiniciar—: una junta
@@ -4521,6 +4593,7 @@ class Engine {
                 b: cl.bufId, o: tr.s0 * bsr, sp: spTramo, pi: pitch * conv,
                 g: dbToGain(cl.gain || 0), a: alg, p, fi: fiV, fo, tr: trD,
                 cs, ce, cfi, cfo,   // los fundidos del CLIP, comunes a todos sus eventos
+                cei: cl.curvaE | 0, ces: cl.curvaS | 0, ul: cl.anticlicFin === false ? 1 : 0,
                 cid: cl.id          // para poder retirar sólo este clip al editarlo
               });
             }

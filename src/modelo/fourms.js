@@ -5,6 +5,9 @@
    ensamble —con el desplegable de escala— y las curvas del original, que el
    visor necesita igual que el motor.
    ========================================================================== */
+(() => { // ── nombres propios (21-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
+Object.assign(globalThis, { fmsModParams, fmsEnsamble, fmsVisor, fmsDibujar, mxModParams, mxDivisoresParams, mxAzarMixtura, mxAzarFormantes, mxGolpeParams });
+Object.defineProperties(globalThis, { FMS_ESC_N: { get: () => FMS_ESC_N, enumerable: true, configurable: true }, FMS_SRC: { get: () => FMS_SRC, enumerable: true, configurable: true }, FMS_DST: { get: () => FMS_DST, enumerable: true, configurable: true }, FMS_DST_GRUPOS: { get: () => FMS_DST_GRUPOS, enumerable: true, configurable: true }, MX_SRC: { get: () => MX_SRC, enumerable: true, configurable: true }, MX_DST_GRUPOS: { get: () => MX_DST_GRUPOS, enumerable: true, configurable: true }, MX_ROMANO: { get: () => MX_ROMANO, enumerable: true, configurable: true } });
 const FMS_ESC_N = ['Octavas', 'Quinta y octava', 'Tríada mayor', 'Tríada menor', 'Menor con cuarta',
   'Pentatónica sin quinta', 'Frigia incompleta', 'Círculo de quintas', 'Menor sin octava', 'Cromática',
   'Armónicos 2-3', 'Armónicos 4-7', 'Armónicos 8-15', 'Armónicos impares', 'Pitagórica Do-Fa-Sol',
@@ -213,3 +216,4 @@ function mxGolpeParams(i) {
     { k: q + 'c', n: 'Cantidad ' + r, min: 0, max: 100, d: i === 1 ? 100 : 60, u: ' %' }
   ];
 }
+})(); // ── fin de los nombres propios

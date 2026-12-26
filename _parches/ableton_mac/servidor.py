@@ -102,7 +102,21 @@ except Exception:
 # 1.11 (20-dic-2026): los sintes de Live, aproximados: Operator → Surgeon; Analog, Drift y
 #   Wavetable → Raids (osciladores, afinación, filtro, envolventes y volumen).
 # 1.12 (20-dic-2026): Collision → Elemental (excitador y resonador).
-VERSION = '1.12'
+# 1.13 (20-dic-2026): más equivalentes: Echo, Ping Pong, Beat Repeat, Grain Delay,
+#      Chorus-Ensemble, Phaser, Flanger, Auto Pan, Shifter, Multiband, Redux, Roar,
+#      Amp, Pedal, Dynamic Tube, Vinyl, Hybrid, Resonators, Corpus, EQ Three;
+#      Impulse, Drum Sampler, Tension y Meld.
+# 1.14 (20-dic-2026): la vuelta: los dispositivos de DAWning salen a Live como los
+#      suyos (`als_plugins.py poner`, con el conjunto de datos de DawVert).
+# 1.15 (20-dic-2026): también los instrumentos: Surgeon, Raids, Elemental, Trashpler
+#      y Drammar salen como Operator, Analog/Wavetable, Collision/Tension, Simpler y
+#      Drum Rack, desde los de fábrica de la librería de Live, con sus muestras.
+# 1.16 (20-dic-2026): VariPitch ya no sale como Shifter (Live no abría el set).
+# 1.17 (20-dic-2026): Bassic, 3O3 y Obi salen como Analog; los demás sintes se graban
+#      en un Sampler (una zona por nota) y las baterías sintetizadas en un Drum Rack.
+# 1.18 (23-dic-2026): los sets de Live 12 con expresión por nota (MPE) sin curva en
+#      algún tramo (la demo de Live) ya no paran DawVert.
+VERSION = '1.18'
 PROTOCOLO = 1
 AQUI = Path(__file__).resolve().parent
 PUERTO = 9913
@@ -695,13 +709,16 @@ end run'''
             if not als.is_file():
                 raise Fallo('dawvert', ultima_linea(out))
             # … y a su pista en el .als, antes de als_muestras.py, que sube NextPointeeId.
-            code, out = await self.correr(id_, [self.py, AQUI / 'als_plugins.py', 'poner', als, lista])
+            code, out = await self.correr(id_, [self.py, AQUI / 'als_plugins.py', 'poner', als, lista, self.dawvert])
             mp = re.search(r'plugins (\d+) fuera (\d+)', out)
             if code != 0 or not mp:
                 raise Fallo('plugins', ultima_linea(out))
             plugins = int(mp.group(1))
             mf = re.search(r'^fuera: (.*)$', out, re.M)
             pfuera = mf.group(1) if mf else ''
+            mn = re.search(r'^nativos (\d+)$', out, re.M)
+            nativos = int(mn.group(1)) if mn else 0
+            avisos = re.findall(r'^aviso: (.*)$', out, re.M)
             code, out = await self.correr(id_, [self.py, AQUI / 'als_muestras.py', als, proyecto, proyecto])
             if code != 0:
                 raise Fallo('muestras', ultima_linea(out))
@@ -715,7 +732,8 @@ end run'''
         self.creados.update({str(als), str(proyecto)})
         await ws.send(json.dumps({'t': 'exportado', 'id': id_, 'ruta': str(als), 'carpeta': str(proyecto),
                                   'nombre': base, 'muestras': muestras,
-                                  'plugins': plugins, 'pluginsFuera': pfuera, 'carriles': carriles}))
+                                  'plugins': plugins, 'pluginsFuera': pfuera, 'carriles': carriles,
+                                  'nativos': nativos, 'avisos': avisos}))
         log(f'exportado «{als}» ({muestras} muestras, {plugins} plugins) en {time.time() - t0:.1f} s')
 
     # ------------------------------------------------------------ el Finder
