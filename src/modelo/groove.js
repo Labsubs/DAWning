@@ -248,11 +248,12 @@ function asaDe(lista, dev) {
    de una Cadena de dentro o de una rama de la Cadena de instrumentos—. La
    usan los que miran la señal desde el panel: el espectro de los
    ecualizadores, VScope, Spektra y OSCope. Antes buscaban sólo en el primer
-   nivel (`curChannel().devs()`) y dentro de una Cadena no pintaban nada. */
+   nivel (`curChannel().devs()`) y dentro de una Cadena no pintaban nada.
+   El de una ventana de efecto puede ser de otro canal: `manejadorDe`. */
 function asaVista(dev) {
   const ch = typeof curChannel === 'function' ? curChannel() : null;
   if (!ch || typeof E === 'undefined' || !E) return null;
   const h = (ch.kind === 'trk' || ch.kind === 'ret') && E.nodes ? E.nodes.get(ch.t.id) : null;
-  return asaDe(h ? asasCanal(h) : (ch.devs() || []), dev);
+  return asaDe(h ? asasCanal(h) : (ch.devs() || []), dev) || (dev && dev.id ? manejadorDe(dev) : null);
 }
 

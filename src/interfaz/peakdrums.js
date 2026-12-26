@@ -82,7 +82,7 @@ function pkdPanel(dev, apply) {
       dauxMarcarPad(p, aux);
       p.onclick = () => {
         sel = note; V.pkdPad = note; drawGrid(); drawEditor();
-        const inst = instConPads('peakdrums'); if (inst && inst.preview) inst.preview(note);
+        const inst = instConPads('peakdrums', dev); if (inst && inst.preview) inst.preview(note);
       };
       grid.appendChild(p);
     }
@@ -170,7 +170,7 @@ function pkdPanel(dev, apply) {
   modSel.onchange = () => {
     ponerModelo(padOf(sel), +modSel.value);
     commit(); drawGrid(); drawEditor();
-    const inst = instConPads('peakdrums'); if (inst && inst.preview) inst.preview(sel);
+    const inst = instConPads('peakdrums', dev); if (inst && inst.preview) inst.preview(sel);
   };
   restaurable(modSel, () => pkdPad(pkdIndice(sel)).mod,
     v => { push(); ponerModelo(padOf(sel), v); commit(); drawGrid(); drawEditor(); });

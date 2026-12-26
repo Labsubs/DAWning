@@ -39,7 +39,7 @@
    ============================================================================ */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { navGuia, navCerrar, navAbrir, navTecla, cablearMenus, prAjustarClip, prZoomH, prZoomV, zoomFit, grooveUI, cablearGroove, grooveAlAudio, syncTop });
-Object.defineProperties(globalThis, { MENU_NAV: { get: () => MENU_NAV, enumerable: true, configurable: true }, MENU_NAV_TODO: { get: () => MENU_NAV_TODO, set: v => { MENU_NAV_TODO = v; }, enumerable: true, configurable: true }, MENU_PLANO: { get: () => MENU_PLANO, enumerable: true, configurable: true }, navEnfocables: { get: () => navEnfocables, enumerable: true, configurable: true }, MENUS: { get: () => MENUS, enumerable: true, configurable: true }, MENU_POR_HOVER: { get: () => MENU_POR_HOVER, set: v => { MENU_POR_HOVER = v; }, enumerable: true, configurable: true }, PR_PPB_AJUSTE: { get: () => PR_PPB_AJUSTE, enumerable: true, configurable: true }, PR_FILA_AJUSTE: { get: () => PR_FILA_AJUSTE, enumerable: true, configurable: true } });
+Object.defineProperties(globalThis, { MENU_NAV: { get: () => MENU_NAV, enumerable: true, configurable: true }, MENU_NAV_TODO: { get: () => MENU_NAV_TODO, set: v => { MENU_NAV_TODO = v; }, enumerable: true, configurable: true }, MENU_PLANO: { get: () => MENU_PLANO, enumerable: true, configurable: true }, navEnfocables: { get: () => navEnfocables, enumerable: true, configurable: true }, MENUS: { get: () => MENUS, enumerable: true, configurable: true }, MENU_POR_HOVER: { get: () => MENU_POR_HOVER, set: v => { MENU_POR_HOVER = v; }, enumerable: true, configurable: true } });
 const MENU_NAV = true;
 /* Por menú, lo abierto: `''` es la sección abierta y cada sección (o
    subpastilla, por su ruta `sección/sub`) guarda cuál de las suyas lo está. */
@@ -116,11 +116,13 @@ const MENU_PLANO = {
   ver: () => [
     { n: 'Vista', r: 1, k: ['Arreglo', 'Lanzador', 'Mezclador'],
       est: k => V.view === { 'Arreglo': 'arr', 'Lanzador': 'ses', 'Mezclador': 'mix' }[k] },
-    { n: 'Ventanas', k: ['Mezclador en ventana propia…', 'Mezclador en ventana flotante…', 'Lanzador en ventana propia…', 'Lanzador en ventana flotante…'] },
     { n: 'Automatización', k: ['Mostrar automatización', 'Ocultar automatización', 'Mostrar la del canal seleccionado', 'Ocultar la del canal seleccionado'] },
     { n: 'Zoom', k: ['Ajustar al contenido', 'Acercar horizontal', 'Alejar horizontal', 'Pistas más altas', 'Pistas más bajas'] },
     { n: 'Panel', r: 1, quita: 1, k: ['Panel: editor MIDI', 'Panel: editor de audio', 'Panel: cadena de dispositivos'],
       est: k => V.pane === { 'Panel: editor MIDI': 'pr', 'Panel: editor de audio': 'ae', 'Panel: cadena de dispositivos': 'ch' }[k] },
+  ],
+  ventana: () => [
+    { n: 'Ventana', k: ['DAWning', 'DUSKing', 'Mezclador en ventana propia…', 'Mezclador en ventana flotante…', 'Lanzador en ventana propia…', 'Lanzador en ventana flotante…'] },
   ],
   audio: () => [
     { n: 'Ajustes', k: ['Ajustes de audio…', 'Salidas y escucha…', 'Detectar interfaces…', 'Medir latencia…'] },
@@ -368,7 +370,7 @@ function navConstruir(k, items) {
   if (k === 'midi') return navMidi(items);
   /* un menú sin plano (uno nuevo que nadie ha repartido): todo en una sección
      con el nombre del botón, que es mejor que no abrir nada */
-  const plano = MENU_PLANO[k] ? MENU_PLANO[k]() : [{ n: ($(`#menubar [data-m="${k}"]`) || {}).textContent || k }];
+  const pl = DUSK ? DK.PLANO : MENU_PLANO, plano = pl[k] ? pl[k]() : [{ n: ($(`#menubar [data-m="${k}"]`) || {}).textContent || k }];
   return { secs: navSecciones(items, plano) };
 }
 
@@ -606,6 +608,7 @@ const MENUS = {
        cualquier otro programa, y sigue teniendo su atajo. */
     ['Exportar', exportModal, null, [
       ['Exportar mezcla o pistas…', exportModal, '⌥E'],
+      ['Enviar a DUSKing…', () => DK.enviar(), '⇧⌥E'],      // DUSKING · ENVIAR A DUSKING
       ['Exportar MIDI…', exportarMIDIDialogo],
       ['Exportar DAWproject…', exportarDAWprojectDialogo],
       ['Exportar AAF…', exportarAAFDialogo],            // AAF · EXPORTAR UNA SESIÓN
@@ -708,10 +711,11 @@ const MENUS = {
       'Doble clic o botón derecho renombra · Alt+clic borra.'
     ];
   },
-  ver: () => [
-    ['Arreglo', () => irA('arr'), 'Tab'],
-    ['Lanzador', () => irA('ses'), 'Tab'],
-    ['Mezclador', () => irA('mix'), 'Tab'],
+  /* DAWning, DUSKing y lo que se saca a otra ventana (Lord Labsubs, 23-dic-2026:
+     lo del mezclador y el Lanzador estaba en Ver). */
+  ventana: () => [
+    ...DK.menuProgramas(),
+    '-',
     /* Dos ventanas distintas porque sirven para cosas distintas: la flotante
        se queda encima de todo y no se puede maximizar ni poner a pantalla
        completa —eso lo decide el navegador, no nosotros—; la propia es una
@@ -726,7 +730,12 @@ const MENUS = {
     [(lanzadorFuera() ? '● ' : (lzSeQuedoFuera() ? '· ' : '')) + T('Lanzador en ventana propia…'),
       () => lanzadorFuera() ? lzVolverACasa(true) : abrirLanzadorEnVentana()],
     ['Lanzador en ventana flotante…',
-      () => lanzadorFuera() ? lzVolverACasa(true) : abrirLanzadorFlotante()],
+      () => lanzadorFuera() ? lzVolverACasa(true) : abrirLanzadorFlotante()]
+  ],
+  ver: () => [
+    ['Arreglo', () => irA('arr'), 'Tab'],
+    ['Lanzador', () => irA('ses'), 'Tab'],
+    ['Mezclador', () => irA('mix'), 'Tab'],
     '-',
     /* Las dos frases enteras son la clave, no «Ocultar» + el resto: partir la
        cadena por donde cambia el verbo deja una mitad sin traducir en cuanto
@@ -885,6 +894,9 @@ const MENUS = {
         items.push([rotulo, () => midiAcordeonPoner(id), null, null, 0, { id, abierta, nivel: 1 }]);
         if (abierta || MENU_NAV_TODO) filas().forEach(f => items.push(f));
       };
+      /* EL ORDEN (23-dic-2026, dictado por Lord Labsubs): la Mackie la primera, los
+         dos de Novation seguidos, los dos de Softube seguidos, el Push el penúltimo
+         y TouchDAWn la última. El mismo que en `MIDI_SUBS`. */
       /* Mackie Control (ver SUPERFICIE DE CONTROL) */
       sub('mcu', 'Mackie Control', () => [
         mcuConectada()
@@ -898,20 +910,15 @@ const MENUS = {
           () => [['', T('Automático')]].concat(outs.map(p => [p.name, p.name]))
             .map(([k, n]) => [(MCU_AJ.salida === k ? '● ' : '   ') + n, () => mcuElegir('salida', k), null, null, 1]), 1]
       ]);
-      sub('c1f', 'Console 1 Fader', () => [
-        /* La Console 1 Fader original de Softube, que habla otra cosa (ver
-           «SUPERFICIE DE CONTROL · Console 1 Fader»). */
-        c1fConectada() && c1fPausada()
-          ? '   ● ' + C1F.entrada.name + ' · ' + T(c1fPorOsd() ? 'En pausa: la lleva el On-Screen Display de Softube' : 'En pausa: manda el plugin Console 1')
-          : c1fConectada()
-          ? '   ● ' + C1F.entrada.name + ' · ' + c1fRotulo() + ' ' + (C1F.b0 + 1) + '-' + Math.min(c1fCanales().length, C1F.b0 + C1F_N)
-          : '   ' + T('(ninguna Console 1 Fader conectada)'),
-        [(C1F_AJ.on ? '● ' : '   ') + T('Usar la Console 1 Fader'), () => c1fUsar(!C1F_AJ.on)],
-        [(C1F_AJ.todos ? '● ' : '   ') + T('Incluir retornos y máster'), () => c1fTodos(!C1F_AJ.todos)],
-        [(C1F_AJ.vcas ? '● ' : '   ') + T('Los VCA en el primer banco'), () => c1fVcas(!C1F_AJ.vcas)],
-        [T('Entrada') + ': ' + (C1F_AJ.entrada || T('Automático')), null, null,
-          () => [['', T('Automático')]].concat(ins.map(p => [p.name, p.name]))
-            .map(([k, n]) => [(C1F_AJ.entrada === k ? '● ' : '   ') + n, () => c1fElegir(k), null, null, 1]), 1]
+      sub('launchpad', 'Launchpad', () => [
+        LP.m ? '   ● ' + LP.m.nom + (LP.sysex ? '' : ' · ' + T('sin SysEx')) : '   ' + T('(ningún Launchpad conectado)'),
+        [(LP_AJ.on ? '● ' : '   ') + T('Usar el Launchpad en el Lanzador'), () => lpUsar(!LP_AJ.on)],
+        [T('Modelo') + ': ' + (LP_AJ.modelo === 'auto' || !LP_MODELOS[LP_AJ.modelo] ? T('Automático') : LP_MODELOS[LP_AJ.modelo].nom), null, null,
+          () => [['auto', T('Automático')]].concat(LP_ORDEN.map(k => [k, LP_MODELOS[k].nom]))
+            .map(([k, n]) => [(LP_AJ.modelo === k ? '● ' : '   ') + n, () => lpElegir('modelo', k), null, null, 1]), 1],
+        [T('Puerto') + ': ' + (LP_AJ.puerto || T('Automático')), null, null,
+          () => [['', T('Automático')]].concat(midiSalidas().map(p => [p.name, p.name]))
+            .map(([k, n]) => [(LP_AJ.puerto === k ? '● ' : '   ') + n, () => lpElegir('puerto', k), null, null, 1]), 1]
       ]);
       /* Novation Launch Control, XL y XL 3 (ver «SUPERFICIE DE CONTROL ·
          Novation Launch Control»). */
@@ -928,6 +935,21 @@ const MENUS = {
           () => [['', T('Automático')]].concat(ins.map(p => [p.name, p.name]))
             .map(([k, n]) => [(LCX_AJ.entrada === k ? '● ' : '   ') + n, () => lcxElegir('entrada', k), null, null, 1]), 1]
       ]);
+      sub('c1f', 'Console 1 Fader', () => [
+        /* La Console 1 Fader original de Softube, que habla otra cosa (ver
+           «SUPERFICIE DE CONTROL · Console 1 Fader»). */
+        c1fConectada() && c1fPausada()
+          ? '   ● ' + C1F.entrada.name + ' · ' + T(c1fPorOsd() ? 'En pausa: la lleva el On-Screen Display de Softube' : 'En pausa: manda el plugin Console 1')
+          : c1fConectada()
+          ? '   ● ' + C1F.entrada.name + ' · ' + c1fRotulo() + ' ' + (C1F.b0 + 1) + '-' + Math.min(c1fCanales().length, C1F.b0 + C1F_N)
+          : '   ' + T('(ninguna Console 1 Fader conectada)'),
+        [(C1F_AJ.on ? '● ' : '   ') + T('Usar la Console 1 Fader'), () => c1fUsar(!C1F_AJ.on)],
+        [(C1F_AJ.todos ? '● ' : '   ') + T('Incluir retornos y máster'), () => c1fTodos(!C1F_AJ.todos)],
+        [(C1F_AJ.vcas ? '● ' : '   ') + T('Los VCA en el primer banco'), () => c1fVcas(!C1F_AJ.vcas)],
+        [T('Entrada') + ': ' + (C1F_AJ.entrada || T('Automático')), null, null,
+          () => [['', T('Automático')]].concat(ins.map(p => [p.name, p.name]))
+            .map(([k, n]) => [(C1F_AJ.entrada === k ? '● ' : '   ') + n, () => c1fElegir(k), null, null, 1]), 1]
+      ]);
       /* El On-Screen Display de Softube, con las pistas de DAWning (ver «EL
          ON-SCREEN DISPLAY DE SOFTUBE, CON LAS PISTAS DE DAWNING»). */
       sub('osd', 'Softube On-Screen Display', () => [
@@ -937,10 +959,6 @@ const MENUS = {
           : '   ' + T('(el On-Screen Display no está abierto)'),
         [(DDC_AJ.on ? '● ' : '   ') + T('Darle las pistas de DAWning'), () => ddcUsar(!DDC_AJ.on)]
       ]);
-      /* TouchDAWn, la del iPad y el iPhone (ver «SUPERFICIE DE CONTROL ·
-         TouchDAWn»). Su rótulo es el del bloque: `tdItemsMenu` lo trae
-         delante para cuando no hay Web MIDI. */
-      sub('touchdawn', 'TouchDAWn', () => tdItemsMenu().slice(1));
       /* Push (ver PUSH) */
       sub('push', 'Push', () => {
         const f = [];
@@ -952,16 +970,10 @@ const MENUS = {
         if (pushConectado()) f.push([PUSH.suelto ? T('Volver a tomar el Push') : T('Soltar el Push (para Live)'), pushSoltar]);
         return f;
       });
-      sub('launchpad', 'Launchpad', () => [
-        LP.m ? '   ● ' + LP.m.nom + (LP.sysex ? '' : ' · ' + T('sin SysEx')) : '   ' + T('(ningún Launchpad conectado)'),
-        [(LP_AJ.on ? '● ' : '   ') + T('Usar el Launchpad en el Lanzador'), () => lpUsar(!LP_AJ.on)],
-        [T('Modelo') + ': ' + (LP_AJ.modelo === 'auto' || !LP_MODELOS[LP_AJ.modelo] ? T('Automático') : LP_MODELOS[LP_AJ.modelo].nom), null, null,
-          () => [['auto', T('Automático')]].concat(LP_ORDEN.map(k => [k, LP_MODELOS[k].nom]))
-            .map(([k, n]) => [(LP_AJ.modelo === k ? '● ' : '   ') + n, () => lpElegir('modelo', k), null, null, 1]), 1],
-        [T('Puerto') + ': ' + (LP_AJ.puerto || T('Automático')), null, null,
-          () => [['', T('Automático')]].concat(midiSalidas().map(p => [p.name, p.name]))
-            .map(([k, n]) => [(LP_AJ.puerto === k ? '● ' : '   ') + n, () => lpElegir('puerto', k), null, null, 1]), 1]
-      ]);
+      /* TouchDAWn, la del iPad y el iPhone (ver «SUPERFICIE DE CONTROL ·
+         TouchDAWn»). Su rótulo es el del bloque: `tdItemsMenu` lo trae
+         delante para cuando no hay Web MIDI. */
+      sub('touchdawn', 'TouchDAWn', () => tdItemsMenu().slice(1));
       return [];
     });
     return items;
@@ -1027,7 +1039,8 @@ const MENUS = {
 let MENU_POR_HOVER = false;
 function cablearMenus() {
   $$('#menubar .mbtn').forEach(b => {
-    const abrir = hover => { menuBajo(b, MENUS[b.dataset.m]()); MENU_POR_HOVER = !!hover; };
+    if (b.dataset.dk === (DUSK ? 'no' : 'si')) { b.remove(); return; }   // el del otro programa
+    const abrir = hover => { menuBajo(b, (DUSK ? DK.MENUS : MENUS)[b.dataset.m]()); MENU_POR_HOVER = !!hover; };
     b.onmousedown = e => {
       e.preventDefault(); e.stopPropagation();
       // Sólo se cierra al volver a pulsar el botón que lo ABRIÓ con un clic. Si

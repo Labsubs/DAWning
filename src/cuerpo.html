@@ -7,10 +7,12 @@
     <div class="mname">DAW<i>ning</i></div>
     <button class="mbtn" data-m="archivo">Archivo</button>
     <button class="mbtn" data-m="editar">Editar</button>
-    <button class="mbtn" data-m="tiempo">Tiempo</button>
+    <button class="mbtn" data-m="tiempo" data-dk="no">Tiempo</button>
+    <button class="mbtn" data-m="tema" data-dk="si">Tema</button>
     <button class="mbtn" data-m="ver">Ver</button>
     <button class="mbtn" data-m="audio">Audio</button>
-    <button class="mbtn" data-m="midi">MIDI</button>
+    <button class="mbtn" data-m="midi" data-dk="no">MIDI</button>
+    <button class="mbtn" data-m="ventana">Ventana</button>
     <button class="mbtn" data-m="apariencia">Apariencia</button>
     <button class="mbtn" data-m="guia">Guía de referencia</button>
     <!-- Aquí, a la derecha del todo, un rótulo decía ARREGLO o MEZCLADOR.
@@ -371,8 +373,8 @@
                 <button class="pill" id="aeNorm">Normalizar</button>
               </div>
               <div class="aegrp" data-g="fundidos"><span class="aegt" role="button" tabindex="0" title="Plegar o desplegar el grupo">Fundidos</span>
-                <span class="silk">Ent.</span><input class="num" style="width:44px" id="aeFin" value="0">
-                <span class="silk">Sal.</span><input class="num" style="width:44px" id="aeFout" value="0">
+                <button class="pill crv" id="aeFinC" title="Curva del fundido de entrada" aria-label="Curva del fundido de entrada"></button><input class="num" style="width:44px" id="aeFin" value="0" title="Fundido de entrada, en milisegundos">
+                <button class="pill crv" id="aeFoutC" title="Curva del fundido de salida" aria-label="Curva del fundido de salida"></button><input class="num" style="width:44px" id="aeFout" value="0" title="Fundido de salida, en milisegundos">
                 <button class="pill on" id="aeAnti" title="Anticlic: una rampa de 4 ms donde el clip empieza a sonar, contra el chasquido de entrar a media onda. Quítalo en percusión: se oye como un fundido en el primer golpe.">Anticlic</button>
                 <button class="pill" id="aeXf" title="Fundir con los clips contiguos de la pista">Fundir</button>
                 <button class="pill on" id="aeAuto" title="Crear fundidos automáticamente al solapar clips">Auto</button>

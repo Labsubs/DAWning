@@ -26,7 +26,7 @@
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { transpEn, transpSigue, transpNota, transpOrdenar, transpTramo, transpEscribir, transpCerrar, transpAbrir, transpRecortar, nuevaPistaTransposicion, transpCabecera, transpLectura, transpCarril, trackY, setPrTool, eachClip, selectedClips, toggleSelection });
-Object.defineProperties(globalThis, { TP_MAX: { get: () => TP_MAX, enumerable: true, configurable: true }, TP_NOMBRE: { get: () => TP_NOMBRE, enumerable: true, configurable: true }, transpNombre: { get: () => transpNombre, enumerable: true, configurable: true }, TP_H: { get: () => TP_H, enumerable: true, configurable: true }, NSEL: { get: () => NSEL, set: v => { NSEL = v; }, enumerable: true, configurable: true }, setSelection: { get: () => setSelection, set: v => { setSelection = v; }, enumerable: true, configurable: true } });
+Object.defineProperties(globalThis, { TP_MAX: { get: () => TP_MAX, enumerable: true, configurable: true }, TP_NOMBRE: { get: () => TP_NOMBRE, enumerable: true, configurable: true }, TP_H: { get: () => TP_H, enumerable: true, configurable: true }, NSEL: { get: () => NSEL, set: v => { NSEL = v; }, enumerable: true, configurable: true }, setSelection: { get: () => setSelection, set: v => { setSelection = v; }, enumerable: true, configurable: true } });
 const TP_MAX = 12;
 const TP_NOMBRE = 'Transposición';
 /* El nombre de fábrica se traduce; uno puesto a mano, no. */

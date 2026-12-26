@@ -7,7 +7,6 @@
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { exportarMIDI, midiConstruir, midiTranspPistas, exportarMIDIDialogo, importarMIDI });
-Object.defineProperties(globalThis, { MID_PPQ: { get: () => MID_PPQ, enumerable: true, configurable: true } });
 const MID_PPQ = 480;
 
 function midVarLen(v) {

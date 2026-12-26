@@ -105,7 +105,7 @@ function erVisor(dev, apply) {
   };
   cv.onpointerleave = () => { cv._hover = null; cv.style.cursor = 'default'; };
   caja.appendChild(cv);
-  return caja;
+  return ESPBANDAS.poner(caja, cv, dev);
 }
 function erDibujar(g, cv, dev) {
   const W = cv.width, H = cv.height, p = dev.params, G = erGeo(W, H);
@@ -114,8 +114,10 @@ function erDibujar(g, cv, dev) {
   eqfRejilla(g, W, H, 0, H);
   const col = colorFam(dev.type) || TEMA.famFx || '#D9432F', N = ER_VIS;
   const X = i => i * W / (N - 1);
-  /* El espectro de lo que entra. */
-  if (v && !v[2]) {
+  /* El espectro de lo que entra: en doceavos de octava, de sus muestras; en
+     detalle, el que manda el worklet, que es con el que decide. */
+  if (ESPBANDAS.vista) ESPBANDAS.dibuja(g, dev, W, H, true);
+  else if (v && !v[2]) {
     g.beginPath(); g.moveTo(0, H);
     let hay = false;
     for (let i = 0; i < N; i++) { const d = v[4 + i]; if (d === d) { g.lineTo(X(i), G.yE(d)); hay = true; } else g.lineTo(X(i), H); }
@@ -313,6 +315,7 @@ const VISORES = {
   oktowallet: (g, cv, dev) => okwDibujar(g, cv, dev),
   /* CZ-TOP · la onda de la línea y su envolvente (ver CZ-TOP · el tono, el panel y los .syx). */
   cztop: (g, cv, dev) => cztDibujar(g, cv, dev),
+  morty: (g, cv, dev) => MORTY.dibujar(g, cv, dev),
   cztopenv: (g, cv, dev) => cztDibEnv(g, cv, dev),
   /* CHORAIL · el camino de las vocales (ver CHORAIL · la ficha, el panel y el dibujo de las vocales). */
   choirucca: (g, cv, dev) => crDibujar(g, cv, dev),

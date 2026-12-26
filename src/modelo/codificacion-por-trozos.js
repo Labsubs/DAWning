@@ -9,7 +9,7 @@
    de JS, así que el pico de memoria sigue siendo mucho menor.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { escribirPCM, cabeceraWAV, cabeceraAIFF, encodeWAV, codificarFLAC, lameFuente, codificarMP3 });
+Object.assign(globalThis, { escribirPCM, cabeceraWAV, cabeceraAIFF, encodeWAV, codificarFLAC, flacTexto, lameFuente, codificarMP3 });
 Object.defineProperties(globalThis, { FlacMD5: { get: () => FlacMD5, enumerable: true, configurable: true } });
 async function escribirPCM(chans, sr, bits, dither, be, cabecera, onTrozo, onProg, cancelado) {
   const n = chans[0].length, nc = chans.length;
@@ -242,29 +242,27 @@ function flacUtf8(bw, v) {
   bw.w(((0xFF00 >> nb) & 0xFF) | Math.floor(v / 2 ** (6 * (nb - 1))), 8);
   for (let k = nb - 2; k >= 0; k--) bw.w(0x80 | (Math.floor(v / 2 ** (6 * k)) & 0x3F), 8);
 }
-/* `chans`, Float32Array en ±1; `bits`, 16 o 24. Devuelve la lista de trozos. */
-async function codificarFLAC(chans, sr, bits, dither, onProg, cancelado) {
-  const n = chans[0].length, nc = chans.length, esc = bits === 16 ? 32767 : 8388607, by = bits / 8;
-  const B = FLAC_BLOQUE, md5 = new FlacMD5();
-  const ent = [], tmp = new Int32Array(B);
-  for (let c = 0; c < Math.max(nc, 2) + 2; c++) ent.push(new Int32Array(B));
-  const trozos = [];
-  let minF = Infinity, maxF = 0, tramas = 0;
-  const bw = new FlacBits(B * nc * 4 + 64);
-  const raw = new Uint8Array(B * nc * by);
-  for (let i0 = 0, f = 0; i0 < n; i0 += B, f++) {
-    const m = Math.min(B, n - i0);
-    // 1 · cuantizar, como `pcmWrite`, y la firma de lo cuantizado
+/* Las tramas una a una: se dejan hasta 4096 muestras enteras por canal en `ent`
+   y `trama(m)` las da comprimidas. `cabecera()`, al final, es «fLaC» y
+   STREAMINFO: siempre ocupa lo mismo, así que quien escribe en un archivo puede
+   dejarle el sitio y volver. */
+class FlacCodif {
+  constructor(sr, nc, bits) {
+    const B = FLAC_BLOQUE;
+    this.sr = sr; this.nc = nc; this.bits = bits; this.n = 0; this.tramas = 0; this.minF = Infinity; this.maxF = 0;
+    this.md5 = new FlacMD5(); this.tmp = new Int32Array(B);
+    this.ent = Array.from({ length: Math.max(nc, 2) + 2 }, () => new Int32Array(B));
+    this.bw = new FlacBits(B * nc * 4 + 64); this.raw = new Uint8Array(B * nc * bits / 8);
+  }
+  trama(m) {
+    const { sr, nc, bits, ent, raw, bw, tmp } = this;
+    // 1 · la firma de lo cuantizado
     let o = 0;
     for (let i = 0; i < m; i++) for (let c = 0; c < nc; c++) {
-      let s = chans[c][i0 + i];
-      if (dither) s += (Math.random() + Math.random() - 1) / esc;
-      s = s < -1 ? -1 : s > 1 ? 1 : s;
-      const q = Math.round(s * esc);
-      ent[c][i] = q;
-      raw[o++] = q & 255; raw[o++] = (q >> 8) & 255; if (by === 3) raw[o++] = (q >> 16) & 255;
+      const q = ent[c][i];
+      raw[o++] = q & 255; raw[o++] = (q >> 8) & 255; if (bits === 24) raw[o++] = (q >> 16) & 255;
     }
-    md5.poner(raw.subarray(0, o));
+    this.md5.poner(raw.subarray(0, o));
     // 2 · en estéreo, la mejor de las cuatro parejas
     let asig = nc - 1, sub = [[ent[0], bits]];
     if (nc === 2) {
@@ -275,16 +273,16 @@ async function codificarFLAC(chans, sr, bits, dither, onProg, cancelado) {
         [eS + eR, 9, [[S, bits + 1], [R, bits]]], [eM + eS, 10, [[M, bits], [S, bits + 1]]]];
       op.sort((a, b) => a[0] - b[0]);
       asig = op[0][1]; sub = op[0][2];
-    } else sub = chans.map((_, c) => [ent[c], bits]);
+    } else sub = ent.slice(0, nc).map(x => [x, bits]);
     // 3 · la cabecera de la trama
     bw.n = 0; bw.acc = 0; bw.k = 0;
     bw.w(0x3FFE, 14); bw.w(0, 1); bw.w(0, 1);
-    const codB = m === B ? 12 : 7;
+    const codB = m === FLAC_BLOQUE ? 12 : 7;
     bw.w(codB, 4);
     const codSr = FLAC_SR[sr] || (sr % 1000 === 0 && sr / 1000 < 256 ? 12 : sr < 65536 ? 13 : 14);
     bw.w(codSr, 4);
     bw.w(asig, 4); bw.w(bits === 16 ? 4 : 6, 3); bw.w(0, 1);
-    flacUtf8(bw, f);
+    flacUtf8(bw, this.tramas);
     if (codB === 7) bw.w(m - 1, 16);
     if (codSr === 12) bw.w(sr / 1000, 8); else if (codSr === 13) bw.w(sr, 16); else if (codSr === 14) bw.w(sr / 10, 16);
     let crc = 0; for (let i = 0; i < bw.n; i++) crc = FLAC_CRC8[crc ^ bw.b[i]];
@@ -295,22 +293,47 @@ async function codificarFLAC(chans, sr, bits, dither, onProg, cancelado) {
     let c16 = 0; for (let i = 0; i < bw.n; i++) c16 = ((c16 << 8) & 0xFFFF) ^ FLAC_CRC16[(c16 >> 8) ^ bw.b[i]];
     bw.w(c16, 16);
     const tr = bw.b.slice(0, bw.n);
-    trozos.push(tr); tramas++;
-    if (tr.length < minF) minF = tr.length; if (tr.length > maxF) maxF = tr.length;
+    this.tramas++; this.n += m;
+    if (tr.length < this.minF) this.minF = tr.length; if (tr.length > this.maxF) this.maxF = tr.length;
+    return tr;
+  }
+  /* STREAMINFO, cuando ya se sabe todo. Una vez: cierra la firma. */
+  cabecera() {
+    const h = new FlacBits(64), n = this.n;
+    h.w(0x664C6143, 32);                                              // «fLaC»
+    h.w(1, 1); h.w(0, 7); h.w(34, 24);                                // el último bloque de metadatos, STREAMINFO
+    h.w(FLAC_BLOQUE, 16); h.w(FLAC_BLOQUE, 16);
+    h.w(this.tramas ? this.minF : 0, 24); h.w(this.maxF, 24);
+    h.w(this.sr, 20); h.w(this.nc - 1, 3); h.w(this.bits - 1, 5);
+    h.w(Math.floor(n / 2 ** 32) & 15, 4); h.w(n % 2 ** 32, 32);
+    const firma = this.md5.fin(); for (let i = 0; i < 16; i++) h.w(firma[i], 8);
+    return h.b.slice(0, h.n);
+  }
+}
+/* Todo lo de FLAC, en texto: para un Worker. */
+function flacTexto() {
+  return `const FLAC_BLOQUE=${FLAC_BLOQUE},FLAC_SR=${JSON.stringify(FLAC_SR)},FLAC_CRC8=Uint8Array.from([${FLAC_CRC8}]),FLAC_CRC16=Uint16Array.from([${FLAC_CRC16}]);\n`
+    + [FlacBits, FlacMD5, flacResiduo, flacMejorOrden, flacPlanRice, flacSubtrama, flacUtf8, FlacCodif].join('\n');
+}
+/* `chans`, Float32Array en ±1; `bits`, 16 o 24. Devuelve la lista de trozos. */
+async function codificarFLAC(chans, sr, bits, dither, onProg, cancelado) {
+  const n = chans[0].length, nc = chans.length, esc = bits === 16 ? 32767 : 8388607, B = FLAC_BLOQUE;
+  const F = new FlacCodif(sr, nc, bits), trozos = [];
+  for (let i0 = 0, f = 0; i0 < n; i0 += B, f++) {
+    const m = Math.min(B, n - i0);
+    // cuantizar, como `pcmWrite`
+    for (let i = 0; i < m; i++) for (let c = 0; c < nc; c++) {
+      let s = chans[c][i0 + i];
+      if (dither) s += (Math.random() + Math.random() - 1) / esc;
+      s = s < -1 ? -1 : s > 1 ? 1 : s;
+      F.ent[c][i] = Math.round(s * esc);
+    }
+    trozos.push(F.trama(m));
     if (onProg) onProg(Math.min(1, (i0 + m) / n));
     if (cancelado && cancelado()) return null;
     if (f % 32 === 31) await new Promise(r => setTimeout(r));         // no bloquear
   }
-  // STREAMINFO, ahora que se sabe todo
-  const h = new FlacBits(64);
-  h.w(0x664C6143, 32);                                                // «fLaC»
-  h.w(1, 1); h.w(0, 7); h.w(34, 24);                                  // el último bloque de metadatos, STREAMINFO
-  h.w(B, 16); h.w(B, 16);
-  h.w(tramas ? minF : 0, 24); h.w(maxF, 24);
-  h.w(sr, 20); h.w(nc - 1, 3); h.w(bits - 1, 5);
-  h.w(Math.floor(n / 2 ** 32) & 15, 4); h.w(n % 2 ** 32, 32);
-  const firma = md5.fin(); for (let i = 0; i < 16; i++) h.w(firma[i], 8);
-  trozos.unshift(h.b.slice(0, h.n));
+  trozos.unshift(F.cabecera());
   return trozos;
 }
 

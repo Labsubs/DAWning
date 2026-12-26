@@ -11,7 +11,7 @@
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { modParado, clickEn, metronomo, calentarArranque, calentarFin });
-Object.defineProperties(globalThis, { RELOJ_AUTO: { get: () => RELOJ_AUTO, enumerable: true, configurable: true }, RELOJ_VENTANA: { get: () => RELOJ_VENTANA, enumerable: true, configurable: true }, ventana: { get: () => ventana, set: v => { ventana = v; }, enumerable: true, configurable: true }, pulso: { get: () => pulso, set: v => { pulso = v; }, enumerable: true, configurable: true }, relojArrancar: { get: () => relojArrancar, set: v => { relojArrancar = v; }, enumerable: true, configurable: true }, play: { get: () => play, set: v => { play = v; }, enumerable: true, configurable: true }, stop: { get: () => stop, set: v => { stop = v; }, enumerable: true, configurable: true } });
+Object.defineProperties(globalThis, { RELOJ_VENTANA: { get: () => RELOJ_VENTANA, enumerable: true, configurable: true }, ventana: { get: () => ventana, set: v => { ventana = v; }, enumerable: true, configurable: true }, pulso: { get: () => pulso, set: v => { pulso = v; }, enumerable: true, configurable: true }, relojArrancar: { get: () => relojArrancar, set: v => { relojArrancar = v; }, enumerable: true, configurable: true }, play: { get: () => play, set: v => { play = v; }, enumerable: true, configurable: true }, stop: { get: () => stop, set: v => { stop = v; }, enumerable: true, configurable: true } });
 /* RELOJ_TIC planifica audio con 350 ms de anticipación: 25 ms sobran.
    RELOJ_AUTO es otra cosa. Los parámetros de dispositivo que no tienen un
    AudioParam detrás se escriben en el momento, no se programan, así que su
@@ -23,14 +23,44 @@ const RELOJ_TIC = 25, RELOJ_AUTO = 5, RELOJ_VENTANA = 0.35;
 let relojWorker = null, relojFallback = null, relojVivo = false;
 let ventana = RELOJ_VENTANA;
 
+/* (26-dic-2026) EL COLCHÓN DE LA PÁGINA. Lo que suena lo calcula el motor con
+   lo que ya tiene mandado; si la página se atasca más que la ventana, se
+   calla. Dos cosas:
+   · Se planifica cada PLAN_PASO, no en cada tic: recorrer 200 pistas para
+     mandar 25 ms era la quinta parte del hilo de la página. Se manda la
+     ventana y ese paso de más, así que nunca queda menos que antes.
+   · La ventana crece si la página se atasca: cuatro veces el hueco más
+     largo entre tics de hace poco, hasta COLCHON_MAX más, y vuelve a lo de
+     siempre a los COLCHON_VIDA s. Un proyecto de más de cien pistas empieza
+     ya con un cuarto de segundo. Lo que se edita sonando no espera por eso:
+     lo mandado se retira y se vuelve a planificar (repicarClips, repicarMidi,
+     CAMBIAR DE BUCLE y el Lanzador, por `schedLB`). */
+const PLAN_PASO = 0.1, COLCHON_MAX = 0.65, COLCHON_VIDA = 30000;
+const COLCHON = { t: 0, extra: 0, hasta: 0 };
+function colchon(ahora) {
+  const hueco = COLCHON.t ? ahora - COLCHON.t : 0; COLCHON.t = ahora;
+  if (hueco > 80 && hueco < 5000) { COLCHON.extra = Math.min(COLCHON_MAX, Math.max(COLCHON.extra, hueco * 4 / 1000)); COLCHON.hasta = ahora + COLCHON_VIDA; }
+  else if (COLCHON.extra && ahora > COLCHON.hasta) COLCHON.extra = 0;
+  return Math.max(COLCHON.extra, P && P.tracks.length > 100 ? 0.25 : 0);
+}
+function planificar(v) {
+  const queda = E.b2s(E.schedLB - E.linearBeat());
+  if (queda >= v) return false;
+  E.schedule(v + PLAN_PASO);
+  return true;
+}
+
 function pulso() {
-  if (!E || !E.playing) return;
+  if (!E || !E.playing) { COLCHON.t = 0; return; }
   natDirectas();
-  E.schedule(ventana);
+  const v = Math.max(ventana, E.ventanaMotor()) + colchon(performance.now());     // con búferes grandes, más (motor.js)
+  planificar(v);
   E.pushTransporte();
   E.retempo();
   E.aplicarAutoDirecta();
-  metronomo(ventana);
+  metronomo(v);
+  if (DUSK) DK.pulso();
+  CRUCES.pulso();
 }
 function pulsoAuto() {
   if (!E || !E.playing) return;
@@ -73,7 +103,7 @@ function relojArrancar() {
   else relojFallbackOn();
 }
 function relojParar() {
-  relojVivo = false;
+  relojVivo = false; COLCHON.t = 0;
   if (relojWorker) relojWorker.postMessage({ t: 'stop' });
 }
 // Sin Worker, en pestaña oculta el intervalo se estrangula a ~1 s: se amplía la
@@ -130,6 +160,9 @@ function play() {
      Manda el cabezal. El motor ya sabe entrar al bucle desde fuera: mapBeat()
      reproduce con normalidad hasta el final del bucle y a partir de ahí da la
      vuelta, que es lo que se espera al pulsar Play antes de la zona marcada. */
+  if (DUSK) DK.alTocar();
+  CRUCES.alTocar();
+  DK.suena();                // DAWNING Y DUSKING, UNO AL LADO DEL OTRO: suena uno
   const from = E.startBeat || 0;
   E.play(from, typeof linkT0 === 'function' ? linkT0(from) : undefined); $('#bPlay').classList.add('on');
   if (typeof linkArrancado === 'function') linkArrancado();
@@ -152,7 +185,9 @@ function stop() {
   E.stop(); relojParar(); $('#bPlay').classList.remove('on');
   vivoParar();               // lo que retiene el Hold de lo tocado, también
   if (V.rec) finishRec();   // asíncrona: ensambla los clips cuando lleguen los últimos bloques
+  if (DUSK) DK.parado();
   if (!wasPlaying) { E.startBeat = 0; setPlayhead(); }
+  CRUCES.parado();
   cabezalPR(0);              // el cabezal del piano roll se retira con el transporte
   cabezalAE(0);              // y el del editor de audio, por lo mismo
   $('#bRec').classList.remove('on'); V.rec = false;
@@ -204,7 +239,7 @@ function calentarArranque() {
   };
   CAL.espera = setTimeout(mirar, 250);
 }
-function calPulso() { natDirectas(); E.schedule(ventana); E.pushTransporte(); E.retempo(); E.aplicarAutoDirecta(); }
+function calPulso() { natDirectas(); E.schedule(Math.max(ventana, E.ventanaMotor())); E.pushTransporte(); E.retempo(); E.aplicarAutoDirecta(); }
 function calentarYa() {
   CAL.espera = 0;
   const c = E && E.ctx;

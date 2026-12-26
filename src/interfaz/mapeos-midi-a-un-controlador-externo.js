@@ -32,8 +32,8 @@
    por error se lleva el parámetro de golpe— está dicho en la guía.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { mapRef, mapCanal, mapNombreCanal, mapDestTexto, mapDestDe, mapDestNombre, mapNombreMsg, mapGesto, mapRefrescar, mapRegistrar, mapPonerParam, mapPonerValor, ponerValorDev, mapPonerBoton, mapPonerAccion, mapDestDeMando, mapDestPad, mapPintar, mapModo, ponerPanLaw, ponerPlockProyecto, autoLanesMezclador, autoGruposLigeros, autoGrupos, autoCanales, autoVisible, alternarAutomatizacion, autoEstatico, autoPodar });
-Object.defineProperties(globalThis, { MAP_APRENDE: { get: () => MAP_APRENDE, set: v => { MAP_APRENDE = v; }, enumerable: true, configurable: true }, MAP_ESPERA: { get: () => MAP_ESPERA, set: v => { MAP_ESPERA = v; }, enumerable: true, configurable: true }, MAP_UNA_VEZ: { get: () => MAP_UNA_VEZ, set: v => { MAP_UNA_VEZ = v; }, enumerable: true, configurable: true }, AUTO_VER: { get: () => AUTO_VER, enumerable: true, configurable: true }, mapNombreDev: { get: () => mapNombreDev, enumerable: true, configurable: true }, MAP_GESTO: { get: () => MAP_GESTO, set: v => { MAP_GESTO = v; }, enumerable: true, configurable: true }, MAP_GESTO_T: { get: () => MAP_GESTO_T, set: v => { MAP_GESTO_T = v; }, enumerable: true, configurable: true }, mapEntrada: { get: () => mapEntrada, set: v => { mapEntrada = v; }, enumerable: true, configurable: true }, autoLanes: { get: () => autoLanes, set: v => { autoLanes = v; }, enumerable: true, configurable: true }, autoLaneDe: { get: () => autoLaneDe, set: v => { autoLaneDe = v; }, enumerable: true, configurable: true }, autoLane: { get: () => autoLane, enumerable: true, configurable: true }, H: { get: () => H, enumerable: true, configurable: true } });
+Object.assign(globalThis, { mapRef, mapCanal, mapDestTexto, mapDestDe, mapDestNombre, mapNombreMsg, mapRefrescar, mapRegistrar, mapPonerParam, mapPonerValor, ponerValorDev, mapPonerBoton, mapPonerAccion, mapDestDeMando, mapDestPad, mapPintar, mapModo, ponerPanLaw, ponerPlockProyecto, autoLanesMezclador, autoGruposLigeros, autoGrupos, autoCanales, autoVisible, alternarAutomatizacion, autoEstatico, autoPodar });
+Object.defineProperties(globalThis, { MAP_APRENDE: { get: () => MAP_APRENDE, set: v => { MAP_APRENDE = v; }, enumerable: true, configurable: true }, MAP_ESPERA: { get: () => MAP_ESPERA, set: v => { MAP_ESPERA = v; }, enumerable: true, configurable: true }, MAP_UNA_VEZ: { get: () => MAP_UNA_VEZ, set: v => { MAP_UNA_VEZ = v; }, enumerable: true, configurable: true }, AUTO_VER: { get: () => AUTO_VER, enumerable: true, configurable: true }, MAP_GESTO: { get: () => MAP_GESTO, set: v => { MAP_GESTO = v; }, enumerable: true, configurable: true }, MAP_GESTO_T: { get: () => MAP_GESTO_T, set: v => { MAP_GESTO_T = v; }, enumerable: true, configurable: true }, mapEntrada: { get: () => mapEntrada, set: v => { mapEntrada = v; }, enumerable: true, configurable: true }, autoLanes: { get: () => autoLanes, set: v => { autoLanes = v; }, enumerable: true, configurable: true }, autoLaneDe: { get: () => autoLaneDe, set: v => { autoLaneDe = v; }, enumerable: true, configurable: true }, autoLane: { get: () => autoLane, enumerable: true, configurable: true }, H: { get: () => H, enumerable: true, configurable: true } });
 const MAP_ACCIONES = [
   { k: 'play', n: 'Reproducir' }, { k: 'stop', n: 'Parar' },
   { k: 'rec', n: 'Grabar' }, { k: 'loop', n: 'Bucle' },
@@ -241,7 +241,7 @@ function mapPonerValor(c, d, v) {
     else if (d.lane === 'pan') { const a = +c.pan || 0; c.pan = v; enlaceArrastra(c, 'pan', a, -1, 1); }
     else if (d.lane.startsWith('send')) { c.sends = c.sends || []; c.sends[+d.lane.slice(4)] = v; }
     else return false;
-    E.applyMix();
+    E.applyMix(); if (DUSK) invalidar('lanes');      // el nivel que enseña la lista de temas
   } else {
     const r = ponerValorDev(c, pr, v);
     if (!r) return false;
@@ -589,6 +589,7 @@ function autoLanesMezclador(canal) {
       aY: v => (1 - v) / 2, deY: y => clamp(y * -2 + 1, -1, 1), fmt: v => (v === 0 ? 'C' : (v < 0 ? 'I' : 'D') + Math.round(Math.abs(v) * 100)) }
   ];
   if (esVca(canal)) return l.slice(0, 1);          // un VCA sólo tiene volumen
+  if (DUSK) return DK.carriles(l);                 // los de DUSKing: nivel y paneo
   if (canal && canal.sends) (P.returns || []).forEach((r, i) => l.push({
     k: 'send' + i, n: T('Envío ') + String.fromCharCode(65 + i), grupo: 'Mezclador', min: 0, max: 1, def: 0, u: '',
     aY: v => 1 - v, deY: y => clamp(1 - y, 0, 1), fmt: v => Math.round(v * 100) + '%'
@@ -929,6 +930,7 @@ const H = {
       [...V.pistasSel].forEach(id => { if (!vivos.has(id)) V.pistasSel.delete(id); });
     }
     syncTop(); renderAll(); this.badge();
+    if (DUSK) DK.asentado();
     if (str instanceof FotoP) this._ult = str;      // lo de ahora es esa foto: la siguiente la reaprovecha
   },
   undo() {

@@ -245,8 +245,7 @@ function vcaTira(v, k) {
     tks.appendChild(tk);
   });
   fz.append(faderCaja(fd), meter, tks);
-  const pk = el('div', 'pk', ''); pk.style.visibility = 'hidden';
-  s.append(fz, pk);
+  s.appendChild(fz);
   const bot = el('div', 'bot');
   const hueco = el('div', 'kbhueco'); bot.appendChild(hueco);
   const row = el('div', 'row'); vcaBotones(v, row); bot.appendChild(row);

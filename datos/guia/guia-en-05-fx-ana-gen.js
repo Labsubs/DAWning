@@ -46,6 +46,7 @@
    <p><b>FROM</b> and <b>TO</b> are the range it works in, from 20 Hz to 20 kHz; outside it, nothing is touched. They are moved with their knobs or by dragging the two edges of the display.</p>
    <h3>The display and the sensitivity curve</h3>
    <p>The display shows what comes in, faint and from the bottom up, and what is cut, hanging from the top edge in the colour of the effects, from 0 to 24 dB; with the two channels unlinked, the second one is dashed. Top right, the most it is cutting at that moment.</p>
+   <p>The button in the corner changes the view of what comes in: <b>DETAIL</b>, the spectrum EQRes decides with, or <b>1/12 OCT</b>, the curve by twelfths of an octave explained in <b>EQFour</b>.</p>
    <p>In the middle sits the <b>sensitivity curve</b>, with <b>six nodes</b>: raising a node makes that region more sensitive —what sticks out counts for more, as if the threshold dropped there— and lowering it protects it. Between two nodes it runs in a straight line, in octaves. A node is <b>dragged</b>: sideways, the frequency; up and down, from −12 to +12 dB. <b>Clicking it without moving it solos it</b>: EQRes only works in its region —from halfway to its lower neighbour to halfway to the upper one—, and the rest is shaded; another click takes it off. <b>⌥-click</b> sets it back to 0 dB.</p>
    <h3>Stereo</h3>
    <p><b>L/R</b> works on the left and right channels; <b>M/S</b>, on the mid and the sides. <b>LINK</b>, from 0 to 100 %, goes from each channel deciding on its own to both deciding from what sounds in both: linked, they cut the same and the image does not move. <b>BALANCE</b> shifts the work towards the first channel (L or the mid, ◀) or the second (R or the sides, ▶).</p>
@@ -96,7 +97,7 @@
    <h3>Mid and sides</h3>
    <p>With <b>MID</b>, the band treats only what is in the centre —the sum of the two channels—; with <b>SIDES</b>, only what spreads to the sides —the difference—. That way you take lows off the sides without touching the kick and bass in the centre, or clear a voice in the centre without touching the cymbals on the sides. If any band is on the mid or the sides, the curve draws both: the mid as a solid line and the sides dashed, and the point of a band working on the mid or the sides carries the initial of its channel beside it.</p>
    <h3>The analyser</h3>
-   <p>Behind the curve sits the <b>spectrum</b>, the same analyser as <b>EQFour</b>'s: on <b>POST</b>, what comes out of the equaliser —which is what you see by default—; on <b>PRE</b>, what goes in; with <b>NO SPECTRUM</b>, nothing. It is chosen in the OUTPUT section and does not change the sound. It uses two windows, a long one for the lows and a short one for the rest, and a thin line holds the peaks and falls slowly. On POST it arrives with EQLin's own delay, some 90 ms.</p>
+   <p>Behind the curve sits the <b>spectrum</b>, the same analyser as <b>EQFour</b>'s: on <b>POST</b>, what comes out of the equaliser —which is what you see by default—; on <b>PRE</b>, what goes in; with <b>NO SPECTRUM</b>, nothing. It is chosen in the OUTPUT section and does not change the sound. The button in the corner switches between its two views, <b>DETAIL</b> and <b>1/12 OCT</b>, explained in EQFour. On POST it arrives with EQLin's own delay, some 90 ms.</p>
    <div class="gnota">It comes with all eight bands on at 0 dB —a low shelf, six bells and a high shelf—, which is a flat curve: inserting it and not touching it only delays the signal, which comes out <b>identical, sample for sample</b>. Changing a band crossfades the old filter with the new one in some 43 ms, so it can be automated, but it is not made for fast sweeps: for that, an ordinary equaliser. It costs around 5 % of a core, and twice that while crossfading.</div>`,
     notas: {
       banda: 'Which band the controls below show. It does not change the sound; it is also chosen by clicking its point on the curve.',
@@ -209,30 +210,51 @@
       nivel: 'The effect’s output level.'
     } },
 
-  'fx-rta': { t: 'Spektra', busca: 'spektra rta analyser spectrum third octave bands bars frequencies tilt',
-    h: `<p>A <b>real-time spectrum analyser</b> by fractional-octave bands, drawn as bars. It processes nothing: you insert it wherever you need to look and the signal passes through untouched.</p>
-   <h3>Why bands and not bins</h3>
-   <p>An FFT divides frequency into slices that are <b>equal in hertz</b>, and the ear does not work that way: from 100 to 200 Hz there is one octave just as from 5 to 10 kHz. An analyser by bins devotes half the screen to the top end and squashes the whole low end into four pixels. Here the bands are <b>proportional</b> —each takes the same fraction of an octave as the next— which is how sound has always been measured.</p>
-   <p>At <b>1/3 octave</b> there are 31 bands from 20 Hz to 20 kHz, which is the classic resolution of room analysers: enough to see a resonance, not so much that you get lost in detail. 1/1 gives the overview and 1/6 the fine detail.</p>
-   <div class="gnota">The centres follow the base-2 series from 1 kHz —19.7, 24.8, 31.3, 39.4…—, not the rounded numbers of the decimal series. It is the same family of bands, with exact centres instead of catalogue ones.</div>
-   <h3>An honest warning about the low end</h3>
-   <p>With a 16384-point FFT, one bin is 2.9 Hz at 48 kHz. The low bands are narrow: the 20 Hz one is 4.6 Hz wide, that is <b>three bins</b>. It is not empty, but it rests on three numbers where the 10 kHz one rests on nearly eight hundred, so its reading is far coarser. That is the reason a real analyser uses filters and not an FFT, and it is honest to know it before drawing conclusions about 20 Hz.</p>
-   <div class="gnota">Measured band by band: at <b>44.1 and 48 kHz no band is left without bins</b>, not even at 1/6 octave —the poorest is the 19.7 Hz one, with two—. Where it does happen is when working at high sample rates: at 96 kHz in 1/6, three bands fall below one bin, and at 192 kHz, eight. Those read the bin at their centre instead of averaging, so as not to draw a dead column with no explanation.</div>
-   <h3>Tilt</h3>
-   <p>With proportional bands, <b>pink noise looks flat</b> —that is the property that makes them useful—. But music is not pink noise: almost all of it falls above 1 kHz. <b>Tilt</b> lifts the top end and lowers the low end by 3 or 4.5 dB per octave, pivoting around 1 kHz, to compensate for that fall, so that a balanced mix draws as a horizontal line and an imbalance jumps out instead of having to be imagined.</p>
+  'fx-rta': { t: 'Spektra', busca: 'spektra rta analyser spectrum curve octave third notes fft segments waterfall sonogram spectrogram bands bars frequencies slope tilt average hold ceiling range dusking',
+    h: `<p>A <b>real-time spectrum analyser</b>. It processes nothing: you insert it wherever you need to look and the signal passes through untouched. It is the same analyser as in DUSKing's meters, so what you see on a track and what you see on the album can be compared.</p>
+   <h3>The eight views</h3>
+   <p>Choose them in the row below the screen.</p>
+   <ul>
+     <li><b>Curve</b> — one line, in twelfths of an octave.</li>
+     <li><b>Octaves</b> and <b>Thirds</b> — ten and thirty-one bars: the balance at a glance.</li>
+     <li><b>Notes</b> — one bar per note, with the black keys dimmer. It tells you what pitch the kick, the bass or a feedback tone is at.</li>
+     <li><b>FFT</b> — every line of the analysis, not added up: to find a hum or a stray tone. Here the top end falls away more than in the others, because each band has more lines in it.</li>
+     <li><b>Segments</b> — columns of lights, a sixth of an octave each.</li>
+     <li><b>Waterfall</b> — the curves of the last three seconds, one behind another: you see how long each region takes to die away.</li>
+     <li><b>Sonogram</b> — time runs down, with the present at the top, and the level is the colour.</li>
+   </ul>
    <h3>What it reads</h3>
-   <p>Each bar lights up in three stretches: the body, a warning one near the ceiling and red at the very top. <b>Ceiling</b> says which level sits at the very top and <b>Range</b> how many decibels fit down to the bottom. The screen's read-out gives the resolution and the <b>loudest band</b> at that moment, with its level.</p>
-   <h3>Ballistics</h3>
-   <p>It rises instantly and falls at the speed <b>Decay</b> sets: that is what makes a meter readable. With a slow decay you read the average balance; with a fast one, the percussion. <b>Hold</b> leaves a mark at each band's maximum and releases it after 1 or 3 s; on INFINITE it never falls, which is how an isolated peak is caught without watching. <b>Freeze</b> stops the display so you can look at it at leisure.</p>
-   <div class="gnota">On L + R the two channels' <b>power</b> is averaged, not summed: that way a mono signal reads the same as a single channel and the analyser does not gain 3 dB going from mono to stereo.</div>`,
+   <p>At the top left are the view and the <b>loudest thing</b> at that moment, with its level. Move the mouse over the drawing to read the frequency, the note and the level of whatever is under it.</p>
+   <p>Except in FFT, each band carries what everything inside it <b>adds up to</b>. That is why a tone reads at its true level and <b>pink noise comes out straight</b>. The bands are proportional —each takes the same fraction of an octave as the next—, like the ear: from 100 to 200 Hz there is one octave just as from 5 to 10 kHz.</p>
+   <h3>Scale</h3>
+   <p><b>Ceiling</b> says which level sits at the very top and <b>Range</b>, how many decibels fit down to the bottom. A single track is usually a good deal quieter than a whole mix: lowering the ceiling brings it closer.</p>
+   <p>The <b>slope</b> lifts the top end and lowers the low end by 1.5 or 3 dB per octave, pivoting around 1 kHz. Music nearly always falls away towards the top: with the slope, an ordinary mix comes out more or less flat and an imbalance jumps out. The figures are still the true ones, and the waterfall and the sonogram do not use it.</p>
+   <h3>Measure</h3>
+   <ul>
+     <li>The <b>average</b> sets how much time is gathered. With <b>No average</b> you see every hit; with <b>Full average</b>, the average of everything that has played since you pressed play, which stays in view when you stop.</li>
+     <li><b>Hold</b> leaves the highest point of each band marked for one, three or ten seconds, or for good: that is how a stray peak is caught without watching.</li>
+     <li>The <b>length analysed</b>, in samples: the longer it is, the more detail in the lows; the shorter, the faster it responds. The waterfall and the sonogram have their own, and Notes always uses 32,768, which is what it takes to tell one semitone from the next in the low end.</li>
+   </ul>
+   <p>The waterfall and the sonogram have neither average nor hold, and they stand still when you stop so that you can look at them.</p>
+   <h3>Signal</h3>
+   <p>You can look at both channels at once or at just one. <b>Freeze</b> stops the measurement so you can look at it at leisure, and <b>Reset</b> clears the average, the peaks, the waterfall and the sonogram.</p>
+   <div class="gnota">On L + R the two channels' <b>power</b> is averaged: a mono signal reads the same as a single channel, and two channels in opposite phase do not cancel out either.</div>
+   <h3>A warning about the low end</h3>
+   <p>With 16,384 samples, the analysis has one line every 2.9 Hz at 48 kHz. Higher up there are plenty, but the third-octave band at 20 Hz is only 4.6 Hz wide: it rests on a couple of lines, and a very low tone that falls between two bands is shared between them and reads one or two decibels low. For the low end, Octaves, Notes and Segments are the ones that err the least.</p>
+   <h3>In its own window, and as in DUSKing</h3>
+   <p>Open it in its own window and the screen grows, which is how the waterfall, the notes and the sonogram look best.</p>
+   <p>A new Spektra starts with whatever you have set in DUSKing's spectrum: view, scale, average, hold, slope and length. From then on each one keeps its own settings, saved with the project. Right-click the screen and <b>Set it as in DUSKing</b> copies them again.</p>
+   <div class="gnota">A project saved when Spektra only had bars opens with the same bands: octaves, thirds, segments instead of sixths, or the curve. The scale becomes 0 and 72 dB, because the sum reads higher than the average it used before.</div>`,
     notas: {
-      res: 'Band width. 1/3 octave is 31 bands and is the classic resolution; 1/1 gives the overview and 1/6 the fine detail.',
-      tilt: 'Lifts the top end to compensate for music’s natural roll-off, so that a balanced mix draws horizontally. On FLAT, pink noise looks flat.',
-      canal: 'What is analysed. On L + R the two channels’ power is averaged.',
-      techo: 'The level corresponding to the column’s topmost segment.',
+      vista: 'How it is drawn: a curve, bars by octaves, thirds, notes or sixths of an octave, every line of the analysis, the waterfall of the last three seconds or the sonogram.',
+      techo: 'The level at the top edge of the screen. Lower it to look closely at a quiet track.',
       rango: 'How many decibels the display spans from top to bottom. Narrow magnifies small differences.',
-      caida: 'How fast each band falls. The rise is always instantaneous.',
-      pico: 'Leaves a mark at each band’s maximum and how long it takes to release it. On INFINITE it never releases it.',
+      cuesta: 'Lifts the top end to compensate for music’s natural roll-off, so that a balanced mix draws more or less flat. With no slope, pink noise comes out straight. It does not change the figures.',
+      prom: 'How much time is gathered. With no average you see every hit; with the full one, the average since you pressed play. Not used in the waterfall or the sonogram.',
+      ret: 'How long the highest point of each band stays marked. On INFINITE it is kept until you reset. Not used in the waterfall or the sonogram.',
+      tramo: 'Samples analysed. Longer, more detail in the lows; shorter, it responds sooner. Notes always uses 32,768.',
+      tramoT: 'Samples analysed in the waterfall and the sonogram, where when something happens usually matters more than its exact frequency.',
+      canal: 'What is analysed. On L + R the two channels’ power is averaged.',
       freeze: 'Freezes what is on screen so you can look at it at leisure.'
     } },
 
@@ -241,15 +263,22 @@
    <ul>
      <li>What is <b>mono</b> falls on a <b>vertical</b> line.</li>
      <li>What is <b>out of phase</b> lies down <b>horizontally</b> — and that is what disappears when summing to mono.</li>
-     <li>Healthy stereo fills the upper half with a cloud taller than it is wide.</li>
+     <li>Healthy stereo draws a cloud taller than it is wide.</li>
+     <li>Whatever sounds only on one side falls on its diagonal, the <b>L</b> or the <b>R</b> one.</li>
    </ul>
-   <p>Below sits the <b>correlation meter</b>: <b>+1</b> perfect mono, <b>0</b> no relation between the channels, <b>−1</b> out of phase. It is the number to watch if your music is going to be heard on a phone speaker or in a club with the low end summed to mono.</p>
-   <p>The two diagonals of the graticule are the pure channels: whatever sounds only on the left goes to the <b>L</b> diagonal, and whatever sounds only on the right, to the <b>R</b> one. The correlation meter's bar turns <b>red</b> as soon as it drops below zero, and the screen's read-out gives the correlation and the peak. <b>Trace</b> chooses between a cloud of <b>POINTS</b> and a <b>LINE</b> joining the samples, and <b>Freeze</b> stops the image.</p>
-   <div class="gnota">It does not touch the signal: you insert it wherever you need to look. While nothing comes in, it draws at a few frames per second.</div>`,
+   <p>It is the same drawing as <b>Stereo</b> in DUSKing's meters. The cloud comes in two inks: bright for the last 50 ms, dimmer for what came just before.</p>
+   <h3>Correlation</h3>
+   <p>Below the diamond sits the <b>correlation meter</b>: <b>+1</b> perfect mono, <b>0</b> no relation between the channels, <b>−1</b> out of phase. It is the number to watch if your music is going to be heard on a phone speaker or in a club with the low end summed to mono. It reads in <b>green</b>, in <b>amber</b> below 0.2 and in <b>red</b> below zero.</p>
+   <h3>Amplitude</h3>
+   <p>On <b>AUTO</b> the drawing scales itself, so that the shape is as easy to see on a quiet track as on the master. At the top left are the <b>peak</b>, which is what tells you the level, and how many times it is enlarged. On <b>MANUAL</b>, <b>Amplitude</b> decides: at 1×, a full-scale signal touches the edge of the diamond.</p>
+   <h3>The trace</h3>
+   <p><b>Persistence</b> is how long the trail lasts, from 50 to 400 ms; halfway, 150. <b>Points</b> sets how dense the cloud is, and the button below chooses between loose <b>POINTS</b> and a <b>LINE</b> joining the samples. <b>Freeze</b> stops the image.</p>
+   <div class="gnota">It does not touch the signal: you insert it wherever you need to look. In its own window, the diamond grows.</div>`,
     notas: {
-      gain: 'The drawing’s amplitude. It does not affect the sound, only how much room the cloud takes.',
-      persist: 'How long what is drawn takes to fade. High leaves a trail and shows the average shape; low shows only the instant.',
-      puntos: 'How many samples are drawn on each frame.',
+      auto: 'On AUTO the drawing scales itself, so that the shape shows even when the signal is quiet. On MANUAL, Amplitude decides.',
+      gain: 'How much the drawing is enlarged on MANUAL. At 1×, a full-scale signal touches the edge. It does not affect the sound.',
+      persist: 'How long the trail lasts, from 50 to 400 ms. High shows the average shape; low, only the instant.',
+      puntos: 'How many points are drawn: how dense the cloud is.',
       estilo: 'POINTS draws a cloud; LINE joins the samples and shows the trajectory of a low-frequency signal better.',
       freeze: 'Freezes what is on screen so you can look at it at leisure.'
     } },
@@ -526,7 +555,7 @@
    <h3>When it starts measuring</h3>
    <p>The integrated loudness, the LRA and the true peak go back to zero when you <b>press play from stopped</b> and with the <b>RESET</b> button. With the transport stopped they keep the last measurement —when the song ends, the figure is still there—, while the momentary and short-term loudness keep measuring whatever comes in. Touching the chain while the track plays resets nothing.</p>
    <h3>The target</h3>
-   <p>The drop-down picks the loudness you are aiming at: <b>STREAMING −14</b> (Spotify, YouTube, Tidal), <b>APPLE −16</b>, <b>EBU R128 −23</b> (radio and television in Europe), <b>ATSC A/85 −24</b> (television in the US) and <b>CLUB −8</b>. The integrated figure turns <b>green</b> within 1 LU of the target, <b>red</b> when it goes over and <b>amber</b> when it falls short. The bars —M and S— and the history of the last 30 s —the thin line is the momentary and the thick one the short-term— are centred on it, from 18 LU below to 9 above, and whatever goes over the target is painted red.</p>
+   <p>The drop-down picks the loudness you are aiming at: <b>STREAMING −14</b> (Spotify, YouTube, Tidal), <b>APPLE −16</b>, <b>EBU R128 −23</b> (radio and television in Europe), <b>ATSC A/85 −24</b> (television in the US) and <b>CLUB −8</b>. The integrated figure turns <b>green</b> within 1 LU of the target, <b>red</b> when it goes over and <b>amber</b> when it falls short. The bars —M and S— and the history of the last 30 s —the thin line is the momentary and the thick one the short-term— are centred on it, from 18 LU below to 9 above, and whatever goes over the target is painted red. Both screens share one scale, so the target line sits at the same height in each, and the seconds run along the foot of the history. In its own window, both grow.</p>
    <div class="gnota">A platform turns down a track that goes over its target and, almost always, does not turn up one that falls short: mixing at −8 for streaming is handing the volume over to normalisation and keeping only the compression. CLUB is not a standard: it is what a dance-floor track usually measures.</div>
    <div class="gnota">Measured with the EBU Tech 3341 and 3342 signals: a 1 kHz sine at −23 dBFS on both channels reads <b>−23.0 LUFS</b> in all three figures, at 44.1 kHz too; the sequence with silence at −72, stretches at −36 and the body at −23 reads <b>−23.0 LUFS</b> integrated —both gates do their job—; −20 and −30 dBFS back to back give an LRA of <b>10.0 LU</b>; and a sine at fs/4 whose samples sit 3 dB below its peak gives the true peak with <b>0.11 dB</b> of error.</div>`,
     notas: {
@@ -535,7 +564,7 @@
 
   'fx-oscope': { t: 'OSCope', busca: 'oscilloscope waveform display measure trigger xy',
     h: `<p>An oscilloscope to <i>see</i> the signal. It does not modify it: you insert it wherever you need to look.</p>
-   <p>The screen has a graticule ten divisions wide, and <b>Time</b> says how much each one is worth: at 5 ms per division you see 50 ms of signal. <b>Amplitude</b> stretches the trace vertically. The screen's read-out gives the time per division and the amplitude, the <b>peak</b> and the <b>RMS</b> in dBFS, and an estimate of the <b>frequency</b> when the signal is periodic.</p>
+   <p>The screen has a graticule ten divisions wide, and <b>Time</b> says how much each one is worth: at 5 ms per division you see 50 ms of signal. <b>Amplitude</b> stretches the trace vertically. The screen's read-out gives the time per division and the amplitude, the <b>peak</b> and the <b>RMS</b> in dBFS, and an estimate of the <b>frequency</b> when the signal is periodic. In its own window, the screen grows.</p>
    <p>The <b>trigger</b> searches backwards from the middle of the buffer for a crossing of the <b>Level</b>, rising or falling, so the wave stays still on screen instead of sliding; an amber line marks that level. On <b>FREE</b> it searches for nothing and the wave runs.</p>
    <p>Three modes: <b>MONO</b> draws the left channel; <b>L + R</b> overlays both, the left one in the device's colour and the right one in cyan; and <b>X / Y</b> paints the left one horizontally against the right one vertically. In X / Y, a mono signal is a <b>diagonal</b> rising to the right, two channels in opposite phase give the other diagonal, and a circle is two channels a quarter of a cycle apart. To judge the stereo of a mix, <b>VScope</b> reads better, showing the same thing rotated.</p>
    <div class="gnota">While no signal comes in it draws only the zero line, at a few frames per second; as soon as something comes in it is back to its normal rate.</div>`,

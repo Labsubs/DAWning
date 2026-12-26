@@ -379,7 +379,7 @@ async function aafConstruir(op) {
         if (!f) { apunta('Clips de audio sin su audio cargado'); continue; }
         const tr = Math.abs(+cl.transpose || 0) > 1e-6 ? null : tramos(cl);
         const fd = fundidos(cl);
-        if (+cl.finA || +cl.foutA) apunta('Fundidos con curva: van rectos');
+        if (+cl.finA || +cl.foutA || (cl.fin > 0 && cl.curvaE > 1) || (cl.fout > 0 && cl.curvaS > 1)) apunta('Fundidos con curva: van rectos');
         if (!tr) { sueltos.push({ t, cl, pista, fd }); continue; }
         tr.forEach((x, i) => {
           if (x.b - x.a < 1 / sr) return;

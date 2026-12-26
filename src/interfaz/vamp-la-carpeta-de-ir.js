@@ -20,8 +20,8 @@
      Vamp (`vampCarpetaArrancar`): quien no usa Vamp no paga nada.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { vampCarpetaRepintar, vampCarpetaArrancar, vampCarpetaElegir, vampCarpetaReabrir, vampCarpetaLeer, vampCarpetaMenu, vampPush, vampPonerPropia, vampSoltar, vampBafle, vampEspectro, vampCurvaSuma, vampGananciasAB, vampDibujar, vampNotas });
-Object.defineProperties(globalThis, { VAMP_CARP: { get: () => VAMP_CARP, enumerable: true, configurable: true }, VAMP_CARP_MAX: { get: () => VAMP_CARP_MAX, enumerable: true, configurable: true }, VAMP_CARP_EXT: { get: () => VAMP_CARP_EXT, enumerable: true, configurable: true }, VAMP_VIS_N: { get: () => VAMP_VIS_N, enumerable: true, configurable: true }, vampVisF: { get: () => vampVisF, enumerable: true, configurable: true } });
+Object.assign(globalThis, { vampCarpetaArrancar, vampCarpetaElegir, vampCarpetaReabrir, vampCarpetaLeer, vampCarpetaMenu, vampPonerPropia, vampSoltar, vampBafle, vampEspectro, vampCurvaSuma, vampGananciasAB, vampDibujar, vampNotas });
+Object.defineProperties(globalThis, { VAMP_CARP: { get: () => VAMP_CARP, enumerable: true, configurable: true }, VAMP_VIS_N: { get: () => VAMP_VIS_N, enumerable: true, configurable: true }, vampVisF: { get: () => vampVisF, enumerable: true, configurable: true } });
 const VAMP_CARP = { dir: null, estado: 'nada', lista: [], mas: 0, arrancada: false };   // estado: nada · pedir · leyendo · abierta
 const VAMP_CARP_MAX = 400, VAMP_CARP_EXT = /\.(wav|wave|aif|aiff|aifc)$/i;
 /* Un Vamp a la vista se repinta cuando cambia la carpeta. */

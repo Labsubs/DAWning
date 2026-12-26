@@ -17,7 +17,7 @@
 #
 # Al montar: Electron como «DAWning (Mac).app» al lado de dawning.html, con el
 # arranque, una copia de la carcasa de paracaídas, los iconos, el nombre, los
-# tipos de documento (.dawning y .dawnpack) y el permiso del micrófono. Firma ad
+# tipos de documento (.dawning, .dawnpack y .dusking) y el permiso del micrófono. Firma ad
 # hoc (sin Developer ID: la primera vez, clic derecho ▸ Abrir) y la deja como
 # la que abre .dawning y .dawnpack con doble clic. DAWning.app (Chrome) no se
 # toca: conviven. SIN_PRUEBA=1 se salta la prueba de arranque.
@@ -67,7 +67,7 @@ R="$DEST/Contents/Resources"
 rm -f "$R/default_app.asar"
 mkdir -p "$R/app/motor"
 # El arranque (main de la app) y, de paracaídas, una copia de la carcasa.
-cp "$AQUI/app/arranque.js" "$AQUI/app/main.js" "$AQUI/app/preload.js" "$AQUI/app/pdgui.js" "$AQUI/app/plataforma.js" "$R/app/"
+cp "$AQUI/app/arranque.js" "$AQUI/app/main.js" "$AQUI/app/preload.js" "$AQUI/app/pdgui.js" "$AQUI/app/plataforma.js" "$AQUI/app/dusking.png" "$R/app/"
 sed 's/"main": *"main.js"/"main": "arranque.js"/' "$AQUI/app/package.json" > "$R/app/package.json"
 cp "$CARPETA/_parches/app/servidor.py" "$CARPETA/_parches/app/entradas.py" "$R/app/"
 cp "$AQUI"/motor/*.js "$R/app/motor/"     # motor, hilo, obrero, reparto, lanzar, grafo, escaner…
@@ -76,7 +76,7 @@ cp "$AQUI"/motor/*.js "$R/app/motor/"     # motor, hilo, obrero, reparto, lanzar
 echo "$CLAVE" > "$R/app/carcasa.txt"
 cp "$CARPETA/dawning.html" "$R/app/dawning.html"          # el paracaídas, como en DAWning.app
 cp "$AQUI/iconos/DAWning.icns" "$R/electron.icns"
-cp "$AQUI/iconos/Proyecto.icns" "$AQUI/iconos/Paquete.icns" "$R/"
+cp "$AQUI/iconos/Proyecto.icns" "$AQUI/iconos/Paquete.icns" "$AQUI/iconos/Disco.icns" "$R/"
 
 echo "== 4 · Info.plist"
 P="$DEST/Contents/Info.plist"
@@ -93,10 +93,12 @@ pl NSMicrophoneUsageDescription -string "DAWning lee las entradas de tus interfa
 pl NSCameraUsageDescription -string "DAWning no usa la cámara."
 pl CFBundleDocumentTypes -json '[
  {"CFBundleTypeName":"Proyecto de DAWning","CFBundleTypeRole":"Editor","LSHandlerRank":"Owner","CFBundleTypeIconFile":"Proyecto","CFBundleTypeExtensions":["dawning"],"LSItemContentTypes":["com.labsubs.dawning.project"]},
- {"CFBundleTypeName":"Paquete de DAWning","CFBundleTypeRole":"Editor","LSHandlerRank":"Owner","CFBundleTypeIconFile":"Paquete","CFBundleTypeExtensions":["dawnpack"],"LSItemContentTypes":["com.labsubs.dawning.package"]}]'
+ {"CFBundleTypeName":"Paquete de DAWning","CFBundleTypeRole":"Editor","LSHandlerRank":"Owner","CFBundleTypeIconFile":"Paquete","CFBundleTypeExtensions":["dawnpack"],"LSItemContentTypes":["com.labsubs.dawning.package"]},
+ {"CFBundleTypeName":"Disco de DUSKing","CFBundleTypeRole":"Editor","LSHandlerRank":"Owner","CFBundleTypeIconFile":"Disco","CFBundleTypeExtensions":["dusking"],"LSItemContentTypes":["com.labsubs.dusking.disc"]}]'
 pl UTImportedTypeDeclarations -json '[
  {"UTTypeIdentifier":"com.labsubs.dawning.project","UTTypeDescription":"Proyecto de DAWning","UTTypeIconFile":"Proyecto","UTTypeConformsTo":["public.data","public.content"],"UTTypeTagSpecification":{"public.filename-extension":["dawning"]}},
- {"UTTypeIdentifier":"com.labsubs.dawning.package","UTTypeDescription":"Paquete de DAWning","UTTypeIconFile":"Paquete","UTTypeConformsTo":["public.data","public.content"],"UTTypeTagSpecification":{"public.filename-extension":["dawnpack"]}}]'
+ {"UTTypeIdentifier":"com.labsubs.dawning.package","UTTypeDescription":"Paquete de DAWning","UTTypeIconFile":"Paquete","UTTypeConformsTo":["public.data","public.content"],"UTTypeTagSpecification":{"public.filename-extension":["dawnpack"]}},
+ {"UTTypeIdentifier":"com.labsubs.dusking.disc","UTTypeDescription":"Disco de DUSKing","UTTypeIconFile":"Disco","UTTypeConformsTo":["public.data","public.content"],"UTTypeTagSpecification":{"public.filename-extension":["dusking"]}}]'
 plutil -lint "$P"
 
 echo "== 5 · firma ad hoc"
@@ -107,7 +109,7 @@ codesign --verify --deep --strict "$DEST" && echo "firma bien"
 echo "== 6 · el doble clic"
 LSR=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 "$LSR" -f "$DEST" || true
-for t in com.labsubs.dawning.project com.labsubs.dawning.package; do
+for t in com.labsubs.dawning.project com.labsubs.dawning.package com.labsubs.dusking.disc; do
   osascript -l JavaScript -e "ObjC.import('CoreServices'); \$.LSSetDefaultRoleHandlerForContentType(\$('$t'), 0xFFFFFFFF, \$('$ID'))" >/dev/null 2>&1 \
     && echo "$t → DAWning (Mac)" || echo "$t: no se ha podido (Abrir con ▸ DAWning (Mac) ▸ Cambiar todo)"
 done

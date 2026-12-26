@@ -6,7 +6,8 @@
 use crate::{ca, entradas, Aparato, Estado, Preparado};
 use napi::bindgen_prelude::*;
 use std::os::raw::c_void;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
+use std::sync::Arc;
 
 pub fn aparatos() -> Vec<Aparato> {
     unsafe {
@@ -41,8 +42,9 @@ pub fn aparatos() -> Vec<Aparato> {
 }
 
 unsafe fn lat_stream(dev: u32, scope: u32) -> u32 {
+    // (26-dic-2026) la mayor de todos: un aparato con varios puede darles latencias distintas
     let s = ca::leer_lista_u32(dev, ca::dir(ca::STREAMS, scope));
-    s.first().and_then(|&st| ca::leer::<u32>(st, ca::dir(ca::LATENCIA, ca::GLOB))).unwrap_or(0)
+    s.iter().filter_map(|&st| ca::leer::<u32>(st, ca::dir(ca::LATENCIA, ca::GLOB))).max().unwrap_or(0)
 }
 
 /// Escribe una propiedad del aparato desde otro hilo y espera como mucho
@@ -56,7 +58,43 @@ pub(crate) fn escribir_con_tope<T: Copy + Send + 'static>(id: u32, d: ca::Direcc
 }
 const NO_CONTESTA: &str = "el aparato no contesta a Core Audio (se ha quedado colgado): apágalo y vuelve a encenderlo";
 
-pub struct CoreAudio { dev: u32, proc_id: *mut c_void, buffer_orig: u32, sr_orig: f64 }
+/// Pone la frecuencia del aparato y espera a VERLA puesta (el cambio es
+/// asíncrono: la escritura vuelve antes de que el aparato cambie). Ok(false) si
+/// en `ms` no ha llegado; Err si el aparato no contesta.
+unsafe fn poner_frecuencia(id: u32, f: f64, ms: u64) -> std::result::Result<bool, ()> {
+    if escribir_con_tope(id, ca::dir(ca::FRECUENCIA, ca::GLOB), f, ms).is_none() { return Err(()); }
+    let fin = std::time::Instant::now() + std::time::Duration::from_millis(ms);
+    loop {
+        if (ca::leer::<f64>(id, ca::dir(ca::FRECUENCIA, ca::GLOB)).unwrap_or(0.0) - f).abs() < 0.5 { return Ok(true); }
+        if std::time::Instant::now() >= fin { return Ok(false); }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+}
+
+/// EL VIGÍA (26-dic-2026): un hilo que le pregunta al aparato cada 400 ms cómo
+/// está y lo deja apuntado. Aparte, porque un driver colgado no contesta y la
+/// pregunta no vuelve: así se queda esperando él y no el motor. Acaba solo
+/// cuando se para el aparato (`fin`).
+struct Vigia { fin: AtomicBool, vivo: AtomicBool, frec: AtomicU64, buffer: AtomicU32, defecto: AtomicU32 }
+fn vigilar(dev: u32) -> Arc<Vigia> {
+    let v = Arc::new(Vigia { fin: AtomicBool::new(false), vivo: AtomicBool::new(true), frec: AtomicU64::new(0), buffer: AtomicU32::new(0), defecto: AtomicU32::new(0) });
+    let w = v.clone();
+    let _ = std::thread::Builder::new().name("dawning-vigia".into()).spawn(move || {
+        while !w.fin.load(Ordering::Acquire) {
+            unsafe {
+                // un aparato que ya no está no contesta a nada (kAudioHardwareBadObjectError)
+                w.vivo.store(ca::leer::<u32>(dev, ca::dir(ca::VIVO, ca::GLOB)).unwrap_or(0) != 0, Ordering::Release);
+                w.frec.store(ca::leer::<f64>(dev, ca::dir(ca::FRECUENCIA, ca::GLOB)).unwrap_or(0.0).to_bits(), Ordering::Release);
+                w.buffer.store(ca::leer::<u32>(dev, ca::dir(ca::BUFFER, ca::GLOB)).unwrap_or(0), Ordering::Release);
+                w.defecto.store(ca::leer::<u32>(ca::SISTEMA, ca::dir(ca::SALIDA_DEFECTO, ca::GLOB)).unwrap_or(0), Ordering::Release);
+            }
+            std::thread::sleep(std::time::Duration::from_millis(400));
+        }
+    });
+    v
+}
+
+pub struct CoreAudio { dev: u32, proc_id: *mut c_void, buffer_orig: u32, sr_orig: f64, sr: f64, vigia: Option<Arc<Vigia>> }
 unsafe impl Send for CoreAudio {}
 
 /// Prepara el aparato (frecuencia, buffer); no arranca todavía. Guarda el
@@ -66,11 +104,7 @@ pub fn preparar(id: u32, buffer: u32, frecuencia: f64) -> Result<Preparado> {
         let buffer_orig: u32 = ca::leer(id, ca::dir(ca::BUFFER, ca::GLOB)).unwrap_or(0);
         let sr_orig: f64 = ca::leer(id, ca::dir(ca::FRECUENCIA, ca::GLOB)).unwrap_or(0.0);
         if frecuencia > 0.0 && (sr_orig - frecuencia).abs() > 0.5 {
-            if escribir_con_tope(id, ca::dir(ca::FRECUENCIA, ca::GLOB), frecuencia, 3000).is_none() { return Err(Error::from_reason(NO_CONTESTA)); }
-            for _ in 0..100 { // el cambio de frecuencia tarda: se espera a verlo
-                if (ca::leer::<f64>(id, ca::dir(ca::FRECUENCIA, ca::GLOB)).unwrap_or(0.0) - frecuencia).abs() < 0.5 { break; }
-                std::thread::sleep(std::time::Duration::from_millis(20));
-            }
+            if poner_frecuencia(id, frecuencia, 3000).is_err() { return Err(Error::from_reason(NO_CONTESTA)); }
         }
         let st = if buffer_orig == buffer { 0 } else {
             match escribir_con_tope(id, ca::dir(ca::BUFFER, ca::GLOB), buffer, 3000) { Some(st) => st, None => return Err(Error::from_reason(NO_CONTESTA)) }
@@ -87,7 +121,7 @@ pub fn preparar(id: u32, buffer: u32, frecuencia: f64) -> Result<Preparado> {
         if ca::AudioObjectHasProperty(id, &dwg) != 0 { wg = ca::leer::<usize>(id, dwg).unwrap_or(0) as *mut c_void; }
         Ok(Preparado {
             b, sr, nin, nout, lat: [lae, las, me, ms, lse, lss], wg,
-            back: Box::new(CoreAudio { dev: id, proc_id: std::ptr::null_mut(), buffer_orig, sr_orig }),
+            back: Box::new(CoreAudio { dev: id, proc_id: std::ptr::null_mut(), buffer_orig, sr_orig, sr, vigia: None }),
         })
     }
 }
@@ -101,20 +135,50 @@ impl crate::Backend for CoreAudio {
         ca::AudioObjectAddPropertyListener(self.dev, &ca::dir(ca::SOBRECARGA, ca::GLOB), escucha_sobrecarga, p as *mut c_void);
         Ok(())
     }
+    /// El motor entero está hecho para `sr`: si entre preparar y arrancar el
+    /// aparato ha cambiado de frecuencia, sonaría a otra velocidad (21-dic-2026,
+    /// los altavoces del Mac mini al doble). Se vuelve a poner; si no se deja,
+    /// se dice en vez de sonar mal.
     fn arrancar(&mut self) -> Result<()> {
+        let hay: f64 = unsafe { ca::leer(self.dev, ca::dir(ca::FRECUENCIA, ca::GLOB)) }.unwrap_or(self.sr);
+        if (hay - self.sr).abs() > 0.5 {
+            match unsafe { poner_frecuencia(self.dev, self.sr, 2000) } {
+                Ok(true) => {}
+                Ok(false) => return Err(Error::from_reason(format!("el aparato está a {hay} Hz y no se deja poner a {} Hz", self.sr))),
+                Err(()) => return Err(Error::from_reason(NO_CONTESTA)),
+            }
+        }
         let st = unsafe { ca::AudioDeviceStart(self.dev, self.proc_id) };
-        if st != 0 { Err(Error::from_reason(format!("AudioDeviceStart: {st}"))) } else { Ok(()) }
+        if st != 0 { return Err(Error::from_reason(format!("AudioDeviceStart: {st}"))); }
+        self.vigia = Some(vigilar(self.dev));
+        Ok(())
+    }
+    fn como_esta(&self) -> Option<crate::ComoEsta> {
+        self.vigia.as_ref().map(|v| crate::ComoEsta {
+            vivo: v.vivo.load(Ordering::Acquire), frecuencia: f64::from_bits(v.frec.load(Ordering::Acquire)),
+            buffer: v.buffer.load(Ordering::Acquire), defecto: v.defecto.load(Ordering::Acquire),
+        })
     }
     fn parar(&mut self) {
+        if let Some(v) = self.vigia.as_ref() { v.fin.store(true, Ordering::Release); }
         unsafe { ca::AudioDeviceStop(self.dev, self.proc_id); ca::AudioDeviceDestroyIOProcID(self.dev, self.proc_id); }
     }
     fn quitar_escuchas(&mut self, p: *mut Estado) {
         unsafe { ca::AudioObjectRemovePropertyListener(self.dev, &ca::dir(ca::SOBRECARGA, ca::GLOB), escucha_sobrecarga, p as *mut c_void); }
     }
+    /// La frecuencia se ESPERA (21-dic-2026): al Aplicar en Audio, el motor nuevo
+    /// se abre nada más salir éste, y si el cambio seguía en camino leía todavía
+    /// la suya, la daba por puesta y el aparato volvía a la de antes debajo de él:
+    /// 48 kHz sonando a 96, una vez sí y otra no.
+    /// (26-dic-2026) Si el aparato ya no está, no hay nada que devolverle; y si
+    /// la frecuencia no es la que puso el motor, la ha cambiado otro (Configuración
+    /// de Audio MIDI, otro programa): se le deja la suya.
     fn restaurar(&mut self, b: usize) {
+        if self.como_esta().map(|c| !c.vivo).unwrap_or(false) { return; }
         unsafe {
             if self.buffer_orig > 0 && self.buffer_orig as usize != b { let _ = escribir_con_tope(self.dev, ca::dir(ca::BUFFER, ca::GLOB), self.buffer_orig, 1500); }
-            if self.sr_orig > 0.0 && (ca::leer::<f64>(self.dev, ca::dir(ca::FRECUENCIA, ca::GLOB)).unwrap_or(self.sr_orig) - self.sr_orig).abs() > 0.5 { let _ = escribir_con_tope(self.dev, ca::dir(ca::FRECUENCIA, ca::GLOB), self.sr_orig, 1500); }
+            let hay = ca::leer::<f64>(self.dev, ca::dir(ca::FRECUENCIA, ca::GLOB)).unwrap_or(self.sr_orig);
+            if self.sr_orig > 0.0 && (hay - self.sr_orig).abs() > 0.5 && (hay - self.sr).abs() < 0.5 { let _ = poner_frecuencia(self.dev, self.sr_orig, 1000); }
         }
     }
 }

@@ -49,7 +49,7 @@ Object.assign(PRESETS_CA_N, {"Compresión en paralelo": "Compressió en paral·l
      primera vez: `DWC_PREGUNTAR = true` lo vuelve a poner.
    ========================================================================== */
 const DWC_NOMBRE = 'DAWning';
-const DWC_SUBS = ['Grabaciones', 'Temporales', 'Presets', 'Plantillas', 'Proyectos'];   // Proyectos: donde arranca ⌘S (GUARDAR UN PROYECTO NUEVO)
+const DWC_SUBS = ['Grabaciones', 'Temporales', 'Presets', 'Plantillas', 'Proyectos', 'DUSKing'];   // Proyectos: donde arranca ⌘S (GUARDAR UN PROYECTO NUEVO)
 const DWC_LS = 'dawning.carpetaDawning';          // 'hecha' · 'no'
 const DWC = { dir: null, estado: 'nada', ruta: null };   // estado: nada · pedir · abierta
 let DWC_PREGUNTAR = !(typeof navigator !== 'undefined' && navigator.webdriver);
@@ -137,7 +137,7 @@ async function dwcAbierta(nueva) {
 /* DAWning para Mac: que la carcasa sepa la ruta (la página no la ve). */
 async function dwcAvisarCarcasa(nueva) {
   const N = dwcNativo();
-  if (!N || DWC.estado !== 'abierta') return;
+  if (DUSK || !N || DWC.estado !== 'abierta') return;       // la ruta es para las tomas del motor nativo: la fija DAWning
   const ficha = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
   try {
     const fh = await DWC.dir.getFileHandle('.dawning-carpeta', { create: true });
@@ -164,6 +164,7 @@ function dwcDialogo(primera) {
     <li>${T('<b translate=no>Presets</b> — tus presets, si no tenías ya una carpeta de presets.')}</li>
     <li>${T('<b translate=no>Plantillas</b> — tus plantillas de proyecto.')}</li>
     <li>${T('<b translate=no>Proyectos</b> — donde DAWning propone guardar tus proyectos.')}</li>
+    <li>${T('<b translate=no>DUSKing</b> — tus discos, cada uno en su carpeta.')}</li>
   </ul>`;
   const N = dwcNativo();
   if (DWC.estado === 'abierta') {

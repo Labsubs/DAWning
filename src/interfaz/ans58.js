@@ -16,7 +16,7 @@
    editor se quedaría mirando un dispositivo que ya no existe.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { ansManejador, ansRgb, ansMiniLienzo, ansPintarLienzo, ansMiniatura, ansLecturas, ansCerrarEditor, ansEditor });
+Object.assign(globalThis, { ansManejador, ansRgb, ansMiniLienzo, ansMiniatura, ansLecturas, ansCerrarEditor, ansEditor });
 Object.defineProperties(globalThis, { ANS_ED: { get: () => ANS_ED, set: v => { ANS_ED = v; }, enumerable: true, configurable: true } });
 function ansManejador(dev) {
   if (typeof E === 'undefined' || !E || !E.nodes) return null;

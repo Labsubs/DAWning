@@ -4,8 +4,8 @@
    volcado a clip—, igual que las de BeatCells.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { msqCompas, msqPaso, minisqParams, msqIndice, msqAltura, msqSortear, bcLineasDefecto, bcDestinos, padColorDe, padColorPoner, padCallado, padConmutar, padCallarEnvolver, padColoresAlDia });
-Object.defineProperties(globalThis, { MSQ_PASOS: { get: () => MSQ_PASOS, enumerable: true, configurable: true }, MSQ_RATE: { get: () => MSQ_RATE, enumerable: true, configurable: true }, MSQ_RATE_N: { get: () => MSQ_RATE_N, enumerable: true, configurable: true }, MSQ_PASO_DEF: { get: () => MSQ_PASO_DEF, enumerable: true, configurable: true }, MSQ_DIR: { get: () => MSQ_DIR, enumerable: true, configurable: true }, MSQ_ALTO: { get: () => MSQ_ALTO, enumerable: true, configurable: true }, BC_LINEAS: { get: () => BC_LINEAS, enumerable: true, configurable: true }, BC_PASOS: { get: () => BC_PASOS, enumerable: true, configurable: true }, BC_ST: { get: () => BC_ST, enumerable: true, configurable: true }, BC_NOTA_DEF: { get: () => BC_NOTA_DEF, enumerable: true, configurable: true }, padsDeInst: { get: () => padsDeInst, set: v => { padsDeInst = v; }, enumerable: true, configurable: true } });
+Object.assign(globalThis, { msqCompas, msqPaso, minisqParams, msqAltura, msqSortear, bcLineasDefecto, bcDestinos, padColorDe, padColorPoner, padCallado, padConmutar, padCallarEnvolver, padColoresAlDia });
+Object.defineProperties(globalThis, { MSQ_PASOS: { get: () => MSQ_PASOS, enumerable: true, configurable: true }, MSQ_RATE: { get: () => MSQ_RATE, enumerable: true, configurable: true }, MSQ_RATE_N: { get: () => MSQ_RATE_N, enumerable: true, configurable: true }, MSQ_DIR: { get: () => MSQ_DIR, enumerable: true, configurable: true }, MSQ_ALTO: { get: () => MSQ_ALTO, enumerable: true, configurable: true }, BC_LINEAS: { get: () => BC_LINEAS, enumerable: true, configurable: true }, BC_PASOS: { get: () => BC_PASOS, enumerable: true, configurable: true }, BC_ST: { get: () => BC_ST, enumerable: true, configurable: true }, BC_NOTA_DEF: { get: () => BC_NOTA_DEF, enumerable: true, configurable: true }, padsDeInst: { get: () => padsDeInst, set: v => { padsDeInst = v; }, enumerable: true, configurable: true } });
 const MSQ_PASOS = 16;                // el máximo, y lo que se dibuja siempre
 /* LO QUE DURA UN PASO: las diez divisiones de Raids, LeFou y los demás, con
    los mismos rótulos, de 4 compases a 1/32. De fábrica, 1/16.
@@ -106,18 +106,7 @@ function minisqParams() {
      con `Math.random()`. Ésa es la regla de BeatFlux: un generador que se
      siembra con el reloj suena distinto en cada pasada y lo exportado deja de
      ser lo que se oye. Aquí la misma vuelta da siempre el mismo orden. */
-function msqIndice(k, n, dir) {
-  const m = ((k % n) + n) % n;
-  if (n <= 1) return 0;
-  if (dir === 1) return n - 1 - m;
-  if (dir === 2) {
-    const ciclo = 2 * n - 2;
-    const j = ((k % ciclo) + ciclo) % ciclo;
-    return j < n ? j : ciclo - j;
-  }
-  if (dir === 3) return Math.min(n - 1, Math.floor(tmHash(k, 20260920) * n));
-  return m;
-}
+/* `msqIndice` vive en src/comun/compartido.js: la usa también Bandito en el worklet. */
 
 /* QUÉ NOTA SUENA. Una sola puerta para la altura de un paso, igual que
    `snapToKey` lo es para la escala: la usan el motor —para tocar— y el panel

@@ -74,7 +74,7 @@ const parOrden = o => new Promise(z => { parCola.push(z); par.stdin.write(o + '\
 arrancarPar();
 ok(await arrancarProg(), 'el programa arranca en simulado', progLog.slice(-300));
 const est = await (await fetch('http://127.0.0.1:' + PM + '/estado')).json();
-ok(est.version === '1.12' && est.link === true, 'dice que lleva Link', est);
+ok(est.version === '1.18' && est.link === true, 'dice que lleva Link', est);
 
 const srv = http.createServer((q, s) => { s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); s.end(HTML); });
 await new Promise(z => srv.listen(PUERTO, z));

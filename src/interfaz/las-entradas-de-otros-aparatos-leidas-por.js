@@ -42,7 +42,7 @@
    no puede abrir el aparato, como antes: por DAWning.app.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { natPuedeAparatos, latClave, natAbrirAparato, natCerrarAparato, caTapa, caItemsInterfaz, entradaDefectoRotulo, openInput, desconectada, vigilarDispositivos, closeInput, tapInput, applyMonitoring, comprobarOrigen, initAudio, medidorCarga, addBuffer, bytesOriginales, buildPeaks, picosNiveles, picosPiramide, picosReducir, picosEntrada });
+Object.assign(globalThis, { natPuedeAparatos, latClave, natAbrirAparato, natCerrarAparato, caTapa, caItemsInterfaz, entradaDefectoRotulo, openInput, desconectada, vigilarDispositivos, closeInput, tapInput, applyMonitoring, comprobarOrigen, initAudio, reabrirAudio, addBuffer, bytesOriginales, buildPeaks, picosNiveles, picosPiramide, picosReducir, picosEntrada });
 Object.defineProperties(globalThis, { ENV: { get: () => ENV, enumerable: true, configurable: true }, LAT: { get: () => LAT, enumerable: true, configurable: true }, SINK_TRAZA: { get: () => SINK_TRAZA, set: v => { SINK_TRAZA = v; }, enumerable: true, configurable: true }, ORIGEN_LIMITADO: { get: () => ORIGEN_LIMITADO, set: v => { ORIGEN_LIMITADO = v; }, enumerable: true, configurable: true }, MC: { get: () => MC, enumerable: true, configurable: true }, BUFFERS: { get: () => BUFFERS, enumerable: true, configurable: true }, ORIG: { get: () => ORIG, enumerable: true, configurable: true }, tamOriginal: { get: () => tamOriginal, enumerable: true, configurable: true }, BUFNAMES: { get: () => BUFNAMES, enumerable: true, configurable: true }, PK_NIVELES: { get: () => PK_NIVELES, enumerable: true, configurable: true } });
 /* Lo que tarda de más un aparato y su driver no declara, medido aquí. */
 const AP_RETRASO_CONOCIDO = [
@@ -247,6 +247,7 @@ function vigilarDispositivos() {
       pendiente = false;
       const antes = DEVLIST.in.map(d => d.deviceId).join('|');
       await refreshDevices().catch(e => { globalThis.calla?.(e) });
+      if (REAB.sinNativo && AUD.motor === 'nativo' && ctx && !ctx.__nativo) reabrirAudio('vuelve', ctx);
       [...INPUTS.keys()].forEach(k => {
         if (k === 'default' || k.startsWith('ca:')) return;   // las del servidor las vigila él
         if (!DEVLIST.in.some(d => d.deviceId === k)) desconectada(k, INPUTS.get(k).label);
@@ -414,7 +415,28 @@ async function salidaDisponible(id) {
   } catch (e) { return null; }
 }
 
+/* UNA APERTURA CADA VEZ (26-dic-2026). Con un proyecto grande, abrir puede
+   tardar segundos (al cambiar de frecuencia se decodifica todo otra vez). Si
+   entremedias se volvía a pedir (otro Aplicar, un aparato que se va), la
+   segunda dejaba `ctx` a null debajo de la primera, y salía «El motor de
+   audio no arrancó» con el motor abriéndose bien. Ahora la primera se deja en
+   cuanto puede y la segunda empieza cuando ha acabado; las dos vuelven
+   cuando el motor está abierto con lo último que se ha pedido. */
+const ABR = { vez: 0, fin: null };
 async function initAudio() {
+  const vez = ++ABR.vez, antes = ABR.fin;
+  let mia = ABR.fin = (async () => {
+    if (antes) try { await antes; } catch (e) { globalThis.calla?.(e) }
+    if (vez === ABR.vez) await abrirAudio(() => vez !== ABR.vez);
+  })();
+  for (;;) {
+    try { await mia; } catch (e) { if (mia === ABR.fin) throw e; }
+    if (mia === ABR.fin) return;
+    mia = ABR.fin;
+  }
+}
+/* `otra()`: ya se ha pedido abrir otra vez, y ésta no hace falta acabarla. */
+async function abrirAudio(otra) {
   if (ctx) { try { await ctx.close(); } catch (e) { globalThis.calla?.(e) } }
   SINK_FALLO = null; SINK_TRAZA = [];
 
@@ -530,6 +552,7 @@ async function initAudio() {
   // en tiempo real dentro del motor de warp, con interpolación.
   let redec = 0, interp = 0;
   for (const [id, buf] of [...BUFFERS.entries()]) {
+    if (otra()) return;
     if (buf.disco || buf.sampleRate === ctx.sampleRate) continue;    // del disco: lo convierte el motor
     const o = ORIG.get(id);
     const ob = o ? await bytesOriginales(id) : null;
@@ -549,6 +572,57 @@ async function initAudio() {
   await refreshDevices().catch(e => { globalThis.calla?.(e) });
   renderAll();
 }
+/* ---- EL AUDIO, OTRA VEZ (26-dic-2026, revisión del motor) ----
+   El motor nativo vigila su aparato (`vigilar`, en _mac/motor/motor.js) y la
+   carcasa, su proceso. Si se pierde el aparato, si otro programa le cambia
+   la frecuencia, si cambia la salida del sistema o si el motor se cae, se
+   vuelve a abrir solo, donde iba: antes DAWning se quedaba mudo hasta pasar
+   por Ajustes de audio ▸ Aplicar.
+   · Sonando, sigue sonando desde donde estaba. Grabando, la toma se cierra
+     ahí (lo grabado se queda) y no se vuelve a grabar sola.
+   · Lo que no corre prisa espera a que se pare: que vuelva el aparato
+     elegido (mientras suena por otro), y cambiar de salida del sistema
+     mientras se graba.
+   · Tres veces en dos minutos como mucho: algo que falla cada vez no se
+     arregla insistiendo. Entonces se dice, y queda Ajustes de audio.
+   `c` es el contexto que avisa: el de uno que ya no es el que suena, nada. */
+const REAB = { en: false, veces: [], espera: 0, sinNativo: false };
+const REAB_MAX = 3, REAB_VENTANA = 120000;
+async function reabrirAudio(por, c, aparato) {
+  if (c && c !== ctx) return;
+  const grabando = () => !!(V.rec || REC || LZREC.size || LZSOB.ses.size);
+  if (REAB.en) return;
+  if ((por === 'vuelve' && (E.playing || grabando())) || (por === 'defecto' && grabando())) {
+    clearTimeout(REAB.espera); REAB.espera = setTimeout(() => reabrirAudio(por, c, aparato), 1000);
+    return;
+  }
+  clearTimeout(REAB.espera);
+  const ahora = performance.now();
+  REAB.veces = REAB.veces.filter(t => ahora - t < REAB_VENTANA);
+  if (REAB.veces.length >= REAB_MAX) { toast(T('El audio se ha parado otra vez: mira el aparato y vuelve a abrirlo en Audio ▸ Ajustes de audio… ▸ Aplicar'), 15000); return; }
+  REAB.veces.push(ahora); REAB.en = true;
+  if (por === 'caido' && ctx) ctx.caido = true;      // nadie va a contestar: no se le espera
+  try {
+    const sonaba = E.playing, tomas = grabando(), pos = sonaba ? E.position() : E.startBeat;
+    if (sonaba || tomas) {
+      const cerrada = REC ? new Promise(r => { REC_ACABADA.push(r); setTimeout(r, 9000); }) : null;
+      stop();
+      if (cerrada) await cerrada;
+    }
+    await initAudio();
+    E.startBeat = pos; setPlayhead();
+    REAB.sinNativo = AUD.motor === 'nativo' && !(ctx && ctx.__nativo);
+    const donde = ctx && ctx.__nativo ? ctx.motorInfo.aparato : T('la salida del sistema');
+    const t = por === 'fuera' ? T('Se ha desconectado {a}. El audio sigue por {b}.') : por === 'frecuencia' ? T('Otro programa ha cambiado {a}. El audio se ha vuelto a abrir por {b}.')
+      : por === 'defecto' ? T('La salida del sistema es ahora {b}.') : por === 'vuelve' ? T('{b} ha vuelto: el audio sale otra vez por ahí.')
+        : por === 'parado' ? T('{a} se había parado. El audio se ha vuelto a abrir por {b}.') : T('El motor de audio se ha caído y se ha vuelto a abrir por {b}.');
+    toast(t.replace('{a}', aparato || T('el aparato')).replace('{b}', donde) + (tomas ? ' ' + T('La toma se ha cerrado ahí.') : ''), 9000);
+    if (sonaba && !tomas) play();
+  } catch (e) { bootError(e); }
+  finally { REAB.en = false; }
+}
+/* La carcasa: el proceso del motor se ha muerto solo (main.js, `motor-caido`). */
+addEventListener('message', e => { if (e.source === window && e.data && e.data.dawningMotorCaido && ctx && ctx.__nativo && !ctx.motorWeb) reabrirAudio('caido', ctx); });
 /* ==== MEDIDOR DE CARGA ====
    (6-dic-2026, a petición de Lord Labsubs) CPU, RAM y disco, a la derecha
    del zoom. Vuelve con lo que le faltó al de antes (ver la nota de abajo):
@@ -895,6 +969,7 @@ const PK_NIVELES = [64, 256, 1024, 4096, 16384];
    dos canales entrelazados, como las muestras, y no dos arrays — así el nivel
    siguiente se reduce con el mismo bucle y no hay dos caminos que mantener. */
 function buildPeaks(id, buf) {
+  if (TALLER) return;                    // nadie va a ver la onda
   /* Un audio del disco no está aquí: sus picos se leen a trozos (CLIPS DEL DISCO). */
   if (buf && buf.disco) { clipDiscoPicos(id, buf); return; }
   const nc = buf.numberOfChannels > 1 ? 2 : 1;

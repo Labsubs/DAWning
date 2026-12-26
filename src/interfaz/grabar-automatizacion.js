@@ -34,8 +34,8 @@
    Toda la pasada es UN deshacer.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { arecEscribe, arecPasada, arecTramo, arecToca, arecTocaDest, arecSigue, arecMontar, arecAligerar, arecPulso, arecCerrar, arecConmutar });
-Object.defineProperties(globalThis, { AREC_FUNDE: { get: () => AREC_FUNDE, enumerable: true, configurable: true }, AREC_TOL: { get: () => AREC_TOL, enumerable: true, configurable: true }, AREC_SOSTIENE: { get: () => AREC_SOSTIENE, enumerable: true, configurable: true }, AREC: { get: () => AREC, enumerable: true, configurable: true }, arecActivo: { get: () => arecActivo, enumerable: true, configurable: true } });
+Object.assign(globalThis, { arecEscribe, arecTramo, arecToca, arecTocaDest, arecPulso, arecCerrar, arecConmutar });
+Object.defineProperties(globalThis, { AREC: { get: () => AREC, enumerable: true, configurable: true } });
 const AREC_FUNDE = 1 / 128;      // pulsos: dos mensajes más juntos son un punto
 const AREC_BORDE = 1 / 512;      // pulsos: lo que tarda un borde en saltar
 const AREC_TOL = 0.004;          // al aligerar, fracción del recorrido del mando
@@ -81,6 +81,7 @@ function arecTramo(canal, k, def) {
   tr = { canal, k, def, esc: !!def.escalon, pts, vAntes: v0, vUlt: v0,
     base: pts.map(p => ({ b: p.b, v: p.v })), b0: pa.pos, rec: [] };
   m.set(k, tr);
+  if (DUSK) DK.autoGraba(canal, k);
   const dst = E.autoDestino(canal, k);
   if (dst && dst.p) {
     try { dst.p.cancelScheduledValues(ctx.currentTime); } catch (e) { globalThis.calla?.(e) }
@@ -95,7 +96,7 @@ function arecTramo(canal, k, def) {
    —leído del proyecto con `autoEstatico`, en las unidades del carril— se
    escribe. Sin armar, es llamar a `cambio` y nada más. */
 function arecToca(canal, k, cambio) {
-  if (!arecActivo() || !canal || !k) return cambio();
+  if (!arecActivo() || !canal || !k || canal.escucha) return cambio();      // la cadena de la Escucha de DUSKing no es del disco
   const pa = AREC.pasada && AREC.pasada.P === P ? AREC.pasada : null;
   let tr = pa && pa.carriles.get(canal) ? pa.carriles.get(canal).get(k) : null;
   if (!tr) {
@@ -220,6 +221,7 @@ function arecPulso() {
   if (ahora - AREC.ultPinta < 100) return;
   AREC.ultPinta = ahora;
   pa.carriles.forEach(m => m.forEach(tr => arecMontar(tr, pa.pos, false)));
+  if (DUSK) invalidar('lanes');
   document.querySelectorAll('.autolane').forEach(box => {
     const a = box._arec;
     if (a && arecEscribe(a.t, a.k)) a.pinta();

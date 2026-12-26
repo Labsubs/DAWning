@@ -18,6 +18,9 @@
    · Un audio del disco que aún se está leyendo enseña lo no leído como una
      raya en el cero, como el editor de audio. Sin onda (sin audio), la raya.
    ========================================================================== */
+(() => { // ── nombres propios (21-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
+Object.assign(globalThis, { pushOndaColumnas, pushOndaDibujar });
+Object.defineProperties(globalThis, { PUSH_ONDA_X: { get: () => PUSH_ONDA_X, enumerable: true, configurable: true }, PUSH_ONDA_N: { get: () => PUSH_ONDA_N, enumerable: true, configurable: true }, PUSH_ONDA: { get: () => PUSH_ONDA, enumerable: true, configurable: true }, PUSH_ROLLO_MAX: { get: () => PUSH_ROLLO_MAX, enumerable: true, configurable: true } });
 const PUSH_ONDA_X = 8, PUSH_ONDA_N = PUSH_PW - 2 * PUSH_ONDA_X;
 const PUSH_ONDA = { clave: '', mn: null, mx: null, leido: null };
 /* `tope`: el ancho que se ve, en pulsos del contenido; `d0`, desde dónde (el zoom, PUSH · Clip: el zoom…). */
@@ -155,3 +158,4 @@ function pushRolloNotas(g, k, x0, y0, x1, y1, xa, xb, col, tenue, N) {
   }
 }
 
+})(); // ── fin de los nombres propios

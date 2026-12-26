@@ -734,6 +734,10 @@ function hPanel(dev, defs, apply, layout) {
         cv.style.margin = '0'; barAbajo.classList.remove('abajo');
         f.appendChild(cv); f.appendChild(barAbajo); barAbajo = null;
         s.appendChild(f);
+      } else if (V.espectro) {
+        /* `espectro`: detrás lleva el de `drawSpectrum`, y con él el botón de su vista. */
+        const f = el('div'); f.style.width = 'max-content'; f.appendChild(cv);
+        s.appendChild(ESPBANDAS.poner(f, cv, dev));
       } else s.appendChild(cv);
     }
     if (barAbajo) { s.appendChild(barAbajo); barAbajo = null; }

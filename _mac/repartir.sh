@@ -87,7 +87,7 @@ for h in "" " (GPU)" " (Plugin)" " (Renderer)"; do
 done
 # La carcasa entera, sin arranque: package.json apunta a main.js.
 A="$R/app"; mkdir -p "$A/motor"
-cp "$AQUI/app/main.js" "$AQUI/app/preload.js" "$AQUI/app/pdgui.js" "$AQUI/app/plataforma.js" "$A/"
+cp "$AQUI/app/main.js" "$AQUI/app/preload.js" "$AQUI/app/pdgui.js" "$AQUI/app/plataforma.js" "$AQUI/app/dusking.png" "$A/"
 cp "$AQUI/app/package.json" "$A/package.json"
 cp "$CARPETA/_parches/app/servidor.py" "$CARPETA/_parches/app/entradas.py" "$A/"
 cp "$AQUI"/motor/*.js "$A/motor/"
@@ -96,7 +96,7 @@ cp "$AQUI/motor/motor1.node" "$AQUI/motor/dawning-plugin" "$A/motor/"
 cp "$HTML" "$A/dawning.html"
 echo "DAWning $VERSION · autónoma · $(cd "$CARPETA" && git rev-parse --short HEAD 2>/dev/null || echo '?') · $(date '+%Y-%m-%d %H:%M')" > "$A/autonoma"
 cp "$ICONOS/DAWning.icns" "$R/electron.icns"
-cp "$ICONOS/Proyecto.icns" "$ICONOS/Paquete.icns" "$R/"
+cp "$ICONOS/Proyecto.icns" "$ICONOS/Paquete.icns" "$ICONOS/Disco.icns" "$R/"
 # Lo que el motor carga al vuelo (hilo.js lo pide si está; obrero/grafo, no).
 grep -q "prueba-addon" "$A/motor/hilo.js" && cp "$AQUI/motor/prueba-addon.js" "$A/motor/"
 
@@ -117,11 +117,13 @@ pl NSMicrophoneUsageDescription -string "DAWning lee las entradas de tus interfa
 pl NSCameraUsageDescription -string "DAWning no usa la cámara."
 pl CFBundleDocumentTypes -json '[
  {"CFBundleTypeName":"Proyecto de DAWning","CFBundleTypeRole":"Editor","LSHandlerRank":"Owner","CFBundleTypeIconFile":"Proyecto","CFBundleTypeExtensions":["dawning"],"LSItemContentTypes":["com.labsubs.dawning.project"]},
- {"CFBundleTypeName":"Paquete de DAWning","CFBundleTypeRole":"Editor","LSHandlerRank":"Owner","CFBundleTypeIconFile":"Paquete","CFBundleTypeExtensions":["dawnpack"],"LSItemContentTypes":["com.labsubs.dawning.package"]}]'
+ {"CFBundleTypeName":"Paquete de DAWning","CFBundleTypeRole":"Editor","LSHandlerRank":"Owner","CFBundleTypeIconFile":"Paquete","CFBundleTypeExtensions":["dawnpack"],"LSItemContentTypes":["com.labsubs.dawning.package"]},
+ {"CFBundleTypeName":"Disco de DUSKing","CFBundleTypeRole":"Editor","LSHandlerRank":"Owner","CFBundleTypeIconFile":"Disco","CFBundleTypeExtensions":["dusking"],"LSItemContentTypes":["com.labsubs.dusking.disc"]}]'
 # Aquí sí se EXPORTAN los tipos: en el Mac de quien la prueba es la única que los declara.
 pl UTExportedTypeDeclarations -json '[
  {"UTTypeIdentifier":"com.labsubs.dawning.project","UTTypeDescription":"Proyecto de DAWning","UTTypeIconFile":"Proyecto","UTTypeConformsTo":["public.data","public.content"],"UTTypeTagSpecification":{"public.filename-extension":["dawning"]}},
- {"UTTypeIdentifier":"com.labsubs.dawning.package","UTTypeDescription":"Paquete de DAWning","UTTypeIconFile":"Paquete","UTTypeConformsTo":["public.data","public.content"],"UTTypeTagSpecification":{"public.filename-extension":["dawnpack"]}}]'
+ {"UTTypeIdentifier":"com.labsubs.dawning.package","UTTypeDescription":"Paquete de DAWning","UTTypeIconFile":"Paquete","UTTypeConformsTo":["public.data","public.content"],"UTTypeTagSpecification":{"public.filename-extension":["dawnpack"]}},
+ {"UTTypeIdentifier":"com.labsubs.dusking.disc","UTTypeDescription":"Disco de DUSKing","UTTypeIconFile":"Disco","UTTypeConformsTo":["public.data","public.content"],"UTTypeTagSpecification":{"public.filename-extension":["dusking"]}}]'
 plutil -lint "$P"
 
 echo "== 3b · fusibles de Electron (14-dic-2026)"

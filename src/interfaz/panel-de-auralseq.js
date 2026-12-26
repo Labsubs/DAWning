@@ -423,7 +423,7 @@ function beatCellsPanel(dev, apply) {
   const bake = el('button', 'sw', 'Volcar a clip');
   bake.title = T('Convierte el patrón en un clip MIDI editable, desde el cabezal');
   bake.onclick = () => {
-    const ch = curChannel();
+    const ch = curChannel.de(dev);
     if (!ch || ch.kind !== 'trk' || ch.t.type !== 'midi') { toast('Ponlo en una pista MIDI'); return; }
     const vivas = lineas.filter(L => !L.mute && L.pasos.some(v => v > 0));
     if (!vivas.length) { toast('No hay ningún paso encendido'); return; }
@@ -725,7 +725,7 @@ function minisqPanel(dev, apply) {
   const bake = el('button', 'sw volcar', 'Volcar a clip');
   bake.title = T('Convierte la secuencia en un clip MIDI editable, desde el cabezal');
   bake.onclick = () => {
-    const ch = curChannel();
+    const ch = curChannel.de(dev);
     if (!ch || ch.kind !== 'trk' || ch.t.type !== 'midi') { toast('Ponlo en una pista MIDI'); return; }
     const n = clamp(Math.round(dev.params.len), 1, MSQ_PASOS);
     const st = msqPaso(dev.params.paso, P);

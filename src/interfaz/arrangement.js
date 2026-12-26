@@ -1,7 +1,7 @@
 /* ============================ ARRANGEMENT ============================ */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { rrPath, fmtTiempo, renderReglaTiempo, renombrarMarcaEnRegla, marcaIr, marcaPonerTecla, marcaMenuTeclas, marcaAprenderMIDI, marcaMenuExtra, renderRuler, dobleEnCabecera, abrirDetallePista, renderHeads, repLen });
-Object.defineProperties(globalThis, { LOOP_H: { get: () => LOOP_H, enumerable: true, configurable: true }, TOP_H: { get: () => TOP_H, enumerable: true, configurable: true }, BARRA_R: { get: () => BARRA_R, enumerable: true, configurable: true }, MARCA_ETQ: { get: () => MARCA_ETQ, enumerable: true, configurable: true }, MARCA_TECLAS_LIBRES: { get: () => MARCA_TECLAS_LIBRES, enumerable: true, configurable: true }, marcaDeTecla: { get: () => marcaDeTecla, enumerable: true, configurable: true }, marcaPorId: { get: () => marcaPorId, enumerable: true, configurable: true }, MARCA_CLIC: { get: () => MARCA_CLIC, enumerable: true, configurable: true }, TH_DBL: { get: () => TH_DBL, enumerable: true, configurable: true } });
+Object.assign(globalThis, { rrPath, fmtTiempo, renderReglaTiempo, renombrarMarcaEnRegla, marcaIr, marcaPonerTecla, marcaMenuTeclas, marcaAprenderMIDI, marcaMenuExtra, renderRuler, abrirDetallePista, renderHeads, repLen });
+Object.defineProperties(globalThis, { LOOP_H: { get: () => LOOP_H, enumerable: true, configurable: true }, TOP_H: { get: () => TOP_H, enumerable: true, configurable: true }, BARRA_R: { get: () => BARRA_R, enumerable: true, configurable: true }, MARCA_ETQ: { get: () => MARCA_ETQ, enumerable: true, configurable: true }, MARCA_TECLAS_LIBRES: { get: () => MARCA_TECLAS_LIBRES, enumerable: true, configurable: true }, marcaDeTecla: { get: () => marcaDeTecla, enumerable: true, configurable: true }, marcaPorId: { get: () => marcaPorId, enumerable: true, configurable: true }, MARCA_CLIC: { get: () => MARCA_CLIC, enumerable: true, configurable: true } });
 const LOOP_H = 11, MARK_H = 14, TOP_H = LOOP_H + MARK_H;
 /* Esquinas de las barras dibujadas en canvas (brazo de bucle del arreglo,
    corchete del editor de audio). El canvas no ve el CSS, así que decide aquí
@@ -533,12 +533,12 @@ function renderHeads() {
     d.querySelector('.mb.a').onclick = () => conmutarArmado(t);
     d.querySelector('.mb.m').onclick = () => {
       t.mute = !t.mute; multiConmutar(t, 'mute', t.mute);
-      E.applyMix(); renderHeads(); renderMixer();
+      E.applyMix(); renderHeads(); renderMixer(); invalidar('lanz');
     };
     d.querySelector('.mb.s').onclick = e => {
       if (e.shiftKey) { soloExclusivo(t); return; }
       t.solo = !t.solo; multiConmutar(t, 'solo', t.solo);
-      E.applyMix(); renderHeads(); renderMixer();
+      E.applyMix(); renderHeads(); renderMixer(); invalidar('lanz');
     };
     d.querySelector('.mb.s').title = T('Solo') + ' · ' + T(SOLO_EXCL_AYUDA);
     t._faderTh = { el: faderVivo(d.querySelector('.fader')), tx: d.querySelector('.db') };

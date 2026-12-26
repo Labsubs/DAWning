@@ -37,7 +37,7 @@
    posición, y `linkReanclado()` descuenta las vueltas que da el motor.
    El ajuste es de la máquina, como el reloj MIDI, y vive en localStorage. */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { linkMandar, linkUsar, linkSS, linkEncender, linkArrancar, linkMensaje, linkTic, linkAdoptar, linkMandarTempo, linkTempoTic, linkT0, linkArrancado, linkParado, linkReanclado, linkMenu });
+Object.assign(globalThis, { linkUsar, linkSS, linkArrancar, linkMensaje, linkTic, linkTempoTic, linkT0, linkArrancado, linkParado, linkReanclado, linkMenu });
 Object.defineProperties(globalThis, { LINK: { get: () => LINK, enumerable: true, configurable: true }, linkF: { get: () => linkF, enumerable: true, configurable: true }, linkCabezal: { get: () => linkCabezal, enumerable: true, configurable: true }, linkListo: { get: () => linkListo, enumerable: true, configurable: true }, linkHost: { get: () => linkHost, enumerable: true, configurable: true }, linkPulsoEn: { get: () => linkPulsoEn, enumerable: true, configurable: true }, linkPulsoSuena: { get: () => linkPulsoSuena, enumerable: true, configurable: true }, linkEnvolver: { get: () => linkEnvolver, enumerable: true, configurable: true } });
 const LINK = {
   quiere: false, ss: true,       // lo que eligió el usuario (localStorage)
@@ -244,7 +244,7 @@ function linkParado() {
 
 /* ---- LA FASE, sonando ---- */
 function linkFaseTic(e) {
-  if (LINK.k == null || performance.now() < LINK.desde || e.rx < LINK.desde) return;
+  if (!ctx || LINK.k == null || performance.now() < LINK.desde || e.rx < LINK.desde) return;
   const lb = E.linearBeat();
   if (lb < 0) return;                        // todavía esperando a su compás
   const c = ctx.currentTime;

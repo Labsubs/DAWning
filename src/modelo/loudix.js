@@ -24,8 +24,8 @@
    medidor propio e integra siempre: la exportación no pisa lo que se ve.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { lufsMedidor, rndFuera, rndCanal, rndLista, rndObjetivo, rndTirar, rndDisparar, rndAnimar, rndPanel });
-Object.defineProperties(globalThis, { LUFS_OBJ: { get: () => LUFS_OBJ, enumerable: true, configurable: true }, LUFS_MIN: { get: () => LUFS_MIN, enumerable: true, configurable: true }, LUFS_HIST: { get: () => LUFS_HIST, enumerable: true, configurable: true }, lufsL: { get: () => lufsL, enumerable: true, configurable: true }, lufsDesde: { get: () => lufsDesde, enumerable: true, configurable: true }, LufsMedidor: { get: () => LufsMedidor, enumerable: true, configurable: true }, rndNoVale: { get: () => rndNoVale, enumerable: true, configurable: true } });
+Object.assign(globalThis, { lufsMedidor, rndFuera, rndCanal, rndLista, rndTirar, rndDisparar, rndAnimar, rndPanel });
+Object.defineProperties(globalThis, { LUFS_OBJ: { get: () => LUFS_OBJ, enumerable: true, configurable: true }, LUFS_HIST: { get: () => LUFS_HIST, enumerable: true, configurable: true }, LufsMedidor: { get: () => LufsMedidor, enumerable: true, configurable: true }, rndNoVale: { get: () => rndNoVale, enumerable: true, configurable: true } });
 const LUFS_OBJ = [['STREAMING', -14], ['APPLE', -16], ['EBU R128', -23], ['ATSC A/85', -24], ['CLUB', -8]];
 const LUFS_MIN = -70, LUFS_PASO = 0.01, LUFS_NB = 8000;   // casillas de −70 a +10 LUFS
 const LUFS_HIST = 600;                                       // 60 s de historia a 10 por segundo

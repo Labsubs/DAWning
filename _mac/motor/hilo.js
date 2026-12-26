@@ -278,10 +278,13 @@ function medir(tOrd, tGra, que) {
   if (vB * PER >= 2000) {
     let a = 0, p50 = -1, p99 = -1;
     for (let i = 0; i < 400; i++) { a += HM[i]; if (p50 < 0 && a >= vB * 0.5) p50 = i; if (p99 < 0 && a >= vB * 0.99) { p99 = i; break; } }
+    /* (26-dic-2026) lo ocupado se resta en cada ventana, se escriba la línea o
+       no: si no, la primera tras un rato sin avisos salía con lo de todo ese rato (hasta el 400 %) */
+    const ocu2 = MULTI ? Array.from({ length: N }, (_, h) => { const x = costes[costes.length - 1 - h], d = x - (ocAnt[h] || 0); ocAnt[h] = x; return d; }) : null;
     if (v0 < 2 || vOrd || vGra || MEDIR) {
       /* Con varios hilos: lo ocupado de cada uno en la ventana (sin esperas). */
       let oc = '';
-      if (MULTI) { const l = []; for (let h = 0; h < N; h++) { const x = costes[costes.length - 1 - h]; l.push(((x - (ocAnt[h] || 0)) / 20).toFixed(0) + '%'); ocAnt[h] = x; } oc = ' · ocupado por hilo ' + l.join(' '); }
+      if (MULTI) { oc = ' · ocupado por hilo ' + ocu2.map(x => (x / 20).toFixed(0) + '%').join(' '); }
       /* (fase 6e, para el procesado anticipado) Con DAWNING_MEDIR, en qué se
          va el bloque del hilo 0 además de calcular: esperando a las ranuras
          de otros hilos dentro de sus unidades (el máster espera a las pistas)
@@ -601,6 +604,7 @@ function hueco() {
   }
 }
 let nCostes = 0;
+const CADA_T = Math.max(1, Math.min(4, Math.floor(2048 / B)));
 function bucle() {
   let n = 0;
   for (;;) {
@@ -609,7 +613,10 @@ function bucle() {
     const tG = now();
     try { bloque(); } catch (e) { sal.fill(0); log('hilo: ' + (e && e.stack || e)); }
     M.hechoR(0, gen);
-    if ((++n & 3) === 0 && g) enviar({ t: 'tiempo', f: g.f });
+    /* Cada 4 bloques; de 1.024 muestras para arriba, más a menudo: a 4.096 y
+       48 kHz eran 341 ms sin hora nueva, y la página no la adelanta tanto
+       por su cuenta (`_ahora`), así que planificaba tarde (22-dic-2026). */
+    if (++n % CADA_T === 0 && g) enviar({ t: 'tiempo', f: g.f });
     quizaSoltar();                                             // (18-dic) lo de la página, ya entregado el bloque
     if (rep && (n & 63) === 0) rep.muestrear(64 * B / SR);     // (6-dic) lo que cuesta cada pista, con memoria (reparto.js)
     /* (6y) Y a la página, cada 3 s más o menos, si ha cambiado: lo guarda con

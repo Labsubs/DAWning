@@ -301,7 +301,7 @@ function rackCorchete(dev, pintar, desconocido, marcar) {
     p.dataset.rack = dev.id; p.dataset.rama = rm.id;
     co.appendChild(p);
     /* Una Cadena de dentro, con su corchete dentro de éste (RACKS · ANIDAR). */
-    if (esRack(d.type)) co.appendChild(rackCorchete(d, pintar, desconocido, marcar));
+    if (esRack(d.type) && !pintar.fuera(d)) co.appendChild(rackCorchete(d, pintar, desconocido, marcar));
   });
   /* Los mandos de dentro que mueven una macro de esta Cadena, con su etiqueta
      (RACKS · LAS MACROS SE VEN). Una Cadena de dentro se pinta antes: si las

@@ -150,7 +150,7 @@ function tbsVirtual(t) {
    3O3, además, apaga su secuenciador: si no, el clip y el secuenciador
    tocarían lo mismo y el clip no se oiría. El paso de deshacer lo da el botón. */
 function tbsVolcar(dev, nombre) {
-  const ch = curChannel();
+  const ch = curChannel.de(dev);
   if (!ch || ch.kind !== 'trk' || ch.t.type !== 'midi') { toast('Ponlo en una pista MIDI'); return; }
   const n = clamp(Math.round(+dev.params.len), 1, TBS_PASOS);
   const st = msqPaso(dev.params.paso, P);

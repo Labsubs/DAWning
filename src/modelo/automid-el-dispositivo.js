@@ -1,6 +1,6 @@
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { amdSesion, amdSesionVoz, amdMono, amdUltimo, amdInstrumento, amdTranscribir, amdSegundos, amdVisor, amdPanelDestino });
-Object.defineProperties(globalThis, { AMD_Q: { get: () => AMD_Q, enumerable: true, configurable: true }, AMDS: { get: () => AMDS, enumerable: true, configurable: true }, amdModo: { get: () => amdModo, enumerable: true, configurable: true }, amdDstK: { get: () => amdDstK, enumerable: true, configurable: true }, AMD_SOLO_S: { get: () => AMD_SOLO_S, enumerable: true, configurable: true } });
+Object.assign(globalThis, { amdSesion, amdSesionVoz, amdMono, amdTranscribir, amdSegundos, amdVisor, amdPanelDestino });
+Object.defineProperties(globalThis, { AMD_Q: { get: () => AMD_Q, enumerable: true, configurable: true }, AMDS: { get: () => AMDS, enumerable: true, configurable: true }, amdDstK: { get: () => amdDstK, enumerable: true, configurable: true }, AMD_SOLO_S: { get: () => AMD_SOLO_S, enumerable: true, configurable: true } });
 
 /* ---- AUTOMID · el dispositivo ---- */
 const AMD_Q = [0, 0.25, 0.5, 1];                    // LIBRE, 1/16, 1/8, 1/4 en pulsos

@@ -9,7 +9,7 @@
    así no cabe, el menú tiene su propio desplazamiento (`menuDesplegado`).
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { menuEntrada, inReabrir, inAcordeonPoner, itemsEntrada, inMedHtml, elegirCanal, detectarInterfaces, armarTodas, desarmarTodas, conmutarArmado });
+Object.assign(globalThis, { menuEntrada, inReabrir, itemsEntrada, inMedHtml, elegirCanal, detectarInterfaces, armarTodas, desarmarTodas, conmutarArmado });
 Object.defineProperties(globalThis, { IN_ACORDEON: { get: () => IN_ACORDEON, set: v => { IN_ACORDEON = v; }, enumerable: true, configurable: true }, INMED_VIVO: { get: () => INMED_VIVO, set: v => { INMED_VIVO = v; }, enumerable: true, configurable: true } });
 let IN_ACORDEON = 'canal';
 function inBoton(t) { return document.querySelector('.strip .io button[data-in="' + t.id + '"]'); }

@@ -22,6 +22,7 @@ function marcarModificado() {
 function marcarGuardado() {
   MOD = false; pintarModificado();
   mcpCambio();       // un proyecto que se abre o se guarda es otra versión
+  if (!DUSK && !TALLER) DK.decir({ t: 'guardado' });      // DUSKing mira si algún tema suyo ha cambiado
   // la instantánea deja de estar «sin guardar»: al arrancar ya no se ofrecerá
   idbGuardar('sesion', 'estado', { sucio: false, ts: Date.now() }).catch(e => { globalThis.calla?.(e) });
 }
@@ -39,6 +40,7 @@ function proyectoNombrar(archivo) {
 function pintarModificado() {
   const n = document.querySelector('#menubar .mname');
   if (n) n.classList.toggle('mod', MOD);
+  if (DUSK) { document.title = (MOD ? '• ' : '') + DK.nombre() + ' · DUSKing'; return; }
   document.title = (MOD ? '• ' : '') + (P && P.name ? P.name + ' · ' : '') + 'DAWning';
 }
 
@@ -56,26 +58,30 @@ addEventListener('beforeunload', e => {
    reescribirlos en cada instantánea. Todo va envuelto en try/catch — el
    autoguardado no puede tumbar la aplicación por quedarse sin cuota. */
 const IDB_NOMBRE = 'dawning', IDB_VER = 1;
-let IDB = null, IDB_FALLO = false;
-function idbAbrir() {
-  if (IDB) return Promise.resolve(IDB);
-  if (IDB_FALLO || typeof indexedDB === 'undefined') return Promise.resolve(null);
+const IDB = {}, IDB_FALLO = {};
+/* DUSKing guarda su sesión —el disco, su estado y sus audios— en una base suya:
+   con las dos ventanas abiertas, la copia de una pisaría la de la otra. Lo
+   demás —la carpeta, los presets, los permisos— es de los dos. */
+const idbBase = (store, clave) => (DUSK || TALLER) && (store === 'audios' || clave === 'proyecto' || clave === 'estado') ? IDB_NOMBRE + (DUSK ? '-dusking' : '-taller') : IDB_NOMBRE;
+function idbAbrir(base) {
+  if (IDB[base]) return Promise.resolve(IDB[base]);
+  if (IDB_FALLO[base] || typeof indexedDB === 'undefined') return Promise.resolve(null);
   return new Promise(res => {
     let q;
-    try { q = indexedDB.open(IDB_NOMBRE, IDB_VER); }
-    catch (e) { IDB_FALLO = true; return res(null); }
+    try { q = indexedDB.open(base, IDB_VER); }
+    catch (e) { IDB_FALLO[base] = true; return res(null); }
     q.onupgradeneeded = () => {
       const db = q.result;
       if (!db.objectStoreNames.contains('sesion')) db.createObjectStore('sesion');
       if (!db.objectStoreNames.contains('audios')) db.createObjectStore('audios');
     };
-    q.onsuccess = () => { IDB = q.result; res(IDB); };
-    q.onerror = () => { IDB_FALLO = true; res(null); };
+    q.onsuccess = () => { IDB[base] = q.result; res(q.result); };
+    q.onerror = () => { IDB_FALLO[base] = true; res(null); };
     q.onblocked = () => res(null);
   });
 }
 function idbGuardar(store, clave, valor) {
-  return idbAbrir().then(db => db && new Promise((res, rej) => {
+  return idbAbrir(idbBase(store, clave)).then(db => db && new Promise((res, rej) => {
     const tx = db.transaction(store, 'readwrite');
     tx.objectStore(store).put(valor, clave);
     tx.oncomplete = () => res(true);
@@ -84,7 +90,7 @@ function idbGuardar(store, clave, valor) {
   }));
 }
 function idbLeer(store, clave) {
-  return idbAbrir().then(db => db && new Promise(res => {
+  return idbAbrir(idbBase(store, clave)).then(db => db && new Promise(res => {
     const tx = db.transaction(store, 'readonly');
     const q = tx.objectStore(store).get(clave);
     q.onsuccess = () => res(q.result);
@@ -92,7 +98,7 @@ function idbLeer(store, clave) {
   }));
 }
 function idbClaves(store) {
-  return idbAbrir().then(db => db && new Promise(res => {
+  return idbAbrir(idbBase(store)).then(db => db && new Promise(res => {
     const tx = db.transaction(store, 'readonly');
     const q = tx.objectStore(store).getAllKeys();
     q.onsuccess = () => res(q.result || []);
@@ -100,7 +106,7 @@ function idbClaves(store) {
   }));
 }
 function idbVaciar(store) {
-  return idbAbrir().then(db => db && new Promise(res => {
+  return idbAbrir(idbBase(store)).then(db => db && new Promise(res => {
     const tx = db.transaction(store, 'readwrite');
     tx.objectStore(store).clear();
     tx.oncomplete = () => res(true); tx.onerror = () => res(false);
@@ -108,7 +114,7 @@ function idbVaciar(store) {
 }
 function idbBorrar(store, claves) {
   if (!claves || !claves.length) return Promise.resolve(0);
-  return idbAbrir().then(db => db && new Promise(res => {
+  return idbAbrir(idbBase(store)).then(db => db && new Promise(res => {
     const tx = db.transaction(store, 'readwrite');
     const os = tx.objectStore(store);
     claves.forEach(k => { try { os.delete(k); } catch (e) { globalThis.calla?.(e) } });
@@ -515,18 +521,18 @@ async function comprobarRecuperacion() {
   const cuando = new Date(snap.ts || Date.now());
   const hace = Math.round((Date.now() - (snap.ts || 0)) / 60000);
   modal('Sesión sin guardar', `<div class="iomsg" style="margin:0">
-    La vez anterior DAWning se cerró con cambios <b>sin guardar</b> en
+    ${T('La vez anterior {x} se cerró con cambios <b>sin guardar</b> en').replace('{x}', DUSK ? 'DUSKing' : 'DAWning')}
     «<b>${(snap.nombre || 'Sin título').replace(/[<>&]/g, '')}</b>».<br><br>
     Copia automática del <b>${cuando.toLocaleString()}</b>${hace < 60 * 24 ? ' (hace ' + (hace < 1 ? 'menos de un minuto' : hace + ' min') + ')' : ''}.
     ${est.falta ? '<b>' + escHtml(T('Faltan {n} audio(s): no cupieron en la copia. Al recuperar saldrán como audio que falta y podrás volver a vincularlos.').replace('{n}', est.falta)) + '</b>'
     : 'Incluye los audios que hubiera en el proyecto.'}</div>`, [
-    ['Recuperar', async () => { closeModal(); await recuperarSesion(snap); }, true],
+    ['Recuperar', async () => { closeModal(); await (DK.recupera = recuperarSesion(snap)); }, true],
     ['Descartar', async () => {
       closeModal();
       await idbGuardar('sesion', 'estado', { sucio: false, ts: Date.now() }).catch(e => { globalThis.calla?.(e) });
       await idbVaciar('audios').catch(e => { globalThis.calla?.(e) });
       toast('Copia descartada');
-      natGrabSobrantes(true).catch(e => { globalThis.calla?.(e) });     // las tomas que apuntaba la copia ya no son de nadie
+      if (!DUSK) natGrabSobrantes(true).catch(e => { globalThis.calla?.(e) });     // las tomas que apuntaba la copia ya no son de nadie
     }]
   ]);
 }
@@ -562,6 +568,7 @@ async function recuperarSesion(snap) {
 /* ---------- arranque ---------- */
 function bootError(e) {
   console.error(e);
+  if (!window.AudioWorklet) return;      // lo dice NAVEGADOR NO COMPATIBLE, con su causa
   modal('El motor de audio no arrancó', `
     <div class="note-box" style="border-left-color:var(--red)">
       <b>${(e && e.name) || 'Error'}:</b> ${(e && e.message || e).toString().replace(/</g, '&lt;').replace(/\n/g, '<br>')}
@@ -585,12 +592,21 @@ function bootError(e) {
   COLOR_ACTUAL = colorGuardado(); MANDO_ACTUAL = mandoGuardado(); FADER_ACTUAL = faderGuardado(); TIRAS_ACTUAL = tirasGuardadas(); ONDA_ACTUAL = ondaGuardada(); ponerColorEn(document.documentElement);
   aplicarTema(temaGuardado(), true);
   cargarAudio();          // la interfaz elegida, antes de crear el contexto
+  if (TALLER) { DK.taller(); return; }          // DUSKING · EL TALLER: ni ventana, ni aparato, ni sesión
+  if (DUSK) DK.montar();
   wire();
   try {
     await initAudio();
   } catch (e) { bootError(e); return; }
   repintarYa();   // el arranque necesita el DOM ya construido, sin esperar al primer fotograma
   syncTop();
+  if (DUSK) {                          // LA VENTANA de DUSKing: ni MIDI, ni superficies, ni agentes; TouchDAWn, sólo si DAWning no está
+    tick(); applyMeterColors(); H.badge();
+    addEventListener('pointerdown', () => { if (ctx.state === 'suspended') ctx.resume(); }, { once: true });
+    DK.arrancar();
+    DK.td.tomar();
+    return;
+  }
   showDetail('pr');
   initMIDI();
   mcpArrancar();
@@ -605,11 +621,12 @@ function bootError(e) {
   pintarModificado();
   await pdefArrancar();
   nfeLeer().then(() => renderBrowser()).catch(e => console.warn('[favoritos] no se pudieron leer', e));   // FAVORITOS Y ETIQUETAS        // el proyecto por defecto, si se guardó uno (PROYECTO Y PISTAS POR DEFECTO)
-  comprobarRecuperacion();     // ¿quedó una sesión sin guardar la vez anterior?
+  const recupera = comprobarRecuperacion();     // ¿quedó una sesión sin guardar la vez anterior?
   presetArrancar();            // la carpeta de presets de la vez anterior, si hay permiso
   dwcArrancar();               // la carpeta de DAWning; la primera vez, propone crearla
   recientesArrancar();         // la lista de Archivo ▸ Abrir recientes
   linkArrancar();              // Ableton Link, si quedó encendido
+  recupera.then(DK.recibir);   // lo que DUSKing haya pedido abrir mientras DAWning no estaba
   toast('DAWning listo · arrastra un instrumento a la pista MIDI para empezar', 4200);
   comprobarOrigen();     // sólo si falta el permiso que revela las interfaces
   nativoArrancar();      // DAWning para Mac: los proyectos abiertos con doble clic
@@ -657,6 +674,7 @@ async function nativoAbrir(x) {
   EN['El hilo del motor más ocupado'] = 'The busiest engine thread'; CATALA['El hilo del motor más ocupado'] = 'El fil del motor més ocupat';
   EN['los plugins del Mac sólo están en DAWning para Mac'] = 'Mac plugins are only in DAWning for Mac'; CATALA['los plugins del Mac sólo están en DAWning para Mac'] = 'els plugins del Mac només són al DAWning per a Mac';
   const en = {
+    'El audio se ha parado otra vez: mira el aparato y vuelve a abrirlo en Audio ▸ Ajustes de audio… ▸ Aplicar': 'The audio has stopped again: check the device and reopen it in Audio ▸ Audio settings… ▸ Apply', 'la salida del sistema': 'the system output', 'Se ha desconectado {a}. El audio sigue por {b}.': '{a} was disconnected. Audio continues through {b}.', 'Otro programa ha cambiado {a}. El audio se ha vuelto a abrir por {b}.': 'Another program changed {a}. Audio was reopened through {b}.', 'La salida del sistema es ahora {b}.': 'The system output is now {b}.', '{b} ha vuelto: el audio sale otra vez por ahí.': '{b} is back: audio is playing through it again.', '{a} se había parado. El audio se ha vuelto a abrir por {b}.': '{a} had stopped. Audio was reopened through {b}.', 'El motor de audio se ha caído y se ha vuelto a abrir por {b}.': 'The audio engine crashed and was reopened through {b}.', 'el aparato': 'the device', 'La toma se ha cerrado ahí.': 'The take was closed there.',
     'Motor de audio': 'Audio engine', 'Chrome (Web Audio)': 'Chrome (Web Audio)', 'Nativo': 'Native', 'nativo': 'native',
     'El nativo es el de DAWning para Mac: abre el aparato directamente y el bloque de proceso es su buffer': 'The native one is DAWning for Mac\'s: it opens the device directly and the processing block is its buffer',
     'El motor nativo no ha arrancado: ': 'The native engine did not start: ', 'Suena el de Chrome.': 'Chrome\'s is playing.', 'Motor nativo: ': 'Native engine: ',
@@ -667,6 +685,7 @@ async function nativoAbrir(x) {
     'Con el motor nativo, esta entrada no se encuentra en Core Audio: elígela en el grupo «Con todos sus canales».': 'With the native engine, this input cannot be found in Core Audio: choose it in the «With all their channels» group.'
   };
   const ca = {
+    'El audio se ha parado otra vez: mira el aparato y vuelve a abrirlo en Audio ▸ Ajustes de audio… ▸ Aplicar': 'L\'àudio s\'ha tornat a aturar: mira l\'aparell i torna\'l a obrir a Àudio ▸ Ajustos d\'àudio… ▸ Aplica', 'la salida del sistema': 'la sortida del sistema', 'Se ha desconectado {a}. El audio sigue por {b}.': 'S\'ha desconnectat {a}. L\'àudio continua per {b}.', 'Otro programa ha cambiado {a}. El audio se ha vuelto a abrir por {b}.': 'Un altre programa ha canviat {a}. L\'àudio s\'ha tornat a obrir per {b}.', 'La salida del sistema es ahora {b}.': 'La sortida del sistema és ara {b}.', '{b} ha vuelto: el audio sale otra vez por ahí.': '{b} ha tornat: l\'àudio torna a sortir per aquí.', '{a} se había parado. El audio se ha vuelto a abrir por {b}.': '{a} s\'havia aturat. L\'àudio s\'ha tornat a obrir per {b}.', 'El motor de audio se ha caído y se ha vuelto a abrir por {b}.': 'El motor d\'àudio ha caigut i s\'ha tornat a obrir per {b}.', 'el aparato': 'l\'aparell', 'La toma se ha cerrado ahí.': 'La presa s\'ha tancat allà.',
     'Motor de audio': 'Motor d\'àudio', 'Chrome (Web Audio)': 'Chrome (Web Audio)', 'Nativo': 'Natiu', 'nativo': 'natiu',
     'El nativo es el de DAWning para Mac: abre el aparato directamente y el bloque de proceso es su buffer': 'El natiu és el de DAWning per a Mac: obre l\'aparell directament i el bloc de procés és el seu buffer',
     'El motor nativo no ha arrancado: ': 'El motor natiu no ha arrencat: ', 'Suena el de Chrome.': 'Sona el de Chrome.', 'Motor nativo: ': 'Motor natiu: ',
@@ -688,9 +707,10 @@ async function nativoAbrir(x) {
 (() => {
   const t = {
     'Adelanto de las pistas': ['Track look-ahead', 'Avançament de les pistes'],
-    'Con varios hilos, lo que no tocas se calcula por delante y aguanta buffers más cortos. Las pistas armadas, las que escuchan su entrada y la seleccionada van al momento; en las demás, un mando se oye con este retraso. Con buffers de 256 o menos, el motor no baja de unas 2.000 muestras (43 ms a 48 kHz)':
-      ['With several threads, what you are not playing is computed ahead and copes with shorter buffers. Armed tracks, tracks listening to their input and the selected one play right away; on the others, a control is heard with this delay. With buffers of 256 or less, the engine never goes below about 2,000 samples (43 ms at 48 kHz)',
-       'Amb diversos fils, el que no toques es calcula per endavant i aguanta buffers més curts. Les pistes armades, les que escolten la seva entrada i la seleccionada van al moment; a les altres, un control se sent amb aquest retard. Amb buffers de 256 o menys, el motor no baixa mai d\'unes 2.000 mostres (43 ms a 48 kHz)']
+    'Con varios hilos, lo que no tocas se calcula por delante y aguanta buffers más cortos. Las pistas armadas, las que escuchan su entrada y la seleccionada van al momento; en las demás, un mando se oye con este retraso. Con buffers de 256 o menos, el motor no baja de unas 2.000 muestras (43 ms a 48 kHz). De 100 ms en adelante es para mezclar proyectos muy cargados: aguanta mucho más, y los mandos, el Play y la parada responden con ese retraso':
+      ['With several threads, what you are not playing is computed ahead and copes with shorter buffers. Armed tracks, tracks listening to their input and the selected one play right away; on the others, a control is heard with this delay. With buffers of 256 or less, the engine never goes below about 2,000 samples (43 ms at 48 kHz). From 100 ms up it is meant for mixing very heavy projects: it copes with much more, and controls, Play and stopping respond with that delay',
+       'Amb diversos fils, el que no toques es calcula per endavant i aguanta buffers més curts. Les pistes armades, les que escolten la seva entrada i la seleccionada van al moment; a les altres, un control se sent amb aquest retard. Amb buffers de 256 o menys, el motor no baixa mai d\'unes 2.000 mostres (43 ms a 48 kHz). A partir de 100 ms és per barrejar projectes molt carregats: aguanta molt més, i els comandaments, el Play i l\'aturada responen amb aquest retard'],
+    'Mezclar': ['Mixing', 'Barrejar']
   };
   for (const k in t) { if (!(k in EN)) EN[k] = t[k][0]; if (typeof CATALA !== 'undefined' && !(k in CATALA)) CATALA[k] = t[k][1]; }
 })();
@@ -999,6 +1019,7 @@ async function nativoAbrir(x) {
      <li>Un <b>VCA</b> lleva su volumen, su mute y su solo; no tiene paneo ni envíos. Con <b>Los VCA en el primer banco</b> (en el menú de la Console 1 Fader), los VCA van delante de las pistas.</li>
      <li><b>Usar la Console 1 Fader</b> decide si la Fader lleva el mezclador de DAWning. Encendido, lo lleva —por el On-Screen Display si está abierto, y si no, directamente—, con los retornos y el máster si está <b>Incluir retornos y máster</b>. Apagado, el On-Screen Display sólo recibe los canales que llevan un Console 1.</li>
      <li>Al duplicar una pista con un Console 1, la copia lleva su propio Console 1, con los mismos ajustes, y el On-Screen Display la ve con su nombre y su color.</li>
+     <li><b>Con DAWning y DUSKing abiertos</b>, el On-Screen Display, la Console 1 Channel y la Console 1 Fader van con la última ventana en la que has trabajado (ver <b>DUSKing ▸ Los efectos</b>).</li>
    </ul>`, `
    <h3>Names, colours and order, in the On-Screen Display</h3>
    <p>With Softube’s <b>On-Screen Display</b> open, whether or not the project has a Console 1, DAWning gives it all its tracks, returns, VCAs and the master —name, colour, number and order, which one is selected, volume, pan, mute, solo, six sends and the meters—, through <b>Direct DAW Control</b>, Softube’s protocol. Renaming, recolouring, reordering, adding or removing tracks shows at once. The Console 1 Fader runs all of DAWning’s tracks, with or without a Console 1, and selecting one on it selects it in DAWning; what you move from there can be undone and is recorded with automation armed.</p>
@@ -1009,6 +1030,7 @@ async function nativoAbrir(x) {
      <li>A <b>VCA</b> brings its volume, mute and solo; it has no pan or sends. With <b>VCAs in the first bank</b> (in the Console 1 Fader menu), the VCAs come before the tracks.</li>
      <li><b>Use the Console 1 Fader</b> decides whether the Fader runs DAWning’s mixer. On, it does —through the On-Screen Display if it is open, and directly if not—, with the returns and the master if <b>Include returns and master</b> is on. Off, the On-Screen Display only gets the channels that carry a Console 1.</li>
      <li>When you duplicate a track with a Console 1, the copy gets its own Console 1, with the same settings, and the On-Screen Display shows it with its name and colour.</li>
+     <li><b>With DAWning and DUSKing open</b>, the On-Screen Display, the Console 1 Channel and the Console 1 Fader go with the last window you worked in (see <b>DUSKing ▸ Effects</b>).</li>
    </ul>`, `
    <h3>Els noms, els colors i l’ordre, a l’On-Screen Display</h3>
    <p>Amb l’<b>On-Screen Display</b> de Softube obert, hi hagi o no un Console 1 al projecte, DAWning li dona totes les seves pistes, els retorns, els VCA i el màster —el nom, el color, el número i l’ordre, quina és l’escollida, el volum, la panoràmica, el mute, el solo, sis enviaments i els mesuradors—, per <b>Direct DAW Control</b>, el protocol de Softube. Reanomenar, canviar el color, reordenar, afegir o treure pistes es veu a l’acte. La Console 1 Fader porta totes les pistes de DAWning, tinguin Console 1 o no, i escollir-ne una la tria a DAWning; el que hi mous es desfà i es grava amb l’automatització armada.</p>
@@ -1019,6 +1041,7 @@ async function nativoAbrir(x) {
      <li>Un <b>VCA</b> porta el seu volum, el seu mute i el seu solo; no té panoràmica ni enviaments. Amb <b>Els VCA al primer banc</b> (al menú de la Console 1 Fader), els VCA van davant de les pistes.</li>
      <li><b>Fer servir la Console 1 Fader</b> decideix si la Fader porta el mesclador de DAWning. Encès, el porta —per l’On-Screen Display si és obert, i si no, directament—, amb els retorns i el màster si hi ha <b>Incloure retorns i màster</b>. Apagat, l’On-Screen Display només rep els canals que porten un Console 1.</li>
      <li>En duplicar una pista amb un Console 1, la còpia porta el seu propi Console 1, amb els mateixos ajustos, i l’On-Screen Display la veu amb el seu nom i el seu color.</li>
+     <li><b>Amb DAWning i DUSKing oberts</b>, l’On-Screen Display, la Console 1 Channel i la Console 1 Fader van amb l’última finestra en què has treballat (vegeu <b>DUSKing ▸ Els efectes</b>).</li>
    </ul>`,
     'on-screen display osd softube direct daw control nombres colores orden pistas medidores');
 })();

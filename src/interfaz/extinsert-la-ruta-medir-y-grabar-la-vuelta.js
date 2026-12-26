@@ -30,8 +30,8 @@
    caída, y debajo qué está haciendo.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { extTodos, extDueno, extCanalesSalida, extConectar, extLatCambia, extLlega, extMenuSalida, extAsignarSalida, extMenuEntrada, extElegirCanal, extBarrido, extDeconv, extMedir, extMedido, extGrabar, extGrabFin, extBorrar, extSinVuelta, extAvisoExport, extRuta, extLectura, extPanelMedir, extPanelVuelta, extDibujar });
-Object.defineProperties(globalThis, { EXT_NUM: { get: () => EXT_NUM, enumerable: true, configurable: true }, EXT_CONF: { get: () => EXT_CONF, enumerable: true, configurable: true }, EXT_COLA: { get: () => EXT_COLA, enumerable: true, configurable: true }, EXT_MEDIDA: { get: () => EXT_MEDIDA, enumerable: true, configurable: true }, EXT_GRAB: { get: () => EXT_GRAB, set: v => { EXT_GRAB = v; }, enumerable: true, configurable: true }, extMuestras: { get: () => extMuestras, enumerable: true, configurable: true }, extLimpio: { get: () => extLimpio, enumerable: true, configurable: true } });
+Object.assign(globalThis, { extTodos, extDueno, extCanalesSalida, extConectar, extLatCambia, extLlega, extMenuSalida, extAsignarSalida, extMenuEntrada, extElegirCanal, extBarrido, extDeconv, extMedir, extMedido, extGrabar, extGrabFin, extBorrar, extAvisoExport, extRuta, extLectura, extPanelMedir, extPanelVuelta, extDibujar });
+Object.defineProperties(globalThis, { EXT_NUM: { get: () => EXT_NUM, enumerable: true, configurable: true }, EXT_COLA: { get: () => EXT_COLA, enumerable: true, configurable: true }, EXT_MEDIDA: { get: () => EXT_MEDIDA, enumerable: true, configurable: true }, EXT_GRAB: { get: () => EXT_GRAB, set: v => { EXT_GRAB = v; }, enumerable: true, configurable: true }, extMuestras: { get: () => extMuestras, enumerable: true, configurable: true } });
 const EXT_NUM = ['env', 'vue', 'mez', 'fase', 'aj', 'modo', 'lms', 'salSt'];
 const EXT_CONF = 12, EXT_COLA = 2;
 const EXT_MEDIDA = new Map();          // dev.id → lo medido en esta sesión

@@ -1,6 +1,6 @@
 // Banco: corre cztop-proc en node. uso: require('./banco.js').render(tono144, notas, seg, sr, ajustes)
 const fs = require('fs'), path = require('path');
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', '_parches', 'cztop', 'motor.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'worklet', 'cz-top.js'), 'utf8');
 function cargar(sr) {
   const G = { sampleRate: sr, currentFrame: 0, procs: {} };
   /* Lo que el worklet de DAWning tiene de las matrices: aquí, sin matriz. */

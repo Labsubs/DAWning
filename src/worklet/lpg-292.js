@@ -187,7 +187,7 @@ const HO_GAN = 0.32;      // medido: con los ocho parciales al maximo el pico se
 /* Divisiones del compas, en pulsos. Los ROTULOS estan en el hilo principal
    (HO_DIVN) porque solo sirven para escribir; aqui viven los valores. Las dos
    listas tienen que tener el mismo largo, en el mismo orden. */
-const HO_DIV = [16, 8, 4, 2, 1, 0.5, 1 / 3, 0.25, 1 / 6, 0.125];
+const HO_DIV = LEFO_DIV;   // src/comun/compartido.js
 /* El indice se recorta al array a proposito. Los rotulos viven en el hilo
    principal (HO_DIVN) y nada obliga a que las dos listas tengan el mismo
    largo: si alguien anade una division alli y no aqui, `HO_DIV[i]` seria

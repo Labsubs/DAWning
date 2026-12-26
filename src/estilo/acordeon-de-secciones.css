@@ -47,7 +47,7 @@
    y ese cuadre depende de lo que mida esta línea. */
 /* PeakDrums elige modelo con el mismo desplegable que Raids: el mismo gesto
    se ve igual en los dos instrumentos. */
-.rd2 select.mdl,.pkd select.mdl,.sps select.mdl,.txl select.mdl,.lufs select.mdl{
+.rd2 select.mdl,.pkd select.mdl,.sps select.mdl,.txl select.mdl,.lufs select.mdl,.spk select.mdl{
   width:100%;box-sizing:border-box;text-align:center;
   font:700 10px/1 var(--rot);letter-spacing:.09em;
   color:var(--kc,var(--amber));text-shadow:0 0 8px var(--glow-kc,var(--glow-amber));
@@ -59,7 +59,7 @@
 }
 /* La lista desplegada la pinta el sistema: ahí el resplandor no se ve y el
    color de familia sobre su fondo no se lee. Tinta normal. */
-.rd2 select.mdl option,.rd2 select.mdl optgroup,.pkd select.mdl option,.pkd select.mdl optgroup,.sps select.mdl option,.sps select.mdl optgroup,.txl select.mdl option,.lufs select.mdl option{color:var(--ink);background:var(--panel);text-shadow:none}
+.rd2 select.mdl option,.rd2 select.mdl optgroup,.pkd select.mdl option,.pkd select.mdl optgroup,.sps select.mdl option,.sps select.mdl optgroup,.txl select.mdl option,.lufs select.mdl option,.spk select.mdl option{color:var(--ink);background:var(--panel);text-shadow:none}
 /* La familia, a la derecha del título de la sección. Ahí no cuesta alto. */
 .rd2 .fam{font:7.5px/1 var(--rot);letter-spacing:.1em;color:var(--ink-faint);text-transform:uppercase}
 .rd2 .chordtag{font:7.5px/8px var(--rot);letter-spacing:.12em;color:var(--kc,var(--cyan));text-align:center}
@@ -353,7 +353,10 @@ select.num.selmini{font:var(--pr) 7.5px/1 var(--rot);letter-spacing:.1em;padding
 /* IN y monitor de una pista de audio: alto fijo y el texto centrado en él. Con
    el relleno de los botones de la tira no cabían en los 40 px y el texto
    quedaba pegado abajo, más con el fondo rojo de «monitor on». */
-.strip .io button.fila{flex:none;height:14px;padding:0 5px;line-height:12px}
+.strip .io button.fila{flex:none;height:14px;padding:0 5px;line-height:12px;text-align:center}
+/* El BUS de un grupo ocupa la fila de la entrada: su ENTRADA/CLIPS queda como
+   el de una Drum Aux o el monitor de una pista de audio (22-dic-2026). */
+.strip .io .ghost.bus{flex:none;height:14px}
 /* ---- Labstrip:panel de channel strip ---- */
 .c1{display:flex;gap:0;background:transparent;border:none;overflow:hidden;min-height:0;flex:1}
 .c1 .sect{padding:7px 9px 9px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}
@@ -441,6 +444,13 @@ select.num.selmini{font:var(--pr) 7.5px/1 var(--rot);letter-spacing:.1em;padding
   position:absolute;right:6px;bottom:4px;font:7.5px var(--rot);letter-spacing:.08em;
   color:var(--ink-faint);pointer-events:none;
 }
+/* El botón de la vista del espectro (ESPECTRO · EN DOCEAVOS DE OCTAVA), en la esquina del visor. */
+.conespvista{position:relative}
+.espvista{position:absolute;left:5px;bottom:5px;padding:3px 5px;border:1px solid var(--line);border-radius:2px;background:var(--n1);
+  color:var(--ink-dim);font:var(--pr) 7px/1 var(--rot);letter-spacing:.1em;white-space:nowrap;cursor:pointer}
+.espvista:hover{color:var(--ink)}
+.espvista.on{color:var(--amber-tx,var(--amber))}
+.espvista[hidden]{display:none}
 #ctx{
   position:fixed;z-index:150;background:var(--panel-hi);border:1px solid var(--line);
   border-radius:3px;box-shadow:0 10px 30px var(--sombra-2);padding:3px;display:none;min-width:172px;

@@ -56,13 +56,11 @@ const CV_NOMBRES_EN = {
   reloj: 'Clock', reinicio: 'Reset'
 };
 const cvNom = id => (typeof IDIOMA !== 'undefined' && IDIOMA === 'en' && CV_NOMBRES_EN[id]) || CV_NOMBRES[id];
-/* Las del worklet, repetidas: los dos lados están en <script> distintos. */
-const CV_BEAT_NOTAS_UI = [36, 38, 39, 42, 46, 45, 50, 49];
 const CV_FORMAS = ['SENO', 'TRIÁNGULO', 'SIERRA', 'CUADRADA', 'AZAR', 'DERIVA'];
 const CV_DIV_N = ['8/1', '4/1', '2/1', '1/1', '1/2', '1/4', '1/8', '1/16', '1/32'];
 function cvPadsDefecto() {
   const o = {};
-  CV_BEAT_NOTAS_UI.forEach((n, i) => { o[n] = { nom: CV_NOMBRES['b' + (i + 1)] }; });
+  CV_BEAT_NOTAS.forEach((n, i) => { o[n] = { nom: CV_NOMBRES['b' + (i + 1)] }; });
   return o;
 }
 function cvParams() {
@@ -109,7 +107,7 @@ function cvActivas(ps) {
 function cvPads(inst) {
   if (!inst || Math.round(+inst.params.modo || 0) !== 1) return null;
   const pads = inst.params.pads || {};
-  return CV_BEAT_NOTAS_UI.map((n, i) => {
+  return CV_BEAT_NOTAS.map((n, i) => {
     const fab = CV_NOMBRES['b' + (i + 1)], nom = (pads[n] && pads[n].nom) || fab;
     return { nota: n, nom, fab: nom === fab };
   });

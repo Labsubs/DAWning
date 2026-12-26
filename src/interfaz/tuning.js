@@ -25,7 +25,7 @@
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { tunLlega, tunLectura, tunDibujar, alnRecorrido, alnLectura, alnBoton, alnAprender, alnLlega, alnFin, alnDibujar });
-Object.defineProperties(globalThis, { ALN_CONF: { get: () => ALN_CONF, enumerable: true, configurable: true }, alnMs: { get: () => alnMs, enumerable: true, configurable: true } });
+Object.defineProperties(globalThis, { alnMs: { get: () => alnMs, enumerable: true, configurable: true } });
 function tunLlega(h, v) {
   const f = v[0], lf = f > 0 ? Math.log2(f) : NaN;
   h.niv = v[2];

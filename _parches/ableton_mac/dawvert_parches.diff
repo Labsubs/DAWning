@@ -369,7 +369,7 @@ index 6fcc0bd6..5a23c885 100644
  			self.LomId = 0
  			self.LomIdView = 0
 diff --git a/objects/file_proj/_ableton/midiclip.py b/objects/file_proj/_ableton/midiclip.py
-index 1f38b02e..ab07e09b 100644
+index 1f38b02e..1d3b38b1 100644
 --- a/objects/file_proj/_ableton/midiclip.py
 +++ b/objects/file_proj/_ableton/midiclip.py
 @@ -13,10 +13,10 @@ class ableton_MidiClip:
@@ -449,7 +449,27 @@ index 1f38b02e..ab07e09b 100644
  			x_Notes = xmltag.findall('Notes')[0]
  			self.NoteEvents = [ableton_x_MidiNoteEvent(x) for x in x_Notes.findall('MidiNoteEvent')]
  		else:
-@@ -208,8 +208,8 @@ class ableton_PerNoteEventList:
+@@ -181,12 +181,13 @@ class ableton_x_PerNoteEvent:
+ 	__slots__ = ['TimeOffset','Value','CurveControl1X','CurveControl1Y','CurveControl2X','CurveControl2Y']
+ 	def __init__(self, xmltag):
+ 		if xmltag != None:
+-			self.TimeOffset = float(xmltag.get('TimeOffset'))
+-			self.Value = float(xmltag.get('Value'))
+-			self.CurveControl1X = float(xmltag.get('CurveControl1X'))
+-			self.CurveControl1Y = float(xmltag.get('CurveControl1Y'))
+-			self.CurveControl2X = float(xmltag.get('CurveControl2X'))
+-			self.CurveControl2Y = float(xmltag.get('CurveControl2Y'))
++			# (parche DAWning) Live 12 deja sin curva los tramos rectos: sin ella, 0.5
++			self.TimeOffset = float(xmltag.get('TimeOffset', 0))
++			self.Value = float(xmltag.get('Value', 0))
++			self.CurveControl1X = float(xmltag.get('CurveControl1X', 0.5))
++			self.CurveControl1Y = float(xmltag.get('CurveControl1Y', 0.5))
++			self.CurveControl2X = float(xmltag.get('CurveControl2X', 0.5))
++			self.CurveControl2Y = float(xmltag.get('CurveControl2Y', 0.5))
+ 		else:
+ 			self.TimeOffset = 0
+ 			self.Value = 0
+@@ -208,8 +209,8 @@ class ableton_PerNoteEventList:
  	__slots__ = ['NoteId','CC','Events']
  	def __init__(self, xmltag):
  		if xmltag:
@@ -1377,7 +1397,7 @@ index 687ec370..e6dfdd10 100644
  		autoid_assoc.output(convproj_obj)
  
 diff --git a/plugins/output/ableton.py b/plugins/output/ableton.py
-index e9a044af..34bb37f0 100644
+index e9a044af..16dfa077 100644
 --- a/plugins/output/ableton.py
 +++ b/plugins/output/ableton.py
 @@ -13,6 +13,7 @@ from objects.file_proj._ableton.param import ableton_parampart
@@ -1388,6 +1408,15 @@ index e9a044af..34bb37f0 100644
  from objects import counter
  from objects import globalstore
  import numpy as np
+@@ -38,7 +39,7 @@ LFO_SHAPE = {
+ }
+ 
+ def fixtxt(inp):
+-	inp = inp.encode("ascii", "replace").decode(encoding="utf-8", errors="ignore")
++	# DAWning: los nombres con tildes, eñes o diéresis llegan enteros (Live guarda en UTF-8)
+ 	inp = "".join(t for t in inp if t.isprintable())
+ 	return inp
+ 
 @@ -448,6 +449,26 @@ def do_effects(convproj_obj, als_track, fxslots_audio):
  
  TIMESIGVALS = [1,2,4,8,16]

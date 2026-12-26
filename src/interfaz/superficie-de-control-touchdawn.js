@@ -38,6 +38,7 @@
                                             derecha) y reloj, quince veces por segundo
        lanz   {escenas, pistas}             el Lanzador con lo que suena y lo que espera
        dev    {ref, canal, lista, sel, mandos}  los dispositivos del canal elegido
+       dusk, dke, onda, dkn, dkh   el disco de DUSKing (ver DUSKING · EN TOUCHDAWN)
      TouchDAWn → DAWning
        p {canal, k, v}   un carril (vol, pan, d:<id>:<mando>) en n01 → `mapPonerParam`
        fin               se suelta el dedo: cierra el gesto del deshacer
@@ -45,13 +46,20 @@
        a {que}           play, stop, rec, loop, metro → `mapPonerAccion`
        sel {canal} · dev {id} · lz {pista, s} · lzp {pista} · esc {i} · lzt · lzv
        n {d: [st, d1, d2]}   una nota del teclado → `midiAPista('touchdawn', …)`
+       ver {v}           la vista que se mira: los medidores de DUSKing sólo se
+                         mandan con la suya delante
+       dk {q, …}         lo que se toca en la vista de DUSKing
    Todo entra por las MISMAS puertas que el mapeo MIDI y la Superficie de
    Control: se ve en la pantalla, se graba con la automatización armada y se
    deshace con ⌘Z, un gesto cada vez.
+
+   LA CONEXIÓN ES UNA, y la lleva DAWning. Si sólo está abierto DUSKing, la
+   lleva él: esta misma parte corre en su ventana y manda nada más que el disco.
+   Quién la lleva en cada momento lo decide DUSKING · EN TOUCHDAWN.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { tdGuardar, tdArrancar, tdUsar, tdOfrecer, tdCanales, tdMezcla, tdDispositivo, tdMandarSiCambia, tdItemsMenu, tdQr, tdOlvidar, tdDialogo, tdRepintar });
-Object.defineProperties(globalThis, { TD_AJ: { get: () => TD_AJ, set: v => { TD_AJ = v; }, enumerable: true, configurable: true }, TD: { get: () => TD, enumerable: true, configurable: true }, tdEnlace: { get: () => tdEnlace, enumerable: true, configurable: true }, TD_BOTONES: { get: () => TD_BOTONES, enumerable: true, configurable: true } });
+Object.assign(globalThis, { tdGuardar, tdArrancar, tdUsar, tdCanales, tdDispositivo, tdItemsMenu, tdQr, tdOlvidar, tdDialogo });
+Object.defineProperties(globalThis, { TD_AJ: { get: () => TD_AJ, set: v => { TD_AJ = v; }, enumerable: true, configurable: true }, TD: { get: () => TD, enumerable: true, configurable: true }, tdEnlace: { get: () => tdEnlace, enumerable: true, configurable: true } });
 const TD_URL_FAB = 'https://touchdawn.netlify.app';
 const TD_ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';     // sin I, O, 0 ni 1
 const TD_SALA = /^[A-Z2-9]{6}$/;
@@ -67,15 +75,24 @@ const TD_TOKENS = ['--n0', '--n1', '--n2', '--n3', '--n4', '--n5', '--n6', '--n7
   /* el RELIEVE de mandos y faders (20-dic-2026): Atari y Amiga los apagan */
   '--rl-op', '--rl-sombra', '--rl-luz', '--rl-luz-2'];
 let TD_AJ = { on: false, sala: '', url: TD_URL_FAB, casa: '', aparatos: [] };
-try { Object.assign(TD_AJ, JSON.parse(localStorage.getItem('dawning.touchdawn') || '{}')); } catch (e) { globalThis.calla?.(e) }
-/* El código no se guarda (TOUCHDAWN · EMPAREJAR): el que hubiera de antes, fuera. */
-TD_AJ.sala = '';
-if (!Array.isArray(TD_AJ.aparatos)) TD_AJ.aparatos = [];
-TD_AJ.aparatos = TD_AJ.aparatos.filter(a => a && typeof a.id === 'string' && typeof a.llave === 'string');
-if (!TD_SALA.test(TD_AJ.casa || '')) TD_AJ.casa = '';
+/* Lo guardado, que es de los dos programas: se vuelve a leer al tomar la conexión.
+   El código no se guarda (TOUCHDAWN · EMPAREJAR): se queda el de esta ventana. */
+function tdLeer() {
+  const sala = TD_AJ.sala;
+  try { Object.assign(TD_AJ, JSON.parse(localStorage.getItem('dawning.touchdawn') || '{}')); } catch (e) { globalThis.calla?.(e) }
+  TD_AJ.sala = sala;
+  if (!Array.isArray(TD_AJ.aparatos)) TD_AJ.aparatos = [];
+  TD_AJ.aparatos = TD_AJ.aparatos.filter(a => a && typeof a.id === 'string' && typeof a.llave === 'string');
+  if (!TD_SALA.test(TD_AJ.casa || '')) TD_AJ.casa = '';
+}
+tdLeer();
 /* `estado`: apagado · prepara · espera (oferta puesta) · conecta (respuesta
    recibida) · pausa (dejó de preguntar) · conectado · error */
-const TD = { pc: null, dc: null, n: 0, estado: 'apagado', error: '', sondeo: 0, desde: 0, puesta: 0, firmas: {}, dev: null, tic: 0, vivas: new Set(), sec: 'conectar', nuevo: null, ap: null, conId: null };
+/* `n` numera las ofertas, y la de DUSKing empieza lejos: el iPad no contesta dos
+   veces seguidas la del mismo número, y al pasar la conexión de uno a otro
+   coincidirían. `con` cuenta las conexiones y `ve` es la vista de TouchDAWn. */
+const TD = { pc: null, dc: null, n: DUSK ? 500000 : 0, con: 0, ve: '',
+  mandar: o => tdMandar(o), siCambia: (k, o) => tdMandarSiCambia(k, o), conectado: () => tdConectado(), leer: () => tdLeer(), cerrar: () => tdCerrar(), ofrecer: () => tdOfrecer(), borrar: () => tdBorrarSalas(TD_AJ.sala), estado: 'apagado', error: '', sondeo: 0, desde: 0, puesta: 0, firmas: {}, dev: null, tic: 0, vivas: new Set(), sec: 'conectar', nuevo: null, ap: null, conId: null };
 
 function tdGuardar() { try { localStorage.setItem('dawning.touchdawn', JSON.stringify({ on: TD_AJ.on, url: TD_AJ.url, casa: TD_AJ.casa, aparatos: TD_AJ.aparatos })); } catch (e) { globalThis.calla?.(e) } }
 function tdNuevaSala() {
@@ -214,7 +231,7 @@ function tdDespertar() {
 }
 function tdAbierto(dc) {
   clearTimeout(TD.sondeo);
-  TD.dc = dc; TD.estado = 'conectado'; TD.firmas = {}; TD.dev = null;
+  TD.dc = dc; TD.estado = 'conectado'; TD.firmas = {}; TD.dev = null; TD.con++; TD.ve = '';
   tdBorrarSalas(TD_AJ.sala);
   if (TD.nuevo) TD.conId = tdEmparejar(TD.nuevo).id;
   else if (TD.ap) { TD.ap.t = Date.now(); TD.conId = TD.ap.id; tdGuardar(); }
@@ -236,7 +253,9 @@ function tdMandar(o) {
 }
 
 /* ---------- lo que se manda ---------- */
-function tdCanales() { return P.tracks.concat(P.returns || [], P.vcas || [], [P.master]); }
+/* Los canales del mezclador: sin las pistas MIDI sin audio (`pistasConAudio`),
+   que siguen en el Lanzador. */
+function tdCanales() { return pistasConAudio().concat(P.returns || [], P.vcas || [], [P.master]); }
 function tdTipo(c) {
   if (c === P.master) return 'mst';
   if ((P.returns || []).includes(c)) return 'ret';
@@ -270,7 +289,7 @@ function tdMezcla() {
         vol: tdN01(c, lv), volTxt: tdTexto(c, lv),
         pan: lp && tipo !== 'vca' ? tdN01(c, lp) : null, panTxt: lp && tipo !== 'vca' ? tdTexto(c, lp) : '',
         m: tipo === 'mst' ? null : !!c.mute, s: tipo === 'mst' ? null : !!c.solo,
-        a: tipo === 'trk' && (c.type === 'audio' || c.type === 'midi') ? !!c.arm : null,
+        a: tipo === 'trk' && tipoClips(c) ? !!c.arm : null,
         sel: c === elegido
       };
     }),
@@ -335,6 +354,11 @@ function tdPintar(todo) {
   if (!tdConectado() || typeof P === 'undefined' || !P) return;
   TD.tic++;
   try {
+    if (todo || TD.tic % 30 === 0) tdMandarSiCambia('tema', tdTema());
+    if (todo || TD.tic % 30 === 15) tdMandarSiCambia('hola', { t: 'hola', idioma: IDIOMA, v: 1 });
+    /* En DUSKing no hay mezclador que mandar: el disco va en su propio reloj, y
+       esto sólo dice que sigue ahí. */
+    if (DUSK) { if (TD.tic % 8 === 0) tdMandar({ t: 'niv', d: [], pos: '', bpm: '' }); return; }
     /* Los medidores y el reloj, siempre. */
     const pos = $('#pos'), bpm = $('#bpm');
     tdMandar({
@@ -351,8 +375,6 @@ function tdPintar(todo) {
       tdMandarSiCambia('dev', tdDispositivo());
       tdMandarSiCambia('apar', tdApariencia());
     }
-    if (todo || TD.tic % 30 === 0) tdMandarSiCambia('tema', tdTema());
-    if (todo || TD.tic % 30 === 15) tdMandarSiCambia('hola', { t: 'hola', idioma: IDIOMA, v: 1 });
   } catch (e) { globalThis.calla?.(e) }
 }
 setInterval(() => tdPintar(false), 66);
@@ -363,6 +385,9 @@ const TD_ACCIONES = new Set(['play', 'stop', 'rec', 'loop', 'metro', 'inicio']);
 function tdLlega(txt) {
   let o; try { o = JSON.parse(txt); } catch (e) { return; }
   if (!o || typeof o !== 'object' || typeof P === 'undefined') return;
+  if (o.t === 'ver') { TD.ve = String(o.v || ''); return; }
+  if (o.t === 'dk') { try { DK.td.orden(o); } catch (e) { globalThis.calla?.(e) } return; }
+  if (DUSK) return;
   try {
     switch (o.t) {
       case 'p': {
@@ -597,8 +622,7 @@ function tdOlvidar(id) {
   tdRepintar();
 }
 function tdBorrarSalas(sala) {
-  if (TD_SALA.test(sala)) tdSenal('DELETE', 'sala=' + sala).catch(e => { globalThis.calla?.(e) });
-  if (TD_SALA.test(TD_AJ.casa)) tdSenal('DELETE', 'sala=' + TD_AJ.casa).catch(e => { globalThis.calla?.(e) });
+  return Promise.all([sala, TD_AJ.casa].filter(x => TD_SALA.test(x)).map(x => tdSenal('DELETE', 'sala=' + x).catch(e => { globalThis.calla?.(e) })));
 }
 function tdFecha(t) { try { return new Date(t).toLocaleString(IDIOMA === 'ca' ? 'ca-ES' : IDIOMA === 'en' ? 'en-GB' : 'es-ES', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return ''; } }
 function tdListaAparatos() {
@@ -648,7 +672,7 @@ function tdCuerpo() {
       ${tdQrSvg(tdEnlace(), 132)}<span class="mcpnota">${T('O apunta al QR con la cámara del iPad o del iPhone: abre TouchDAWn con el código puesto.')}</span></div>` : '';
   const url = `<code translate="no">${tdLimpio(tdSitio())}</code>`;
   return sec('conectar', 'Conectar', `
-      <p>${T('TouchDAWn es la superficie de control táctil de DAWning para el iPad y el iPhone: el mezclador, el Lanzador, los dispositivos de la pista elegida y un teclado. Va por la wifi de casa, directo entre los dos.')}</p>
+      <p>${T('TouchDAWn es la superficie de control táctil de DAWning para el iPad y el iPhone: el mezclador, el Lanzador, los dispositivos de la pista elegida, un teclado y el disco de DUSKing. Va por la wifi de casa, directo entre los dos.')}</p>
       <div class="mcpfila"><button class="pill${on ? ' on' : ''}" data-tdusar>${on ? T('Dejar de usar TouchDAWn') : T('Usar TouchDAWn')}</button>
         ${on && TD.estado === 'pausa' ? `<button class="pill" data-tdotra>${T('Volver a esperar')}</button>` : ''}</div>
       ${codigo}
@@ -728,7 +752,7 @@ function tdRepintar() {
 /* Al cerrar DAWning, la oferta se borra: un iPad que la leyera después
    esperaría a una página que ya no está. */
 addEventListener('beforeunload', () => {
-  if (TD_AJ.on) [TD_AJ.sala, TD_AJ.casa].filter(x => TD_SALA.test(x)).forEach(x => { try { fetch(tdSitio() + '/api/senal?sala=' + x, { method: 'DELETE', keepalive: true }).catch(e => { globalThis.calla?.(e) }); } catch (e) { globalThis.calla?.(e) } });
+  if (TD_AJ.on && (!DUSK || TD.pc)) [TD_AJ.sala, TD_AJ.casa].filter(x => TD_SALA.test(x)).forEach(x => { try { fetch(tdSitio() + '/api/senal?sala=' + x, { method: 'DELETE', keepalive: true }).catch(e => { globalThis.calla?.(e) }); } catch (e) { globalThis.calla?.(e) } });
   tdCerrar();
 });
 
@@ -746,8 +770,8 @@ addEventListener('beforeunload', () => {
     'Ha pasado una hora sin que nadie se conecte: DAWning ha dejado de esperar.': 'An hour has gone by with nobody connecting: DAWning has stopped waiting.',
     'Sin conexión con el sitio de TouchDAWn.': 'No connection to the TouchDAWn site.', 'TouchDAWn está apagado.': 'TouchDAWn is off.',
     'Conectar': 'Connect', 'Dejar de usar TouchDAWn': 'Stop using TouchDAWn', 'Volver a esperar': 'Wait again',
-    'TouchDAWn es la superficie de control táctil de DAWning para el iPad y el iPhone: el mezclador, el Lanzador, los dispositivos de la pista elegida y un teclado. Va por la wifi de casa, directo entre los dos.':
-      'TouchDAWn is DAWning\'s touch control surface for iPad and iPhone: the mixer, the Launcher, the devices on the selected track and a keyboard. It goes over your home Wi-Fi, straight between the two.',
+    'TouchDAWn es la superficie de control táctil de DAWning para el iPad y el iPhone: el mezclador, el Lanzador, los dispositivos de la pista elegida, un teclado y el disco de DUSKing. Va por la wifi de casa, directo entre los dos.':
+      'TouchDAWn is DAWning\'s touch control surface for iPad and iPhone: the mixer, the Launcher, the devices on the selected track, a keyboard and the DUSKing album. It goes over your home Wi-Fi, straight between the two.',
     'En el iPad o el iPhone, abre TouchDAWn (si aún no la tienes, mira «Instalar en el iPad o el iPhone»).': 'On the iPad or iPhone, open TouchDAWn (if you don\'t have it yet, see «Install on the iPad or iPhone»).',
     'En Conexión ▸ Por wifi, escribe este código y pulsa Conectar.': 'Under Connection ▸ Over Wi-Fi, type this code and tap Connect.',
     'El código se queda guardado en los dos: la próxima vez se conectan solos.': 'The code is remembered on both: next time they connect by themselves.',
@@ -787,8 +811,8 @@ addEventListener('beforeunload', () => {
     'Ha pasado una hora sin que nadie se conecte: DAWning ha dejado de esperar.': 'Ha passat una hora sense que ningú es connecti: DAWning ha deixat d\'esperar.',
     'Sin conexión con el sitio de TouchDAWn.': 'Sense connexió amb el lloc de TouchDAWn.', 'TouchDAWn está apagado.': 'TouchDAWn està apagat.',
     'Conectar': 'Connectar', 'Dejar de usar TouchDAWn': 'Deixar de fer servir TouchDAWn', 'Volver a esperar': 'Tornar a esperar',
-    'TouchDAWn es la superficie de control táctil de DAWning para el iPad y el iPhone: el mezclador, el Lanzador, los dispositivos de la pista elegida y un teclado. Va por la wifi de casa, directo entre los dos.':
-      'TouchDAWn és la superfície de control tàctil de DAWning per a l\'iPad i l\'iPhone: el mesclador, el Llançador, els dispositius de la pista triada i un teclat. Va per la wifi de casa, directe entre tots dos.',
+    'TouchDAWn es la superficie de control táctil de DAWning para el iPad y el iPhone: el mezclador, el Lanzador, los dispositivos de la pista elegida, un teclado y el disco de DUSKing. Va por la wifi de casa, directo entre los dos.':
+      'TouchDAWn és la superfície de control tàctil de DAWning per a l\'iPad i l\'iPhone: el mesclador, el Llançador, els dispositius de la pista triada, un teclat i el disc de DUSKing. Va per la wifi de casa, directe entre tots dos.',
     'En el iPad o el iPhone, abre TouchDAWn (si aún no la tienes, mira «Instalar en el iPad o el iPhone»).': 'A l\'iPad o l\'iPhone, obre TouchDAWn (si encara no la tens, mira «Instal·lar a l\'iPad o l\'iPhone»).',
     'En Conexión ▸ Por wifi, escribe este código y pulsa Conectar.': 'A Connexió ▸ Per wifi, escriu aquest codi i prem Connectar.',
     'El código se queda guardado en los dos: la próxima vez se conectan solos.': 'El codi queda desat als dos: la propera vegada es connecten sols.',

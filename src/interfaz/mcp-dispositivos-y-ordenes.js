@@ -1,6 +1,6 @@
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { mcpAnsFila, mcpMdlVer, mcpPadDe, mcpEstilo });
-Object.defineProperties(globalThis, { MCP_MDL_MOTOR_ANTES: { get: () => MCP_MDL_MOTOR_ANTES, enumerable: true, configurable: true }, MCP_GRUPOS: { get: () => MCP_GRUPOS, enumerable: true, configurable: true }, MCP_ORDENES: { get: () => MCP_ORDENES, enumerable: true, configurable: true } });
+Object.defineProperties(globalThis, { MCP_GRUPOS: { get: () => MCP_GRUPOS, enumerable: true, configurable: true }, MCP_ORDENES: { get: () => MCP_ORDENES, enumerable: true, configurable: true } });
 /* ---- ANS58: la placa ---- */
 const MCP_ANS_PLACA = () => new Uint8Array(ANS_FILAS_UI * ANS_COLS_UI);
 /* Una fila de la placa: una nota (C4, Do4, 60) o un número en Hz («440 Hz»). */

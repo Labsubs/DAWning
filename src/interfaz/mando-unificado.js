@@ -127,6 +127,7 @@ function restaurable(nodo, defecto, poner, clics, opc) {
     ultimo = t;
     if (clics > 0) H.soltar(2 * clics - 1);   // conserva la del primer clic
     poner(d);
+    soltarTras(nodo);                   // restablecer también es modificar
     return true;
   };
   nodo.addEventListener('dblclick', e => {
@@ -161,6 +162,61 @@ function restaurable(nodo, defecto, poner, clics, opc) {
   }
   return nodo;
 }
+
+/* ---- un control tocado con el ratón se suelta ----
+   Pedido por Labsubs el 25-dic-2026: mover el tempo lo dejaba con el foco, y
+   hasta hacer clic fuera el teclado era suyo —`manejarTecla` no atiende a nada
+   que venga de un campo, un desplegable o un deslizador—. Ahora el control devuelve el foco en cuanto se ha MODIFICADO:
+     · arrastrado (campo o fader), al soltar el botón —un mando giratorio no
+       coge el foco con el ratón, pero si lo tenía de Tab, también lo suelta—;
+     · elegido en un desplegable o marcada una casilla, en el acto;
+     · escrito, con ↵;
+     · restablecido con el doble clic.
+   Lo que NO lo suelta: un clic que no cambia nada —en un campo es para
+   escribir— y todo lo que se haga con
+   el teclado habiendo llegado con Tab o F6, que si no se perdería el sitio a
+   cada flecha. Los diálogos y la guía se quedan como estaban: su foco es suyo.
+   Va delegado en el documento, uno por ventana, y no en cada control: así vale
+   para los que se construyen después. */
+const CTL = 'input:not([type=file]), select, [role=slider]', CTL_SUYO = '#modal, #guia';
+const CTL_TEXTO = n => n.tagName === 'INPUT' && !/^(range|checkbox|radio|color|button)$/.test(n.type);
+const ctlValor = n => n.type === 'checkbox' ? n.checked : n.value === undefined ? n.getAttribute('aria-valuenow') : n.value;
+function soltarFoco(n) {
+  if (!n.isConnected || n.ownerDocument.activeElement !== n) return;
+  n.blur();
+  /* Dentro de la ventana de un efecto, el foco es de la ventana: Esc la cierra. */
+  const v = n.closest('.dkvent'); if (v) v.focus({ preventScroll: true });
+}
+/* En la vuelta siguiente: con el gesto ya entregado a todos —el `change` de un
+   deslizador sale después del pointerup, y el foco, después del pointerdown—. */
+function soltarTras(n) { setTimeout(() => soltarFoco(n), 0); }
+restaurable.soltar = doc => {
+  let tocado = null, antes;           // el control que tiene el ratón, y cómo estaba al pulsarlo
+  const de = t => {
+    if (!t || !t.closest) return null;
+    const l = t.closest('label'), n = t.closest(CTL) || (l && l.control);
+    return n && n.matches(CTL) && !n.closest(CTL_SUYO) ? n : null;
+  };
+  doc.addEventListener('pointerdown', e => { tocado = de(e.target); antes = tocado && ctlValor(tocado); }, true);
+  /* Un campo no se mira aquí: el de una escena y los de DUSKing cambian de
+     texto al abrirse para escribir, y no los ha modificado nadie. */
+  const arriba = () => { if (tocado && !CTL_TEXTO(tocado) && ctlValor(tocado) !== antes) soltarTras(tocado); };
+  doc.addEventListener('pointerup', arriba, true);
+  doc.addEventListener('pointercancel', arriba, true);
+  /* `deArrastre`: el que manda `makeDrag` al soltar un campo arrastrado. Lo
+     escrito no pasa por aquí: su `change` llega con ↵, o al irse el foco. */
+  doc.addEventListener('change', e => {
+    if (e.target === tocado && (CTL_TEXTO(tocado) ? e.deArrastre : e.isTrusted)) soltarTras(tocado);
+  }, true);
+  doc.addEventListener('keydown', e => {
+    if (e.key === 'Tab' || e.key === 'F6') { tocado = null; return; }
+    const n = e.target;
+    if (e.key !== 'Enter' || e.isComposing || !n.matches || !n.matches('input') || !CTL_TEXTO(n)) return;
+    /* `readOnly`: un campo de DUSKing sin abrir, donde ↵ es empezar a escribir. */
+    if (n.readOnly || n.id === 'bFilter' || n.closest(CTL_SUYO)) return;
+    soltarTras(n);
+  }, true);
+};
 
 /* ---- de qué dispositivo es un mando ----
    Un mando no sabe de qué dispositivo es: la definición del parámetro está

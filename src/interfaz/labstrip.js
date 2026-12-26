@@ -1,6 +1,6 @@
 /* ============================ LABSTRIP ============================ */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { c1Knob, ponerParam, swBoton, c1Switch, bqPeaking, bqShelf, bqPass, bqMagDb, bqH, eqBandaDb, stripAnalyser, rellenarHuecos, drawEQCurve, lefoListaDestinos, selRuta, selParam, eq4Panel, stripCurvaPasos, stripCurvaModelo, stripCurvaTrozo, stripPanel });
+Object.assign(globalThis, { c1Knob, ponerParam, swBoton, c1Switch, bqPeaking, bqShelf, bqPass, bqMagDb, bqH, eqBandaDb, stripAnalyser, rellenarHuecos, drawEQCurve, lefoListaDestinos, selRuta, selParam, eq4Panel, stripCurvaModelo, stripPanel });
 Object.defineProperties(globalThis, { eqMag: { get: () => eqMag, set: v => { eqMag = v; }, enumerable: true, configurable: true }, EQ_F0: { get: () => EQ_F0, enumerable: true, configurable: true }, EQ_F1: { get: () => EQ_F1, enumerable: true, configurable: true }, eqX: { get: () => eqX, enumerable: true, configurable: true }, eqF: { get: () => eqF, enumerable: true, configurable: true }, eqY: { get: () => eqY, enumerable: true, configurable: true }, EQ_BANDS: { get: () => EQ_BANDS, enumerable: true, configurable: true }, GRAVE_HASTA: { get: () => GRAVE_HASTA, enumerable: true, configurable: true }, drawSpectrum: { get: () => drawSpectrum, set: v => { drawSpectrum = v; }, enumerable: true, configurable: true }, STRIP_CURVA: { get: () => STRIP_CURVA, enumerable: true, configurable: true }, STRIP_CURVAS: { get: () => STRIP_CURVAS, enumerable: true, configurable: true } });
 /* Mando con recorrido de 280°, centrado en cero para los parámetros bipolares */
 /* `o.size`: el diámetro del mando, 38 si no se dice. Sólo lo cambia EQ4, que
@@ -397,6 +397,8 @@ function rellenarHuecos(curva, hay, cols) {
 /* Espectro de fondo. Tiene escala propia (-90..0 dBFS de nivel), distinta de
    la del EQ (±18 dB de ganancia): son magnitudes diferentes. */
 function drawSpectrum(g, dev, w, h) {
+  /* La otra vista, la de DUSKing: ESPECTRO · EN DOCEAVOS DE OCTAVA. */
+  if (typeof ESPBANDAS !== 'undefined' && ESPBANDAS.vista) return ESPBANDAS.dibuja(g, dev, w, h);
   const an = stripAnalyser(dev);
   if (!an || !an.fino || !an.fino.getFloatFrequencyData) return false;
   const nyq = (ctx ? ctx.sampleRate : 48000) / 2;
@@ -667,6 +669,7 @@ function attachEQDrag(cv, dev, apply, knobs) {
     return bd < 60 ? best : -1;
   };
   cv.onpointerdown = e => {
+    if (e.button) return;                               // el derecho saca el menú del espectro
     if (!dev.params.eqOn) { toast('El EQ está en bypass'); return; }
     const r = cv.getBoundingClientRect();
     const i = pick(e.clientX - r.left, e.clientY - r.top);
@@ -735,6 +738,7 @@ function eq4Panel(dev, apply) {
   const box = el('div', 'eqbox');
   const cv = el('canvas', 'eqc'); cv.id = 'eqc-' + dev.id;
   box.append(cv, el('div', 'eqhint', 'ARRASTRA LOS PUNTOS · DOBLE CLIC PARA APLANAR · ESPECTRO −90…0 dBFS'));
+  ESPBANDAS.poner(box, cv, dev);
   s.appendChild(box);
   /* UNA fila, por grupos: las cuatro bandas y, al final, los filtros de paso y
      el nivel, que son de la señal entera. Iban en dos filas —las bandas y,
@@ -939,6 +943,7 @@ function stripPanel(dev, apply) {
   const box = el('div', 'eqbox');
   const cv = el('canvas', 'eqc'); cv.id = 'eqc-' + dev.id;
   box.append(cv, el('div', 'eqhint', 'ARRASTRA LOS PUNTOS · DOBLE CLIC PARA APLANAR · ESPECTRO −90…0 dBFS'));
+  ESPBANDAS.poner(box, cv, dev);
   s3.appendChild(box);
   s3.appendChild(row(
     K('lowG', EQ_BANDS[0].c), K('lowF', EQ_BANDS[0].c),

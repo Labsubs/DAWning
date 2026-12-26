@@ -117,6 +117,7 @@ try {
   const N = typeof window !== 'undefined' && window.dawningNativo;
   if (N && typeof N.alMenu === 'function') N.alMenu(que => {
     if ($('#veil').classList.contains('on')) return;
+    if (DUSK && ['nuevo', 'abrir', 'guardar'].includes(que)) { DK[{ nuevo: 'nuevo', abrir: 'abrirDialogo', guardar: 'guardar' }[que]](); return; }
     if (que === 'nuevo') proyectoNuevo();
     else if (que === 'abrir') filesModal();
     else if (que === 'guardar') guardarDondeEsta();
@@ -160,7 +161,7 @@ Object.assign(CATALA, {
 const safeName = s => (s || 'audio').replace(/[\/\\:*?"<>|\x00-\x1f]/g, '_').slice(0, 120);
 
 /* Qué buffers usa realmente el proyecto (clips y samplers) */
-function usedBuffers(todos) {
+function usedBuffers(todos, sinPasos) {
   const used = new Set();
   P.tracks.forEach(t => {
     if (t.cong && t.cong.bufId) used.add(t.cong.bufId);     // el audio de una congelada (CONGELAR)
@@ -186,6 +187,9 @@ function usedBuffers(todos) {
     const rm = t.inst.type === 'romplakt' && t.inst.params && t.inst.params.rmp;
     if (rm && rm.z) rm.z.forEach(z => { if (z.b) used.add(z.b); });
   });
+  /* DUSKING: las canciones de referencia van con el disco. */
+  if (P.dusking && P.dusking.refs) P.dusking.refs.forEach(r => used.add(r.bufId));
+  if (P.dusking) DK.mezclasGuardadas(P).forEach(id => used.add(id));     // y la mezcla anterior de cada proyecto
   /* La vuelta grabada de cada ExtInsert, en cualquier cadena: sin esto,
      guardar el proyecto la tiraba (ver EXTINSERT). */
   extTodos().forEach(({ d }) => { if (d.params && d.params.grab) used.add(d.params.grab); });
@@ -194,8 +198,9 @@ function usedBuffers(todos) {
   vampTodos().forEach(({ d }) => { if (d.params) ['irb', 'irb2'].forEach(k => { if (d.params[k]) used.add(d.params[k]); }); });
   /* Y las muestras de los pads de cada DrumXchanger, capas incluidas. */
   dxTodos().forEach(({ d }) => dxMuestras(d).forEach(id => used.add(id)));
-  /* BITÁCORA: los audios de pasos pasados, mientras sigan cargados. */
-  if (BIT && BIT.bufs) BIT.bufs.forEach(id => { if (BUFFERS.has(id)) used.add(id); });
+  /* BITÁCORA: los audios de pasos pasados, mientras sigan cargados. Un disco
+     de DUSKing no la guarda, y los pide sin ellos. */
+  if (!sinPasos && BIT && BIT.bufs) BIT.bufs.forEach(id => { if (BUFFERS.has(id)) used.add(id); });
   /* Con `todos`, también los que faltan: los que hay que revincular. */
   return todos ? [...used] : [...used].filter(id => BUFFERS.has(id));
 }

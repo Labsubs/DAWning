@@ -38,8 +38,8 @@
    (`c.ripper`). «Remezclar» rehace sólo las notas del último clip.
    ================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { ripPista, ripFuente, ripFirma, ripRender, ripLeer, ripMandos, ripGolpes, ripNotas, ripDestinos, ripPreguntar, ripTrocear, ripRemezclar, ripVisor, ripDibujar, ripPanelDestino });
-Object.defineProperties(globalThis, { RIP_RAIZ: { get: () => RIP_RAIZ, enumerable: true, configurable: true }, RIP: { get: () => RIP, enumerable: true, configurable: true } });
+Object.assign(globalThis, { ripPista, ripFuente, ripFirma, ripRender, ripLeer, ripNotas, ripDestinos, ripPreguntar, ripTrocear, ripRemezclar, ripVisor, ripDibujar, ripPanelDestino });
+Object.defineProperties(globalThis, { RIP: { get: () => RIP, enumerable: true, configurable: true } });
 const RIP_RAIZ = 36;                 // Do2 (Do4 = 60), como un rack de batería
 const RIP = { cache: new Map(), res: new Map(), est: new Map(), rindiendo: null, enMarcha: false };
 

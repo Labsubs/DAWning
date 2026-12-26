@@ -17,6 +17,9 @@
    Los pasos se cuentan desde el ORIGEN del arreglo, como en BeatCells: así lo
    que se oye no depende de por dónde se empiece a reproducir.
    ========================================================================== */
+(() => { // ── nombres propios (21-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
+Object.assign(globalThis, { abGolpe, abVoz, abPeriodo, abCiclo, abSortearVoz, abPistaDe, abNotaAuto, abNota, abParams, abNotasGuia });
+Object.defineProperties(globalThis, { AB_VOCES: { get: () => AB_VOCES, enumerable: true, configurable: true }, AB_ST: { get: () => AB_ST, enumerable: true, configurable: true }, AB_PHI: { get: () => AB_PHI, enumerable: true, configurable: true }, AB_PROP: { get: () => AB_PROP, enumerable: true, configurable: true }, AB_LECT: { get: () => AB_LECT, enumerable: true, configurable: true }, AB_FAB: { get: () => AB_FAB, enumerable: true, configurable: true }, AB_ROLES: { get: () => AB_ROLES, enumerable: true, configurable: true }, abPropDe: { get: () => abPropDe, enumerable: true, configurable: true }, abCuantiza: { get: () => abCuantiza, enumerable: true, configurable: true } });
 const AB_VOCES = 4;
 const AB_ST = 0.25;                      // el paso es una semicorchea, fijo
 const AB_PHI = (1 + Math.sqrt(5)) / 2;
@@ -201,3 +204,4 @@ function abNotasGuia(en) {
   return o;
 }
 
+})(); // ── fin de los nombres propios

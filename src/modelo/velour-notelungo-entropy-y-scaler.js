@@ -580,7 +580,7 @@ const MIDIFX = {
       b.title = T('Convierte lo que la máquina está tocando en un clip MIDI editable,') + ' '
         + T('desde el cabezal y con la duración de su bucle de pasos');
       b.onclick = () => {
-        const ch = curChannel();
+        const ch = curChannel.de(dev);
         if (!ch || ch.kind !== 'trk' || ch.t.type !== 'midi') { toast('Ponlo en una pista MIDI'); return; }
         const RATE = [1, 0.5, 1 / 3, 0.25, 1 / 6, 0.125];
         const st = RATE[Math.round(dev.params.rate)] || 0.25;

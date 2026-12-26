@@ -205,7 +205,7 @@ function nfeAdornar(d, drag, label, clave) {
 /* Lo que hay que pintar de una clave guardada, con lo que exista HOY:
    {html, txt, cls, meta, drag, ico, ok}. */
 function nfeResolver(cl) {
-  const inf = NFE.info[cl]; if (!inf) return null;
+  const inf = NFE.info[cl]; if (!inf || (DUSK && !DK.vale(inf.d))) return null;
   const d = inf.d, r = { html: escHtml(inf.n), txt: inf.n, cls: 'condev', meta: '', drag: d, ico: null, ok: false };
   try {
     if ((d.k === 'fx' || d.k === 'inst') && d.pl) {
@@ -328,6 +328,7 @@ function renderBrowser() {
 
   const group = (key, title, items, extra, sub) => {
     if (!items.length && q) return;                 // el filtro oculta grupos vacíos
+    if (DUSK && !DK.GRUPOS.includes(key)) return;   // DUSKing: sólo lo que se puede poner en un disco
     const open = q ? true : !!V.bOpen[key];         // al buscar se abre todo
     const g = el('div', 'bgroup' + (open ? ' open' : ''));
     g.dataset.k = key;
@@ -356,7 +357,7 @@ function renderBrowser() {
     /* Un dispositivo dice QUÉ ES (`resumenDev`) y nada más; un preset, una
        muestra o un audio, dónde se suelta. */
     const que = drag && (drag.k === 'fx' || drag.k === 'inst' || drag.k === 'mfx') ? resumenDev(drag.t) : '';
-    d.title = que || T(title || 'Arrastra a una pista, a su canal del mezclador o a un carril');
+    d.title = que || T(DUSK ? (drag && drag.k === 'preset' ? 'Suelta sobre una de las tres cadenas: entra el efecto con el preset puesto' : 'Arrastra a la lista o a la línea de tiempo. Doble clic: detrás del tema elegido') : title || 'Arrastra a una pista, a su canal del mezclador o a un carril');
     d.ondragstart = e => {
       e.dataTransfer.effectAllowed = 'copy';
       e.dataTransfer.setData('text/plain', JSON.stringify(drag));
@@ -369,7 +370,7 @@ function renderBrowser() {
       NAV_ARRASTRE = drag;
     };
     d.ondragend = () => { NAV_ARRASTRE = null; };
-    d.ondblclick = () => dropPayload(drag, V.selTrack, E ? E.position() : 0, null, true);   // con varias pistas seleccionadas, a todas
+    d.ondblclick = () => dropPayload(drag, DUSK ? DK.destino() : V.selTrack, E ? E.position() : 0, null, true);   // con varias pistas seleccionadas, a todas
     /* Botón de preescucha para todo lo que sea audio */
     if (drag && (drag.k === 'buf' || drag.k === 'file')) {
       const clave = drag.k === 'buf' ? 'b:' + drag.id : 'f:' + drag.n;
@@ -489,7 +490,7 @@ function renderBrowser() {
   /* CADENAS, aparte: una Cadena no es un efecto sino donde van los efectos. */
   group('r', 'Cadenas', porNombre(DEVICES).filter(esRack)
     .map(k => item(DEVICES[k].n, 'condev', '', { k: 'fx', t: k }, null, iconoDev(k)))
-    .concat(porNombre(INSTS).filter(esRack).map(k => item(INSTS[k].n, 'condev', '', { k: 'inst', t: k }, null, iconoDev(k)))));
+    .concat(DUSK ? [] : porNombre(INSTS).filter(esRack).map(k => item(INSTS[k].n, 'condev', '', { k: 'inst', t: k }, null, iconoDev(k)))));
   group('g', 'Generadores', porNombre(DEVICES).filter(esGenerador)
     .map(k => item(DEVICES[k].n, 'condev', '', { k: 'fx', t: k }, null, iconoDev(k))));
   /* PLUGINS (DAWning para Mac, fase 5). Debajo de Generadores (Lord Labsubs, 3-dic-2026): no son
@@ -504,7 +505,7 @@ function renderBrowser() {
      plugin en varios formatos sale en cada uno. Arriba, buscar o volver a
      buscar. */
   if (plHay()) {
-    const lista = (PL.lista || []).filter(x => (x.t === 'efecto' || x.t === 'instrumento') && (match(x.n) || match(x.v || '')));
+    const lista = (PL.lista || []).filter(x => (x.t === 'efecto' || (x.t === 'instrumento' && !DUSK)) && (match(x.n) || match(x.v || '')));
     const pitems = [], errItems = [];
     if (!q) {
       const e = PL.escaneando;
@@ -595,9 +596,9 @@ function renderBrowser() {
       pitems.push(fila);
       if (PRE.malos) pitems.push(el('div', 'bmore', T('{n} archivo(s) de la carpeta no son presets que DAWning entienda').replace('{n}', PRE.malos)));
     }
-    let npre = pcanNavFilas(pitems, q, match, item);       // PRESETS DE CANAL, delante
+    let npre = DUSK ? 0 : pcanNavFilas(pitems, q, match, item);       // PRESETS DE CANAL, delante
     const tipos = Object.keys(DEVICES).concat(Object.keys(INSTS), Object.keys(MIDIFX))
-      .filter(k => presetsFab(k).length || presetsUsuario(k).length)
+      .filter(k => (!DUSK || DK.vale({ k: 'preset', t: k })) && (presetsFab(k).length || presetsUsuario(k).length))
       .sort((a, b) => presetFicha(a).n.localeCompare(presetFicha(b).n, 'es', { sensitivity: 'base' }));
     tipos.forEach(k => {
       const nom = presetFicha(k).n;
@@ -654,8 +655,8 @@ function renderBrowser() {
     sitems.push(fila);
   }
   /* Abierta y vacía, la tarjeta mediría sólo su cabecera: lo dice, como Carpeta. */
-  if (!sitems.length) sitems.push(el('div', 'bitem', '<span style="color:var(--ink-faint)">' + T('Sin muestras todavía') + '</span>'));
-  group('s', 'Muestras', sitems, samples.length);
+  if (!sitems.length) sitems.push(el('div', 'bitem', '<span style="color:var(--ink-faint)">' + T(DUSK ? 'Aún no hay ninguno' : 'Sin muestras todavía') + '</span>'));
+  group('s', DUSK ? 'Audios del disco' : 'Muestras', sitems, samples.length);
 
   const fs = [...FILES.keys()].filter(match).sort();
   const shown = fs.slice(0, 250);
@@ -664,6 +665,9 @@ function renderBrowser() {
     : [el('div', 'bitem', '<span style="color:var(--ink-faint)">' + T('Abre una carpeta para ver tus audios') + '</span>')];
   if (fs.length > shown.length) fitems.push(el('div', 'bmore', `+${fs.length - shown.length} ` + T('más · afina la búsqueda')));
   group('f', 'Carpeta', fitems, fs.length, DIRH ? DIRH.name : '');
+  if (DUSK) { const g = DK.navProyectos(match, item); if (g.n || !q) group('pr', 'Proyectos DAWning', g.its, g.n); }
+  /* En DUSKing, los audios delante: el orden es el de DK.GRUPOS. */
+  if (DUSK) DK.GRUPOS.forEach(k => { const g = box.querySelector('.bgroup[data-k="' + k + '"]'); if (g) box.append(g); });
   if (foco) { const f = box.querySelector(`[data-foco="${foco}"]`); if (f) f.focus(); }
 }
 

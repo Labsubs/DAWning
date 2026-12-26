@@ -20,8 +20,8 @@
    pide ⌘S cuando toca, como siempre.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { recMismo, recientesLeer, recientesEscribir, recEnFila, recientesArrancar, recienteQuitar, recientesVaciar, recientesMenu, soltadoProyecto, abrirSoltado, relink });
-Object.defineProperties(globalThis, { RECIENTES_MAX: { get: () => RECIENTES_MAX, enumerable: true, configurable: true }, RECIENTES: { get: () => RECIENTES, set: v => { RECIENTES = v; }, enumerable: true, configurable: true }, REC_COLA: { get: () => REC_COLA, set: v => { REC_COLA = v; }, enumerable: true, configurable: true }, recientesHay: { get: () => recientesHay, enumerable: true, configurable: true }, recienteApuntar: { get: () => recienteApuntar, set: v => { recienteApuntar = v; }, enumerable: true, configurable: true }, recLimpio: { get: () => recLimpio, enumerable: true, configurable: true } });
+Object.assign(globalThis, { recientesLeer, recientesArrancar, recientesVaciar, recientesMenu, soltadoProyecto, abrirSoltado, relink });
+Object.defineProperties(globalThis, { RECIENTES: { get: () => RECIENTES, set: v => { RECIENTES = v; }, enumerable: true, configurable: true }, REC_COLA: { get: () => REC_COLA, set: v => { REC_COLA = v; }, enumerable: true, configurable: true }, recientesHay: { get: () => recientesHay, enumerable: true, configurable: true }, recienteApuntar: { get: () => recienteApuntar, set: v => { recienteApuntar = v; }, enumerable: true, configurable: true } });
 const RECIENTES_MAX = 10;
 let RECIENTES = [];                 // [{ h, tipo: 'carpeta' | 'paquete' | 'dawning', ts }], el último primero
 let REC_COLA = Promise.resolve();   // de uno en uno: comparar asas (isSameEntry) es asíncrono

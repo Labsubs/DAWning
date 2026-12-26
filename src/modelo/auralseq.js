@@ -32,7 +32,7 @@
    dónde se empiece a reproducir.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { aqVoz, aqNumero, aqGrado, aqNota, aqSiguiente, aqClave, aqNotas, aqPeriodoAltura, aqPeriodo, aqCiclo, aqSortearVoz, aqParams, aqNotasGuia });
+Object.assign(globalThis, { aqVoz, aqNumero, aqGrado, aqNota, aqClave, aqNotas, aqPeriodoAltura, aqPeriodo, aqCiclo, aqSortearVoz, aqParams, aqNotasGuia });
 Object.defineProperties(globalThis, { AQ_VOCES: { get: () => AQ_VOCES, enumerable: true, configurable: true }, AQ_ST: { get: () => AQ_ST, enumerable: true, configurable: true } });
 const AQ_VOCES = 4;
 const AQ_ST = 0.25;                      // el paso es una semicorchea, fijo

@@ -76,7 +76,7 @@ function cztVoz() {
   const env = () => ({ st: 0, lv: 0, gate: 1 });
   return { on: false, id: null, nota: 60, vel: 100, gate: 0, edad: 0,
     eg: [[env(), env(), env()], [env(), env(), env()]],
-    ph: [0, 0], tg: [0, 0], dc: [0, 0], amp: [0, 0], noise: 0x6D2B79F5,
+    ph: [0, 0], tg: [0, 0], dc: [0, 0, 0], amp: [0, 0], noise: 0x6D2B79F5,
     vibT: 0, vibP: 0, xb: 0, xp: 0, xs: 0, porta: 0, rnd: 0, mg: [1, 1] };
 }
 class CztopProcessor extends AudioWorkletProcessor {
@@ -98,6 +98,8 @@ class CztopProcessor extends AudioWorkletProcessor {
     /* Los ritmos del chip van a 40 kHz; aquí, un paso por tramo de 16 muestras. */
     this.kR = CZT_N * 40000 / sr;
     this.L0 = new Float32Array(CZT_N); this.L1 = new Float32Array(CZT_N);
+    this.F0 = new Float32Array(CZT_N); this.F1 = new Float32Array(CZT_N);   // el anillo: la forma de cada línea, sin su continua…
+    this.C0 = new Float32Array(CZT_N); this.C1 = new Float32Array(CZT_N);   // … y la continua
     this.pd = [0, 1].map(() => ({ w0: 0, w1: 0, win: 0, dcw: 0, pv: 1024, k0: 1, k1: 1 }));
     this.p = cztMatrizDef();
     this.lp1 = 0; this.lp2 = 0; this.lp3 = 0; this.sh1 = 0; this.sh2 = 0; this.sh3 = 0;
@@ -264,9 +266,9 @@ class CztopProcessor extends AudioWorkletProcessor {
       let i, v, de = -1;
       if (this.mono) { i = 0; v = V[0]; if (v.on) de = v.nota + v.porta; }
       else { i = this.libre(p); v = V[i]; }
-      const dc0 = v.dc[0], dc1 = v.dc[1], era = v.on;
+      const dc0 = v.dc[0], dc1 = v.dc[1], dc2 = v.dc[2], era = v.on;
       const nv = cztVoz(); Object.assign(v, nv);
-      if (era) { v.dc[0] = dc0; v.dc[1] = dc1; }
+      if (era) { v.dc[0] = dc0; v.dc[1] = dc1; v.dc[2] = dc2; }
       v.on = true; v.id = m.id; v.nota = p; v.vel = vel; v.gate = 1; v.edad = ++this.edad; v.rnd = Math.random();
       v.noise = (0x6D2B79F5 ^ Math.imul(i, 0x9E3779B9)) >>> 0;
       const de2 = de >= 0 ? de : this.por > 0 && this.ultima >= 0 ? this.ultima : -1;
@@ -295,7 +297,9 @@ class CztopProcessor extends AudioWorkletProcessor {
     if (v.porta) { const tau = 0.003 + Math.pow(this.por / 99, 2) * 1.5; v.porta *= Math.exp(-N / (this.sr * tau)); if (Math.abs(v.porta) < 1e-3) v.porta = 0; }
     const base = v.nota + v.porta + this.bend * this.pb + v.xb * this.mpr + this.fino / 100 + mT;
     const vel = v.vel, kfn = v.nota > 36 ? v.nota - 36 : 0;
-    const mod = (b[15] >> 3) & 7;
+    /* La modulación, bit a bit como la lee el chip: anillo, ruido en el tono
+       de la 2 y callar la 1 (de fábrica sólo lo lleva SYNTH.STRINGS). */
+    const m15 = b[15], anillo = m15 & 32, ruido = (m15 & 24) === 24, calla1 = m15 & 4;
     let a00 = 0, a01 = 0, a10 = 0, a11 = 0, i0 = 0, i1 = 0;
     const pd = this.pd;
     const pres = Math.max(this.pres, v.xp);
@@ -333,12 +337,12 @@ class CztopProcessor extends AudioWorkletProcessor {
     v.amp[0] = first === 0 ? a01 : 0; v.amp[1] = last === 1 ? a11 : 0;
     const L0 = this.L0, L1 = this.L1, kDC = this.kDC;
     for (let l = first; l <= last; l++) {
-      const P = pd[l], Lb = l ? L1 : L0;
+      const P = pd[l], Lb = l ? L1 : L0, F = l ? this.F1 : this.F0, C = l ? this.C1 : this.C0;
       let ph = v.ph[l], tg = v.tg[l], dc = v.dc[l];
       const inc = l ? i1 : i0, a0 = l ? a10 : a00, da = ((l ? a11 : a01) - a0) / N;
       for (let i = 0; i < N; i++) {
         let adv = inc;
-        if (l && mod === 3) {
+        if (l && ruido) {
           let x = v.noise; x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; v.noise = x;
           if (x & 1) adv = Math.min(adv * (1625 / 256), 0.5);
         }
@@ -346,11 +350,28 @@ class CztopProcessor extends AudioWorkletProcessor {
         ph += adv; if (ph >= 1) { ph -= 1; tg ^= 1; }
         dc += (raw - dc) * kDC;
         Lb[i] = (raw - dc) * 0.5 * (a0 + da * i);
+        if (anillo) { F[i] = raw - dc; C[i] = dc; }
       }
       v.ph[l] = ph; v.tg[l] = tg; v.dc[l] = dc;
     }
     if (first === last) { const Lb = first ? L1 : L0; for (let i = 0; i < N; i++) out[i] += Lb[i]; }
-    else if (mod === 4) for (let i = 0; i < N; i++) out[i] += L0[i] * L1[i] * 2;
+    /* EL ANILLO ocupa el sitio de la línea 2 —su muestra por la de la 1, entre
+       4096, con las líneas a 4095 de pico— y la 1 sigue sonando, si no se
+       calla. El chip multiplica las formas centradas en su mitad, con su
+       continua dentro, y por eso en el producto se oyen también las dos
+       líneas; aquí se quitan sólo la continua por la continua y la que salga
+       del producto, antes de las envolventes, para que no den golpes. */
+    else if (anillo) {
+      const f0 = this.F0, c0 = this.C0, f1 = this.F1, c1 = this.C1, k1 = calla1 ? 0 : 0.5, d0 = (a01 - a00) / N, d1 = (a11 - a10) / N;
+      let dc = v.dc[2];
+      for (let i = 0; i < N; i++) {
+        const p = f0[i] * f1[i] + c0[i] * f1[i] + c1[i] * f0[i];
+        dc += (p - dc) * kDC;
+        out[i] += L0[i] * k1 + (p - dc) * 0.25 * (a00 + d0 * i) * (a10 + d1 * i);
+      }
+      v.dc[2] = dc;
+    }
+    else if (calla1) for (let i = 0; i < N; i++) out[i] += L1[i] * 0.5;
     else for (let i = 0; i < N; i++) out[i] += (L0[i] + L1[i]) * 0.5;
     /* Acabada: el DCA de las líneas que suenan, más allá de su final. */
     const ea = v.eg[first][2], ez = v.eg[last][2];

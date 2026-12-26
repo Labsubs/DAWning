@@ -1,59 +1,11 @@
 let PKD_MODULO = null;
 function pkdModulo() { return PKD_MODULO || (PKD_MODULO = new WebAssembly.Module(b64urlBytes(PKD_WASM_B64))); }
 
-/* La envoltura del módulo. Es la clase `DMC` de BouncingGrooves recortada a lo
-   que usa la percusión: sin moduladores no hace falta reiniciar a mitad. */
-class PkdDMC {
-  constructor(mod) {
-    this.x = new WebAssembly.Instance(mod, {}).exports;
-    if (this.x.__wasm_call_ctors) this.x.__wasm_call_ctors();
-    this.n = this.x.dmc_nproc();
-    this.gates = []; this.outs = [];
-    this.vistas();
-    this.cache = [];
-    for (let i = 0; i < this.n; i++) this.cache.push({ fn: -2, idx: -1, p: new Int32Array([-1, -1, -1, -1]) });
-    this.roto = new Uint8Array(this.n);
-  }
-  /* Las vistas sobre la memoria se rehacen si ésta crece. Con el tamaño fijo
-     del módulo no pasa, pero una vista huérfana escribe en el vacío sin avisar. */
-  vistas() {
-    this.mem = this.x.memory.buffer;
-    for (let i = 0; i < this.n; i++) {
-      this.gates[i] = new Uint8Array(this.mem, this.x.dmc_gates(i), 256);
-      this.outs[i] = new Int16Array(this.mem, this.x.dmc_outs(i), 256);
-    }
-  }
-  prepara(i, fn, idx) {
-    const c = this.cache[i];
-    if (c.fn === fn && c.idx === idx) return false;
-    this.x.dmc_init(i, idx);
-    this.x.dmc_function(i, fn);
-    this.x.dmc_mode(i, 0);                   // CONTROL_MODE_FULL: los cuatro mandos
-    c.fn = fn; c.idx = idx; c.p.fill(-1);
-    this.roto[i] = 0;
-    return true;
-  }
-  param(i, k, v) {
-    v = v < 0 ? 0 : v > 65535 ? 65535 : v | 0;
-    const c = this.cache[i];
-    if (c.p[k] === v) return;
-    c.p[k] = v;
-    this.roto[i] = 0;
-    this.x.dmc_param(i, k, v);
-  }
-  /* Una trampa de WebAssembly aborta la llamada sin romper el módulo: se apaga
-     ESE procesador hasta que cambien sus mandos, y el resto sigue sonando. Con
-     los ocho de percusión no se ha visto ninguna —el fuzz de BouncingGrooves
-     las encontró todas en Bytebeats—, pero sin esto una sola dejaría el
-     instrumento mudo hasta recargar. */
-  proceso(i, n) {
-    if (this.x.memory.buffer !== this.mem) this.vistas();
-    const o = this.outs[i];
-    if (this.roto[i]) { o.fill(0); return o; }
-    try { this.x.dmc_process(i, n & 3 ? Math.min(o.length, (n + 3) & ~3) : n); }
-    catch (e) { this.roto[i] = 1; o.fill(0); }
-    return o;
-  }
+/* La envoltura común (`DmcWasm`, src/comun/compartido.js) con la instancia hecha
+   aquí: sin moduladores no hace falta reiniciar a mitad. */
+class PkdDMC extends DmcWasm {
+  constructor(mod) { super(new WebAssembly.Instance(mod, {})); }
+  proceso(i, n) { return super.proceso(i, n & 3 ? Math.min(256, (n + 3) & ~3) : n); }   // de cuatro en cuatro
 }
 
 /* ---------------------------------------------------------------------------

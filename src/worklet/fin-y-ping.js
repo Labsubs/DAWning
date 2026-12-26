@@ -235,7 +235,7 @@ class Voice {
 
   /* Arranca la voz sobre un buffer concreto */
   start(src, srcLen, srcStart, algo, p, speed, pitch, ev) {
-    this.src = src; this.srcLen = srcLen;
+    this.src = src; this.srcLen = srcLen; this.ult = ev && ev.ul ? srcLen - 1 : -1;
     this.srcPos = srcStart;
     this.algo = algo; this.p = p;
     this.dir = algo === 'vn' || algo === 'pc';
@@ -339,7 +339,10 @@ class Voice {
      páginas, de una en una. */
   rd(c, pos) {
     const i = Math.floor(pos);
-    if (i < 0 || i >= this.srcLen - 1) return 0;
+    /* La última no tiene siguiente y sale a cero, salvo en un clip que acaba sin
+       rampa (`ult`, un disco de DUSKing): en dos archivos pegados sería una
+       muestra muda en la unión. */
+    if (i < 0 || i >= this.srcLen - 1) return i >= 0 && i === this.ult ? (this.dfid ? this.rdUna(c, i) : this.src[c][i]) * (1 - pos + i) : 0;
     const f = pos - i;
     if (this.dfid) {
       let a, b;
@@ -1278,7 +1281,8 @@ class WarpProcessor extends AudioWorkletProcessor {
          tramo; empezar a reproducir a mitad de un fundido cruzado dejaba el
          clip que salía a tope y hacía entrar al otro desde cero, y si se
          arrancaba ya pasado el fundido, el clip volvía a entrar desde el
-         silencio. Ley de igual potencia en las dos: sin(π/2·x). */
+         silencio. Ley de igual potencia en las dos: sin(π/2·x); la del clip
+         puede llevar otra (`cei`/`ces`, ver `curvaFundido` en COMÚN). */
       /* `fi: 0` es entrar SIN rampa —un clip sin anticlic—: con el mínimo de
          una muestra, la primera salía a cero y el golpe perdía su pico. */
       const fi = ev.fi === 0 ? 0 : Math.max(1, Math.min(ev.fi || 1, dur)), fo = Math.max(1, Math.min(ev.fo || 1, dur));
@@ -1288,8 +1292,8 @@ class WarpProcessor extends AudioWorkletProcessor {
         let g = ev.g;
         if (abs < fi) g *= Math.sin(Math.PI * 0.5 * abs / fi);
         if (rem < fo) g *= Math.sin(Math.PI * 0.5 * Math.max(0, rem) / fo);
-        if (cfi > 0 && t - cs < cfi) g *= Math.sin(Math.PI * 0.5 * Math.max(0, t - cs) / cfi);
-        if (cfo > 0 && ce - t < cfo) g *= Math.sin(Math.PI * 0.5 * Math.max(0, ce - t) / cfo);
+        if (cfi > 0 && t - cs < cfi) g *= curvaFundido(ev.cei, Math.max(0, t - cs) / cfi);
+        if (cfo > 0 && ce - t < cfo) g *= curvaFundido(ev.ces, Math.max(0, ce - t) / cfo);
         for (let c = 0; c < out.length; c++) out[c][off + i] += tmp[Math.min(c, 1)][i] * g;
       }
     }

@@ -54,7 +54,7 @@
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { dbsParchear, dbsModelo, dbsSoltar, dbsSesion, dbsMotor, separarBaterias, separarBateriasDialogo, pintarRango, arrastrarRango, rangoBorrar, rangoInsertarSilencio, rangoRecortar, rangoPegarEn, rangoPegar, rangoDuplicar, tiempoTramo, rangoMenu, trackMenu, curChannel, pistaElegidaOyente, pistaReId, pistaCopia, pistasIdsUnicos, eliminarPistas, borrarPistasElegidas, pistasSeleccionadas });
-Object.defineProperties(globalThis, { BATERIAS: { get: () => BATERIAS, enumerable: true, configurable: true }, DBS: { get: () => DBS, enumerable: true, configurable: true }, DBS_M: { get: () => DBS_M, enumerable: true, configurable: true }, DBS_SES: { get: () => DBS_SES, set: v => { DBS_SES = v; }, enumerable: true, configurable: true }, DBS_DISCO: { get: () => DBS_DISCO, set: v => { DBS_DISCO = v; }, enumerable: true, configurable: true }, dbsModeloGuardado: { get: () => dbsModeloGuardado, enumerable: true, configurable: true }, DBS_K: { get: () => DBS_K, enumerable: true, configurable: true }, rangoTP: { get: () => rangoTP, enumerable: true, configurable: true }, RANGO_PORTA: { get: () => RANGO_PORTA, set: v => { RANGO_PORTA = v; }, enumerable: true, configurable: true }, rangoCopiar: { get: () => rangoCopiar, set: v => { rangoCopiar = v; }, enumerable: true, configurable: true }, tiempoEliminar: { get: () => tiempoEliminar, enumerable: true, configurable: true }, tiempoDuplicar: { get: () => tiempoDuplicar, enumerable: true, configurable: true }, PISTA_ELEGIDA: { get: () => PISTA_ELEGIDA, set: v => { PISTA_ELEGIDA = v; }, enumerable: true, configurable: true }, PISTA_ZONA: { get: () => PISTA_ZONA, enumerable: true, configurable: true }, PISTA_NO: { get: () => PISTA_NO, enumerable: true, configurable: true }, pistaSeleccionada: { get: () => pistaSeleccionada, enumerable: true, configurable: true }, ES_MAC: { get: () => ES_MAC, set: v => { ES_MAC = v; }, enumerable: true, configurable: true }, gestoMenu: { get: () => gestoMenu, enumerable: true, configurable: true }, enSeleccionVarias: { get: () => enSeleccionVarias, enumerable: true, configurable: true } });
+Object.defineProperties(globalThis, { BATERIAS: { get: () => BATERIAS, enumerable: true, configurable: true }, DBS: { get: () => DBS, enumerable: true, configurable: true }, DBS_M: { get: () => DBS_M, enumerable: true, configurable: true }, DBS_SES: { get: () => DBS_SES, set: v => { DBS_SES = v; }, enumerable: true, configurable: true }, DBS_DISCO: { get: () => DBS_DISCO, set: v => { DBS_DISCO = v; }, enumerable: true, configurable: true }, dbsModeloGuardado: { get: () => dbsModeloGuardado, enumerable: true, configurable: true }, RANGO_PORTA: { get: () => RANGO_PORTA, set: v => { RANGO_PORTA = v; }, enumerable: true, configurable: true }, rangoCopiar: { get: () => rangoCopiar, set: v => { rangoCopiar = v; }, enumerable: true, configurable: true }, tiempoEliminar: { get: () => tiempoEliminar, enumerable: true, configurable: true }, tiempoDuplicar: { get: () => tiempoDuplicar, enumerable: true, configurable: true }, pistaSeleccionada: { get: () => pistaSeleccionada, enumerable: true, configurable: true }, ES_MAC: { get: () => ES_MAC, set: v => { ES_MAC = v; }, enumerable: true, configurable: true }, gestoMenu: { get: () => gestoMenu, enumerable: true, configurable: true }, enSeleccionVarias: { get: () => enSeleccionVarias, enumerable: true, configurable: true } });
 const BATERIAS = [
   { k: 'kick', n: 'Bombo', col: 5 }, { k: 'snare', n: 'Caja', col: 1 },
   { k: 'cymbals', n: 'Platos', col: 2 }, { k: 'toms', n: 'Toms', col: 4 }];
@@ -665,7 +665,9 @@ function trackMenu(e, i) {
 /* ---------- canal seleccionado ----------
    Puede ser una pista, un retorno o el máster. Todo lo que dependa del canal
    activo (cadena, medidores, soltar efectos) pasa por curChannel(). */
+let CANAL_DE = null;                     // el de la ventana de efecto que se está haciendo
 function curChannel() {
+  if (CANAL_DE) return CANAL_DE;
   if (V.selKind === 'vca') {
     const v = (P.vcas || [])[V.selVca];
     return v ? { t: v, chain: v.chain, kind: 'vca', name: v.name, devs: () => [] } : null;
@@ -678,6 +680,12 @@ function curChannel() {
   const t = P.tracks[V.selTrack];
   return t ? { t, chain: t.chain, kind: 'trk', name: t.name, devs: () => (E.nodes.get(t.id) || {}).devs } : null;
 }
+/* Hacer `f` como si el canal elegido fuera `c`: el panel de una ventana de efecto
+   se construye con su canal, sea cual sea el elegido. Al usarlo, sus mandos ya
+   saben de quién son; lo que pregunte por el canal al pulsarlo (Volcar a clip, el
+   golpe de un pad) tiene que pedirlo con `curChannel.de(dev)`. */
+curChannel.con = (c, f) => { const a = CANAL_DE; CANAL_DE = c; try { return f(); } finally { CANAL_DE = a; } };
+curChannel.de = dev => (dev && DK.vent.canalDe(dev)) || curChannel();
 /* ---------- selección de varias pistas ----------
    Con ⇧ se selecciona el tramo entre la pista con el foco y la pulsada; con
    ⌘/Ctrl se añade o se quita una suelta. La pista con el foco siempre está
@@ -695,7 +703,7 @@ function curChannel() {
    porque eso es usar la pista, no elegirla. */
 let PISTA_ELEGIDA = false;
 const PISTA_ZONA = '.th, .lzh:not(.esc):not(.hueco), .strip';
-const PISTA_NO = 'input, select, textarea, button, .knob, .dev, .rst, .pk, .thResize, .dax';
+const PISTA_NO = 'input, select, textarea, button, .knob, .dev, .rst, .thResize, .dax';
 function pistaElegidaOyente(doc) {
   doc.addEventListener('pointerdown', e => {
     const x = e.target && e.target.closest ? e.target : null;

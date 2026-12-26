@@ -11,13 +11,13 @@ A tour of what DAWning 0.9 does. Every device and feature has its own article, i
 - **Mixer** with inserts, PRE and POST sends, returns, groups, VCA-style links, Drum Aux outputs (any drum pad on its own track) and full latency compensation.
 - **Device chains**: MIDI devices, then the instrument, then audio effects, reorderable, with A/B compare, presets and parallel **Chains** that split by bands, mid/side or transient and body.
 - **MIDI editor**: piano roll and drum mode, step input and spray, note operators, quantise and humanise, scale folding, MIDI transformers, velocity, CC and pitch-bend lanes, and per-note expression (MPE).
-- **Audio editor** with six time-stretching ("fluxing") engines, including one that slices drums at their hits, one that varies pitch with tempo like a turntable and a 12-bit sampler colour; flux markers, comping, strip silence.
+- **Audio editor** with six time-stretching ("fluxing") engines, including one that slices drums at their hits, one that varies pitch with tempo like a turntable and a 12-bit sampler colour; flux markers, comping, strip silence, and fades and crossfades with four curves, drawn on the clip.
 - **Automation** lanes on any control, automation inside clips, and automation recording.
 - **Groove** applied project-wide, scales and "scale only" mode, and a project clock in bars, time or SMPTE.
 - **Freeze and flatten**, **Capture MIDI**, track delay, and project and channel templates.
 - **Recording** from every input of your interface, with take recording and the native recorder in DAWning (Mac).
-- **Export** to WAV, FLAC and MP3, stems, MIDI, DAWproject, **AAF** (Pro Tools, Media Composer, Premiere, Resolve), Ableton Live sets (through DawVert) and **Bouncing Remix**, an HTML player of your track part by part that anyone can remix in a browser.
-- **Five themes** (Cream, Graphite, Night, Atari and Amiga), seven house colours, five styles each for knobs, faders and waveforms, and the interface in English, Spanish or Catalan.
+- **Export** to WAV, FLAC and MP3, stems, MIDI, DAWproject, **AAF** (Pro Tools, Media Composer, Premiere, Resolve), Ableton Live sets (through DawVert, with DAWning's instruments and effects as their nearest Live devices) and **Bouncing Remix**, an HTML player of your track part by part that anyone can remix in a browser.
+- **Five themes** (Cream, Graphite, Night, Atari and Amiga), eight house colours, five styles each for knobs, faders and waveforms, and the interface in English, Spanish or Catalan.
 
 ## A project with memory
 
@@ -25,6 +25,17 @@ A tour of what DAWning 0.9 does. Every device and feature has its own article, i
 - **Catch-up**: a short written summary of each work session, with a note to yourself for next time and a play button for the stretch you worked on most.
 - **Recipes**: a device, a channel or the whole mix as readable text that DAWning can rebuild exactly.
 - Automatic copies, recent projects, and `.dawnpack` packages that carry the audio along with the project.
+
+## DUSKing, the mastering suite
+
+**Window ▸ DUSKing** opens a second program next to DAWning, with its own window and audio engine.
+
+- **The album**: songs from audio files or DAWning projects, with their order, gaps, crossfades, fades, trims and level, saved as a `.dusking`.
+- **Effects** on each song, on the master or only on what you monitor: DAWning's own and, in the native apps, your plugins. Automation for each song and for the master.
+- **Meters**: eight views of the spectrum, stereo and correlation, level on five scales (Peak/RMS, K-20, K-14, K-12 and EBU R128), true peak and loudness against a target, and reference songs. **Mono**, **Dim**, **No effects** and **Match level** change only what you hear.
+- **Round trip**: a song that is a DAWning project knows when its mix has changed and refreshes with one click, keeping everything done on the album.
+- **Publish** the separate songs, the album in one file with its CUE, or both, in WAV, AIFF, FLAC or MP3, with ISRC, UPC and cover inside, and a report.
+- On the iPad and iPhone, the DUSKing tab of TouchDAWn shows the album, its timeline and the meters.
 
 ## Synths
 
@@ -44,6 +55,7 @@ A tour of what DAWning 0.9 does. Every device and feature has its own article, i
 | HarmOSC | Additive synthesis inspired by the Verbos Harmonic Oscillator, with a vactrol low-pass gate |
 | Mixtronium | Subharmonics inspired by the Mixtur-Trautonium |
 | Modulor | Slot-based modular synth: seven oscillator engines, five filter models, low-pass gates |
+| Morty | The Oberheim Matrix-6 and Matrix-1000, with the Matrix 6000 engine; reads and writes `.syx` |
 | Obi | Two-oscillator analogue polysynth; reads `.fxp` |
 | Oktowallet | Wavelet synthesis: eleven bands, subtractive and additive |
 | Padsoniq | Pads and textures from widened harmonics |
@@ -81,7 +93,7 @@ A tour of what DAWning 0.9 does. Every device and feature has its own article, i
 | Reverb and resonance | Revival (algorithmic), CloudVerb (Clouds and Beads reverbs), Revolution (convolution), Modalic (Elements resonator), Resonix (tuned resonators) |
 | Utilities | Stripe (console channel strip), Util, Tuning, Align, ExtInsert (outboard gear through the interface), PdFX (a Pure Data patch as an effect), Plugin (VST3/AU/CLAP in DAWning for Mac) |
 
-**Analysers**: Spektra (spectrum), OSCope (oscilloscope), VScope (vectorscope and correlation), LoudIX (LUFS and true peak).
+**Analysers**: Spektra (spectrum, in eight views), OSCope (oscilloscope), VScope (vectorscope and correlation), LoudIX (LUFS and true peak).
 
 ## MIDI devices
 

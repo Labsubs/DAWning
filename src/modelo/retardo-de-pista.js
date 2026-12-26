@@ -142,7 +142,7 @@ function calcularPDC(P, sr, o) {
   const fuente = (d, canal) => {
     if (d.sc == null || !DEVICES[d.type].sc) return null;
     const f = porId.get(d.sc);
-    return f && f !== canal ? f : null;
+    return f && f !== canal && !f.escucha ? f : null;
   };
   /* Lo de dentro de una Cadena, con el instante en que le llega la señal:
      cada rama empieza donde empieza la Cadena y suma lo de delante en su rama
@@ -183,7 +183,10 @@ function calcularPDC(P, sr, o) {
     pistas.forEach(t => outDe(t, 0));
     inR = 0; pistas.forEach(t => { inR = Math.max(inR, vAl.get(t.id)); });
     rets.forEach(r => { vIn.set(r.id, inR); const v = inR + pre.get(r.id) + Lc.get(r.id); vOut.set(r.id, v); vAl.set(r.id, v - rdp(r)); });
-    inM = 0; todos.forEach(t => { inM = Math.max(inM, vAl.get(t.id)); });
+    inM = 0; todos.forEach(t => { if (!t.escucha) inM = Math.max(inM, vAl.get(t.id)); });
+    /* DUSKING · LA ESCUCHA va DETRÁS del máster: le llega lo que ya ha salido
+       de él, y lo que tarde ella no lo espera nadie. */
+    rets.forEach(r => { if (r.escucha) { vIn.set(r.id, inM + LM); vOut.set(r.id, inM + LM + Lc.get(r.id)); vAl.set(r.id, inM + LM); } });
   };
   /* El `pre` que necesita un canal: que su compresor reciba la señal no antes
      que el disparo. Sólo crece —retrasar un canal sólo puede retrasar lo que
@@ -245,8 +248,8 @@ function calcularPDC(P, sr, o) {
     const i = vIn.get(t.id), p = pre.get(t.id), out = vOut.get(t.id), al = vAl.get(t.id), de = dest.get(t.id);
     r.canal.set(t.id, {
       in: i, pre: p, L: Lc.get(t.id), out,
-      bus: de === 'dir' ? S - al : de != null ? vIn.get(de) - al : inM - al,
-      envio: inR - al, cue: S - al
+      bus: t.escucha ? 0 : de === 'dir' ? S - al : de != null ? vIn.get(de) - al : inM - al,
+      envio: t.escucha ? 0 : inR - al, cue: S - al
     });
     let acum = i + p;
     { const ri = rackInstDe(t); if (ri) { r.off.set(ri.id, acum); offRack(ri, acum); scDentro(ri, acum, t, t.name || t.id); acum += lat.get(ri.id) || 0; }

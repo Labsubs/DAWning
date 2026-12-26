@@ -216,6 +216,7 @@ function clipMenu(e, t, c) {
   const suf = n > 1 ? ` (${n})` : '';
   const tomas = (c.tomas && c.tomas.length) || 0;
   menu(e, [
+    ...CRUCES.menu(e, t, c),
     ['Cortar' + suf, () => editCopy(true)],
     ['Copiar' + suf, () => editCopy(false)],
     ['Pegar en el cursor', () => editPaste()],

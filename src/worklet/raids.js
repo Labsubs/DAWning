@@ -8,7 +8,7 @@
 /* Los NOMBRES de los modelos viven en el panel (RAIDS_MODELS): el hilo de
    audio sólo conoce el índice, que es lo que guardan los proyectos. */
 /* Duración en pulsos de cada división rítmica del LFO */
-const RD_DIV = [16, 8, 4, 2, 1, 0.5, 1 / 3, 0.25, 1 / 6, 0.125];
+const RD_DIV = LEFO_DIV;   // src/comun/compartido.js
 
 /* Tabla de intervalos de Braids (macro_oscillator.cc), en semitonos.
    Los valores con decimales son el desafinado fino en torno a unísono,

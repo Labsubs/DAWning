@@ -6,8 +6,8 @@
    marcadores y la ficha.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { smpModParams, smpTrozos, smpOnda, smpMarcas, smpVisor, smpDibujar });
-Object.defineProperties(globalThis, { SMP_SRC: { get: () => SMP_SRC, enumerable: true, configurable: true }, SMP_DST: { get: () => SMP_DST, enumerable: true, configurable: true }, SMP_DST_GRUPOS: { get: () => SMP_DST_GRUPOS, enumerable: true, configurable: true }, SMP_EPOCAS: { get: () => SMP_EPOCAS, enumerable: true, configurable: true }, SMP_DIVS_UI: { get: () => SMP_DIVS_UI, enumerable: true, configurable: true } });
+Object.assign(globalThis, { smpModParams, smpTrozos, smpMarcas, smpVisor, smpDibujar });
+Object.defineProperties(globalThis, { SMP_SRC: { get: () => SMP_SRC, enumerable: true, configurable: true }, SMP_DST_GRUPOS: { get: () => SMP_DST_GRUPOS, enumerable: true, configurable: true }, SMP_EPOCAS: { get: () => SMP_EPOCAS, enumerable: true, configurable: true }, SMP_DIVS_UI: { get: () => SMP_DIVS_UI, enumerable: true, configurable: true } });
 const SMP_SRC = ['LFO 1', 'LFO 2', 'LFO 3', 'Env. filtro', 'Velocidad', 'Nota', 'Aleatorio', 'Inflexión (MPE)', 'Deslizamiento (MPE)', 'Presión (MPE)', 'Pedal (CC 64)'];
 const SMP_DST = ['—', 'Tono', 'Inicio', 'Corte', 'Resonancia', 'Volumen', 'Panorama',
   'Tamaño de grano', 'Densidad', 'Bits', 'Frec. de muestreo',

@@ -55,5 +55,5 @@ pub fn tiempo_real(_periodo: u64) -> i32 {
 }
 /// En Linux no hay workgroup: no se llama (el aparato no da ninguno).
 pub fn unirse_grupo(_wg: *mut c_void) -> i32 { -1 }
-pub fn salir_grupo(_wg: *mut c_void) {}
+pub fn salir_grupo() {}
 pub fn soltar_grupo(_wg: *mut c_void) {}

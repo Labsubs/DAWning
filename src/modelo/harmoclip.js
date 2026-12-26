@@ -1,7 +1,6 @@
 /* ============================ HARMOCLIP ============================ */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { hcTonalidad, hcNombre, hcArmonia, hcVoces, hcNotasBajo, hcArmonizar, hcLectura, hcPanelDestino });
-Object.defineProperties(globalThis, { HC_RITMO: { get: () => HC_RITMO, enumerable: true, configurable: true } });
 const HC_KK_MAY = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
 const HC_KK_MEN = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
 const HC_RITMO = [2, 1, 0.5];                   // compases por acorde

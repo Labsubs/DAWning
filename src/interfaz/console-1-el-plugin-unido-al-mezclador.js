@@ -277,6 +277,12 @@ function c1pLlega(h, dev, m) {
 }
 /* Lo que dice su panel (debajo de su nombre); `crudo`, en castellano (el MCP). */
 function c1pNota(dev, crudo) {
+  const u = c1pNotaUnion(dev, crudo); if (!u || (dev.params || {}).f !== 'AU') return u;
+  /* Un AU no le dice a Console 1 en qué número de pista está (un VST3, sí):
+     Softube pide el VST3 siempre que se pueda. */
+  return u + ' ' + (crudo ? x => x : T)('Es la versión AU: para que el On-Screen Display y las superficies Console 1 sepan en qué pista está, pon la VST3.');
+}
+function c1pNotaUnion(dev, crudo) {
   if (!c1pEs(dev)) return null;
   const tr = crudo ? (x => x) : T;
   const v = PL_VIVO.get(dev.id) || {};
@@ -306,7 +312,7 @@ function c1fPausada() {
      puerto, no desde que contesta, para que la Fader no cambie de manos en
      cada saludo— la Fader la lleva Softube, haya o no un Console 1. */
   C1P_PAUSA.hay = si;
-  if (!si) try { si = c1fPorOsd(); } catch (e) { globalThis.calla?.(e) }
+  if (!si) try { si = c1fPorOsd() || DDC.fuera(); } catch (e) { globalThis.calla?.(e) }
   return (C1P_PAUSA.si = si);
 }
 ['Unido al mezclador: el fader, el paneo, el mute y el solo del canal son los suyos.',
@@ -315,21 +321,24 @@ function c1fPausada() {
   'Sin unir al mezclador: dentro de una Cadena no se une.',
   'Sin unir al mezclador: lo está el primer Console 1 de la cadena.',
   'Apagado: el nivel del canal lo pone DAWning.',
-  'En pausa: manda el plugin Console 1', 'En pausa'].forEach((es, i) => {
+  'En pausa: manda el plugin Console 1', 'En pausa',
+  'Es la versión AU: para que el On-Screen Display y las superficies Console 1 sepan en qué pista está, pon la VST3.'].forEach((es, i) => {
   const en = ['Linked to the mixer: the channel’s fader, pan, mute and solo are its own.',
     'Not linked to the mixer: the plug-in helper is an old one. Quit DAWning and open it again.',
     'Not linked to the mixer: this Console 1 lacks the volume DAWning knows.',
     'Not linked to the mixer: inside a Chain it does not link.',
     'Not linked to the mixer: the first Console 1 in the chain is.',
     'Off: DAWning sets the channel’s level.',
-    'Paused: the Console 1 plug-in is in charge', 'Paused'][i];
+    'Paused: the Console 1 plug-in is in charge', 'Paused',
+    'This is the AU version: for the On-Screen Display and the Console 1 surfaces to know which track it is on, use the VST3 one.'][i];
   const ca = ['Unit al mesclador: el fader, la panoràmica, el mute i el solo del canal són els seus.',
     'Sense unir al mesclador: l’ajudant de plugins és d’abans. Tanca DAWning i torna’l a obrir.',
     'Sense unir al mesclador: aquest Console 1 no té el volum que DAWning coneix.',
     'Sense unir al mesclador: dins d’una Cadena no s’uneix.',
     'Sense unir al mesclador: ho està el primer Console 1 de la cadena.',
     'Apagat: el nivell del canal el posa DAWning.',
-    'En pausa: mana el plugin Console 1', 'En pausa'][i];
+    'En pausa: mana el plugin Console 1', 'En pausa',
+    'És la versió AU: perquè l’On-Screen Display i les superfícies Console 1 sàpiguen en quina pista és, posa-hi la VST3.'][i];
   if (!EN[es]) EN[es] = en;
   if (!CATALA[es]) CATALA[es] = ca;
 });
@@ -362,7 +371,7 @@ function c1fEntregar() {
   if (!C1F.salida) return;
   /* Con el On-Screen Display ya al día (EL ON-SCREEN DISPLAY DE SOFTUBE),
      todas las tiras son pistas suyas: no se toca nada. */
-  if (typeof ddcActivo === 'function' && ddcActivo()) { c1fApunta({ k: 'relevo', ddc: true }); return; }
+  if (typeof ddcActivo === 'function' && (ddcActivo() || DDC.fuera())) { c1fApunta({ k: 'relevo', ddc: true }); return; }
   const b = c1fBanco(), d = c1fLucesTrama(performance.now());
   const manda = m => { try { C1F.salida.send(m); } catch (e) { c1fApunta({ k: 'error', e: String(e) }); } };
   for (let i = 0; i < C1F_N; i++) {

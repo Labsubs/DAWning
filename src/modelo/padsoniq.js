@@ -17,7 +17,7 @@
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { padsIfftReal, padsClave, padsCalcular, padsTablasLuego, padsDibArm, padsDibPerfil, padsDefecto, padsNotasGuia });
-Object.defineProperties(globalThis, { PADS_TRIM: { get: () => PADS_TRIM, enumerable: true, configurable: true }, PADS_BWS: { get: () => PADS_BWS, enumerable: true, configurable: true }, INSTS: { get: () => INSTS, enumerable: true, configurable: true } });
+Object.defineProperties(globalThis, { PADS_BWS: { get: () => PADS_BWS, enumerable: true, configurable: true }, INSTS: { get: () => INSTS, enumerable: true, configurable: true } });
 const PADS_FORMAS = ['SENO', 'SIERRA', 'CUADRADA', 'TRIÁNGULO', 'PULSO', 'ÓRGANO'];
 /* [clave, nombre, corto, sección, mín, máx, valor de partida, paso, unidad o rótulos, genera] */
 const PADS_P = [
@@ -64,7 +64,6 @@ const PADS_MDST_GRUPOS = [['', [0]], ['Voz', [1, 2, 3]], ['Filtro', [4, 5, 6]], 
 /* La ranura de fábrica: la rueda de modulación abre el filtro. */
 const PADS_MDEF = { m1s: 6, m1d: 4, m1a: 0.5 };
 let PADS_DEF = null;
-const PADS_TRIM = 0.25;     // el de PADSONIQ · EL MOTOR
 function padsFormato(r) {
   const u = r[8];
   if (u === '%') return v => Math.round(v * 100) + ' %';
@@ -2199,6 +2198,57 @@ const INSTS = {
         },
         noteOff(t, id) { if (id != null) node.port.postMessage({ t: 'off', f: f(t), id }); },
         /* La expresión por nota (ver EXPRESIÓN POR NOTA): la inflexión. */
+        expr(t, id, k, v) { if (id != null) node.port.postMessage({ t: 'xn', f: f(t), id, k, v: +v }); },
+        expresion(k, v) { node.port.postMessage({ t: 'x', k, v: +v }); },
+        panic() { node.port.postMessage({ t: 'panic' }); }
+      };
+    }
+  },
+  /* --------------------------------------------------------------------------
+     MORTY · la Matrix-6 y la Matrix-1000, con el motor de Matrix-6000
+     compilado (banner MORTY · EL MOTOR del worklet). Cada mando del sonido es
+     un byte de su .syx (MORTY · el sonido, el panel y los .syx).
+     ------------------------------------------------------------------------ */
+  morty: {
+    resumen: 'Matrix-6 y Matrix-1000: dos DCO y diez rutas, lee .syx',
+    resumenEn: 'Matrix-6 and Matrix-1000: two DCOs, ten routings, reads .syx',
+    n: 'Morty',
+    layout: MORTY.layout,
+    p: MORTY.params(),
+    build(ctx) {
+      const node = nuevoWorklet(ctx, 'morty-proc', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
+      const st = {};
+      let n = 0;
+      const f = t => Math.round((t == null ? ctx.currentTime : t) * ctx.sampleRate);
+      /* Los bytes del sonido se juntan y salen en un mensaje: cargar un preset
+         son 126 `set` seguidos. Antes de una nota sale lo que haya. */
+      const pend = new Map(); let pedido = false;
+      const enviar = () => {
+        pedido = false; if (!pend.size) return;
+        const d = []; pend.forEach((v, i) => d.push(i, v)); pend.clear();
+        node.port.postMessage({ t: 'v', d });
+      };
+      return {
+        out: node, node, st,
+        set(k, v, t) {
+          if (k === 'bend' || k === 'mod' || k === 'expr' || k === 'at') {
+            if (t != null && isFinite(t)) node.port.postMessage({ t: 'cc', f: f(t), k, v: +v });
+            else node.port.postMessage({ t: 'x', k, v: +v });
+            return;
+          }
+          st[k] = v;
+          const i = MORTY.IDX[k];
+          if (i !== undefined) { pend.set(i, Math.round(+v) || 0); if (!pedido) { pedido = true; Promise.resolve().then(enviar); } return; }
+          if (k !== 'nom' && k !== 'env' && k !== 'lfo') node.port.postMessage({ t: 'o', k, v: +v });
+        },
+        noteOn(t, pitch, vel) {
+          enviar();
+          const id = 'm' + (++n);
+          node.port.postMessage({ t: 'on', f: f(t), p: pitch, v: vel, id });
+          return id;
+        },
+        noteOff(t, id) { if (id != null) node.port.postMessage({ t: 'off', f: f(t), id }); },
+        /* La expresión por nota (ver EXPRESIÓN POR NOTA): inflexión, presión y deslizamiento. */
         expr(t, id, k, v) { if (id != null) node.port.postMessage({ t: 'xn', f: f(t), id, k, v: +v }); },
         expresion(k, v) { node.port.postMessage({ t: 'x', k, v: +v }); },
         panic() { node.port.postMessage({ t: 'panic' }); }

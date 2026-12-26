@@ -13,7 +13,7 @@
    grafo falla, se repone el proyecto anterior y se reconstruye.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { defParam, completarParams, modulorAcordeEnSuSitio, raidsSinPercusion, msqPasoAntiguo, utilAnchuraAntigua, surgeonAntiguo, aqSinCuartaVoz, cadenasSeguras, migrarProyecto, loadEnvelope, saveAsFolder, openProjectFolder, abrirCarpetaProyecto, paquetePermiso, savePack, openPack, abrirPaquete, serialize, saveProject, openProject, abrirDawning, avisarMigracion });
+Object.assign(globalThis, { completarParams, cadenasSeguras, migrarProyecto, cargarAudios, leerPaquete, loadEnvelope, guardarAudios, saveAsFolder, openProjectFolder, abrirCarpetaProyecto, savePack, openPack, abrirPaquete, serialize, saveProject, openProject, abrirDawning, avisarMigracion });
 Object.defineProperties(globalThis, { DAWNING_FORMATO: { get: () => DAWNING_FORMATO, enumerable: true, configurable: true }, CAD_NOMBRES: { get: () => CAD_NOMBRES, enumerable: true, configurable: true }, dl: { get: () => dl, set: v => { dl = v; }, enumerable: true, configurable: true } });
 const DAWNING_FORMATO = 3;
 
@@ -154,6 +154,30 @@ function surgeonAntiguo(inst) {
   if (q.fEnvProp == null) q.fEnvProp = 0;
 }
 
+/* EL ANILLO DE CZ-TOP callaba la línea 1 hasta el 21-dic-2026; en el chip
+   sigue sonando, y su producto sale 6 dB más abajo. Los tonos de fábrica con
+   ANILLO se volvieron a nivelar —alguno, 31 dB—, así que un proyecto de antes
+   que los lleve abriría con el volumen de entonces, muy alto o muy bajo: se
+   le suma lo que cambió en fábrica, también a su carril de volumen. Lo delata
+   la ausencia de `anl`. Aquí, el volumen que tenían, en décimas de dB. */
+const CZT_ANILLO_ANTES = 'BRASS 1:-121;ACO.GUITAR:63;JAZZ GUITAR:-18;SLAP BASS:16;SYNTH.BASS:-17;HARP:35;SAXOPHONE:85;RECORDER:80;KOTO:-23;PIANO 1:-48;FUNKY CLAVI.1:-64;FUNKY CLAVI.2:34;VOICE 2:-64;MUSIC BOX:-47;XYLOPHONE:48;MARIMBA:42;AFRO-PERCUSSION:52;BELLS:-39;METALLIC SOUND:-15;SYNTH.STRINGS:-93;SYNTH.LEAD 2:-96;SYNTH.LEAD 3:0;SWEEP SOUND 1:-3;CONGA:135;STEEL DRUM:8;Light Harp:108;Funky Horn:-114;Metallic Sound · 230S:-8;Female Chorus:-129;Space Voice 2:-92;Trumpet:-4;Blues Harmonica:45;Koto · 230S:69;Shamisen:61;Elec. Piano · 230S:240;Synth Clavi.:45;Bells · 230S:-25;Carillon:3;Synth Vib. 1:200;Bell-Lyra:23;Xylophone · 230S:40;Marimba · 230S:201;Aco. Guitar 1:-43;Aco. Guitar 2:-8;Semiaco. Guitar:-90;Elec. Guitar 1:32;Elec. Bass 2 · 230S:-54;Slap Bass · 230S:108;Metallic Bass:-10;Cowbell:9;Steel Drum · 230S:6;Cavernous Sound:59;Laser Gun:14;Churchs:-5';
+function cztAnilloAntiguo(t, avisos) {
+  devsDe(t).forEach(d => {
+    if (!d || d.type !== 'cztop' || !d.params || d.params.anl !== undefined) return;
+    const q = d.params;
+    q.anl = 1;
+    if (Math.round(+q.rmod) !== 1) return;
+    avisos.push('CZ-Top: con ANILLO ahora suena también la línea 1, como en el chip, y este sonido cambia. Los tonos de fábrica ya llevan su volumen nuevo');
+    const fila = ((typeof PRESETS_FAB !== 'undefined' && PRESETS_FAB.cztop) || []).find(f => f[3].crudo === q.crudo);
+    const antes = fila && CZT_ANILLO_ANTES.split(';').map(x => x.split(':')).find(x => x[0] === fila[0]);
+    if (!antes) return;
+    const sube = v => clamp(Math.round((+v + (fila[3].vol || 0) - antes[1] / 10) * 10) / 10, -24, 24);
+    q.vol = sube(q.vol || 0);
+    const c = AUTO_PRE + d.id + ':vol';
+    if (t.auto && Array.isArray(t.auto[c])) t.auto[c].forEach(p => { p.v = sube(p.v); });
+  });
+}
+
 /* AuralSEQ tuvo tres voces hasta el 2-oct-2026. Uno guardado entonces no
    trae la cuarta, y `completarParams` se la pondría de fábrica, SONANDO: el
    proyecto abriría con un adorno que no tenía. Se detecta por la ausencia de
@@ -161,6 +185,26 @@ function surgeonAntiguo(inst) {
 function aqSinCuartaVoz(d) {
   if (!d || d.type !== 'auralseq' || !d.params || d.params.a4 !== undefined) return;
   d.params.m4 = 1;
+}
+
+/* SPEKTRA lleva desde el 25-dic-2026 el analizador de DUSKing, con otros
+   parámetros. Uno de antes se conoce por no traer `vista`, y abre con las bandas
+   que tenía: octavas, tercios, sextos —que son los segmentos— o la curva.
+     · La escala no se puede pasar: aquélla promediaba cada banda y ésta la suma,
+       que lee mucho más alto. Se pone la de fábrica, salvo en la curva, que ya
+       sumaba.
+     · Por lo mismo sobran tres decibelios de inclinación: con la suma, el ruido
+       rosa sale recto sin ella. */
+const SPK_VIEJOS = ['res', 'tilt', 'caida', 'pico'];
+function spektraAntiguo(d) {
+  if (!d || d.type !== 'rta' || !d.params || d.params.vista !== undefined) return;
+  const p = d.params, n = k => Math.round(+p[k] || 0), res = p.res === undefined ? 1 : clamp(n('res'), 0, 3);
+  p.vista = [1, 2, 5, 0][res];
+  p.cuesta = res === 3 ? [0, 2, 2][n('tilt')] || 0 : n('tilt') === 2 ? 1 : 0;
+  if (p.pico !== undefined) p.ret = [0, 1, 2, 4][n('pico')] || 0;
+  if (res !== 3) { delete p.techo; delete p.rango; }
+  SPK_VIEJOS.forEach(k => { delete p[k]; });
+  [['prom', 2], ['tramo', 0], ['tramoT', 1], ['techo', 0], ['rango', 72], ['ret', 2]].forEach(([k, v]) => { if (p[k] === undefined) p[k] = v; });
 }
 
 /* LO QUE NOMBRA, SIN MARCADO, AL ABRIR (13-nov-2026).
@@ -335,8 +379,9 @@ function migrarProyecto(j) {
     /* Los euclídeos de los pads, a EuclidBeats (ver EUCLIDBEATS): antes de
        completar los dispositivos MIDI, que ya los cuenta. */
     ebDesdePads(t, avisos);
-    devsDe(t, 'audio').forEach(d => { dxMigrar(d, proj, avisos); completarParams(d, DEVICES, avisos); });
+    devsDe(t, 'audio').forEach(d => { dxMigrar(d, proj, avisos); spektraAntiguo(d); completarParams(d, DEVICES, avisos); });
     devsDe(t, 'midi').forEach(d => { aqSinCuartaVoz(d); completarParams(d, MIDIFX, avisos); });
+    cztAnilloAntiguo(t, avisos);
     if (t.inst) { surgeonAntiguo(t.inst); raidsSinPercusion(t.inst, avisos); modulorAcordeEnSuSitio(t.inst); completarParams(t.inst, INSTS, avisos); }
   };
   proj.tracks.forEach(canal);
@@ -387,7 +432,9 @@ function migrarProyecto(j) {
     }
   };
   devCanales(proj).forEach(c => devsDe(c, 'audio').forEach(d => limpiarSc(d)));
-  devsDe(proj.master, 'audio').forEach(d => completarParams(d, DEVICES, avisos));
+  devsDe(proj.master, 'audio').forEach(d => { spektraAntiguo(d); completarParams(d, DEVICES, avisos); });
+
+  if (!proj.clipsGrupo) { gruposEnRejilla(proj, j.assets); proj.clipsGrupo = 1; }
 
   // los avisos repetidos se agrupan: veinte pistas con el mismo efecto viejo
   // no tienen por qué dar veinte líneas
@@ -396,36 +443,35 @@ function migrarProyecto(j) {
   return { proj, avisos: [...vistos].map(([a, n]) => a + (n > 1 ? ' (×' + n + ')' : '')) };
 }
 
-async function loadEnvelope(j, fetchAsset, blobAsset) {
-  /* Fase 1: revisar el archivo SIN tocar la sesión. Si esto lanza, no se ha
-     cambiado nada y el proyecto que hubiera en pantalla sigue exactamente
-     igual. */
-  const { proj, avisos } = migrarProyecto(j);
+/* LO GRABADO EN UN GRUPO ANTES DEL 22-DIC-2026 lleva dentro la latencia de las
+   pistas del grupo (ver `clipsTarde`, motor.js). Ahora la pone el lector, así
+   que a esos clips se les quita de la cabeza, corriendo la entrada: suenan
+   donde sonaban y se ven en su sitio. Se reconocen por el nombre de la
+   muestra, el de la pista y la hora; lo traído de otra pista no la lleva. En
+   bucle no se tocan: correr la entrada dejaría un hueco en cada vuelta. */
+function gruposEnRejilla(proj, assets) {
+  const conHora = /^(.*) (\d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d.*|\d{1,2}:\d\d:\d\d.*)$/;
+  const tomas = new Set((assets || []).filter(a => a && conHora.test(a.name || '')).map(a => a.id));
+  const grupos = proj.tracks.filter(t => t.type === 'group' && Array.isArray(t.clips) && t.clips.some(c => c && tomas.has(c.bufId)));
+  if (!grupos.length) return;
+  const sr = ctx ? ctx.sampleRate : 48000;
+  let pdc; try { pdc = calcularPDC(proj, sr); } catch (e) { globalThis.calla?.(e); return; }
+  grupos.forEach(t => {
+    const c0 = pdc.canal.get(t.id), seg = c0 ? c0.in / sr : 0;
+    if (!seg) return;
+    t.clips.forEach(c => {
+      if (!c || c.loop || !tomas.has(c.bufId)) return;
+      c.offset = (+c.offset || 0) + seg;
+      (c.tomas || []).forEach(k => { if (tomas.has(k.bufId)) k.offset = (+k.offset || 0) + seg; });
+    });
+  });
+}
 
-  /* Fase 2: sustituir, con la sesión anterior guardada para poder volver. */
-  const anterior = { P };
-  if (typeof calentarFin === 'function') calentarFin('para');   // EL PLAY DE CALENTAR del proyecto de antes, si iba
-  H.push();
-  P = proj; E.P = P; tempoInvalidar();
-  E.lz.clear(); E.lzTempos = []; V.lzSel = null;
-  /* LOS AJUSTES DE AUDIO SON DE LA MÁQUINA (Lord Labsubs, 4-oct-2026).
-     Un proyecto viejo trae `j.audio` y se copiaba en `AUD` sin reiniciar el
-     motor: el diálogo enseñaba la frecuencia, el búfer y los bits del
-     proyecto y el motor seguía con los de antes, y la entrada y la salida de
-     este ordenador quedaban pisadas por las del que lo guardó. Se ignora. */
-  try {
-    E.rebuild();
-  } catch (e) {
-    /* Fase 3: el grafo no se ha podido montar. Antes esto dejaba el proyecto a
-       medio cargar y el motor destrozado; ahora se repone lo que había. */
-    P = anterior.P; E.P = P; tempoInvalidar();
-    try { E.rebuild(); } catch (e2) { globalThis.calla?.(e2) }
-    H.u.pop(); H.badge();
-    syncTop(); renderAll();
-    throw new Error('No se pudo montar el proyecto (' + (e.message || e)
-      + '). Se ha dejado como estaba.');
-  }
-  P._avisos = avisos;                     // los recoge quien haya abierto
+/* Los audios de un proyecto, al `P` que ya está puesto. `fetchAsset` da sus
+   bytes; `blobAsset`, si quien abre sabe, el archivo sin leerlo. Devuelve los
+   nombres de los que faltan. Aparte de `loadEnvelope` porque EL TALLER de
+   DUSKing abre un proyecto sin montar un motor que suene. */
+async function cargarAudios(j, fetchAsset, blobAsset) {
   const missing = [];
   /* CLIPS DEL DISCO: con `blobAsset` —quien abre sabe dar el ARCHIVO de cada
      audio sin leerlo—, lo que va a leerse del disco se decide antes de
@@ -475,6 +521,40 @@ async function loadEnvelope(j, fetchAsset, blobAsset) {
       }
     });
   }
+  return missing;
+}
+async function loadEnvelope(j, fetchAsset, blobAsset) {
+  /* Fase 1: revisar el archivo SIN tocar la sesión. Si esto lanza, no se ha
+     cambiado nada y el proyecto que hubiera en pantalla sigue exactamente
+     igual. */
+  const { proj, avisos } = migrarProyecto(j);
+  if (DUSK) DISCO.migrar(proj);
+
+  /* Fase 2: sustituir, con la sesión anterior guardada para poder volver. */
+  const anterior = { P };
+  if (typeof calentarFin === 'function') calentarFin('para');   // EL PLAY DE CALENTAR del proyecto de antes, si iba
+  H.push();
+  P = proj; E.P = P; tempoInvalidar();
+  E.lz.clear(); E.lzTempos = []; V.lzSel = null;
+  /* LOS AJUSTES DE AUDIO SON DE LA MÁQUINA (Lord Labsubs, 4-oct-2026).
+     Un proyecto viejo trae `j.audio` y se copiaba en `AUD` sin reiniciar el
+     motor: el diálogo enseñaba la frecuencia, el búfer y los bits del
+     proyecto y el motor seguía con los de antes, y la entrada y la salida de
+     este ordenador quedaban pisadas por las del que lo guardó. Se ignora. */
+  try {
+    E.rebuild();
+  } catch (e) {
+    /* Fase 3: el grafo no se ha podido montar. Antes esto dejaba el proyecto a
+       medio cargar y el motor destrozado; ahora se repone lo que había. */
+    P = anterior.P; E.P = P; tempoInvalidar();
+    try { E.rebuild(); } catch (e2) { globalThis.calla?.(e2) }
+    H.u.pop(); H.badge();
+    syncTop(); renderAll();
+    throw new Error('No se pudo montar el proyecto (' + (e.message || e)
+      + '). Se ha dejado como estaba.');
+  }
+  P._avisos = avisos;                     // los recoge quien haya abierto
+  const missing = await cargarAudios(j, fetchAsset, blobAsset);
   V.selTrack = clamp(V.selTrack, -1, P.tracks.length - 1);
   V.selClipId = null;
   V.pistasSel.clear();          // proyecto nuevo, selección nueva
@@ -501,6 +581,26 @@ async function loadEnvelope(j, fetchAsset, blobAsset) {
      de verdad no corte, uno callado en cuanto el motor esté tranquilo. */
   if (typeof calentarArranque === 'function') calentarArranque();
   return missing;
+}
+
+/* Los audios de `collectAssets`, a su carpeta. La de un proyecto y la de un
+   disco de DUSKing se escriben igual. */
+async function guardarAudios(sdir, assets) {
+  for (const a of assets) {
+    const fh = await sdir.getFileHandle(a.name, { create: true });
+    if (a.blob) {
+      /* Del disco: el archivo, copiado sin pasar por memoria —salvo que la
+         copia SEA el archivo: un proyecto abierto de esta carpeta—, y desde
+         ahora se lee de la copia, que es la que va con el proyecto. */
+      let mismo = false;
+      try { mismo = !!(a.h && a.h.isSameEntry && await a.h.isSameEntry(fh)); } catch (e) { mismo = false; }
+      if (!mismo) { const w = await fh.createWritable(); await natEscribir(w, a.blob); await w.close(); }
+      clipDiscoRepuntar(a.id, await fh.getFile(), fh);
+      continue;
+    }
+    const w = await fh.createWritable(); await w.write(a.bytes); await w.close();
+    if (a.copia) await clipCopiaTrasGuardar(a.id, await fh.getFile(), fh);
+  }
 }
 
 /* ---------- carpeta de proyecto ---------- */
@@ -559,21 +659,7 @@ async function saveAsFolder(quality, pedirCarpeta) {
   try {
     const sdir = await pdir.getDirectoryHandle('Samples', { create: true });
     const assets = await collectAssets(quality, sdir);
-    for (const a of assets) {
-      const fh = await sdir.getFileHandle(a.name, { create: true });
-      if (a.blob) {
-        /* Del disco: el archivo, copiado sin pasar por memoria —salvo que la
-           copia SEA el archivo: un proyecto abierto de esta carpeta—, y desde
-           ahora se lee de la copia, que es la que va con el proyecto. */
-        let mismo = false;
-        try { mismo = !!(a.h && a.h.isSameEntry && await a.h.isSameEntry(fh)); } catch (e) { mismo = false; }
-        if (!mismo) { const w = await fh.createWritable(); await natEscribir(w, a.blob); await w.close(); }
-        clipDiscoRepuntar(a.id, await fh.getFile(), fh);
-        continue;
-      }
-      const w = await fh.createWritable(); await w.write(a.bytes); await w.close();
-      if (a.copia) await clipCopiaTrasGuardar(a.id, await fh.getFile(), fh);
-    }
+    await guardarAudios(sdir, assets);
     const fh = await pdir.getFileHandle('proyecto.dawning', { create: true });
     const w = await fh.createWritable(); await w.write(envelope(assets)); await w.close();
     PROJDIR = pdir; PROJPACK = null;
@@ -733,30 +819,35 @@ async function openPack() {
   if (!file) return;
   return abrirPaquete(file, h);
 }
+/* Un paquete por dentro: el sobre del proyecto (`j`) y cómo se leen sus audios,
+   `bytes` y `blob` (ver `cargarAudios`).
+   CLIPS DEL DISCO: el paquete no se lee entero. Del índice del final sale dónde
+   está cada archivo, y se lee lo que haga falta: el proyecto, los audios que
+   van a memoria, y de los que se leen del disco, nada —se leen DENTRO del
+   paquete, que va sin comprimir—. Un ZIP sin índice legible se lee entero,
+   como siempre. */
+async function leerPaquete(file) {
+  const ix = await zipIndice(file).catch(e => { if (/STORE/.test(e.message)) throw e; return null; });
+  const entries = ix ? null : zipRead(await file.arrayBuffer());
+  const bytes = async path => {
+    if (entries) return entries.get(path) || null;
+    const e = ix.get(path);
+    return e ? new Uint8Array(await file.slice(e.o, e.o + e.n).arrayBuffer()) : null;
+  };
+  const head = await bytes('proyecto.dawning');
+  if (!head) throw new Error('El paquete no contiene proyecto.dawning');
+  const firma = clipDiscoFirma(file);
+  return { j: JSON.parse(new TextDecoder().decode(head)), bytes, blob: ix ? async path => {
+    const e = ix.get(path);
+    return e ? { f: file.slice(e.o, e.o + e.n), firma: firma + '@' + e.o } : null;
+  } : null };
+}
 /* Lo que se hace con el paquete. `h` es su asa, si el navegador la dio: sin
    ella —el <input> de los navegadores sin el API— no hay sitio que recordar. */
 async function abrirPaquete(file, h) {
   try {
-    /* CLIPS DEL DISCO: el paquete no se lee entero. Del índice del final sale
-       dónde está cada archivo, y se lee lo que haga falta: el proyecto, los
-       audios que van a memoria, y de los que se leen del disco, nada —se leen
-       DENTRO del paquete, que va sin comprimir—. Un ZIP sin índice legible se
-       lee entero, como siempre. */
-    const ix = await zipIndice(file).catch(e => { if (/STORE/.test(e.message)) throw e; return null; });
-    const entries = ix ? null : zipRead(await file.arrayBuffer());
-    const leer = async path => {
-      if (entries) return entries.get(path) || null;
-      const e = ix.get(path);
-      return e ? new Uint8Array(await file.slice(e.o, e.o + e.n).arrayBuffer()) : null;
-    };
-    const head = await leer('proyecto.dawning');
-    if (!head) throw new Error('El paquete no contiene proyecto.dawning');
-    const j = JSON.parse(new TextDecoder().decode(head));
-    const firmaP = clipDiscoFirma(file);
-    const missing = await loadEnvelope(j, leer, ix ? async path => {
-      const e = ix.get(path);
-      return e ? { f: file.slice(e.o, e.o + e.n), firma: firmaP + '@' + e.o } : null;
-    } : null);
+    const { j, bytes, blob } = await leerPaquete(file);
+    const missing = await loadEnvelope(j, bytes, blob);
     /* Un paquete no tiene carpeta donde volver a escribir. Sin soltar la del
        proyecto anterior, ⌘S guardaba ESTE encima de AQUÉL —y ofrecía retirar
        de su Samples/ los audios que «ya no se usan»—. Lo mismo al abrir un

@@ -219,6 +219,8 @@ function newProject() {
        ablanda los ataques de la percusión (22 → 59 ms a ×4) y la prueba de
        tonalidad no sabe separar un golpe de una nota. */
     plock: 0,
+    /* Los clips de los grupos van en la rejilla (22-dic-2026, ver `gruposEnRejilla`). */
+    clipsGrupo: 1,
     // cómo se recopilan las muestras al guardar: la eligió el usuario una vez
     // y ⌘S la respeta en vez de reconvertirlo todo a 24 bits
     calidad: '24',

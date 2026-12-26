@@ -7,7 +7,7 @@
    navegador tampoco abre (`decodificarWAV64`).
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { leerExtendido, decodificarWAV64, decodificarAIFF, pareceAIFF, muestraDelDisco, importarArchivo });
+Object.assign(globalThis, { leerExtendido, decodificarWAV64, decodificarAIFF, importarArchivo });
 Object.defineProperties(globalThis, { decodificarAudio: { get: () => decodificarAudio, set: v => { decodificarAudio = v; }, enumerable: true, configurable: true }, menuMuestra: { get: () => menuMuestra, set: v => { menuMuestra = v; }, enumerable: true, configurable: true }, DROP_NUEVA: { get: () => DROP_NUEVA, enumerable: true, configurable: true }, dropPayload: { get: () => dropPayload, set: v => { dropPayload = v; }, enumerable: true, configurable: true } });
 function leerExtendido(dv, o) {                 // coma flotante de 80 bits
   const e0 = dv.getUint16(o, false);
@@ -236,6 +236,11 @@ const DROP_NUEVA = 'nueva';
    deshacer. Soltando sobre una pista que no está en la selección manda ella,
    como en el menú de pista. */
 async function dropPayload(d, trackIdx, beat, pos, varias) {
+  if (DUSK) {                          // un audio, a la lista; un efecto, a la cadena elegida o a la que se le da
+    if (d && (d.k === 'file' || d.k === 'buf' || d.k === 'proy')) { DK.delNavegador(d); return; }
+    if (!DK.vale(d)) { toast(T('En un disco van audios y efectos')); return; }
+    if (!canalPorIdx(trackIdx)) { toast(T('Elige antes un tema, el máster o la Escucha')); return; }
+  }
   if (d && d.k === 'canal') { pcanSoltar(d, trackIdx); return; }      // PRESETS DE CANAL
   /* `pos` es la posición dentro de la cadena, y sólo la trae quien la sabe: se
      suelta DENTRO de la vista Dispositivos, entre dos paneles. Soltando sobre una
@@ -303,7 +308,7 @@ async function dropPayload(d, trackIdx, beat, pos, varias) {
       const r = P.returns[-10 - trackIdx];
       if (!r) return;
       const dv = crear({ t: r, chain: r.chain }); if (!dv) return;
-      H.push(); meter(r.chain, dv); E.rehacerCadenas(); renderAll(); verDispositivoNuevo(trackIdx, dv); toast(`${rot(DEVICES)} → ${r.name}`); return;
+      H.push(); meter(r.chain, dv); E.rehacerCadenas(); renderAll(); verDispositivoNuevo(trackIdx, dv); toast(`${rot(DEVICES)} → ${r.escucha ? T('Escucha') : r.name}`); return;
     }
     const t = P.tracks[trackIdx] || P.tracks[V.selTrack] || P.tracks[0];
     if (!t) return;

@@ -1,6 +1,6 @@
 /* ============================ MEZCLADOR ============================ */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { enElCuerpo, saltarDeZona, idxDeLista, devLlevar, devDianaEn, devDianaPos, devDianaMarca, devRow, applyMeterColors, nombreDestino, ponerSalidaFisica, itemsSalida, grupoNuevoCon, itemsColor, renombrarTira, pistaSinAudio, mixStrip, mixNodos, mixSincronizarRaiz, renderMixer });
+Object.assign(globalThis, { pistasConAudio, enElCuerpo, saltarDeZona, canalPorIdx, idxDeLista, devLlevar, devDianaEn, devDianaPos, devDianaMarca, devRow, applyMeterColors, nombreDestino, ponerSalidaFisica, itemsSalida, grupoNuevoCon, itemsColor, renombrarTira, pistaSinAudio, mixNodos, mixSincronizarRaiz, renderMixer });
 Object.defineProperties(globalThis, { ZONAS: { get: () => ZONAS, enumerable: true, configurable: true }, ENFOCABLE: { get: () => ENFOCABLE, enumerable: true, configurable: true }, DEV_ARRASTRE: { get: () => DEV_ARRASTRE, set: v => { DEV_ARRASTRE = v; }, enumerable: true, configurable: true }, MTR_TOP: { get: () => MTR_TOP, enumerable: true, configurable: true }, MTR_BOT: { get: () => MTR_BOT, enumerable: true, configurable: true }, meterNorm: { get: () => meterNorm, set: v => { meterNorm = v; }, enumerable: true, configurable: true }, MTR_TICKS: { get: () => MTR_TICKS, enumerable: true, configurable: true }, MTR_TICKS_MAY: { get: () => MTR_TICKS_MAY, enumerable: true, configurable: true }, meterDb: { get: () => meterDb, set: v => { meterDb = v; }, enumerable: true, configurable: true }, MTR_GREEN: { get: () => MTR_GREEN, enumerable: true, configurable: true }, MTR_RED: { get: () => MTR_RED, enumerable: true, configurable: true }, MIX_NOMBRE_ULT: { get: () => MIX_NOMBRE_ULT, set: v => { MIX_NOMBRE_ULT = v; }, enumerable: true, configurable: true } });
 /* ---------- navegación por teclado ----------
    `enElCuerpo()` distingue «no hay nada enfocado» de «el foco está en un
@@ -192,7 +192,9 @@ function devDianaMarca(dn, y, dv) {
     dn.fila.classList.toggle('below', y > r.top + r.height / 2);
   }
 }
-function devRow(dv, di, chain, onOpen) {
+/* `onOpen` abre su ventana (VENTANAS DE EFECTO), con un clic en cualquier sitio
+   de la ficha menos el piloto y la ✕; `filas()`, lo primero de su menú. */
+function devRow(dv, di, chain, onOpen, filas) {
   /* El nombre, el de `nomDev()`: un plugin sale con el suyo (PitchNet,
      Console 1) y no como «Plugin»; si no cabe, `.nm3` lo recorta con elipsis. */
   const nombre = nomDev(dv, DEVICES[dv.type] || INSTS[dv.type] || MIDIFX[dv.type] || { n: dv.type });
@@ -201,9 +203,10 @@ function devRow(dv, di, chain, onOpen) {
      audio— en la misma caja, así que el color no puede venir de arriba. */
   const d = el('div', 'dev fam-' + familiaDev(dv.type) + (dv.on ? '' : ' off'),
     `<span class="pw"></span>${iconoDev(dv.type)}<span class="nm3">${escHtml(nombre)}</span><span class="x">✕</span>`);
-  d.dataset.dev = dv.id;
+  d.dataset.dev = dv.id; d._dev = dv;
+  d.classList.toggle('abierta', DK.vent.abierta(dv));
   d.title = `${nombre} — ${T(dv.on ? 'activo' : 'puenteado')}\n` +
-    T('Clic en el piloto: activar o puentear\nClic en el nombre: editar\n') +
+    T('Clic: abrir su ventana\nClic en el piloto: activar o puentear\n') +
     T('Arrastra: cambiar el orden o llevarlo a otro canal (⌥: copiar)\nClic derecho: más opciones');
 
   const esMfx = !!MIDIFX[dv.type];
@@ -218,7 +221,8 @@ function devRow(dv, di, chain, onOpen) {
     else if (!E.setDeviceOn(dv, !dv.on)) E.rebuild();
     d.classList.toggle('off', !dv.on);
     d.title = d.title.replace(/— (activo|puenteado|on|bypassed)/, '— ' + T(dv.on ? 'activo' : 'puenteado'));
-    if (V.pane === 'ch') renderChain();
+    if (V.pane === 'ch' || DK.vent.hay()) renderChain();
+    if (DUSK) invalidar('lanes');
   };
   const mover = paso => {
     const to = di + paso;
@@ -235,15 +239,13 @@ function devRow(dv, di, chain, onOpen) {
 
   d.querySelector('.pw').onclick = e => { e.stopPropagation(); toggle(); };
   d.querySelector('.x').onclick = e => { e.stopPropagation(); borrar(); };
-  d.querySelector('.nm3').onclick = e => { e.stopPropagation(); onOpen(); };
-  d.onclick = e => { if (e.shiftKey) toggle(); };
-  d.ondblclick = onOpen;
+  d.onclick = e => { if (e.shiftKey) toggle(); else onOpen(d); };
 
   d.oncontextmenu = e => {
     e.preventDefault(); e.stopPropagation();
     menu(e, [
       [dv.on ? 'Puentear' : 'Activar', toggle],
-      ['Editar parámetros', onOpen],
+      ...filas(),
       '-',
       ['Mover arriba', () => mover(-1)],
       ['Mover abajo', () => mover(1)],
@@ -539,6 +541,11 @@ function renombrarTira(nm, t) {
 function pistaSinAudio(t) {
   return !!t && t.type === 'midi' && !t.daux && !t.inst && !(t.chain && t.chain.length);
 }
+/* Las pistas que son un canal de mezcla (23-dic-2026, Lord Labsubs: «Si es sólo
+   una pista MIDI no hay audio que mezclar»): las que recorren TouchDAWn, la
+   Console 1 Fader y la Mackie Control. En cuanto se le pone un instrumento o un
+   efecto, la pista entra en su sitio. */
+function pistasConAudio() { return (P.tracks || []).filter(t => !pistaSinAudio(t)); }
 function mixStrip(t, kind) {
   const isTrk = kind === 'trk', isMst = kind === 'mst', isRet = kind === 'ret';
   const sinAudio = isTrk && pistaSinAudio(t);
@@ -558,15 +565,11 @@ function mixStrip(t, kind) {
   if (!isMst && t.color) { s.classList.add('tinta'); s.style.setProperty('--pc', colPista(t.color)); }
   if (isTrk) s.dataset.tid = t.id;    // para que el Tab del renombrado encuentre la tira de al lado
   s.addEventListener('mousedown', e => {
-    /* La cifra de pico entra en las exclusiones, y no es cosmético: pulsar la
-       tira llama a selectChannel(), que llama a renderMixer() SIN comprobar si
-       el canal ya estaba seleccionado, y eso reconstruye la tira entera. El
-       elemento sobre el que se pulsó deja de existir entre el mousedown y el
-       mouseup, así que el navegador no llega a emitir ni `click` ni `dblclick`:
-       el reinicio del pico no funcionaba, ni con uno ni con dos, y no se notaba
-       porque la cifra caía sola a 21 dB/s y parecía que se hubiera reiniciado.
-       Al dejar de caer, el fallo salió a la luz. */
-    if (e.target.closest('input,button,.knob,.dev,.rst,.pk')) return;
+    /* Pulsar la tira llama a selectChannel(), que puede reconstruirla entera:
+       el elemento pulsado deja de existir entre el mousedown y el mouseup y el
+       navegador no emite ni `click` ni `dblclick`. Por eso lo que se pulsa
+       dentro va en las exclusiones. */
+    if (e.target.closest('input,button,.knob,.dev,.rst')) return;
     if (gestoMenu(e)) { if (!(isTrk && enSeleccionVarias(t))) pick(); return; }
     /* DOBLE CLIC EN EL NOMBRE: renombrar. No puede ser un `dblclick`: el
        primer clic selecciona, y seleccionar reconstruye la tira —ver arriba—,
@@ -614,30 +617,31 @@ function mixStrip(t, kind) {
      de saber que estaban ahí sin abrir el panel. */
   const chain = el('div', 'chain');
   const abrir = () => { pick(); plegarDetalle(false); showDetail('ch'); };
+  /* Un clic abre su ventana (VENTANAS DE EFECTO). El sitio, antes de `pick()`. */
+  const ventana = (dv, f) => { const j = DK.vent.junto(f); pick(); DK.vent.abrir(dv, j); };
+  const fila = (dv, di, l) => { const f = devRow(dv, di, l, () => ventana(dv, f), () => DK.vent.filas(dv, () => ventana(dv, f))); return f; };
   if (isTrk && t.type === 'midi') {
     const mfx = t.midiChain || (t.midiChain = []);
-    mfx.forEach((dv, di) => chain.appendChild(devRow(dv, di, mfx, abrir)));
+    mfx.forEach((dv, di) => chain.appendChild(fila(dv, di, mfx)));
     // Una pista MIDI puede estar sin instrumento: es como nace.
     const meta = t.inst && INSTS[t.inst.type];
     const nmi = meta ? nomDev(t.inst, meta) : '';
     const di = el('div', 'dev fam-' + (meta ? familiaDev(t.inst.type) : 'inst') + (meta ? '' : ' vacio'),
       `<span class="pw"></span>${meta ? iconoDev(t.inst.type) : ''}<span class="nm3">${meta ? escHtml(nmi) : T('+ INSTRUMENTO')}</span>`);
-    di.title = meta ? nmi + T(' — instrumento de la pista')
+    di.title = meta ? nmi + T(' — instrumento de la pista') + '\n' + T('Clic: abrir su ventana')
       : 'Sin instrumento: arrastra uno desde el navegador o elígelo en la cadena';
     di.style.cursor = 'pointer';
-    di.onclick = abrir;
+    di.onclick = meta ? () => ventana(t.inst, di) : abrir;
+    if (meta) {
+      di._dev = t.inst; di.classList.toggle('abierta', DK.vent.abierta(t.inst));
+      di.oncontextmenu = e => { e.preventDefault(); e.stopPropagation(); menu(e, DK.vent.filas(t.inst, () => ventana(t.inst, di))); };
+    }
     chain.appendChild(di);
   }
   const list = isMst ? P.master.chain : t.chain;
-  /* Pedir un dispositivo desde la tira DESPLIEGA el panel si estaba plegado.
-     El manejador de doble clic ya existía —`devRow` lo engancha— pero llamaba
-     a `showDetail()` a secas, que cambia de pestaña por debajo y no despliega:
-     con el panel plegado, hacer doble clic sobre un efecto no producía ningún
-     efecto visible. Es la misma familia de fallo que el doble clic del piano
-     roll y el reinicio del pico: el código estaba y no se llegaba a él.
-     `plegarDetalle()` documenta que sólo despliegan las peticiones expresas;
-     ésta lo es, así que se suma a la lista. */
-  list.forEach((dv, di) => chain.appendChild(devRow(dv, di, list, abrir)));
+  /* «Verlo en Dispositivos» DESPLIEGA el panel si estaba plegado
+     (`verDispositivoNuevo`): es una petición expresa, como dice `plegarDetalle()`. */
+  list.forEach((dv, di) => chain.appendChild(fila(dv, di, list)));
   if (!list.length && !(isTrk && t.type === 'midi')) {
     const g = el('div', 'ghost'); g.style.height = '100%'; g.textContent = T('SIN EFECTOS');
     chain.appendChild(g);
@@ -762,7 +766,7 @@ function mixStrip(t, kind) {
     s.appendChild(ob);
   }
 
-  // --- fader, medidor y lectura de pico ---
+  // --- fader y medidor ---
   const fz = el('div', 'fz');
   const fd = el('input'); fd.type = 'range'; fd.className = 'vfader';
   // el recorrido va en unidades de la escala del medidor, no en dB lineales
@@ -774,8 +778,6 @@ function mixStrip(t, kind) {
     '<span class="c"><i style="height:100%"></i></span><span class="c"><i style="height:100%"></i></span>' +
     '<div class="z"></div><div class="hold"></div>');
   meter.querySelector('.z').style.bottom = (meterNorm(0) * 100) + '%';
-  const pk = el('div', 'pk', '-∞');
-  pk.title = T('Pico máximo alcanzado · doble clic para reiniciarlo');
   /* la escala del medidor, en la propia tira: ver el comentario de `.mtks` */
   const tks = el('div', 'mtks');
   MTR_TICKS.forEach(db => {
@@ -788,7 +790,7 @@ function mixStrip(t, kind) {
   fz.append(faderCaja(fd), meter, tks);   // la caja: ver ESTILO DE FADERS
   if (sinAudio) s.title = T('Pista MIDI sin instrumento: no suena, así que no tiene fader ni envíos. Pon un instrumento o un efecto y aparecen.');
   if (!isMst) { const mk = el('div', 'vcaef'); mk.style.display = 'none'; tks.appendChild(mk); t._vcaMarca = mk; vcaMarca(t); }
-  s.append(fz, pk);
+  s.appendChild(fz);
 
   // --- paneo, silencio y solo ---
   const bot = el('div', 'bot');
@@ -861,25 +863,6 @@ function mixStrip(t, kind) {
   const vcols = meter.querySelectorAll('i');
   t._vmeterL = vcols[0]; t._vmeterR = vcols[1];
   t._vhold = meter.querySelector('.hold');
-  t._pkTx = pk;
-  /* DOBLE clic, no clic. La cifra está pegada al panorámico y se pulsa sin
-     querer al andar por la tira; con un solo clic bastaba un roce para perder
-     el máximo de una pasada entera, que es justo lo que se guardaba para
-     mirarlo. Reinicia las dos: la rayita y el máximo.
-
-     `ondblclick` a secas vale aquí, pero por menos razones de las que parecía:
-     la cifra no se arrastra, así que nadie captura el puntero —ése era el
-     problema del lienzo del piano roll— PERO había un segundo camino para
-     perder el evento, y éste sí estaba activo: pulsar la tira la reconstruía
-     entera y el elemento desaparecía entre el mousedown y el mouseup. Por eso
-     `.pk` está en las exclusiones del mousedown de la tira. Sin esa línea, esto
-     no funciona por mucho `ondblclick` que se le ponga.
-
-     La regla general que sale de las dos veces: un manejador de clic sobre algo
-     que el navegador puede destruir a mitad del gesto —por captura de puntero o
-     por repintado— no se ejecuta nunca. Antes de escribir un `ondblclick`, mirar
-     qué pasa con el nodo entre los dos clics. */
-  pk.ondblclick = () => { t._pk = -99; t._pkMax = -99; pk.textContent = '-∞'; pk.classList.remove('over'); };
   return s;
 }
 

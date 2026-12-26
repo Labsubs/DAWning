@@ -6,7 +6,7 @@
    de la ventana sin forma de alcanzarlo — el Mezclador, el primero.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { vistaFuera, vistaSiguiente, irA, plDev, plantillaAbrir, plantillaFabrica, plantillasLeer, plantillaDeProyecto, plantillaGuardarDialogo, plantillasMenu });
+Object.assign(globalThis, { vistaSiguiente, irA, plDev, plantillaAbrir, plantillaFabrica, plantillasLeer, plantillaDeProyecto, plantillaGuardarDialogo, plantillasMenu });
 Object.defineProperties(globalThis, { VISTAS: { get: () => VISTAS, enumerable: true, configurable: true }, PLANTILLA_EXT: { get: () => PLANTILLA_EXT, enumerable: true, configurable: true }, PLT: { get: () => PLT, enumerable: true, configurable: true }, plN: { get: () => plN, enumerable: true, configurable: true }, PLANTILLAS: { get: () => PLANTILLAS, enumerable: true, configurable: true } });
 /* Las tres vistas, en el orden en que están en la barra: Tab las recorre así. */
 const VISTAS = ['arr', 'ses', 'mix'];

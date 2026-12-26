@@ -5,8 +5,8 @@
    que el fader, así que la línea coincide con lo que se ve en el mezclador.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { construirCarrilAuto, nuevaPistaAudio, nuevaPistaMidi, nuevaPistaGrupo, nuevaPistaRetorno, autoBorrar, autoMenuCarril, autoMoverPoner, autoMoverTramos, autoTrasMover, attachClip, cerrarSub, llenarMenu, menuBajo, menuBajoBoton, cerrarMenus });
-Object.defineProperties(globalThis, { aplicaAuto: { get: () => aplicaAuto, set: v => { aplicaAuto = v; }, enumerable: true, configurable: true }, AUTO_DBL: { get: () => AUTO_DBL, set: v => { AUTO_DBL = v; }, enumerable: true, configurable: true }, autoConPuntos: { get: () => autoConPuntos, enumerable: true, configurable: true }, AUTO_MOVER: { get: () => AUTO_MOVER, set: v => { AUTO_MOVER = v; }, enumerable: true, configurable: true }, MENU_DOC: { get: () => MENU_DOC, set: v => { MENU_DOC = v; }, enumerable: true, configurable: true }, ctxDe: { get: () => ctxDe, set: v => { ctxDe = v; }, enumerable: true, configurable: true }, docDe: { get: () => docDe, enumerable: true, configurable: true }, menu: { get: () => menu, set: v => { menu = v; }, enumerable: true, configurable: true }, MENU_ABIERTO: { get: () => MENU_ABIERTO, set: v => { MENU_ABIERTO = v; }, enumerable: true, configurable: true }, TECLA_T: { get: () => TECLA_T, set: v => { TECLA_T = v; }, enumerable: true, configurable: true }, PUNTERO_T: { get: () => PUNTERO_T, set: v => { PUNTERO_T = v; }, enumerable: true, configurable: true }, MENU_VUELTA: { get: () => MENU_VUELTA, set: v => { MENU_VUELTA = v; }, enumerable: true, configurable: true } });
+Object.assign(globalThis, { construirCarrilAuto, nuevaPistaAudio, nuevaPistaMidi, nuevaPistaGrupo, nuevaPistaRetorno, autoBorrar, autoMoverPoner, autoMoverTramos, attachClip, cerrarSub, llenarMenu, menuBajo, menuBajoBoton, cerrarMenus });
+Object.defineProperties(globalThis, { aplicaAuto: { get: () => aplicaAuto, set: v => { aplicaAuto = v; }, enumerable: true, configurable: true }, autoConPuntos: { get: () => autoConPuntos, enumerable: true, configurable: true }, AUTO_MOVER: { get: () => AUTO_MOVER, set: v => { AUTO_MOVER = v; }, enumerable: true, configurable: true }, MENU_DOC: { get: () => MENU_DOC, set: v => { MENU_DOC = v; }, enumerable: true, configurable: true }, ctxDe: { get: () => ctxDe, set: v => { ctxDe = v; }, enumerable: true, configurable: true }, docDe: { get: () => docDe, enumerable: true, configurable: true }, menu: { get: () => menu, set: v => { menu = v; }, enumerable: true, configurable: true }, MENU_ABIERTO: { get: () => MENU_ABIERTO, set: v => { MENU_ABIERTO = v; }, enumerable: true, configurable: true }, TECLA_T: { get: () => TECLA_T, set: v => { TECLA_T = v; }, enumerable: true, configurable: true }, PUNTERO_T: { get: () => PUNTERO_T, set: v => { PUNTERO_T = v; }, enumerable: true, configurable: true }, MENU_VUELTA: { get: () => MENU_VUELTA, set: v => { MENU_VUELTA = v; }, enumerable: true, configurable: true } });
 function construirCarrilAuto(t, ti, top, W) {
   const def = autoLane(t, t.autoView) || autoLanes(t)[0];
   // el rótulo del carril lleva el color de la familia, igual que el selector
@@ -393,7 +393,7 @@ function attachClip(d, t, c, ti) {
       d._fdUlt = { k, t: ahora, x: e.clientX, y: e.clientY };
       if (u && u.k === k && ahora - u.t < 420 && Math.abs(e.clientX - u.x) < 8 && Math.abs(e.clientY - u.y) < 8) {
         d._fdUlt = null; e.stopPropagation(); e.preventDefault();
-        if (c[k] > 0) { H.push(); c[k] = 0; delete c[k + 'A']; clipsTocados([c.id], [t]); }
+        if (c[k] > 0) { H.push(); c[k] = 0; delete c[k + 'A']; if (!CRUCES.de(t, c, k)) CRUCES.escribe(c, k, 0); clipsTocados([c.id], [t]); }
         return;
       }
     }

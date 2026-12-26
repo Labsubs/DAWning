@@ -62,7 +62,7 @@ python3 "$CARPETA/_mac/reparto/fusibles.py" "$DEST" --fundir >/dev/null && echo 
   || { echo "MAL: no se han podido apagar los fusibles de Electron"; exit 1; }
 rm -f "$DEST/resources/default_app.asar"
 A="$DEST/resources/app"; mkdir -p "$A/motor"
-cp "$AQUI/app/main.js" "$AQUI/app/preload.js" "$AQUI/app/pdgui.js" "$AQUI/app/plataforma.js" "$AQUI/app/package.json" "$A/"
+cp "$AQUI/app/main.js" "$AQUI/app/preload.js" "$AQUI/app/pdgui.js" "$AQUI/app/plataforma.js" "$AQUI/app/dusking.png" "$AQUI/app/package.json" "$A/"
 cp "$CARPETA/_parches/app/servidor.py" "$CARPETA/_parches/app/entradas.py" "$A/"
 cp "$AQUI"/motor/*.js "$A/motor/"; rm -f "$A/motor/prueba-addon.js"
 cp "$AQUI/motor/motor1.node" "$A/motor/"

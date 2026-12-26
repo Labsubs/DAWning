@@ -21,6 +21,7 @@ src/estilo/acordeon-de-secciones.css
 src/estilo/capa-de-diseno.css
 src/estilo/el-relieve-del-workbench.css
 src/estilo/barras-redondeadas.css
+src/estilo/dusking.css
 
 src/costuras/cierra-estilo.html
 
@@ -29,6 +30,7 @@ src/cuerpo.html
 src/costuras/abre-wk.html
 # LO COMÚN (14-dic-2026): las mismas partes que en el bloque de la página, aquí
 # al principio del worklet. Una sola fuente: se editan en src/comun/, nunca en dawning.html.
+src/comun/compartido.js
 src/comun/surgeon-fmdrums-y-peakdrums.js
 src/comun/spsdrums.js
 src/comun/otter-deess-y-transit.js
@@ -48,6 +50,7 @@ src/worklet/el-previo-de-la-entrada.js
 src/worklet/audio-pan.js
 src/worklet/cadenas.js
 src/worklet/desphas.js
+src/worklet/eco-de-dalai.js
 src/worklet/mycrush.js
 src/worklet/ws01-w.js
 src/worklet/glitcheler.js
@@ -119,6 +122,8 @@ datos/binarios/obi-wasm-b64.js
 src/worklet/obi.js
 datos/binarios/borg-wasm-b64.js
 src/worklet/borg.js
+datos/binarios/mty-wasm-b64.js
+src/worklet/morty.js
 src/worklet/padsoniq.js
 src/worklet/modulor.js
 src/worklet/roise.js
@@ -194,6 +199,7 @@ src/motor-web/salida.js
 
 src/costuras/abre-comun.html
 src/modelo/los-errores-que-se-callan.js
+src/comun/compartido.js
 src/comun/surgeon-fmdrums-y-peakdrums.js
 src/comun/spsdrums.js
 src/modelo/spsdrums-pagina.js
@@ -270,6 +276,7 @@ src/modelo/retrochips-2.js
 src/modelo/cz-top.js
 src/modelo/oktowallet.js
 src/modelo/borg.js
+src/modelo/morty.js
 src/modelo/padsoniq.js
 src/modelo/efectos-midi.js
 src/modelo/midi-monitor.js
@@ -286,11 +293,17 @@ src/modelo/racks-las-macros-de-la-cadena.js
 src/modelo/racks-la-cadena-de-instrumentos.js
 src/modelo/racks-la-cadena-midi-de-cada-rama.js
 src/modelo/proyecto.js
+src/modelo/dusking.js
+src/modelo/dusking-la-automatizacion-por-dentro.js
+src/modelo/dusking-la-escucha.js
+src/modelo/dusking-la-medida.js
 src/modelo/expresion-por-nota.js
 src/modelo/congelar.js
 src/modelo/retardo-de-pista.js
 src/modelo/motor.js
 src/modelo/codificacion-por-trozos.js
+src/modelo/los-datos-dentro-del-archivo.js
+src/modelo/dusking-el-codificador.js
 
 src/costuras/abre-interfaz.html
 src/interfaz/idioma.js
@@ -336,6 +349,8 @@ src/interfaz/bishop-presets.js
 src/interfaz/obi.js
 datos/presets/obi-fab.js
 src/interfaz/obi-2.js
+datos/presets/mty-fab.js
+src/interfaz/morty.js
 src/interfaz/padsoniq.js
 src/interfaz/las-salidas-de-mas-de-un-plugin-de.js
 src/interfaz/ara.js
@@ -343,6 +358,7 @@ src/interfaz/navegador.js
 src/interfaz/favoritos-y-etiquetas-del-navegador.js
 src/interfaz/decodificacion-de-audio.js
 src/interfaz/arrangement.js
+src/interfaz/fundidos-cruzados.js
 src/interfaz/tamano-maximo-de-lienzo.js
 src/interfaz/carril-de-tomas.js
 src/interfaz/carril-de-automatizacion-en-el-arreglo.js
@@ -351,6 +367,7 @@ src/interfaz/congelar-y-aplanar.js
 src/interfaz/consolidar.js
 src/interfaz/separar-stems.js
 src/interfaz/separar-baterias.js
+src/interfaz/tempo-por-pulsos.js
 src/interfaz/editar-varias-pistas-a-la-vez.js
 src/interfaz/edicion.js
 src/interfaz/estilo-de-faders.js
@@ -367,6 +384,9 @@ src/interfaz/labstrip.js
 src/interfaz/panel-horizontal-generico.js
 src/interfaz/loudix.js
 src/interfaz/rta.js
+src/interfaz/el-analizador.js
+src/interfaz/spektra.js
+src/interfaz/el-vectorscopio.js
 src/interfaz/panel-de-beatcells.js
 src/interfaz/panel-de-reichstep.js
 src/interfaz/panel-de-auralbeats.js
@@ -407,6 +427,7 @@ src/interfaz/brigadier.js
 src/interfaz/cloudverb.js
 src/interfaz/pd.js
 src/interfaz/eqres.js
+src/interfaz/espectro-por-bandas.js
 src/interfaz/granulizer.js
 src/interfaz/reloj-del-planificador.js
 src/interfaz/el-grabador-nativo.js
@@ -465,6 +486,7 @@ datos/guia/guia-es-15-mod.js
 datos/guia/guia-es-16-gen.js
 datos/guia/guia-es-17-racks.js
 datos/guia/guia-es-18-ana.js
+datos/guia/guia-es-19-dusking.js
 datos/guia/guia-es-fin.js
 datos/guia/guia-en.js
 datos/guia/guia-en-01-inicio-arreglo-audio.js
@@ -474,6 +496,7 @@ datos/guia/guia-en-04-mod-fx-otros.js
 datos/guia/guia-en-05-fx-ana-gen.js
 datos/guia/guia-en-06-ana-drum-inst.js
 datos/guia/guia-en-07-drum-inst-arreglo.js
+datos/guia/guia-en-08-dusking.js
 # entre sus marcas lo rehace _parches/catalan/integrar.py
 datos/guia/guia-ca.js
 datos/guia/guia-ca-01-primers-arranjament-editor.js
@@ -484,6 +507,7 @@ datos/guia/guia-ca-05-dispositius-sintetitzado.js
 datos/guia/guia-ca-06-sintetitzado-efectes.js
 datos/guia/guia-ca-07-efectes.js
 datos/guia/guia-ca-08-efectes-notes-la.js
+datos/guia/guia-ca-09-dusking.js
 datos/guia/guia-touchdawn.js
 src/interfaz/guia-visor.js
 src/interfaz/teclas-fuera-del-mac.js
@@ -509,10 +533,33 @@ src/interfaz/los-menus-de-la-barra-como-el-navegador.js
 src/interfaz/repintado-por-invalidacion.js
 src/interfaz/mezclador-en-su-propia-ventana.js
 src/interfaz/el-lanzador-en-su-propia-ventana.js
+src/interfaz/dusking.js
+src/interfaz/dusking-la-lista-de-temas.js
+src/interfaz/dusking-la-linea-de-tiempo.js
+src/interfaz/dusking-la-automatizacion.js
+src/interfaz/ventanas-de-efecto.js
+src/interfaz/dusking-los-efectos.js
+src/interfaz/dusking-el-espectro.js
+src/interfaz/dusking-el-nivel.js
+src/interfaz/dusking-los-medidores.js
+src/interfaz/dusking-la-sonoridad.js
+src/interfaz/dusking-los-discos-en-el-disco.js
+src/interfaz/dusking-el-taller.js
+src/interfaz/dusking-ida-y-vuelta.js
+src/interfaz/dusking-enviar.js
+src/interfaz/dusking-los-datos-del-disco.js
+src/interfaz/dusking-publicar.js
+src/interfaz/dusking-el-informe.js
+src/interfaz/dusking-en-touchdawn.js
+src/interfaz/dusking-los-textos.js
 src/interfaz/red-de-seguridad-contra-la-perdida-de.js
 src/interfaz/vigia.js
 # el sello del montaje (commit y fecha): lo escribe montar.sh en cada montaje; no se edita ni va en git
 datos/generado/sello.js
 src/interfaz/acerca.js
+
+# el aviso de navegador no compatible, en su propio <script>: tiene que correr aunque el de arriba no se entienda
+src/costuras/abre-navegador.html
+src/interfaz/navegador-no-compatible.js
 
 src/costuras/cierre.html

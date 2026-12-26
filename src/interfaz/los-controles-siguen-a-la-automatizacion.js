@@ -30,7 +30,6 @@
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
 Object.assign(globalThis, { autoVerRegistrar, autoVerEscalon, autoVerOyentes, autoVerUnaVez, autoVerPasar, rotuloOpcion, makeKnob });
-Object.defineProperties(globalThis, { autoTienePuntos: { get: () => autoTienePuntos, enumerable: true, configurable: true }, AUTO_MANO: { get: () => AUTO_MANO, set: v => { AUTO_MANO = v; }, enumerable: true, configurable: true }, autoVerAgarrado: { get: () => autoVerAgarrado, enumerable: true, configurable: true } });
 /* `asa`: otro elemento que también lo mueve —la cifra del envío, que se
    arrastra— y que cuenta como agarrarlo. */
 function autoVerRegistrar(elem, dest, ver, asa) {

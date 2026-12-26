@@ -13,6 +13,7 @@ DAWning as a whole is distributed under the **GNU GPL, version 3** ([LICENSE](LI
 | Erica Synths LXR engine | GPL-3.0-only, with the additional terms in `_fuentes/lxr-wasm/NOTICE-LXR.md` | inside, `_fuentes/lxr-wasm` |
 | ZynAddSubFX PADsynth | GPL-2.0-or-later | ported, Padsoniq |
 | setBfree | GPL-2.0-or-later | inside, `_fuentes/borg-wasm` |
+| Matrix 6000 (Conte Audio Lab), its first hundred sounds, and the CEM3396 model from Retromulator (discoDSP) by way of MTRX-1K | GPL-3.0 | inside, `_fuentes/morty-wasm` |
 | OB-Xf (Surge Synth Team), sst-basic-blocks | GPL-3.0-or-later | inside, `_fuentes/obi-wasm` |
 | SIMDe, sst-cpputils | MIT | inside, `_fuentes/obi-wasm` |
 | OB-Xf factory patches | CC0 | inside |
@@ -41,7 +42,7 @@ DAWning as a whole is distributed under the **GNU GPL, version 3** ([LICENSE](LI
 | superduper-dsp | MIT | ported, EQRes |
 | elektron-firmware-tool | MIT | ported decompressor |
 | Jester Dyne cabinet IRs | CC0 | inside, `_fuentes/vamp` |
-| HTDemucs, DrumSep, ONNX Runtime Web, Stable Audio 3, tokenizers.js | various (see below) | **downloaded when used**, not inside |
+| HTDemucs, DrumSep, Beat This!, ONNX Runtime Web, Stable Audio 3, tokenizers.js | various (see below) | **downloaded when used**, not inside |
 | DawVert, Ableton Link, aalink, Underfit, MLX, uv | various (see below) | installed by optional helpers, not inside |
 
 Factory content that comes from other people (the Erica Synths LXR-02 kits, the Casio CZ factory tones as collected by Melodee, the Dexed and SynprezFM banks, the setBfree registrations) is listed below with its source; what each source says about its licence is in [Factory banks and their licences](#factory-banks-and-their-licences).
@@ -83,6 +84,8 @@ Because it carries that code, **the whole of DAWning is distributed under the GP
 **Nasca Octavian Paul and the ZynAddSubFX authors** — ZynAddSubFX, GPL-2.0 or later. **Padsoniq** is Nasca Octavian Paul's **PADsynth** algorithm, ported to JavaScript from ZynAddSubFX's `PADnoteParameters.cpp` and `PADnote.cpp`: each harmonic's profile, the bandwidth that grows with frequency, harmonic positions, the spectrum with its random phases and one IFFT per table, the tables per octave, and the way they are played (the nearest table, a random starting point, cubic interpolation and the right channel half a table ahead). The starting harmonics, the IFFT, the voices, filter, envelopes, matrix, factory sounds and sleeping are DAWning's.
 
 **Fredrik Kilander, Robin Gareus, Ken Restivo and Will Panther** — setBfree, GPL-2.0 or later. The engine of **Borg** is setBfree's, **compiled** to WebAssembly and embedded in the file with its licence notice beside it (its source, in `_fuentes/borg-wasm/`): the tonewheels with their crosstalk, the manuals and their drawbars, percussion, the scanner vibrato and chorus, the preamp with its overdrive, the reverb and the rotary speaker, untouched except for two speaker calculations that give the same result bit for bit. The 37 setBfree **registrations** are the ones in its program file, by its authors; the other 92, the panel, .pgm handling, the matrix, registration levelling and sleeping are DAWning's.
+
+**Conte Audio Lab — Matrix 6000**, GPL-3.0 licence. The engine of **Morty** is Matrix 6000's, **compiled** to WebAssembly and embedded in the file with its licence notice beside it (its source, in `_fuentes/morty-wasm/`): the program that serves the six voices in turn, the envelopes, LFOs, ramps, tracking and matrix, the board that converts its voltages, and the **one hundred factory sounds**. The voice is the CEM3396 chip model from **Retromulator**, by **discoDSP** (George Reales), by way of **MTRX-1K**, by **GPR Music Project**, both GPL-3.0. The twelve voices, voice stealing, tempo-synced LFOs, per-note expression, stereo, the panel, .syx handling, sound levelling and sleeping are DAWning's. Oberheim and Matrix are names of their owners and only say what is imitated.
 
 **Vadim Filatov and the OB-Xd and OB-Xf authors** (Surge Synth Team), GPL-3.0 or later. The engine of **Obi** is OB-Xf's, **compiled** to WebAssembly and embedded in the file with its licence notice beside it (its source, in `_fuentes/obi-wasm/`): the voices, oscillators, filters, envelopes and LFOs, untouched. The **factory patches** are the ones OB-Xf ships, public domain (CC0), by their authors: Aleksey Zhehanov, Saif Sameer, Black Sided Sun, Ocean Swift, Jacky Ligon, 0.5°, Fedir Tkachov, Artur Rembe, Vincent Zauhar, Pebblestream, John Valentine, Den Rize and EvilDragon. OB-Xd bank reading follows its importer's arithmetic. It is built with **SIMDe** (Evan Nemerson and others, MIT) and with Surge Synth Team's **sst-basic-blocks** (GPL-3.0) and **sst-cpputils** (MIT). The panel, .fxp handling, per-note expression, patch levelling and sleeping are DAWning's.
 
@@ -127,6 +130,8 @@ With changes, all measured against the machines' published figures and explained
 **Simon Rouard, Francisco Massa and Alexandre Défossez — HTDemucs, by Meta**, MIT licence. **Separate stems** uses their model, the hybrid-transformer Demucs v4, with the weights Meta published; the model is not inside dawning.html: it is downloaded. The ONNX export is by **timcsy — demucs-web**, MIT licence, and from its `processor.js` came what goes around the model and does live here: the input spectrum, the iSTFT of the frequency branch and the split into segments. It is run by **ONNX Runtime Web**, by Microsoft, MIT licence, which is downloaded too.
 
 **inagoy — DrumSep**, MIT licence. **Separate drums** uses their model, a Hybrid Demucs —Meta's Demucs v3, by Alexandre Défossez— trained to split a drum kit into kick, snare, cymbals and toms; the model is not inside dawning.html: it is downloaded. The ONNX export is by **splitzo**, MIT licence; what goes around the model is the same as in Separate stems, and on download DAWning changes the type of four tensors so that ONNX Runtime Web can open it.
+
+**Francesco Foscarin, Jan Schlüter and Gerhard Widmer — Beat This!**, MIT licence, from the Institute of Computational Perception at JKU Linz (ISMIR 2024). **Tempo detection** uses their small model to hear the beats; the model is not inside this file: it is downloaded. The ONNX export is by **jenila-ai**, MIT licence; the spectrogram that feeds it and the working out of the tempo from the beats are written here.
 
 **Rachel Bittner, Juan José Bosch, David Rubinstein, Gabriel Meseguer-Brocal and Sebastian Ewert — Basic Pitch, by Spotify**, Apache 2.0 licence (Copyright 2022 Spotify AB). **AutoMid** uses their model, `nmp.onnx`, which does live inside dawning.html, as is; from their Python code came what goes around it: the windows, the stitching and the step from activations to notes. It is run by ONNX Runtime Web.
 
@@ -316,6 +321,10 @@ Where each thing lives, to read it in its own place. They open in another tab.
 
 - **setBfree** — by Fredrik Kilander, Robin Gareus, Ken Restivo and Will Panther, Borg's engine and its registrations: [github.com/pantherb/setBfree](https://github.com/pantherb/setBfree)
 
+- **Matrix 6000** — by Conte Audio Lab, Morty's engine and its sounds: [github.com/fredconte-code/matrix-6000](https://github.com/fredconte-code/matrix-6000)
+
+- **Retromulator** — by discoDSP, Morty's CEM3396 model: [github.com/reales/retromulator](https://github.com/reales/retromulator)
+
 - **OB-Xf** — by Surge Synth Team, Obi's engine and its patches: [github.com/surge-synthesizer/OB-Xf](https://github.com/surge-synthesizer/OB-Xf)
 
 - **OB-Xd** — by discoDSP, whose banks Obi reads: [github.com/reales/OB-Xd](https://github.com/reales/OB-Xd)
@@ -355,6 +364,8 @@ Where each thing lives, to read it in its own place. They open in another tab.
 - **demucs-web-onnx** — the model Separate stems downloads: [huggingface.co/timcsy/demucs-web-onnx](https://huggingface.co/timcsy/demucs-web-onnx)
 
 - **DrumSep** — by inagoy: [github.com/inagoy/drumsep](https://github.com/inagoy/drumsep) · and in ONNX, the model Separate drums downloads: [huggingface.co/splitzo/drumsep](https://huggingface.co/splitzo/drumsep)
+
+- **Beat This!** — by CPJKU: [github.com/CPJKU/beat_this](https://github.com/CPJKU/beat_this) · and in ONNX, the model tempo detection downloads: [huggingface.co/jenila-ai/beat-this-small0-onnx](https://huggingface.co/jenila-ai/beat-this-small0-onnx)
 
 - **ONNX Runtime** — by Microsoft: [github.com/microsoft/onnxruntime](https://github.com/microsoft/onnxruntime)
 

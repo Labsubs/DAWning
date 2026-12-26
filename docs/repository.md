@@ -4,7 +4,7 @@
 
 `dawning.html` **is** DAWning: HTML, CSS, JavaScript, the AudioWorklet processors and the WebAssembly engines (as base64) all live in it. There is no build step to *run* DAWning: open the file, or reload the page.
 
-To *edit* it, the file is split into parts. `src/orden.txt` lists the 387 parts in order, and `dawning.html` is exactly those parts pasted together byte for byte (`bash montar.sh` does it; there is no transformation of any kind). `dawning.html` stays in the repository, so whoever only wants to use DAWning never needs the parts.
+To *edit* it, the file is split into parts. `src/orden.txt` lists the 516 parts in order, and `dawning.html` is exactly those parts pasted together byte for byte (`bash montar.sh` does it; there is no transformation of any kind). `dawning.html` stays in the repository, so whoever only wants to use DAWning never needs the parts.
 
 - `src/comun/`: code shared by the page and the AudioWorklet. Each of these parts is listed twice in `src/orden.txt` (once in the page, once at the top of the worklet script), so there is a single source for both.
 - `src/worklet/`: the AudioWorklet processors.
@@ -31,6 +31,7 @@ Each `*-wasm` folder holds the sources (or the script that fetches them at a fix
 | `elements-wasm` | Mutable Instruments Elements | Elemental, Modalic |
 | `conv-wasm`, `jup-wasm`, `marps-wasm`, `sg-wasm`, `tpl-wasm` | DAWning's own DSP, in Rust, for speed | convolution in the native engine, Jupiter, Mars and Raids, Surgeon, TapeLab |
 | `lxr-wasm` | Erica Synths LXR-02 engine | LXRDrums |
+| `morty-wasm` | Matrix 6000 | Morty |
 | `obi-wasm` | OB-Xf | Obi |
 | `pd-wasm` | Pure Data, libpd, cyclone, ELSE | PdFX, PdMIDI |
 | `retrochips-wasm` | CRT-4 | Retrochips |

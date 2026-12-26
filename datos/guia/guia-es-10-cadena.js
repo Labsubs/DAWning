@@ -19,6 +19,8 @@
    <h3>Intercambiar un dispositivo por otro</h3>
    <p>El <b>botón derecho sobre el panel</b> trae también <b>Intercambiar por</b>, con los de su misma clase: un efecto por otro efecto, un modulador por otro modulador, y lo mismo con los analizadores, los generadores y los dispositivos MIDI. El que está puesto sale marcado. El nuevo entra <b>en el mismo sitio</b> de la cadena y con sus valores de fábrica; el que se va se lleva sus ajustes, su preset y sus carriles de automatización, como al eliminarlo, y <kbd>⌘Z</kbd> lo devuelve. Lo que es del sitio se queda: la <b>cadena lateral</b>, si el nuevo la tiene, y entre LeFou, ModMax, Stepper y PeakMod las ocho <b>rutas</b>, con su destino, su cantidad y su multiplicador.</p>
    <div class="gnota">Un modulador o un Randomer que movía un mando del que se va se queda con ese destino marcado con ⚠, como al eliminarlo: hay que elegirle otro. El <b>instrumento</b> se cambia con <b>Cambiar de instrumento</b>, en el mismo menú.</div>
+   <h3>Sacarlo a su ventana</h3>
+   <p>El <b>botón derecho sobre el panel</b> ▸ <b>Abrir su ventana</b> lo saca a una ventana flotante, o abre la del propio plugin. Mientras está fuera, aquí queda su sitio, con <b>Traerlo aquí</b>. Es la misma que abre un clic en su ficha del mezclador (ver <b>El mezclador</b>).</p>
    <h3>Recorrer la pestaña</h3>
    <p>Los instrumentos grandes —Raids, Surgeon, Drammar— y el Stripe son <b>más anchos que la ventana</b>, y no pasa nada: la tira se desplaza en horizontal. La <b>rueda del ratón</b> la recorre directamente, sin tener que pulsar nada; sobre un potenciómetro la rueda sigue siendo del mando, que es lo que se espera. <kbd>⇧</kbd>+rueda también vale, porque lo hace el propio navegador.</p>
    <h3>La cabecera de un panel</h3>

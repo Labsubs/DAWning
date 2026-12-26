@@ -9,6 +9,9 @@
    Sincronizado y nada mas, a proposito: un secuenciador de pasos es ritmico
    por naturaleza, y un mando de hercios seria un control mas para una
    posibilidad rara. */
+(() => { // ── nombres propios (21-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
+Object.assign(globalThis, { mmValor, mmRandom, mmParams, stValor, stRandom, stParams, modRutasN, koAplicar, koValorOffline, koParams });
+Object.defineProperties(globalThis, { MM_PASOS: { get: () => MM_PASOS, enumerable: true, configurable: true }, MM_DADO: { get: () => MM_DADO, enumerable: true, configurable: true }, ST_PASOS: { get: () => ST_PASOS, enumerable: true, configurable: true }, ST_MEDIO: { get: () => ST_MEDIO, enumerable: true, configurable: true }, ST_FILAS: { get: () => ST_FILAS, enumerable: true, configurable: true }, ST_DIR: { get: () => ST_DIR, enumerable: true, configurable: true }, stCifra: { get: () => stCifra, enumerable: true, configurable: true }, KO_SLOTS: { get: () => KO_SLOTS, enumerable: true, configurable: true }, KO_TAM: { get: () => KO_TAM, enumerable: true, configurable: true }, KO_VIVO: { get: () => KO_VIVO, enumerable: true, configurable: true } });
 const MM_PASOS = 16;
 
 /* El valor del paso que toca. Un paso apagado vale CERO —silencio— y no
@@ -215,3 +218,4 @@ function koParams() {
   return p;
 }
 
+})(); // ── fin de los nombres propios

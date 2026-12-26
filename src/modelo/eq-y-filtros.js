@@ -4,7 +4,7 @@
    SON LO QUE GUARDA EL PROYECTO.
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.defineProperties(globalThis, { TUN_W: { get: () => TUN_W, enumerable: true, configurable: true }, TUN_H: { get: () => TUN_H, enumerable: true, configurable: true }, TUN_HIST: { get: () => TUN_HIST, enumerable: true, configurable: true }, DEVICES: { get: () => DEVICES, enumerable: true, configurable: true }, esModulador: { get: () => esModulador, enumerable: true, configurable: true } });
+Object.defineProperties(globalThis, { TUN_HIST: { get: () => TUN_HIST, enumerable: true, configurable: true }, DEVICES: { get: () => DEVICES, enumerable: true, configurable: true }, esModulador: { get: () => esModulador, enumerable: true, configurable: true } });
 /* BANDITO. Los catorce niveles, de −48 dB —que es OFF— a +12, con su rótulo
    corto de la serigrafía del aparato; los dieciséis pasos del patrón, con un
    bit por banda (del segundo en adelante van `hidden`: la tabla de la guía no
@@ -81,6 +81,18 @@ function eqlParams() {
 /* TUNING · el tamaño del visor y lo que guarda de historia (cinco segundos a
    47 lecturas por segundo). Delante de `DEVICES` porque la ficha lo lee. */
 const TUN_W = 300, TUN_H = 168, TUN_HIST = 240;
+
+/* LA TOMA DE OSCOPE, VSCOPE Y SPEKTRA. Observan sin tocar: la señal pasa por una
+   ganancia y de ahí, aparte, a un analizador por canal. La toma va siempre a DOS
+   canales: con una entrada mono el derecho se quedaría en silencio, y se leería
+   3 dB por debajo en Spektra y como un sonido sólo del izquierdo en los otros. */
+function tomaDosCanales(ctx, muestras) {
+  const g = ctx.createGain(), m = ctx.createGain(), sp = ctx.createChannelSplitter(2), anL = ctx.createAnalyser(), anR = ctx.createAnalyser();
+  m.channelCount = 2; m.channelCountMode = 'explicit';
+  anL.fftSize = anR.fftSize = muestras; anL.smoothingTimeConstant = anR.smoothingTimeConstant = 0;
+  try { g.connect(m); m.connect(sp); sp.connect(anL, 0); sp.connect(anR, 1); } catch (e) { globalThis.calla?.(e); }
+  return { in: g, out: g, anL, anR, set() { } };
+}
 const DEVICES = {
   strip: { cat: 'din',
     resumen: 'Tira de canal de consola',
@@ -196,20 +208,8 @@ const DEVICES = {
       { k: 'mode', n: 'Modo', min: 0, max: 2, d: 0, step: 1, sw: ['MONO', 'L + R', 'X / Y'] },
       { k: 'persist', n: 'Persistencia', min: 0, max: 0.95, d: 0.35 },
       { k: 'freeze', n: 'Congelar', min: 0, max: 1, d: 0, step: 1, sw: ['EN VIVO', 'CONGELADO'] }],
-    build(ctx) {
-      // pasa la señal intacta y se limita a observarla
-      const g = ctx.createGain();
-      const sp = ctx.createChannelSplitter(2);
-      const anL = ctx.createAnalyser(), anR = ctx.createAnalyser();
-      anL.fftSize = 32768; anR.fftSize = 32768;   // 683 ms a 48 kHz
-      anL.smoothingTimeConstant = 0; anR.smoothingTimeConstant = 0;
-      try { g.connect(sp); sp.connect(anL, 0); sp.connect(anR, 1); } catch (e) { globalThis.calla?.(e) }
-      return {
-        in: g, out: g, anL, anR,
-        bufL: new Float32Array(anL.fftSize), bufR: new Float32Array(anR.fftSize),
-        set() { }
-      };
-    }
+    /* 32.768 muestras son 683 ms a 48 kHz. */
+    build(ctx) { const a = tomaDosCanales(ctx, 32768); return Object.assign(a, { bufL: new Float32Array(32768), bufR: new Float32Array(32768) }); }
   },
   marps: { cat: 'dist',
     resumen: 'Distorsiones y efectos inspirados en MI Warps',
@@ -980,68 +980,24 @@ const DEVICES = {
       const i = ctx.createGain(), wet = ctx.createGain(), dry = ctx.createGain(), o = ctx.createGain();
       const sal = nodoSalida(ctx); o.connect(sal.g);
 
-      /* --- camino normal: una sola línea de retardo --- */
-      const enM = ctx.createGain(), d = ctx.createDelay(4), fb = ctx.createGain(), f = ctx.createBiquadFilter();
-      f.type = 'lowpass';
-      i.connect(enM).connect(d); d.connect(f).connect(fb).connect(d); f.connect(wet);
-
-      /* --- camino ping pong ---
-         La entrada se suma a mono y entra sólo por la izquierda. De ahí:
-           L en T  →  R en 2T  →  L en 3T  →  R en 4T…
-         Cada salto pasa por un filtro y por una ganancia igual al feedback, así
-         que cada repetición vale `fb` veces la anterior: exactamente la misma
-         ley de decaimiento que el delay normal, sólo que alternando de lado.
-         El bucle se cierra de la derecha a la izquierda; su ganancia de lazo es
-         fb², que con fb máximo (0,95) sigue por debajo de 1 y no se dispara. */
-      const enPP = ctx.createGain();
-      enPP.channelCount = 1; enPP.channelCountMode = 'explicit'; enPP.channelInterpretation = 'speakers';
-      const dL = ctx.createDelay(4), dR = ctx.createDelay(4);
-      const fL = ctx.createBiquadFilter(), fR = ctx.createBiquadFilter();
-      fL.type = 'lowpass'; fR.type = 'lowpass';
-      const gLR = ctx.createGain(), gRL = ctx.createGain();     // los dos valen fb
-      const pL = ctx.createStereoPanner(), pR = ctx.createStereoPanner();
-      pL.pan.value = -1; pR.pan.value = 1;
-      i.connect(enPP).connect(dL);
-      dL.connect(fL); fL.connect(pL).connect(wet); fL.connect(gLR).connect(dR);
-      dR.connect(fR); fR.connect(pR).connect(wet); fR.connect(gRL).connect(dL);
-
-      i.connect(dry).connect(o); wet.connect(o);
-
-      /* Los dos caminos quedan siempre cableados y se conmuta la ganancia de
-         ENTRADA de cada uno: así el que se apaga se vacía solo en vez de cortar
-         de golpe una cola que estaba sonando. */
-      const st = { sync: 'on', div: '1/8', ms: 300, pp: 'off', amp: 1, fb: 0.4 };
-      enM.gain.value = 1; enPP.gain.value = 0;
+      /* Las repeticiones las hace un procesador (banner ECO DE DALAI): con
+         nodos sueltos, cada vuelta del lazo se atrasaba un búfer entero. Aquí
+         quedan la mezcla, el nivel y las cuentas del tiempo. */
+      const eco = nuevoWorklet(ctx, 'eco-proc', WK_ESTEREO);
+      const manda = (k, v) => eco.port.postMessage({ t: 'p', k, v });
+      i.connect(eco).connect(wet); i.connect(dry).connect(o); wet.connect(o);
+      const st = { sync: 'on', div: '1/8', ms: 300 };
       const DIV = { '1/2': 2, '1/4': 1, '1/8': .5, '1/8.': .75, '1/8T': 1 / 3, '1/16': .25, '1/16.': .375 };
       const up = () => {
         const bpm = host && host.bpm ? host.bpm() : 120;
-        const t = clamp(st.sync === 'on' ? DIV[st.div] * 60 / bpm : st.ms / 1000, 0.001, 4);
-        d.delayTime.value = t; dL.delayTime.value = t; dR.delayTime.value = t;
-      };
-      const modo = () => {
-        const on = st.pp === 'on';
-        const t = ctx.currentTime, CRUCE = 0.02;
-        /* Se cancela lo pendiente y se ancla el valor actual antes de la rampa.
-           Con setTargetAtTime a secas, dos conmutaciones en el mismo instante
-           —que es justo lo que ocurre al cargar los valores por defecto y luego
-           aplicar el del proyecto— se pisaban y el camino viejo se quedaba
-           abierto: sonaba el delay normal creyendo tener el ping pong puesto. */
-        const poner = (g, v) => {
-          g.gain.cancelScheduledValues(t);
-          g.gain.setValueAtTime(g.gain.value, t);
-          g.gain.linearRampToValueAtTime(v, t + CRUCE);
-        };
-        poner(enM, on ? 0 : 1);
-        poner(enPP, on ? 1 : 0);
+        manda('t', clamp(st.sync === 'on' ? DIV[st.div] * 60 / bpm : st.ms / 1000, 0.001, 4));
       };
       return {
-        in: i, out: sal.g, retune: up, set(k, v) {
+        in: i, out: sal.g, node: eco, retune: up, set(k, v) {
           if (k === 'out') sal.poner(v);
           if (k === 'sync' || k === 'div' || k === 'ms') { st[k] = v; up(); }
-          if (k === 'pp') { st.pp = v; modo(); }
-          if (k === 'amp') { st.amp = v; pL.pan.value = -v; pR.pan.value = v; }
-          if (k === 'fb') { st.fb = v; fb.gain.value = v; gLR.gain.value = v; gRL.gain.value = v; }
-          if (k === 'tone') { f.frequency.value = v; fL.frequency.value = v; fR.frequency.value = v; }
+          if (k === 'pp') manda('pp', v === 'on' ? 1 : 0);
+          if (k === 'amp' || k === 'fb' || k === 'tone') manda(k, +v);
           if (k === 'mix') { wet.gain.value = v; dry.gain.value = 1 - v; }
         }
       };
@@ -1140,14 +1096,14 @@ const DEVICES = {
         /* `t`, después de poner el buffer: en Chrome prepararlo lleva su rato */
         const t = ctx.currentTime + 0.01;
         N.ge.gain.setValueAtTime(0, t); N.ge.gain.linearRampToValueAtTime(1, t + FUNDE);
-        A.ge.gain.cancelAndHoldAtTime(t); A.ge.gain.linearRampToValueAtTime(0, t + FUNDE);
+        congelarEn(A.ge.gain, t); A.ge.gain.linearRampToValueAtTime(0, t + FUNDE);
         A.hasta = t + FUNDE + A.cv.buffer.duration + 0.05; retirar(A);
         vivos.push(N);
         /* más de tres a la vez (cambios muy seguidos): el más viejo se funde en 30 ms */
         const quedan = vivos.filter(v => !v.fuera);
         if (quedan.length > 3) {
           const v = quedan[0]; v.fuera = true;
-          v.gs.gain.cancelAndHoldAtTime(t); v.gs.gain.linearRampToValueAtTime(0, t + 0.03);
+          congelarEn(v.gs.gain, t); v.gs.gain.linearRampToValueAtTime(0, t + 0.03);
           v.hasta = t + 0.04; retirar(v);
         }
       };
@@ -1616,48 +1572,29 @@ const DEVICES = {
      −1 en oposición de fase, que es el número que hay que vigilar.
      ========================================================================== */
   rta: {
-    resumen: 'Espectro en tiempo real por bandas',
-    resumenEn: 'Real-time spectrum in bands',
+    resumen: 'Espectro en tiempo real, con ocho vistas',
+    resumenEn: 'Real-time spectrum, with eight views',
     /* Se llamó RTA hasta que entró en la familia de los analizadores. La
        clave sigue siendo `rta`: es la que guardan los proyectos. */
     n: 'Spektra', custom: 1, fam: 'ana',
+    /* Los parámetros son los ajustes del analizador de DUSKing (EL ANALIZADOR)
+       desde el 25-dic-2026: cada uno es la posición en su lista de allí. Los de
+       antes los pasa `spektraAntiguo`. */
     p: [
-      { k: 'res', n: 'Resolución', min: 0, max: 2, d: 1, step: 1, sw: ['1/1 OCTAVA', '1/3 OCTAVA', '1/6 OCTAVA'] },
-      { k: 'tilt', n: 'Inclinación', min: 0, max: 2, d: 0, step: 1, sw: ['PLANA', '+3 dB/OCT', '+4,5 dB/OCT'] },
+      { k: 'vista', n: 'Vista', min: 0, max: 7, d: 0, step: 1, sw: ['Curva', 'Octavas', 'Tercios', 'Notas', 'FFT', 'Segmentos', 'Cascada', 'Sonograma'] },
+      { k: 'techo', n: 'Techo', min: -60, max: 12, d: 0, step: 1, u: ' dB' },
+      { k: 'rango', n: 'Rango', min: 24, max: 144, d: 72, step: 1, u: ' dB' },
+      { k: 'cuesta', n: 'Cuesta', min: 0, max: 2, d: 0, step: 1, sw: ['SIN CUESTA', '+1,5 dB/OCT', '+3 dB/OCT'] },
+      { k: 'prom', n: 'Promedio', min: 0, max: 5, d: 2, step: 1, sw: ['NO', 'RÁPIDO', 'NORMAL', 'LENTO', '10 s', 'TOTAL'] },
+      { k: 'ret', n: 'Retención', min: 0, max: 4, d: 0, step: 1, sw: ['NO', '1 s', '3 s', '10 s', 'INFINITA'] },
+      { k: 'tramo', n: 'Tramo', min: 0, max: 3, d: 0, step: 1, sw: ['16K', '8K', '4K', '2K'] },
+      { k: 'tramoT', n: 'Tramo en cascada y sonograma', min: 0, max: 3, d: 1, step: 1, sw: ['16K', '8K', '4K', '2K'] },
       { k: 'canal', n: 'Canal', min: 0, max: 2, d: 0, step: 1, sw: ['L + R', 'IZQUIERDO', 'DERECHO'] },
-      { k: 'techo', n: 'Techo', min: -40, max: 12, d: -30, step: 1, u: ' dB' },
-      { k: 'rango', n: 'Rango', min: 24, max: 96, d: 60, step: 1, u: ' dB' },
-      { k: 'caida', n: 'Caída', min: 3, max: 60, d: 16, u: ' dB/s' },
-      { k: 'pico', n: 'Retención', min: 0, max: 3, d: 2, step: 1, sw: ['NO', '1 s', '3 s', 'INFINITA'] },
       { k: 'freeze', n: 'Congelar', min: 0, max: 1, d: 0, step: 1, sw: ['EN VIVO', 'CONGELADO'] }],
-    build(ctx) {
-      /* Observa sin tocar, como el osciloscopio y el goniometro: la senal pasa
-         por una ganancia de paso y de ahi se reparte a dos analizadores.
-
-         fftSize 16384 son 2,9 Hz de resolucion a 48 kHz y 341 ms de ventana.
-         Es una eleccion, no un valor por defecto: un RTA se juzga por como
-         separa las bandas graves, y a 8192 la banda de 25 Hz —que mide 5,8 Hz
-         de ancho— no llega ni a un bin. Lo que se paga es respuesta temporal,
-         que aqui no importa porque la balistica la ponemos nosotros mas
-         adelante y de todos modos suaviza mas que la ventana.
-
-         smoothingTimeConstant a 0 a proposito: el suavizado del navegador es
-         un filtro exponencial simetrico —sube tan despacio como baja— y eso en
-         un medidor esconde los picos, que es justo lo que hay que ver. */
-      const g = ctx.createGain();
-      const sp = ctx.createChannelSplitter(2);
-      const anL = ctx.createAnalyser(), anR = ctx.createAnalyser();
-      anL.fftSize = 16384; anR.fftSize = 16384;
-      anL.smoothingTimeConstant = 0; anR.smoothingTimeConstant = 0;
-      anL.minDecibels = -140; anR.minDecibels = -140;
-      try { g.connect(sp); sp.connect(anL, 0); sp.connect(anR, 1); } catch (e) { globalThis.calla?.(e) }
-      return {
-        in: g, out: g, anL, anR,
-        espL: new Float32Array(anL.frequencyBinCount),
-        espR: new Float32Array(anR.frequencyBinCount),
-        set() { }
-      };
-    }
+    alNacer(d) { SPEKTRA.nacer(d); },
+    /* De los dos canales se leen las MUESTRAS; la FFT la hace EL ANALIZADOR, una
+       para los dos, y pide el tramo que necesita cada vista (`fftSize`). */
+    build(ctx) { return tomaDosCanales(ctx, 16384); }
   },
 
   /* Lectura del modulador: la velocidad efectiva y, sobre todo, si ha cruzado a
@@ -1704,21 +1641,11 @@ const DEVICES = {
       { k: 'persist', n: 'Persistencia', min: 0, max: 0.95, d: 0.5 },
       { k: 'puntos', n: 'Puntos', min: 256, max: 8192, d: 2048, step: 1, log: 1 },
       { k: 'estilo', n: 'Trazo', min: 0, max: 1, d: 0, step: 1, sw: ['PUNTOS', 'LÍNEA'] },
-      { k: 'freeze', n: 'Congelar', min: 0, max: 1, d: 0, step: 1, sw: ['EN VIVO', 'CONGELADO'] }],
-    build(ctx) {
-      // observa sin tocar: la señal pasa por una ganancia de paso
-      const g = ctx.createGain();
-      const sp = ctx.createChannelSplitter(2);
-      const anL = ctx.createAnalyser(), anR = ctx.createAnalyser();
-      anL.fftSize = 16384; anR.fftSize = 16384;
-      anL.smoothingTimeConstant = 0; anR.smoothingTimeConstant = 0;
-      try { g.connect(sp); sp.connect(anL, 0); sp.connect(anR, 1); } catch (e) { globalThis.calla?.(e) }
-      return {
-        in: g, out: g, anL, anR,
-        bufL: new Float32Array(anL.fftSize), bufR: new Float32Array(anR.fftSize),
-        set() { }
-      };
-    }
+      { k: 'freeze', n: 'Congelar', min: 0, max: 1, d: 0, step: 1, sw: ['EN VIVO', 'CONGELADO'] },
+      /* Desde el 25-dic-2026 se amplía solo, como en DUSKing (EL VECTORSCOPIO).
+         En MANUAL manda Amplitud. */
+      { k: 'auto', n: 'Amplitud automática', min: 0, max: 1, d: 1, step: 1, sw: ['MANUAL', 'AUTO'] }],
+    build(ctx) { return tomaDosCanales(ctx, 16384); }
   },
 
   /* LoudIX · el medidor de sonoridad. No toca la señal: la ganancia de paso
@@ -3020,7 +2947,7 @@ const DEVICES = {
            cambiar de banda. `dib` le dice a `lefoVisores` qué dibujante usa,
            porque este dispositivo tiene dos lienzos y `VISORES` es por tipo. */
         { t: 'BANDA', sw: estante ? ['modo', 'banda', k('tipo')] : ['modo', 'banda'], rows: [fila],
-          visor: { w: 204, h: 96, dib: 'eqdynCurva' } },
+          visor: { w: 204, h: 96, dib: 'eqdynCurva', espectro: 1 } },
         /* El medidor AL LADO y no encima: encima empuja la primera fila de
            mandos 130 px y las tres secciones dejan de arrancar a la misma
            altura. Es la regla que ya costó una tarde en Surgeon.

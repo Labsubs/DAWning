@@ -100,6 +100,15 @@ con Color 12000 (centroide 940 Hz), charles con el filtro abajo del todo (centro
 cerrado, 3,5 kHz abierto), palmas blandas en 700 Hz, plato lejano sin brillo, 808 largo, bombo
 vivo, caja vieja y conga. −20,0 LUFS.
 
+## Los charles, 7 dB menos (21-dic-2026)
+
+Estos kits se nivelaron el 9-oct-2026, con el motor sin compensar: a los charles de Peaks,
+que salen muy flojos, les hacía falta un `niv` de +4 a +12. Dos días después (`d7960fd`) el
+motor ganó `gan: 7` en esos dos modelos (7 y 8) y nadie tocó los kits: sonaban compensados
+dos veces, con el pico del charles cerrado en +4 y +5 dBFS. Ahora su `niv` lleva 7 dB menos en
+los nueve kits, que vuelven a su pico de diseño (−1,4 a −3,7 dBFS) y a −17,7…−21,4 LUFS. Si se
+rehacen con `trabajo/drums/gen_pkd.py`, hay que restar esos 7 dB a los pads de `mod` 7 y 8.
+
 ## Lo que no se hizo
 
 - Kit «Acústicas»: con estos trece modelos (dos tercios de caja de ritmos analógica) una

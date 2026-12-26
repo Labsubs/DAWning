@@ -130,6 +130,7 @@ function seleccionarPistas(i, e) {
   enlaceSeleccion(t);
 }
 function selectChannel(kind, i) {
+  if (DUSK) { DK.canal(kind, i); return; }
   V.selKind = kind;
   if (kind === 'trk') V.selTrack = i;
   else if (kind === 'ret') V.selRet = i;

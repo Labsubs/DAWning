@@ -7,8 +7,8 @@
    43 ms a 138 BPM: cabe una mano, no cabe una semicorchea (0,25).
    ========================================================================== */
 (() => { // ── nombres propios (14-dic-2026): lo de esta parte que nadie más usa no es global; lo de abajo, sí ──
-Object.assign(globalThis, { arpMirada, arpMiradaSola, rcParams, rcVoz, rcPatron, rcGlobal, rcIndice, rcSeccionesVuelta, rcCiclo, rcNotaAuto, rcNotas, rcPeriodico, rcSortearPatron, rcSortearDesp, rcPlanVolcado });
-Object.defineProperties(globalThis, { ARP_RACIMO: { get: () => ARP_RACIMO, enumerable: true, configurable: true }, RC_VOCES: { get: () => RC_VOCES, enumerable: true, configurable: true }, RC_PASOS: { get: () => RC_PASOS, enumerable: true, configurable: true }, RC_FAB_PAT: { get: () => RC_FAB_PAT, enumerable: true, configurable: true }, RC_ROLES: { get: () => RC_ROLES, enumerable: true, configurable: true }, rcMod: { get: () => rcMod, enumerable: true, configurable: true }, rcFuente: { get: () => rcFuente, enumerable: true, configurable: true } });
+Object.assign(globalThis, { arpMirada, arpMiradaSola, rcParams, rcVoz, rcPatron, rcGlobal, rcIndice, rcCiclo, rcNotaAuto, rcNotas, rcPeriodico, rcSortearPatron, rcSortearDesp, rcPlanVolcado });
+Object.defineProperties(globalThis, { ARP_RACIMO: { get: () => ARP_RACIMO, enumerable: true, configurable: true }, RC_VOCES: { get: () => RC_VOCES, enumerable: true, configurable: true }, RC_PASOS: { get: () => RC_PASOS, enumerable: true, configurable: true }, RC_FAB_PAT: { get: () => RC_FAB_PAT, enumerable: true, configurable: true }, RC_ROLES: { get: () => RC_ROLES, enumerable: true, configurable: true }, rcFuente: { get: () => rcFuente, enumerable: true, configurable: true } });
 const ARP_RACIMO = 0.1;
 
 /* Cuánto hay que mirar hacia atrás para que el arpegiador vea lo que YA suena en

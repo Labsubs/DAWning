@@ -9,13 +9,14 @@
      <li><b>Launch Control</b> — el Launch Control, el Launch Control XL y el XL 3 de Novation: ocho faders o mandos de volumen, mandos de envío y paneo y botones de mute, solo, armar y elegir, para la mezcla.</li>
      <li><b>Launchpad</b> — los Launchpad de Novation: su rejilla de pads toca el <b>Lanzador</b>.</li>
      <li><b>Push</b> — el Push 3 y el Push 2 de Ableton: lanza clips, toca, secuencia por pasos y mueve la mezcla y los dispositivos.</li>
-     <li><b>TouchDAWn</b> — la del iPad y el iPhone, por wifi: el mezclador, el Lanzador, los dispositivos y un teclado. No se enchufa ni pide SysEx: es una aplicación web (ver <b>TouchDAWn</b>).</li>
+     <li><b>TouchDAWn</b> — la del iPad y el iPhone, por wifi: el mezclador, el Lanzador, los dispositivos y un teclado, y el disco abierto en DUSKing. No se enchufa ni pide SysEx: es una aplicación web (ver <b>TouchDAWn</b>).</li>
    </ul>
    <h3>Lo que tienen en común</h3>
    <ul>
-     <li><b>Se conectan solas.</b> Al enchufarlas, DAWning las reconoce por el nombre de su puerto. Se apagan, o se eligen sus puertos a mano, en el menú <b>MIDI</b>: en <b>Superficies de Control</b>, cada una en su bloque: <b>Mackie Control</b>, <b>Console 1 Fader</b>, <b>Launch Control</b>, <b>TouchDAWn</b>, <b>Push</b> y <b>Launchpad</b> (ver <b>El menú MIDI</b>). Son ajustes de este ordenador, no del proyecto.</li>
+     <li><b>Se conectan solas.</b> Al enchufarlas, DAWning las reconoce por el nombre de su puerto. Se apagan, o se eligen sus puertos a mano, en el menú <b>MIDI</b>: en <b>Superficies de Control</b>, cada una en su bloque: <b>Mackie Control</b>, <b>Launchpad</b>, <b>Launch Control</b>, <b>Console 1 Fader</b>, <b>Softube On-Screen Display</b>, <b>Push</b> y <b>TouchDAWn</b> (ver <b>El menú MIDI</b>). Son ajustes de este ordenador, no del proyecto.</li>
      <li><b>Piden el permiso de SysEx.</b> La primera vez, el navegador pregunta si DAWning puede usar el SysEx de MIDI. Sin él, la Console 1 Fader, el Push y los Launchpad actuales no funcionan, y a la Mackie le faltan la pantalla y los medidores.</li>
      <li><b>Enseñan un banco.</b> Cada una maneja unas cuantas pistas seguidas, y la vista las marca: una <b>raya cian</b> en el arreglo y en el mezclador para la Mackie, la Console 1 Fader y el Launch Control, una <b>raya verde</b> para el Push y un <b>marco rojo</b> en el Lanzador para el Launchpad.</li>
+     <li><b>Una pista MIDI sin audio no es un canal.</b> Sin instrumento ni efectos no hay nada que mezclar, así que no ocupa tira en la Mackie Control, la Console 1 Fader ni el mezclador de TouchDAWn. En cuanto le pones un instrumento o un efecto, aparece en su sitio.</li>
      <li><b>Mover un control en ellas es moverlo en la pantalla.</b> Se ve, se guarda, se graba en su carril con la automatización armada y se deshace con <kbd>⌘Z</kbd>, un gesto cada vez.</li>
      <li><b>Lo que se toca en ellas no es una nota ni un mapeo.</b> No llega a la pista armada ni al <b>Mapeo MIDI</b>. La excepción son los pads del Push en Note, que tocan la pista como un teclado.</li>
    </ul>`
@@ -263,8 +264,8 @@
    <div class="gnota">Lo que llega del Push no es una nota para la pista armada ni un mando para el <b>Mapeo MIDI</b>, salvo lo que tocan los pads en Note, que va por el mismo camino que un teclado. Las teclas que no salen aquí no hacen nada. Qué botones son de color y cuáles blancos, y la sensibilidad de cada pad, pueden variar entre el Push 2 y el Push 3.</div>`
  },
 
- { id:'touchdawn', t:'TouchDAWn', busca:'touchdawn ipad iphone tableta móvil táctil pantalla app aplicación web netlify wifi webrtc código conductr touchable 7iii top superficie mezclador lanzador dispositivo teclado pads pantalla de inicio safari web midi bluetooth red midi mackie',
-   h:`<p><b>TouchDAWn</b> es la superficie de control táctil de DAWning para el <b>iPad</b> y el <b>iPhone</b>: una aplicación web con el aspecto de DAWning —su tema, su color, el estilo de mandos y el de faders y, si están puestas, las tiras del color de la pista (<b>Apariencia</b>), que le manda al conectarse— que maneja el <b>mezclador</b>, el <b>Lanzador</b>, los <b>dispositivos</b> de la pista elegida y un <b>teclado</b> y unos <b>pads</b> para tocarla.</p>
+ { id:'touchdawn', t:'TouchDAWn', busca:'touchdawn ipad iphone tableta móvil táctil pantalla app aplicación web netlify wifi webrtc código conductr touchable 7iii top superficie mezclador lanzador dispositivo teclado pads pantalla de inicio safari web midi bluetooth red midi mackie dusking disco temas playlist linea de tiempo medidores',
+   h:`<p><b>TouchDAWn</b> es la superficie de control táctil de DAWning para el <b>iPad</b> y el <b>iPhone</b>: una aplicación web con el aspecto de DAWning —su tema, su color, el estilo de mandos y el de faders y, si están puestas, las tiras del color de la pista (<b>Apariencia</b>), que le manda al conectarse— que maneja el <b>mezclador</b>, el <b>Lanzador</b>, los <b>dispositivos</b> de la pista elegida un <b>teclado</b> y unos <b>pads</b> para tocarla y el disco abierto en <b>DUSKing</b>.</p>
    <h3>Ponerla en el iPad o el iPhone</h3>
    <p>No se instala desde el App Store: se abre una vez en <b>Safari</b> y se deja en la pantalla de inicio. Su dirección está en <b>MIDI ▸ Superficies de Control ▸ TouchDAWn ▸ TouchDAWn…</b>, en <b>Instalar en el iPad o el iPhone</b>, con el botón <b>Abrir el sitio de TouchDAWn</b> y las instrucciones completas.</p>
    <ol>
@@ -283,12 +284,24 @@
    <p>El Mac y el iPad tienen que estar en la <b>misma red</b>, sin una red de invitados —que aísla los aparatos— ni una VPN. Lo que se toca va directo de uno a otro; por internet sólo pasa el saludo de la primera vez, con el código. Mientras espera, DAWning pregunta durante una hora; si nadie se conecta, deja de esperar hasta que se vuelve a abrir el diálogo o se pulsa <b>Volver a esperar</b>.</p>
    <h3>Lo que hay en ella</h3>
    <ul>
-     <li><b>Mezclador</b> — una tira por pista, retorno, VCA y el máster: color, nombre (un toque elige la pista), panorama, <b>M</b>, <b>S</b>, <b>●</b>, fader y medidor doble (izquierda y derecha). Los faders y los mandos se mueven desde donde están; con un segundo dedo encima van diez veces más finos. Dos toques en el panorama lo centran.</li>
+     <li><b>Mezclador</b> — una tira por pista, retorno, VCA y el máster: color, nombre (un toque elige la pista), fader con medidor doble (izquierda y derecha) y, debajo, panorama, <b>M</b>, <b>S</b> y <b>●</b> (también en los grupos). Los faders y los mandos se mueven desde donde están; con un segundo dedo encima van diez veces más finos. Dos toques en el panorama lo centran.</li>
      <li><b>Lanzador</b> — los clips y las escenas: un toque lanza el clip, el botón de la derecha la escena, el cuadrado de abajo para la pista; <b>Parar todos los clips</b> y <b>Volver al arreglo</b>, debajo.</li>
      <li><b>Dispositivo</b> — los dispositivos de la pista elegida y todos sus mandos, por secciones, con su valor escrito.</li>
      <li><b>Tocar</b> — un teclado (más abajo en la tecla, más fuerte; se puede deslizar) y dieciséis pads con las notas de batería GM. Suena la pista armada o, si no hay, la elegida, como un teclado MIDI.</li>
+     <li><b>DUSKing</b> — el disco abierto en DUSKing: sus temas, su línea de tiempo y sus medidores. La pestaña se puede elegir mientras haya un disco con temas en DUSKing; si no, sale apagada (ver <b>El disco de DUSKing</b>, debajo).</li>
      <li>Arriba, el <b>transporte</b> —parar, reproducir, grabar, bucle y metrónomo—, la posición y el tempo.</li>
    </ul>
+   <h3>El disco de DUSKing</h3>
+   <p>Con un disco abierto en <b>DUSKing</b>, la pestaña <b>DUSKing</b> lo enseña entero. En el iPad se ve todo a la vez; en el iPhone, un panel cada vez: <b>Temas</b>, <b>Línea de tiempo</b> y <b>Medidores</b>.</p>
+   <ul>
+     <li><b>Los temas</b> — su número y su nombre, en el orden del disco. Un toque elige un tema; un toque en su número, o dos seguidos en la fila, lo pone a sonar desde el principio. El que suena se va llenando de su color.</li>
+     <li><b>La línea de tiempo</b> — los temas con su onda, los cruces y las pausas y, debajo, el nivel de todo el disco. Un toque lleva el cabezal ahí. Se acerca y se aleja pellizcando con dos dedos, y se recorre arrastrando; <b>Ver el tema</b> encuadra el elegido y <b>Todo el disco</b> vuelve a enseñarlo entero.</li>
+     <li><b>Los medidores</b> — el espectro con la media del disco, en sus ocho vistas (<b>Curva</b>, <b>Octavas</b>, <b>Tercios</b>, <b>Notas</b>, <b>FFT</b>, <b>Segmentos</b>, <b>Cascada</b> y <b>Sonograma</b>), el nivel en las cinco escalas (<b>Pico/RMS</b>, <b>K-20</b>, <b>K-14</b>, <b>K-12</b> y <b>EBU R128</b>), el estéreo, la sonoridad de los últimos 60 segundos y las cifras. Miden lo que esté elegido en DUSKing: <b>Máster</b>, <b>Tema</b> o <b>Referencia</b>, que también se cambia desde aquí. La vista del espectro y la escala del nivel son de cada pantalla: cambiarlas aquí no las cambia en DUSKing. El rango, el promedio y la cuesta del espectro son los que tenga puestos DUSKing.</li>
+     <li><b>La escucha</b> — <b>Mono</b>, <b>Atenuar</b>, <b>Sin efectos</b> e <b>Igualar nivel</b>, los mismos de DUSKing.</li>
+     <li>Con esta pestaña delante, el <b>transporte</b> de arriba es el del disco: tema anterior, parar, reproducir, tema siguiente y repetir el tema.</li>
+   </ul>
+   <p>El orden, las pausas, los niveles y los efectos se cambian en DUSKing. Si sólo está abierto DUSKing, TouchDAWn se conecta con él y las otras pestañas se apagan; al abrir DAWning vuelven solas. En <b>Ventana ▸ TouchDAWn…</b>, DUSKing tiene el mismo diálogo, con su código. El disco llega por wifi: por MIDI no.</p>
+   <h3>Lo que se mueve</h3>
    <p>Lo que se mueve en TouchDAWn se mueve en DAWning tal cual: se ve en la pantalla, se graba en su carril con la automatización armada y se deshace con <kbd>⌘Z</kbd>, un gesto cada vez.</p>
    <h3>Por MIDI</h3>
    <p>Por MIDI —una sesión de Red MIDI, Bluetooth o una interfaz USB—, TouchDAWn hace de superficie <b>Mackie Control</b>: ocho tiras y el máster, con nombres, motores, luces y el transporte. Se elige su puerto como <b>Entrada</b> y <b>Salida</b> en <b>MIDI ▸ Superficies de Control ▸ Mackie Control</b> (ver <b>Mackie Control</b>). El teclado y los pads llegan por el canal 2 y tocan la pista. El Lanzador y los dispositivos necesitan la wifi.</p>

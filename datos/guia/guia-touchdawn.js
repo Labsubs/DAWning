@@ -5,8 +5,8 @@
    Control (ver «SUPERFICIE DE CONTROL · TouchDAWn»).
    ========================================================================== */
 Object.assign(GUIA_EN, {
-  'touchdawn': { t: 'TouchDAWn', busca: 'touchdawn ipad iphone tablet phone touch screen web app netlify wifi wi-fi webrtc code conductr touchable 7iii top surface mixer launcher device keyboard pads home screen safari web midi bluetooth network midi mackie',
-    h: `<p><b>TouchDAWn</b> is DAWning's touch control surface for <b>iPad</b> and <b>iPhone</b>: a web app with DAWning's look —its theme, colour, knob style and fader style and, when they're on, the track-coloured strips (<b>Appearance</b>), which DAWning sends it on connecting— that runs the <b>mixer</b>, the <b>Launcher</b>, the <b>devices</b> on the selected track, and a <b>keyboard</b> and <b>pads</b> to play it.</p>
+  'touchdawn': { t: 'TouchDAWn', busca: 'touchdawn ipad iphone tablet phone touch screen web app netlify wifi wi-fi webrtc code conductr touchable 7iii top surface mixer launcher device keyboard pads home screen safari web midi bluetooth network midi mackie dusking album songs playlist timeline meters',
+    h: `<p><b>TouchDAWn</b> is DAWning's touch control surface for <b>iPad</b> and <b>iPhone</b>: a web app with DAWning's look —its theme, colour, knob style and fader style and, when they're on, the track-coloured strips (<b>Appearance</b>), which DAWning sends it on connecting— that runs the <b>mixer</b>, the <b>Launcher</b>, the <b>devices</b> on the selected track, a <b>keyboard</b> and <b>pads</b> to play it, and the album open in <b>DUSKing</b>.</p>
    <h3>Putting it on the iPad or iPhone</h3>
    <p>It isn't installed from the App Store: you open it once in <b>Safari</b> and keep it on the Home Screen. Its address is under <b>MIDI ▸ Control Surfaces ▸ TouchDAWn ▸ TouchDAWn…</b>, in <b>Install on the iPad or iPhone</b>, with the <b>Open the TouchDAWn site</b> button and the full instructions.</p>
    <ol>
@@ -25,20 +25,32 @@ Object.assign(GUIA_EN, {
    <p>The Mac and the iPad must be on the <b>same network</b>, without a guest network —which isolates devices— or a VPN. What you touch goes straight from one to the other; only the first handshake, with the code, goes over the internet. While waiting, DAWning keeps asking for an hour; if nobody connects, it stops waiting until you open the dialog again or tap <b>Wait again</b>.</p>
    <h3>What's in it</h3>
    <ul>
-     <li><b>Mixer</b> — a strip per track, return, VCA and the master: colour, name (a tap selects the track), pan, <b>M</b>, <b>S</b>, <b>●</b>, fader and a double meter (left and right). Faders and knobs move from where they are; with a second finger down they go ten times finer. Double-tap the pan to centre it.</li>
+     <li><b>Mixer</b> — a strip per track, return, VCA and the master: colour, name (a tap selects the track), fader with a double meter (left and right) and, below it, pan, <b>M</b>, <b>S</b> and <b>●</b> (on groups too). Faders and knobs move from where they are; with a second finger down they go ten times finer. Double-tap the pan to centre it.</li>
      <li><b>Launcher</b> — clips and scenes: a tap launches the clip, the button on the right the scene, the square at the bottom stops the track; <b>Stop all clips</b> and <b>Back to arrangement</b> below.</li>
      <li><b>Device</b> — the devices on the selected track and all their knobs, by section, with their value written out.</li>
      <li><b>Play</b> — a keyboard (lower on the key, louder; you can slide) and sixteen pads with the GM drum notes. It plays the armed track or, if there's none, the selected one, like a MIDI keyboard.</li>
+     <li><b>DUSKing</b> — the album open in DUSKing: its songs, its timeline and its meters. The tab can be chosen while there is an album with songs in DUSKing; otherwise it is greyed out (see <b>The DUSKing album</b>, below).</li>
      <li>At the top, the <b>transport</b> —stop, play, record, loop and metronome—, the position and the tempo.</li>
    </ul>
+   <h3>The DUSKing album</h3>
+   <p>With an album open in <b>DUSKing</b>, the <b>DUSKing</b> tab shows all of it. On the iPad you see everything at once; on the iPhone, one panel at a time: <b>Songs</b>, <b>Timeline</b> and <b>Meters</b>.</p>
+   <ul>
+     <li><b>The songs</b> — their number and their name, in the order of the album. A tap selects a song; a tap on its number, or two in a row on its row, plays it from the beginning. The one playing fills up with its colour.</li>
+     <li><b>The timeline</b> — the songs with their waveform, the crossfades and the gaps and, below, the level of the whole album. A tap takes the playhead there. Pinch with two fingers to zoom, and drag to move along; <b>Show song</b> frames the selected one and <b>Whole album</b> shows it all again.</li>
+     <li><b>The meters</b> — the spectrum with the album average, in its eight views (<b>Curve</b>, <b>Octaves</b>, <b>Thirds</b>, <b>Notes</b>, <b>FFT</b>, <b>Segments</b>, <b>Waterfall</b> and <b>Sonogram</b>), the level on the five scales (<b>Peak/RMS</b>, <b>K-20</b>, <b>K-14</b>, <b>K-12</b> and <b>EBU R128</b>), the stereo image, the loudness of the last 60 seconds and the figures. They measure whatever is chosen in DUSKing: <b>Master</b>, <b>Song</b> or <b>Reference</b>, which you can also change from here. The spectrum view and the level scale belong to each screen: changing them here does not change them in DUSKing. The range, the averaging and the slope of the spectrum are the ones set in DUSKing.</li>
+     <li><b>The monitor</b> — <b>Mono</b>, <b>Dim</b>, <b>No effects</b> and <b>Match level</b>, the same ones as in DUSKing.</li>
+     <li>With this tab in front, the <b>transport</b> at the top is the album's: previous song, stop, play, next song and repeat the song.</li>
+   </ul>
+   <p>The order, the gaps, the levels and the effects are changed in DUSKing. If only DUSKing is open, TouchDAWn connects to it and the other tabs are greyed out; when you open DAWning they come back by themselves. In <b>Window ▸ TouchDAWn…</b>, DUSKing has the same dialog, with its code. The album comes over Wi-Fi, not over MIDI.</p>
+   <h3>What you move</h3>
    <p>What you move in TouchDAWn moves in DAWning as is: it shows on screen, it's recorded into its lane with automation armed and it's undone with <kbd>⌘Z</kbd>, one gesture at a time.</p>
    <h3>Over MIDI</h3>
    <p>Over MIDI —a MIDI Network session, Bluetooth or a USB interface—, TouchDAWn acts as a <b>Mackie Control</b> surface: eight strips and the master, with names, motors, lights and the transport. Choose its port as <b>Input</b> and <b>Output</b> under <b>MIDI ▸ Control Surfaces ▸ Mackie Control</b> (see <b>Mackie Control</b>). The keyboard and pads come in on channel 2 and play the track. The Launcher and the devices need Wi-Fi.</p>
    <div class="gnota"><b>Safari has no Web MIDI</b>, on iPad or iPhone: over MIDI you have to open TouchDAWn in an iOS browser that has it. Over Wi-Fi, Safari is enough.</div>` }
 });
 Object.assign(GUIA_CA, {
-  'touchdawn': { t: 'TouchDAWn', busca: 'touchdawn ipad iphone tauleta mobil tactil pantalla app aplicacio web netlify wifi webrtc codi conductr touchable 7iii top superficie mesclador llançador dispositiu teclat pads pantalla d inici safari web midi bluetooth xarxa midi mackie',
-    h: `<p><b>TouchDAWn</b> és la superfície de control tàctil de DAWning per a l'<b>iPad</b> i l'<b>iPhone</b>: una aplicació web amb l'aspecte de DAWning —el seu tema, el seu color, l'estil dels controls i el dels faders i, si hi són, les tires del color de la pista (<b>Aparença</b>), que li envia en connectar-se— que mou el <b>mesclador</b>, el <b>Llançador</b>, els <b>dispositius</b> de la pista triada i un <b>teclat</b> i uns <b>pads</b> per tocar-la.</p>
+  'touchdawn': { t: 'TouchDAWn', busca: 'touchdawn ipad iphone tauleta mobil tactil pantalla app aplicacio web netlify wifi webrtc codi conductr touchable 7iii top superficie mesclador llançador dispositiu teclat pads pantalla d inici safari web midi bluetooth xarxa midi mackie dusking disc temes playlist linia de temps mesuradors',
+    h: `<p><b>TouchDAWn</b> és la superfície de control tàctil de DAWning per a l'<b>iPad</b> i l'<b>iPhone</b>: una aplicació web amb l'aspecte de DAWning —el seu tema, el seu color, l'estil dels controls i el dels faders i, si hi són, les tires del color de la pista (<b>Aparença</b>), que li envia en connectar-se— que mou el <b>mesclador</b>, el <b>Llançador</b>, els <b>dispositius</b> de la pista triada un <b>teclat</b> i uns <b>pads</b> per tocar-la i el disc obert a <b>DUSKing</b>.</p>
    <h3>Posar-la a l'iPad o l'iPhone</h3>
    <p>No s'instal·la des de l'App Store: s'obre un cop a <b>Safari</b> i es deixa a la pantalla d'inici. La seva adreça és a <b>MIDI ▸ Superfícies de Control ▸ TouchDAWn ▸ TouchDAWn…</b>, a <b>Instal·lar a l'iPad o l'iPhone</b>, amb el botó <b>Obrir el lloc de TouchDAWn</b> i les instruccions completes.</p>
    <ol>
@@ -57,12 +69,24 @@ Object.assign(GUIA_CA, {
    <p>El Mac i l'iPad han d'estar a la <b>mateixa xarxa</b>, sense una xarxa de convidats —que aïlla els aparells— ni una VPN. El que es toca va directe de l'un a l'altre; per internet només passa la salutació del primer cop, amb el codi. Mentre espera, DAWning pregunta durant una hora; si ningú es connecta, deixa d'esperar fins que es torna a obrir el diàleg o es prem <b>Tornar a esperar</b>.</p>
    <h3>El que hi ha</h3>
    <ul>
-     <li><b>Mesclador</b> — una tira per pista, retorn, VCA i el màster: color, nom (un toc tria la pista), panorama, <b>M</b>, <b>S</b>, <b>●</b>, fader i mesurador. Els faders i els comandaments es mouen des d'on són; amb un segon dit a sobre van deu vegades més fins. Dos tocs al panorama el centren.</li>
+     <li><b>Mesclador</b> — una tira per pista, retorn, VCA i el màster: color, nom (un toc tria la pista), fader amb mesurador i, a sota, panorama, <b>M</b>, <b>S</b> i <b>●</b> (també als grups). Els faders i els comandaments es mouen des d'on són; amb un segon dit a sobre van deu vegades més fins. Dos tocs al panorama el centren.</li>
      <li><b>Llançador</b> — els clips i les escenes: un toc llança el clip, el botó de la dreta l'escena, el quadrat de baix atura la pista; <b>Aturar tots els clips</b> i <b>Tornar a l'arranjament</b>, a sota.</li>
      <li><b>Dispositiu</b> — els dispositius de la pista triada i tots els seus comandaments, per seccions, amb el seu valor escrit.</li>
      <li><b>Tocar</b> — un teclat (més avall a la tecla, més fort; es pot lliscar) i setze pads amb les notes de bateria GM. Sona la pista armada o, si no n'hi ha, la triada, com un teclat MIDI.</li>
+     <li><b>DUSKing</b> — el disc obert a DUSKing: els seus temes, la seva línia de temps i els seus mesuradors. La pestanya es pot triar mentre hi hagi un disc amb temes a DUSKing; si no, surt apagada (vegeu <b>El disc de DUSKing</b>, a sota).</li>
      <li>A dalt, el <b>transport</b> —aturar, reproduir, gravar, bucle i metrònom—, la posició i el tempo.</li>
    </ul>
+   <h3>El disc de DUSKing</h3>
+   <p>Amb un disc obert a <b>DUSKing</b>, la pestanya <b>DUSKing</b> l'ensenya sencer. A l'iPad es veu tot alhora; a l'iPhone, un tauler cada vegada: <b>Temes</b>, <b>Línia de temps</b> i <b>Mesuradors</b>.</p>
+   <ul>
+     <li><b>Els temes</b> — el seu número i el seu nom, en l'ordre del disc. Un toc tria un tema; un toc al seu número, o dos de seguits a la fila, el fa sonar des del principi. El que sona es va omplint del seu color.</li>
+     <li><b>La línia de temps</b> — els temes amb la seva ona, els encreuaments i les pauses i, a sota, el nivell de tot el disc. Un toc hi porta el capçal. S'acosta i s'allunya pessigant amb dos dits, i es recorre arrossegant; <b>Veure el tema</b> enquadra el triat i <b>Tot el disc</b> el torna a ensenyar sencer.</li>
+     <li><b>Els mesuradors</b> — l'espectre amb la mitjana del disc, en les seves vuit vistes (<b>Corba</b>, <b>Octaves</b>, <b>Terços</b>, <b>Notes</b>, <b>FFT</b>, <b>Segments</b>, <b>Cascada</b> i <b>Sonograma</b>), el nivell en les cinc escales (<b>Pic/RMS</b>, <b>K-20</b>, <b>K-14</b>, <b>K-12</b> i <b>EBU R128</b>), l'estèreo, la sonoritat dels últims 60 segons i les xifres. Mesuren el que hi hagi triat a DUSKing: <b>Màster</b>, <b>Tema</b> o <b>Referència</b>, que també es canvia des d'aquí. La vista de l'espectre i l'escala del nivell són de cada pantalla: canviar-les aquí no les canvia a DUSKing. El rang, la mitjana i el pendent de l'espectre són els que tingui posats DUSKing.</li>
+     <li><b>L'escolta</b> — <b>Mono</b>, <b>Atenuar</b>, <b>Sense efectes</b> i <b>Igualar nivell</b>, els mateixos de DUSKing.</li>
+     <li>Amb aquesta pestanya al davant, el <b>transport</b> de dalt és el del disc: tema anterior, aturar, reproduir, tema següent i repetir el tema.</li>
+   </ul>
+   <p>L'ordre, les pauses, els nivells i els efectes es canvien a DUSKing. Si només hi ha obert DUSKing, TouchDAWn s'hi connecta i les altres pestanyes s'apaguen; en obrir DAWning tornen soles. A <b>Finestra ▸ TouchDAWn…</b>, DUSKing té el mateix diàleg, amb el seu codi. El disc arriba per wifi: per MIDI, no.</p>
+   <h3>El que es mou</h3>
    <p>El que es mou a TouchDAWn es mou a DAWning tal qual: es veu a la pantalla, es grava al seu carril amb l'automatització armada i es desfà amb <kbd>⌘Z</kbd>, un gest cada vegada.</p>
    <h3>Per MIDI</h3>
    <p>Per MIDI —una sessió de Xarxa MIDI, Bluetooth o una interfície USB—, TouchDAWn fa de superfície <b>Mackie Control</b>: vuit tires i el màster, amb noms, motors, llums i el transport. Es tria el seu port com a <b>Entrada</b> i <b>Sortida</b> a <b>MIDI ▸ Superfícies de Control ▸ Mackie Control</b> (vegeu <b>Mackie Control</b>). El teclat i els pads arriben pel canal 2 i toquen la pista. El Llançador i els dispositius necessiten la wifi.</p>

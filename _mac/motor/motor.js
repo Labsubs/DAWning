@@ -205,6 +205,44 @@ function elegir(nombre) {
     || l.filter(a => a.salidas > 0 && !/virt|grup|aggr/.test(a.transporte)).sort((a, b) => b.salidas - a.salidas)[0];
 }
 
+/* (26-dic-2026, revisión del motor) VIGILAR EL APARATO. Nadie miraba qué era
+   del aparato de salida una vez abierto: si se desenchufaba, si otro programa
+   le cambiaba la frecuencia o si el driver se paraba, DAWning se quedaba mudo
+   (o sonando a otra velocidad) hasta volver a Aplicar en Ajustes de audio.
+   Ahora, cada medio segundo, se mira cómo está (`aparatoAhora`, del addon, que
+   no le pregunta nada: lo lee de un hilo aparte) y, si hay algo que hacer, se
+   dice a la página UNA vez (`{t:'aparatoPerdido', por, aparato}`), que para,
+   vuelve a abrir el motor y sigue (reabrirAudio, en la página):
+   · 'fuera'       ya no está: se abrirá otro (elegir());
+   · 'parado'      sus bloques no avanzan en dos segundos;
+   · 'frecuencia'  otro le ha cambiado la frecuencia, o el buffer;
+   · 'defecto'     se usa el de salida del sistema, y ahora es otro;
+   · 'vuelve'      el elegido no estaba al abrir y ya está.
+   Lo que no es urgente (los dos últimos) lo hace la página al parar.
+   DAWNING_VIGILAR_APARATO=0 lo apaga. */
+let vigia = null;
+function vigilar(o) {
+  clearInterval(vigia); vigia = null;
+  if (process.env.DAWNING_VIGILAR_APARATO === '0' || typeof A.aparatoAhora !== 'function') return;
+  let ant = -1, quietos = 0, raro = 0, otro = 0, n = 0;
+  const di = por => { clearInterval(vigia); vigia = null;
+    /* Sin bloques nadie cierra las tomas: se cierran aquí con lo que tengan. */
+    if (por === 'fuera' || por === 'parado') try { GRAB.cerrarTodo(); } catch (x) { log('motor: grabador · ' + (x && x.message || x)); }
+    log('motor: el aparato · ' + por + ' (' + DEV.nombre + ')'); aPagina({ t: 'aparatoPerdido', por, aparato: DEV.nombre }); };
+  vigia = setInterval(() => {
+    let e; try { e = A.aparatoAhora(); } catch (x) { return; }
+    if (!e.vivo) return di('fuera');
+    quietos = e.bloques === ant ? quietos + 1 : 0; ant = e.bloques;
+    if (quietos >= 4) return di('parado');
+    /* dos veces seguidas: un cambio en marcha se ve un momento a medias */
+    raro = (e.frecuencia > 0 && Math.abs(e.frecuencia - INFO.frecuencia) > 0.5) || (e.buffer > 0 && e.buffer !== INFO.buffer) ? raro + 1 : 0;
+    if (raro >= 2) return di('frecuencia');
+    if (!o.aparato) { otro = e.defecto > 0 && e.defecto !== DEV.id ? otro + 1 : 0; if (otro >= 2) di('defecto'); return; }
+    /* el elegido no estaba: ¿ha vuelto? (la lista entera cuesta: cada tres segundos y sólo en ese caso) */
+    if (DEV.uid !== o.aparato && ++n % 6 === 0) { let d = null; try { d = elegir(o.aparato); } catch (x) { globalThis.calla?.(x) } if (d && d.id !== DEV.id) di('vuelve'); }
+  }, 500);
+}
+
 async function abrir(o) {
   if (!A) { aPagina({ t: 'fallo', e: 'no está el addon de Core Audio (motor1.node)' }); return; }
   const dev = elegir(o.aparato);
@@ -232,14 +270,14 @@ async function abrir(o) {
   canal.port1.on('message', deHilo);
   for (const w of obreros) {
     w.on('message', m => { if (m && m.log) log(m.log); else if (m && m.t === 'obrero') log('motor: hilo ' + m.hilo + ' · ' + m.rt); else deHilo(m); });
-    w.on('error', e => { log('motor: un hilo de trabajo se ha caído:', String(e && e.stack || e)); aPagina({ t: 'fallo', e: 'un hilo de trabajo del motor se ha caído: ' + (e && e.message || e) }); });
+    w.on('error', e => { log('motor: un hilo de trabajo se ha caído:', String(e && e.stack || e)); aPagina({ t: 'fallo', caido: 1, e: 'un hilo de trabajo del motor se ha caído: ' + (e && e.message || e) }); });
   }
   hilo.on('message', m => {
-    if (m && m.t === 'listo') { log('motor: hilo listo · ' + m.rt); try { A.arrancar(); abierto = true; } catch (e) { aPagina({ t: 'fallo', e: String(e.message || e) }); } return; }
+    if (m && m.t === 'listo') { log('motor: hilo listo · ' + m.rt); try { A.arrancar(); abierto = true; vigilar(o); } catch (e) { aPagina({ t: 'fallo', e: String(e.message || e) }); } return; }
     if (m && m.log) { log(m.log); return; }
     deHilo(m);
   });
-  hilo.on('error', e => { log('motor: el hilo se ha caído:', String(e && e.stack || e)); aPagina({ t: 'fallo', e: 'el hilo de audio se ha caído: ' + (e && e.message || e) }); });
+  hilo.on('error', e => { log('motor: el hilo se ha caído:', String(e && e.stack || e)); aPagina({ t: 'fallo', caido: 1, e: 'el hilo de audio se ha caído: ' + (e && e.message || e) }); });
   aPagina({ t: 'abierto', aparato: dev.nombre, uid: dev.uid, B: info.buffer, sr: info.frecuencia, salidas: Math.max(2, info.salidas), entradas: info.entradas,
     latSalida: (info.latAparatoSal + info.margenSal + info.latStreamSal + info.buffer) / info.frecuencia,
     latEntrada: (info.latAparatoEnt + info.margenEnt + info.latStreamEnt + info.buffer) / info.frecuencia,
@@ -350,6 +388,7 @@ function offline(o) {
 
 async function cerrar() {
   if (cerrando) return; cerrando = true;
+  clearInterval(vigia);
   /* Lo que se esté grabando, al archivo y cerrado, antes que nada. */
   try { GRAB.cerrarTodo(); } catch (e) { log('motor: grabador · ' + (e && e.message || e)); }
   if (MIDI) { clearInterval(MIDI.t); try { A.midiCerrar(); } catch (e) { globalThis.calla?.(e) } MIDI = null; }      // (6y)
@@ -357,9 +396,11 @@ async function cerrar() {
     if (abierto || hilo) {
       let est = null; if (!fuera) { try { est = A.cerrar(); } catch (e) { globalThis.calla?.(e) } }
       if (hilo) { if (!fuera) await Promise.race([new Promise(r => hilo.once('exit', r)), new Promise(r => setTimeout(r, 1500))]); try { await hilo.terminate(); } catch (e) { globalThis.calla?.(e) } }
+      /* Los de trabajo, que acaben solos (dicen lo suyo en el registro); al que no lo haga en medio segundo, se le corta. */
+      if (obreros.length && !fuera) await Promise.race([Promise.all(obreros.map(w => w.threadId < 0 ? null : new Promise(r => w.once('exit', r)))), new Promise(r => setTimeout(r, 500))]);
       for (const w of obreros) { try { await w.terminate(); } catch (e) { globalThis.calla?.(e) } }
       if (!fuera) { try { A.soltar(); } catch (e) { globalThis.calla?.(e) } }
-      if (est) log('motor: cerrado · ' + est.bloques + ' bloques, ' + est.tarde + ' tarde (' + est.tardePrimerSegundo + ' en el primer segundo) · llamada p99 ' + est.llamadaP99Us + ' µs de ' + est.periodoUs.toFixed(0));
+      if (est) log('motor: cerrado · ' + est.bloques + ' bloques, ' + est.tarde + ' tarde (' + est.tardePrimerSegundo + ' en el primer segundo) · ' + est.sobrecargas + ' sobrecargas del sistema · llamada p99 ' + est.llamadaP99Us + ' µs de ' + est.periodoUs.toFixed(0));
     }
   } finally { process.exit(0); }
 }

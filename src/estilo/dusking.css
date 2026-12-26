@@ -1,0 +1,399 @@
+/* ============================ DUSKING · EL ESTILO ============================
+   `.dusk` en <html> la pone cabecera.html cuando la página se abre como
+   DUSKing. La barra de arriba, el navegador, los menús y los diálogos son los
+   de DAWning; lo que sólo tiene DAWning —el arreglo, el mezclador, el panel
+   de abajo— sigue en la página, sin verse, que hay código que lo busca. */
+:root.dusk:not([data-color]):not([data-tema]){
+  --amber:#D9688F; --amber-hi:#EE8FAE; --amber-lo:#7A3A58; --amber-tx:#EE8FAE;
+  --glow-amber:rgba(217,104,143,.5); --tinte-amber:rgba(217,104,143,.14); }
+:root.dusk[data-tema="medio"]:not([data-color]){
+  --amber:#D9688F; --amber-hi:#EE8FAE; --amber-lo:#7A3A58; --amber-tx:#F3A3BD;
+  --glow-amber:rgba(217,104,143,.45); --tinte-amber:rgba(217,104,143,.18); }
+:root.dusk[data-tema="claro"]:not([data-color]){
+  --amber:#B8436C; --amber-hi:#CF5F86; --amber-lo:#EFD3DC; --amber-tx:#8A2F50;
+  --glow-amber:rgba(184,67,108,.3); --tinte-amber:rgba(184,67,108,.12); --sobre-amber-lo:#8A2F50; }
+
+.dusk #center,.dusk #origen,.dusk #top>.sec:not(.dk),.dusk #menubar .mbtn[data-dk="no"],
+html:not(.dusk) #menubar .mbtn[data-dk="si"]{display:none!important}
+.dusk #menubar .mmark{width:18px;height:18px;border-radius:4px;box-shadow:none;margin-right:7px;background:var(--dk-icono) center/contain no-repeat}
+.dusk #menubar .mmark::after{display:none}
+
+/* --- la barra de arriba --- */
+#top .sec.dk.fin{margin-left:auto;border-right:0;border-left:1px solid var(--line-soft)}
+.dkcifra{font:700 14px/1 var(--mono);color:var(--ink);background:var(--panel);border:1px solid var(--n4);border-radius:4px;padding:5px 9px;min-width:92px;text-align:center;contain:layout paint}
+.dkdato{font:600 13px/1 var(--mono);color:var(--ink);padding:6px 0;white-space:nowrap}
+#top .sec.dk .pill{padding:7px 11px}
+
+/* --- las tres columnas --- */
+#dkMedio{flex:1;display:flex;min-width:0;min-height:0}
+#dkLista{flex:1 1 560px;min-width:380px;container:lista/inline-size;display:flex;flex-direction:column;min-height:0;background:var(--panel-lo);padding:9px 0 0 10px}
+#dkFicha{flex:1;min-height:0;padding:0 11px 9px;overflow-y:auto}
+.dkcab{display:flex;align-items:center;gap:8px;min-height:28px;margin:0 10px 7px 0}
+.dkcab .der{margin-left:auto;display:flex;gap:6px;flex:none}
+.dktit{font:600 16px/1.2 var(--sans);color:var(--ink);background:transparent;border:1px solid transparent;border-radius:4px;padding:3px 6px;min-width:60px}
+.dktit.art{font:400 12px/1.2 var(--sans);color:var(--ink-dim)}
+.dktit:hover{border-color:var(--n4)}
+.dktit:focus{border-color:var(--amber);background:var(--panel);outline:none}
+.dktit::placeholder{color:var(--ink-faint)}
+#dkFilas{flex:1;min-height:0;overflow-y:auto;padding:0 10px 9px 0;position:relative}
+.dkfila,.dkcol{display:grid;grid-template-columns:22px minmax(110px,1fr) 100px 52px 60px 70px 56px 88px;align-items:center;gap:8px;padding:0 10px 0 9px}
+.dkcol{padding:0 20px 5px 14px}
+.dkcol .silk:nth-child(n+3){text-align:right}
+.dkcol .silk:last-child{text-align:center}
+.dkfila{height:44px;margin-bottom:4px;background:var(--panel);border:1px solid var(--n4);border-left:4px solid var(--c);border-radius:6px;cursor:grab;user-select:none;-webkit-user-select:none}
+.dkfila:hover{border-top-color:var(--n5);border-right-color:var(--n5);border-bottom-color:var(--n5)}
+.dkfila.on{background:color-mix(in srgb,var(--amber) 13%,var(--panel));border-top-color:var(--amber);border-right-color:var(--amber);border-bottom-color:var(--amber)}
+.dkfila.falta .dkn small{color:var(--red-hi)}
+.dkfila.lleva{opacity:.45}
+.dkfila.suena .dknum{color:var(--amber-tx)}
+.dkfila:focus-visible{outline-offset:0}
+.dknum{font:600 12px/1 var(--mono);color:var(--ink-dim);text-align:right}
+.dkn{min-width:0}
+.dkn b{display:block;font:500 13px/1.25 var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dkn small{display:block;font:400 10.5px/1.3 var(--sans);color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dkn{position:relative}
+.dkms{position:absolute;right:0;top:50%;transform:translateY(-50%);font:600 10px/1 var(--sans);padding:4px 7px;border-radius:4px;border:1px solid var(--amber-lo);background:var(--amber);color:var(--sobre-acento);cursor:pointer}
+.dkms.solo{background:var(--cyan);border-color:var(--cyan-lo)}
+.dkms[hidden]{display:none}
+.dkn input{width:100%;font:500 13px/1.25 var(--sans);color:var(--ink);background:var(--n0);border:1px solid var(--amber);border-radius:4px;padding:2px 5px}
+.dkv{font:500 12px/1 var(--mono);color:var(--ink-med);text-align:right;white-space:nowrap}
+.dkcampo{width:100%;font:500 12px/1 var(--mono);color:var(--ink);text-align:right;background:transparent;border:1px solid transparent;border-radius:4px;padding:5px 5px;cursor:ns-resize;min-width:0}
+.dkfila:hover .dkcampo,#dkFicha .dkcampo,.dkbarra .dkcampo{border-color:var(--n4)}
+.dkcampo:hover{border-color:var(--n5)!important}
+.dkcampo:focus{border-color:var(--amber)!important;background:var(--n0);outline:none;cursor:text}
+.dkcampo.cruce{color:var(--amber-tx)}
+.dkcampo.auto{color:var(--amber-tx)}
+.dkfila .dkcampo.cruce{letter-spacing:-.5px;padding-left:0}
+.dkcampo[disabled]{color:var(--ink-faint);cursor:default;border-color:transparent!important}
+#dkSuelta{text-wrap:balance;width:100%;border:1px dashed var(--n5);border-radius:6px;background:none;color:var(--ink-dim);font:400 12px/1.4 var(--sans);padding:13px;cursor:pointer;text-align:center}
+#dkSuelta:hover{color:var(--ink);border-color:var(--amber)}
+#dkFilas.vacia #dkSuelta{padding:52px 20px;font-size:13px}
+#dkMarca{position:absolute;left:0;right:10px;height:3px;margin-top:-3px;border-radius:2px;background:var(--amber);pointer-events:none;display:none}
+
+/* --- la ficha del tema elegido --- */
+.dktar [hidden]{display:none!important}
+.dktar{border:1px solid var(--n4);border-radius:8px;background:var(--panel);margin-bottom:9px}
+.dktar>h3{margin:0;padding:7px 11px;font:600 12px/1.3 var(--sans);color:var(--ink);border-bottom:1px solid var(--n4);display:flex;align-items:center;gap:7px}
+.dktar>h3 i{width:9px;height:9px;border-radius:3px;background:var(--c);flex:none}
+.dktar>div{padding:8px 11px;display:grid;grid-template-columns:1fr 112px;gap:6px 8px;align-items:center;font:400 12px/1.3 var(--sans);color:var(--ink-med)}
+.dktar .ancho{grid-column:1/3}
+.dktar .pie{display:flex;flex-wrap:wrap;gap:6px;padding-top:3px}
+.dktar select.num{width:100%;font:500 11px/1 var(--sans);text-align:left;padding:5px 16px 5px 6px}
+.dktar .nota{font-size:11px;color:var(--ink-faint);line-height:1.45;overflow-wrap:anywhere}
+.dktar .fila2{display:flex;gap:6px}
+.dktar .fila2 select.num{flex:1;min-width:0;width:auto}
+.dktar .fila2 .dkcampo{width:78px;flex:none}
+
+/* --- la línea de tiempo --- */
+#dkTira{height:4px;flex:none;cursor:ns-resize;background:var(--n4)}
+#dkTira:hover{background:var(--amber)}
+#dkAbajo{flex:none;height:318px;display:flex;flex-direction:column;background:var(--panel-lo);min-height:0}
+.dkbarra{display:flex;align-items:center;gap:8px;padding:5px 10px;flex:none;flex-wrap:wrap}
+.dkbarra .silk{margin-left:6px}
+.dkbarra .silk:first-child{margin-left:0}
+.dkbarra .dkcampo{width:74px}
+.dkbarra select.num{font:500 11px/1 var(--sans);text-align:left}
+.dkbarra .der{margin-left:auto;display:flex;gap:6px;align-items:center}
+#dkLinea{flex:1;min-height:0;position:relative;overflow:hidden;background:var(--n0);outline-offset:-2px}
+#dkLinea canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#dkCab,#dkCab2{position:absolute;top:0;width:0;border-left:1.5px solid var(--n9);pointer-events:none;will-change:transform;left:-1px}
+#dkCab::before{content:'';position:absolute;left:-6.5px;top:0;border:6px solid transparent;border-top:9px solid var(--n9);border-bottom:0}
+#dkGlobo{position:absolute;pointer-events:none;display:none;background:var(--amber);color:var(--sobre-acento);font:600 11px/1 var(--sans);padding:5px 9px;border-radius:10px;white-space:nowrap;transform:translate(-50%,0)}
+/* Con la automatización a la vista hace falta más alto: sale el carril del máster. */
+#dkAbajo.auto:not(.disp){height:404px;min-height:300px}
+.dkescribe{position:absolute;z-index:2;width:84px;font:600 12px/1 var(--mono);color:var(--ink);background:var(--n0);border:1px solid var(--amber);border-radius:5px;padding:5px 7px;outline:none}
+.dkaut{width:7px;height:7px;border-radius:50%;background:var(--amber-hi);flex:none}
+#dkAbajo.suelta #dkLinea,#dkLista.suelta #dkFilas{box-shadow:inset 0 0 0 2px var(--amber)}
+
+/* --- elegir disco al abrir --- */
+.dkdiscos{max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin:8px 0}
+.dkdiscos button{display:flex;justify-content:space-between;gap:14px;text-align:left;font:400 13px/1.3 var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--n4);border-radius:6px;padding:9px 12px;cursor:pointer}
+.dkdiscos button:hover,.dkdiscos button:focus-visible{border-color:var(--amber)}
+.dkdiscos button small{color:var(--ink-faint);font-size:11.5px;white-space:nowrap}
+.dkguardar input{width:100%;font:400 14px/1.3 var(--sans);color:var(--ink);background:var(--n0);border:1px solid var(--n4);border-radius:5px;padding:7px 9px;margin:4px 0 10px}
+
+
+/* --- la columna de los efectos --- */
+#dkLado{width:340px;flex:none;container:lado/inline-size;border-left:1px solid var(--bisel);background:var(--panel-lo);display:flex;flex-direction:column;min-height:0}
+/* Con los medidores al lado se queda en dos tercios, y lo que deja es para ellos. */
+#dkMedio:not(.estrecha)>#dkLado:not(.sinmed){width:227px}
+.dkpest{display:flex;gap:4px;flex:none}
+#dkLado>.dkpest{padding:9px 11px 7px;min-height:28px;align-items:center;box-sizing:content-box}
+#dkMedio:not(.estrecha) #dkLado>.dkpest .pill[data-k="medidores"],#dkLado.sinmed>.dkpest .pill[data-k="medidores"]{display:none}
+#dkEfectos{flex:1;min-height:0;overflow-y:auto;padding:0 11px 9px}
+#dkLado:not([data-ve="efectos"]) #dkEfectos,#dkLado:not([data-ve="ficha"]) #dkFicha,#dkLado:not([data-ve="medidores"])>#dkMed{display:none}
+#dkEfectos .nota{margin:2px 2px 10px;font:400 12px/1.45 var(--sans);color:var(--ink-faint)}
+#dkEfectos [hidden]{display:none}
+.dkcad{padding-bottom:9px}
+.dkcad.on{border-color:var(--amber)}
+.dkcad.on>h3{background:color-mix(in srgb,var(--amber) 13%,transparent);border-radius:7px 7px 0 0}
+.dkcad>h3{cursor:pointer;margin-bottom:8px}
+.dkcad>h3>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dkvol{font:500 11.5px/1 var(--mono);color:var(--ink-med);flex:none}
+.dkvol .dkcampo{width:70px;margin:-4px -6px -4px 0;font-size:11.5px}
+.dkcad>.dkdevs{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0 9px}
+.dkcad .dev{margin:0;height:30px;padding:0 8px;gap:8px;font:500 12px/1 var(--sans);border-left-width:4px}
+.dkcad .dev .ico{width:15px;height:15px}
+.dkcad .dev small{font:400 11px/1 var(--sans);opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+.dkcad .dev .x{visibility:hidden}
+.dkcad .dev:hover .x{visibility:visible}
+.dkhueco{display:block;width:calc(100% - 18px);margin:0 9px;border:1px dashed var(--n5);border-radius:5px;background:none;color:var(--ink-dim);font:400 11.5px/1 var(--sans);padding:9px;text-align:left;cursor:pointer}
+.dkdevs:not(:empty)+.dkhueco{margin-top:4px}
+.dkhueco:hover{color:var(--ink);border-color:var(--amber)}
+.dkcad.drop{border-color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}
+.dkcad.drop .dkhueco{border-color:var(--cyan);color:var(--ink)}
+/* Con la columna en dos tercios se va lo que se repite (.dklar): el hueco de cada
+   tarjeta ya dice para qué es. En una ficha, el nombre antes que su nota. */
+@container lado (max-width:260px){
+  .dklar{display:none}
+  .dktar>h3{padding:7px 9px}
+  .dkcad>h3{padding:7px 8px;gap:5px}
+  .dkcad>h3>span{letter-spacing:-.2px}
+  .dkcad>h3 .dkcampo{width:auto;max-width:70px;field-sizing:content}
+  .dkcad .dev{padding:0 7px;gap:7px}
+  .dkcad .dev .nm3{flex:1 1 auto}
+  .dkcad .dev small{flex:0 9999 auto;min-width:0;max-width:none}
+  .dktar>div{padding:8px 9px;grid-template-columns:1fr 94px}
+  .dktar select.num{padding:5px 13px 5px 5px}
+  .dktar .fila2 .dkcampo{width:64px}
+  .dktar select.dkentera{grid-column:1/3}
+}
+
+/* --- las ventanas de efecto, de DUSKing y de DAWning --- */
+.dkcad .dev,.strip .dev{cursor:pointer}
+.dkcad .dev:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.dkcad .dev.abierta,.strip .dev.abierta{box-shadow:inset 0 0 0 1px var(--kc,var(--amber))}
+.dkvent{position:fixed;left:0;top:0;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);display:flex;flex-direction:column;background:var(--n1);border:1px solid var(--n5);border-radius:10px;box-shadow:0 12px 34px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35);outline:none;overflow:hidden}
+.dkvent:focus-within{border-color:var(--n7)}
+.dkvbarra{flex:none;height:28px;display:flex;align-items:center;gap:8px;padding:0 5px 0 11px;cursor:move;touch-action:none;user-select:none;font:600 12px/1 var(--sans);color:var(--ink)}
+.dkvbarra>i{width:9px;height:9px;border-radius:3px;flex:none}
+.dkvbarra>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dkvx{flex:none;width:24px;height:22px;border:0;border-radius:5px;background:none;color:var(--ink-dim);font:400 13px/1 var(--sans);cursor:pointer}
+.dkvx:hover{color:var(--ink);background:var(--n3)}
+.dkvx:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+.dkvcuerpo{display:flex;align-items:flex-start;gap:11px;padding:0 7px 7px;overflow:auto}
+/* Un panel mide aquí lo mismo que en Dispositivos: los 234 de Raids y 2 de holgura. */
+.dkvcuerpo .dpanel{height:auto}
+.dkvcuerpo .dpanel>.dhead{cursor:move;touch-action:none}
+.dkvcuerpo .dpanel>.dbody{flex:none;height:236px;box-sizing:border-box}
+/* Un panel largo, en dos filas (`dosFilas`). Cada una, del alto de siempre. */
+.dkvcuerpo .dpanel.dkvdos>.dbody{height:auto}
+.dkvdos>.dbody>*{flex:none;flex-wrap:wrap;align-content:flex-start}
+.dkvdos>.dbody>*>.sect{flex:1 0 auto;height:236px;box-sizing:border-box}
+.dkvdos>.dbody>.fijo>.sect{height:auto}
+.dkvjusto>.dbody>*>.sect{padding-left:6px;padding-right:6px}
+.dkvdos>.dbody>*>.sect.fila2{border-top:1px solid var(--line)}
+.dkvdos>.dbody>*>.sect.finfila{border-right:none}
+.dkvcuerpo.cngchain .dpanel{opacity:.4;pointer-events:none}
+.dkvhueco{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:4px;font:400 12px/1.4 var(--sans);color:var(--ink-dim)}
+.dkvhueco .dbtn{width:auto;height:auto;padding:6px 10px;font:500 11.5px/1 var(--sans)}
+
+/* --- abajo: la línea de tiempo o los dispositivos --- */
+.dklin{display:flex;align-items:center;gap:8px;flex:1;min-width:0;flex-wrap:wrap;margin-left:8px}
+.dkcual{display:none;font:500 12px/1.2 var(--sans);color:var(--ink-med);margin-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dkAbajo #ch{display:none;position:relative;inset:auto;flex:1;min-height:0}
+#dkAbajo #ch>div:first-child{display:none!important}
+#dkAbajo.disp #ch{display:flex}
+#dkAbajo.disp #dkLinea,#dkAbajo.disp .dklin{display:none}
+#dkAbajo.disp .dkcual{display:block}
+#dkAbajo.disp{background:var(--n1)}
+.dusk:has(#dkAbajo.disp) #dkTira{cursor:default;pointer-events:none}
+.dkoir{display:flex;gap:4px}
+
+/* --- la sonoridad en la lista --- */
+.dklufs{font:600 12px/1 var(--mono);color:var(--ink);text-align:right;background:none;border:1px solid transparent;border-radius:4px;padding:5px 0;min-width:0;white-space:nowrap;cursor:pointer}
+.dklufs:disabled{cursor:inherit}
+.dklufs:not(:disabled){padding-right:4px;margin-right:-5px}
+.dkfila:hover .dklufs:not(:disabled){border-color:var(--n4)}
+.dklufs:not(:disabled):hover{border-color:var(--amber)!important}
+.dklufs.vieja,.dkv.vieja{color:var(--ink-faint)}
+.dklufs.pide{font:500 11.5px/1 var(--sans);color:var(--amber-tx)}
+.dklufs.pasa{color:var(--red-hi)}
+/* Según estrecha la lista se van Empieza, el Nivel —que está también en la ficha
+   y en su cadena— y, al final, lo que dura. */
+@container lista (max-width:730px){
+  .dkfila,.dkcol{grid-template-columns:22px minmax(110px,1fr) 100px 52px 70px 56px 88px}
+  .dkfila:not(.nuevo)>:nth-child(5),.dkcol>:nth-child(5){display:none}
+}
+@container lista (max-width:580px){
+  .dkfila,.dkcol{grid-template-columns:22px minmax(80px,1fr) 84px 44px 62px 44px 88px;gap:7px}
+}
+@container lista (max-width:510px){
+  .dkfila,.dkcol{grid-template-columns:22px minmax(80px,1fr) 84px 44px 44px 88px}
+  .dkfila:not(.nuevo)>:nth-child(6),.dkcol>:nth-child(6){display:none}
+}
+@container lista (max-width:440px){
+  .dkfila,.dkcol{grid-template-columns:22px minmax(60px,1fr) 84px 44px 84px;gap:6px}
+  .dkfila:not(.nuevo)>:nth-child(4),.dkcol>:nth-child(4){display:none}
+  .dkfila>.dkest{padding:0 4px}
+}
+/* Con los medidores al lado, la lista en tres cuartos: Labsubs (25-dic-2026), para
+   ensanchar «básicamente espectro, nivel y sonoridad». Lo que se encoge es el
+   hueco del nombre; de 410 no baja, que es donde se queda en unas catorce letras. Se
+   quedan con ese cuarto ellos (420 + 893 = 560 + 753). */
+#dkMedio:not(.estrecha):has(>#dkMed)>#dkLista{flex:.75 1 420px;min-width:410px}
+
+/* --- los medidores --- */
+#dkMed{flex:1.45 1 893px;min-width:0;display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--bisel);background:var(--panel-lo);padding:9px 0 10px 11px;container:medidores/inline-size}
+#dkMed.aparte{border-left:0;padding-top:10px}
+#dkLado>#dkMed{border-left:0;padding-top:0}
+#dkMed.suelta{box-shadow:inset 0 0 0 2px var(--amber)}
+#dkMed .dkcab{gap:5px;flex-wrap:wrap;margin-right:11px}
+#dkMed .dkcab>.silk{margin-right:4px}
+#dkMed.aparte .dkcab>.silk,#dkLado>#dkMed .dkcab>.silk{display:none}
+#dkMed [hidden]{display:none}
+.dkref{display:flex;align-items:center;gap:7px;min-width:0;flex:0 1 auto}
+.dkref .pill{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dkvia{width:84px;height:14px;flex:none;cursor:pointer;display:flex;align-items:center;position:relative;touch-action:none}
+.dkvia::before{content:'';position:absolute;left:0;right:0;height:4px;border-radius:2px;background:var(--n4)}
+.dkvia i{position:relative;width:100%;height:4px;border-radius:2px;background:var(--amber);transform-origin:0 50%;transform:scaleX(0)}
+/* El espectro y el nivel, a todo lo ancho; debajo, el estéreo, la sonoridad y las
+   cifras. Si no cabe, se desliza: nada se aplasta hasta no leerse. */
+.dkmg{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr) minmax(0,1.25fr);grid-template-rows:minmax(150px,1.55fr) 104px minmax(118px,1fr);gap:8px;padding-right:11px;overflow-y:auto}
+.dkm.esp,.dkm.niv{grid-column:1/-1}
+.dkm.esp canvas,.dkm.niv canvas{height:calc(100% - 28px)}
+.dkm.esp canvas{cursor:crosshair}
+.dkvis{position:absolute;left:0;right:0;bottom:0;height:28px;display:flex;align-items:center;gap:8px;padding:0 6px;border-top:1px solid var(--n4);background:var(--panel)}
+.dkvis .dktabs{display:flex;gap:2px;flex:none}
+.dkvis .der{margin-left:auto;display:flex;gap:4px;align-items:center;min-width:0}
+.dkvis .pill{padding:4px 7px;font-size:10.5px;white-space:nowrap}
+.dkvis .pill:not(.on){border-color:transparent;background:none}
+.dkvis .pill:not(.on):hover{border-color:var(--n5)}
+.dkvis select.num{font:500 10.5px/1.25 var(--sans);text-align:left;padding:4px 15px 4px 6px;height:20px;field-sizing:content;min-width:0;text-overflow:ellipsis}
+.dkvis select.num:disabled{opacity:.45}
+.dkvis .dkvl{display:none}
+.dkvis .dksat:not(.on){color:var(--ink-faint);border-color:var(--n4)}
+.dkvis .dksat.luz{background:var(--red);border-color:var(--red);color:var(--sobre-rojo)}
+.dkm{position:relative;border:1px solid var(--n4);border-radius:7px;background:rgb(var(--pantalla));overflow:hidden;min-width:0;min-height:0}
+/* En un tema claro la tinta es oscura: el fondo, el de los lienzos, y no el tubo. */
+:root:is([data-tema="claro"],[data-tema="atari"],[data-tema="workbench"]) .dkm{background:var(--n0)}
+.dkm canvas{position:absolute;inset:0;width:100%;height:100%}
+.dkm>.silk{position:absolute;left:9px;top:8px;color:var(--ink-dim);pointer-events:none}
+.dkley{position:absolute;right:9px;top:7px;font:400 11px/1 var(--sans);color:var(--ink-med);pointer-events:none}
+.dkley::before{content:'';display:inline-block;width:15px;border-top:1.5px dashed var(--n9);margin-right:6px;vertical-align:3px}
+.dknums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(0,1.35fr) minmax(0,1fr);gap:8px;min-height:0}
+.dkm.num{grid-column:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;container:cifra/size}
+.dkm.num.i{grid-column:span 4}
+.dkm.num>.silk{position:static;letter-spacing:.05em;text-align:center;line-height:1.25;font-size:9px;padding:0 3px}
+.dkm.num b{font:600 clamp(14px,min(26cqw,38cqh),30px)/1 var(--mono);color:var(--ink);white-space:nowrap}
+.dkm.num.i b{font-size:clamp(20px,min(24cqw,46cqh),64px);font-weight:700}
+.dkm.num b[data-c="bien"]{color:var(--verde)}
+.dkm.num b[data-c="pasa"]{color:var(--aviso)}
+.dkm.num b[data-c="mal"]{color:var(--red-hi)}
+/* Con sitio de sobra, el estéreo, que es un cuadrado, no crece: va para la sonoridad. */
+@container medidores (min-width:950px){
+  .dkmg{grid-template-columns:240px minmax(0,1.5fr) minmax(0,1.06fr)}
+}
+@container medidores (max-width:500px){
+  .dkmg{grid-template-columns:minmax(0,1fr);grid-template-rows:150px 220px 104px 200px 170px}
+  .dkmg>.dknums{order:-1}
+}
+@container medidores (max-width:800px){
+  .dkvis{gap:5px;padding:0 4px}
+  .dkvis .dktabs{gap:0}
+  .dkvis .pill{padding:4px 6px;font-size:10px}
+  .dkvis select.num{font-size:10px;padding:4px 13px 4px 5px}
+}
+/* Sin sitio para las ocho en fila, van en una lista. */
+@container medidores (max-width:690px){
+  .dkvis:has(.dkvl)>.dktabs{display:none}
+  .dkvis .dkvl{display:block}
+}
+
+#medbar{display:flex;gap:5px;align-items:center;padding:4px 6px;flex:none;background:var(--panel-lo);border-bottom:1px solid var(--line)}
+#medbar .tt{font:var(--pr) 8px/1 var(--rot);letter-spacing:.18em;color:var(--ink-faint);margin-right:auto}
+#medbar button{background:var(--panel);color:var(--ink-dim);border:1px solid var(--line);border-radius:2px;font:8px/1 var(--rot);letter-spacing:.1em;padding:4px 7px;cursor:pointer}
+#medbar button:hover{color:var(--ink);border-color:var(--ink-faint)}
+
+/* --- los datos del disco --- */
+.modal:has(.dkdatos){width:min(980px,94vw)}
+.modal:has(.dkpub){width:min(760px,94vw)}
+/* Con la ventana baja, los botones siguen a la vista. */
+.modal:has(.dkpub,.dkdatos) .foot{position:sticky;bottom:0;background:var(--panel);z-index:1}
+.modal:has(.dkinf){width:min(1120px,95vw)}
+.dkdatos{display:flex;gap:18px}
+.dkpor{width:168px;flex:none;display:flex;flex-direction:column;gap:6px}
+.dkpor small,.dkpie small{font:400 11px/1.4 var(--sans);color:var(--ink-faint)}
+.dkpor small.mal{color:var(--aviso)}
+.dkpor .pie{display:flex}
+.dkimg{width:168px;height:168px;border:1px dashed var(--n5);border-radius:7px;background:var(--n0) center/cover no-repeat;color:var(--ink-dim);font:400 12px/1.4 var(--sans);padding:16px;cursor:pointer}
+.dkimg:hover,.dkimg:focus-visible{border-color:var(--amber);color:var(--ink)}
+.dkcampos{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;align-content:start}
+.dkcampos .ancho{grid-column:1/3}
+.dkcampos label{display:block;min-width:0}
+.dkcampos label span{display:block;font:400 11px/1.3 var(--sans);color:var(--ink-dim);margin-bottom:3px}
+.dkcampos input,.dktemas input{width:100%;min-width:0;font:400 13px/1.25 var(--sans);color:var(--ink);background:var(--n0);border:1px solid var(--n4);border-radius:5px;padding:6px 8px}
+.dkcampos input:focus,.dktemas input:focus{border-color:var(--amber);outline:none}
+.dkcampos input::placeholder,.dktemas input::placeholder{color:var(--ink-faint)}
+.dkcampos input.mal,.dktemas input.mal{border-color:var(--red-hi)}
+.dktemas{max-height:34vh;overflow-y:auto;border:1px solid var(--n4);border-radius:7px;padding:0 8px 8px;background:var(--panel-lo)}
+.dktemas>div{display:grid;grid-template-columns:24px minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,1.1fr) 154px;gap:6px;align-items:center;margin-top:5px}
+.dktemas>.cab{position:sticky;top:0;z-index:1;margin:0;padding:8px 0 4px;background:var(--panel-lo)}
+.dktemas .n{font:600 12px/1 var(--mono);color:var(--ink-dim);text-align:right;padding-right:6px;border-right:3px solid var(--c)}
+.dktemas .f>input:last-child{font-family:var(--mono);font-size:12px}
+.dkpie{display:flex;align-items:center;gap:12px}
+[hidden].dkpor,.dkpor [hidden]{display:none}
+
+/* --- publicar --- */
+.dkpub{display:flex;flex-direction:column;gap:9px}
+.dkpub [hidden]{display:none!important}
+.dkpara{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.dkpara .silk{margin-right:4px}
+.dkpub section{border:1px solid var(--n4);border-radius:8px;background:var(--panel-lo);padding:10px 12px}
+.dkpub section>.si{display:grid;grid-template-columns:20px auto 1fr;align-items:baseline;gap:0 6px;cursor:pointer;font:400 13px/1.3 var(--sans)}
+.dkpub section>.si input{accent-color:var(--amber);margin:0;align-self:center}
+.dkpub section>.si b{font-weight:600;color:var(--ink)}
+.dkpub section>.si small{font-size:11.5px;color:var(--ink-dim)}
+.dkpub section>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 12px;margin:10px 0 2px 26px}
+.dkpub section.no>div{display:none}
+.dkpub section>div label span{display:block;font:400 11px/1.3 var(--sans);color:var(--ink-dim);margin-bottom:3px}
+.dkpub select.num{width:100%;font:500 12px/1.2 var(--sans);text-align:left;padding:6px 18px 6px 7px}
+.dkfin{display:flex;align-items:center;gap:18px;font:400 12px/1.3 var(--sans);color:var(--ink-med)}
+.dkfin label{display:flex;align-items:center;gap:8px;flex:none}
+.dkfin select.num{width:112px}
+.dkfin .sitio{margin-left:auto;display:flex;align-items:center;gap:10px;min-width:0}
+.dkfin .sitio span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dkfin .sitio b{color:var(--ink);font-weight:600}
+.dkfin .sitio .pill{flex:none}
+.dkavisos{margin:0;padding:0;list-style:none;max-height:22vh;overflow-y:auto;font:400 12px/1.45 var(--sans);color:var(--ink-med)}
+.dkavisos li{position:relative;padding:3px 0 3px 17px}
+.dkavisos li::before{content:'';position:absolute;left:4px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--ink-faint)}
+.dkavisos li.mal{color:var(--ink)}
+.dkavisos li.mal::before{content:'!';top:3px;left:3px;width:auto;height:auto;background:none;font-weight:700;color:var(--red-hi)}
+.dksobra{display:flex;align-items:center;gap:10px;font:400 12px/1.45 var(--sans);color:var(--ink-dim)}
+.dksobra .pill{flex:none;margin-left:auto}
+.dkva{display:flex;flex-direction:column;gap:10px}
+.dkva small{font:400 11.5px/1.4 var(--sans);color:var(--ink-faint)}
+.dkva .via{height:6px;border-radius:3px;background:var(--n0);border:1px solid var(--n4);overflow:hidden}
+.dkva .via i{display:block;height:100%;background:var(--amber);transform-origin:0 50%;transform:scaleX(0)}
+.dkinf iframe{display:block;width:100%;height:68vh;border:1px solid var(--n4);border-radius:5px;background:#fff}
+#top .dkpubli.va{color:var(--ink);background:linear-gradient(90deg,color-mix(in srgb,var(--amber) 55%,transparent) var(--x),transparent var(--x))}
+#top .dkpubli:disabled{opacity:.45}
+
+/* Abrir en DAWning está también en la ficha, en el menú y en la W; Guardar, en
+   el menú y en ⌘S. */
+@media (max-width:1460px){#top .dkguarda{display:none}}
+@media (max-width:1320px){#top .dkir{display:none}}
+@media (max-width:1180px){#dkLado{width:300px}}
+@media (max-width:980px){#dkLado{display:none}}
+/* EL TALLER, en el navegador: un marco que no se ve (dusking-el-taller.js). */
+.dktaller{position:fixed;left:0;top:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none}
+
+/* --- los proyectos de DAWning: el estado de cada tema --- */
+.dkest{font:600 11px/1 var(--sans);height:22px;padding:0 6px;min-width:0;border-radius:11px;border:1px solid var(--n5);background:none;color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.dkest:hover:not(:disabled){border-color:var(--ink-faint);color:var(--ink)}
+.dkest[data-e="dia"]{color:var(--verde);border-color:color-mix(in srgb,var(--verde) 55%,transparent)}
+.dkest[data-e="cambio"]{background:var(--dk-cambio);border-color:var(--dk-cambio);color:#241C02}
+.dkest[data-e="cambio"]:hover{color:#000;border-color:var(--ink)}
+.dkest[data-e="falta"]{color:var(--red-hi);border-color:color-mix(in srgb,var(--red-hi) 60%,transparent)}
+.dkest[data-e="permiso"]{color:var(--amber-tx);border-color:var(--amber)}
+.dkest[data-e="mira"]{border-color:transparent;color:var(--ink-faint)}
+.dkest[data-e="mezcla"]{color:var(--ink);border-color:var(--amber);background:linear-gradient(90deg,color-mix(in srgb,var(--amber) 45%,transparent) var(--x),transparent var(--x))}
+.dkest:disabled{cursor:default}
+.dusk{--dk-cambio:#F5C64A}
+.dkfila.nuevo{cursor:default;border-left-color:var(--n5);border-style:dashed;border-left-style:solid}
+.dkfila.nuevo .dkn{grid-column:2/-2}
+.dkfila.nuevo .dkn b{color:var(--ink-med)}
+.dktar .dkaviso{color:var(--aviso)}
+.dkdiscos button[aria-pressed="true"]{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 16%,var(--panel))}
+.bitem.proy .dot{background:var(--gc)}
